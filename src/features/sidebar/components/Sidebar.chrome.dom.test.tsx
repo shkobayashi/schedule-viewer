@@ -17,6 +17,9 @@ const FIVE_TASK_IDS = [
   "d4444444-4444-4444-8444-444444444404",
   "e5555555-5555-4555-8555-555555555505",
 ] as const;
+const VIRTUAL_CHROME = { rowHeight: 40, viewportHeight: 80 } as const;
+const domRect = (top: number, height: number) =>
+  ({ top, height, toJSON: () => ({}) }) as DOMRect;
 
 function fiveTaskVirtualRows(): { rows: VisibleRow[]; categories: Category[] } {
   const names = ["A", "B", "C", "D", "E"] as const;
@@ -30,11 +33,7 @@ function fiveTaskVirtualRows(): { rows: VisibleRow[]; categories: Category[] } {
     y: index * 40,
   }));
   const categories: Category[] = [
-    {
-      id: CAT_ID,
-      name: "一覧",
-      groups: [{ id: GROUP_ID, name: "塊", tasks }],
-    },
+    { id: CAT_ID, name: "一覧", groups: [{ id: GROUP_ID, name: "塊", tasks }] },
   ];
   return { rows, categories };
 }
@@ -45,10 +44,7 @@ function sidebarRowsLayer(container: HTMLElement): HTMLElement {
   return layer as HTMLElement;
 }
 
-function stubLabelOverflowMeasurement(
-  clientWidth: number,
-  scrollWidth: number,
-): () => void {
+function stubLabelOverflowMeasurement(clientWidth: number, scrollWidth: number): () => void {
   const clientDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
   const scrollDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollWidth");
   Object.defineProperty(HTMLElement.prototype, "clientWidth", {
@@ -72,40 +68,22 @@ function stubLabelOverflowMeasurement(
 }
 
 function dispatchWindowPointerMove(clientY: number, pointerId: number, clientX = 10): void {
-  act(() => {
+  act(() =>
     window.dispatchEvent(
-      new PointerEvent("pointermove", {
-        bubbles: true,
-        clientX,
-        clientY,
-        pointerId,
-      }),
-    );
-  });
+      new PointerEvent("pointermove", { bubbles: true, clientX, clientY, pointerId }),
+    ),
+  );
 }
-
 function dispatchWindowPointerUp(pointerId: number): void {
-  act(() => {
-    window.dispatchEvent(
-      new PointerEvent("pointerup", {
-        bubbles: true,
-        pointerId,
-      }),
-    );
-  });
+  act(() => window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId })));
 }
 
 describe("Sidebar chrome dom", () => {
   beforeAll(() => {
-    if (typeof Element.prototype.setPointerCapture !== "function") {
-      Element.prototype.setPointerCapture = vi.fn();
-    }
-    if (typeof Element.prototype.hasPointerCapture !== "function") {
-      Element.prototype.hasPointerCapture = vi.fn(() => false);
-    }
-    if (typeof Element.prototype.releasePointerCapture !== "function") {
-      Element.prototype.releasePointerCapture = vi.fn();
-    }
+    const p = Element.prototype;
+    if (typeof p.setPointerCapture !== "function") p.setPointerCapture = vi.fn();
+    if (typeof p.hasPointerCapture !== "function") p.hasPointerCapture = vi.fn(() => false);
+    if (typeof p.releasePointerCapture !== "function") p.releasePointerCapture = vi.fn();
   });
 
   beforeEach(() => {
@@ -117,20 +95,12 @@ describe("Sidebar chrome dom", () => {
   // feature: NAV-01
   it("keeps rows inside the virtualization window", () => {
     const { rows, categories } = fiveTaskVirtualRows();
-    const { container } = renderSidebar({
-      rows,
-      categories,
-      rowHeight: 40,
-      viewportHeight: 80,
-      scrollY: 0,
-    });
-
+    const { container } = renderSidebar({ rows, categories, ...VIRTUAL_CHROME, scrollY: 0 });
     taskRowByName(container, "A");
     taskRowByName(container, "B");
     taskRowByName(container, "C");
     taskRowByName(container, "D");
     expect(() => taskRowByName(container, "E")).toThrow(/task row missing/);
-
     const layer = sidebarRowsLayer(container);
     expect(layer.style.transform).toBe("translateY(0px)");
     expect(layer.style.height).toBe("200px");
@@ -142,23 +112,13 @@ describe("Sidebar chrome dom", () => {
     const { container, rerenderSidebar } = renderSidebar({
       rows,
       categories,
-      rowHeight: 40,
-      viewportHeight: 80,
+      ...VIRTUAL_CHROME,
       scrollY: 0,
     });
-
     taskRowByName(container, "A");
-
-    rerenderSidebar({
-      scrollY: 120,
-      rowHeight: 40,
-      viewportHeight: 80,
-      rows,
-    });
-
+    rerenderSidebar({ ...VIRTUAL_CHROME, scrollY: 120, rows });
     expect(() => taskRowByName(container, "A")).toThrow(/task row missing/);
     taskRowByName(container, "B");
-
     const layer = sidebarRowsLayer(container);
     expect(layer.style.transform).toBe("translateY(-120px)");
   });
@@ -175,7 +135,6 @@ describe("Sidebar chrome dom", () => {
     } finally {
       restoreNarrow();
     }
-
     const restoreWide = stubLabelOverflowMeasurement(40, 80);
     try {
       const { container } = renderSidebar();
@@ -194,22 +153,19 @@ describe("Sidebar chrome dom", () => {
     });
     const separator = within(container).getByRole("separator", { name: "タスク一覧の幅" });
     expect(separator.getAttribute("aria-valuenow")).toBe("260");
-
     fireEvent.keyDown(separator, { key: "ArrowRight" });
     expect(onSidebarWidthNudge).toHaveBeenCalledTimes(1);
     expect(onSidebarWidthNudge).toHaveBeenCalledWith(8);
-
     fireEvent.keyDown(separator, { key: "ArrowRight", ctrlKey: true });
     expect(onSidebarWidthNudge).toHaveBeenCalledTimes(1);
-
     fireEvent.doubleClick(separator);
     expect(onSidebarWidthReset).toHaveBeenCalledTimes(1);
   });
 
   // feature: NAV-06
   it("reports unscaled width after a drag longer than 2px", () => {
-    const onSidebarWidthChange = vi.fn<(unscaled: number) => void>();
-    const onSidebarWidthCommit = vi.fn<() => void>();
+    const onSidebarWidthChange = vi.fn();
+    const onSidebarWidthCommit = vi.fn();
     const { container } = renderSidebar({
       uiScale: 2,
       sidebarWidth: 260,
@@ -217,16 +173,13 @@ describe("Sidebar chrome dom", () => {
       onSidebarWidthCommit,
     });
     const separator = within(container).getByRole("separator", { name: "タスク一覧の幅" });
-
     fireEvent.pointerDown(separator, { button: 0, clientX: 100, pointerId: 1 });
     fireEvent.pointerMove(separator, { clientX: 120, pointerId: 1 });
     expect(onSidebarWidthChange).toHaveBeenCalledWith(270);
     fireEvent.pointerUp(separator, { pointerId: 1 });
     expect(onSidebarWidthCommit).toHaveBeenCalledTimes(1);
-
     onSidebarWidthChange.mockClear();
     onSidebarWidthCommit.mockClear();
-
     fireEvent.pointerDown(separator, { button: 0, clientX: 100, pointerId: 2 });
     fireEvent.pointerMove(separator, { clientX: 102, pointerId: 2 });
     expect(onSidebarWidthChange).not.toHaveBeenCalled();
@@ -240,53 +193,24 @@ describe("Sidebar chrome dom", () => {
     const viewport = container.querySelector(".sidebar-viewport");
     expect(viewport).not.toBeNull();
     const viewportEl = viewport as HTMLElement;
-    Object.defineProperty(viewportEl, "clientHeight", {
-      configurable: true,
-      value: 400,
-    });
+    Object.defineProperty(viewportEl, "clientHeight", { configurable: true, value: 400 });
     vi.spyOn(viewportEl, "getBoundingClientRect").mockReturnValue({
       top: 120,
-      bottom: 520,
       height: 400,
-      left: 0,
-      right: 260,
-      width: 260,
-      x: 0,
-      y: 120,
       toJSON: () => ({}),
-    });
-
+    } as DOMRect);
     const chosaRow = taskRowByName(container, "調査");
-    vi.spyOn(chosaRow, "getBoundingClientRect").mockReturnValue({
-      top: 200,
-      bottom: 240,
-      height: 40,
-      left: 0,
-      right: 260,
-      width: 260,
-      x: 0,
-      y: 200,
-      toJSON: () => ({}),
-    });
-
+    vi.spyOn(chosaRow, "getBoundingClientRect").mockReturnValue(domRect(200, 40));
     expect(container.querySelector(".sidebar-drag-ghost")).toBeNull();
-
     const grip = within(chosaRow).getByRole("button", { name: "タスクを並べ替える" });
-    fireEvent.pointerDown(grip, {
-      button: 0,
-      clientX: 10,
-      clientY: 200,
-      pointerId: 1,
-    });
+    fireEvent.pointerDown(grip, { button: 0, clientX: 10, clientY: 200, pointerId: 1 });
     dispatchWindowPointerMove(204, 1);
-
     const ghost = container.querySelector(".sidebar-drag-ghost");
     expect(ghost).not.toBeNull();
     const ghostEl = ghost as HTMLElement;
     expect(ghostEl.style.top).toBe("84px");
     expect(ghostEl.style.height).toBe("40px");
     expect(ghostEl.textContent).toContain("調査");
-
     dispatchWindowPointerUp(1);
     expect(container.querySelector(".sidebar-drag-ghost")).toBeNull();
   });

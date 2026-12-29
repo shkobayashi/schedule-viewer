@@ -168,7 +168,6 @@ export type RenderSidebarOptions = {
 export function sidebarElement(options: RenderSidebarOptions = {}) {
   const rows = options.rows ?? defaultRows;
   const reorderBaseRows = options.reorderBaseRows ?? rows;
-  const onOpenTaskNote = options.onOpenTaskNote ?? vi.fn<(taskId: ScheduleId) => void>();
 
   return (
     <Sidebar
@@ -206,7 +205,7 @@ export function sidebarElement(options: RenderSidebarOptions = {}) {
       rowColors={null}
       colorScheme="light"
       onToggleCollapse={vi.fn()}
-      onOpenTaskNote={onOpenTaskNote}
+      onOpenTaskNote={options.onOpenTaskNote ?? vi.fn()}
       onTaskContextMenu={vi.fn()}
       onHierarchyContextMenu={vi.fn()}
       onMilestoneGroupContextMenu={vi.fn()}
@@ -231,111 +230,43 @@ export function sidebarElement(options: RenderSidebarOptions = {}) {
   );
 }
 
+const RENDER_SIDEBAR_CALLBACK_KEYS = [
+  "onOpenTaskNote",
+  "onSidebarWidthChange",
+  "onSidebarWidthCommit",
+  "onSidebarWidthReset",
+  "onSidebarWidthNudge",
+  "onPreviewTaskReorder",
+  "onCommitTaskReorder",
+  "onPreviewCategoryReorder",
+  "onCommitCategoryReorder",
+  "onPreviewGroupReorder",
+  "onCommitGroupReorder",
+  "onCancelReorder",
+] as const satisfies readonly (keyof RenderSidebarOptions)[];
+
 export function renderSidebar(options: RenderSidebarOptions = {}) {
   const rows = options.rows ?? defaultRows;
   const reorderBaseRows = options.reorderBaseRows ?? rows;
-  const onOpenTaskNote = options.onOpenTaskNote ?? vi.fn<(taskId: ScheduleId) => void>();
-  const onSidebarWidthChange =
-    options.onSidebarWidthChange ?? vi.fn<(unscaled: number) => void>();
-  const onSidebarWidthCommit = options.onSidebarWidthCommit ?? vi.fn<() => void>();
-  const onSidebarWidthReset = options.onSidebarWidthReset ?? vi.fn<() => void>();
-  const onSidebarWidthNudge = options.onSidebarWidthNudge ?? vi.fn<(delta: number) => void>();
-  const onPreviewTaskReorder =
-    options.onPreviewTaskReorder ??
-    vi.fn<(taskId: ScheduleId, targetGroupId: ScheduleId, insertIndex: number) => void>();
-  const onCommitTaskReorder =
-    options.onCommitTaskReorder ??
-    vi.fn<(taskId: ScheduleId, targetGroupId: ScheduleId, insertIndex: number) => void>();
-  const onPreviewCategoryReorder =
-    options.onPreviewCategoryReorder ??
-    vi.fn<(categoryId: ScheduleId, insertIndex: number) => void>();
-  const onCommitCategoryReorder =
-    options.onCommitCategoryReorder ??
-    vi.fn<(categoryId: ScheduleId, insertIndex: number) => void>();
-  const onPreviewGroupReorder =
-    options.onPreviewGroupReorder ??
-    vi.fn<
-      (groupId: ScheduleId, targetCategoryId: ScheduleId, insertIndex: number) => void
-    >();
-  const onCommitGroupReorder =
-    options.onCommitGroupReorder ??
-    vi.fn<
-      (groupId: ScheduleId, targetCategoryId: ScheduleId, insertIndex: number) => void
-    >();
-  const onCancelReorder = options.onCancelReorder ?? vi.fn<() => void>();
-
-  const resolvedOptions: RenderSidebarOptions = {
-    ...options,
-    rows,
-    reorderBaseRows,
-    onOpenTaskNote,
-    onSidebarWidthChange,
-    onSidebarWidthCommit,
-    onSidebarWidthReset,
-    onSidebarWidthNudge,
-    onPreviewTaskReorder,
-    onCommitTaskReorder,
-    onPreviewCategoryReorder,
-    onCommitCategoryReorder,
-    onPreviewGroupReorder,
-    onCommitGroupReorder,
-    onCancelReorder,
-  };
+  const callbacks: Pick<RenderSidebarOptions, (typeof RENDER_SIDEBAR_CALLBACK_KEYS)[number]> =
+    {};
+  for (const key of RENDER_SIDEBAR_CALLBACK_KEYS) {
+    callbacks[key] = (options[key] ?? vi.fn()) as never;
+  }
+  const resolvedOptions: RenderSidebarOptions = { ...options, rows, reorderBaseRows, ...callbacks };
 
   const view = render(sidebarElement(resolvedOptions));
 
   const rerenderSidebar = (next: RenderSidebarOptions = {}) => {
     const merged: RenderSidebarOptions = { ...resolvedOptions, ...next };
-    if (next.onOpenTaskNote === undefined) {
-      merged.onOpenTaskNote = onOpenTaskNote;
-    }
-    if (next.onSidebarWidthChange === undefined) {
-      merged.onSidebarWidthChange = onSidebarWidthChange;
-    }
-    if (next.onSidebarWidthCommit === undefined) {
-      merged.onSidebarWidthCommit = onSidebarWidthCommit;
-    }
-    if (next.onSidebarWidthReset === undefined) {
-      merged.onSidebarWidthReset = onSidebarWidthReset;
-    }
-    if (next.onSidebarWidthNudge === undefined) {
-      merged.onSidebarWidthNudge = onSidebarWidthNudge;
-    }
-    if (next.onPreviewTaskReorder === undefined) {
-      merged.onPreviewTaskReorder = onPreviewTaskReorder;
-    }
-    if (next.onCommitTaskReorder === undefined) {
-      merged.onCommitTaskReorder = onCommitTaskReorder;
-    }
-    if (next.onPreviewCategoryReorder === undefined) {
-      merged.onPreviewCategoryReorder = onPreviewCategoryReorder;
-    }
-    if (next.onCommitCategoryReorder === undefined) {
-      merged.onCommitCategoryReorder = onCommitCategoryReorder;
-    }
-    if (next.onPreviewGroupReorder === undefined) {
-      merged.onPreviewGroupReorder = onPreviewGroupReorder;
-    }
-    if (next.onCommitGroupReorder === undefined) {
-      merged.onCommitGroupReorder = onCommitGroupReorder;
-    }
-    if (next.onCancelReorder === undefined) {
-      merged.onCancelReorder = onCancelReorder;
+    for (const key of RENDER_SIDEBAR_CALLBACK_KEYS) {
+      if (next[key] === undefined) merged[key] = callbacks[key] as never;
     }
     Object.assign(resolvedOptions, merged);
     view.rerender(sidebarElement(merged));
   };
 
-  return {
-    ...view,
-    onOpenTaskNote,
-    onSidebarWidthChange,
-    onSidebarWidthCommit,
-    onSidebarWidthReset,
-    onSidebarWidthNudge,
-    rows,
-    rerenderSidebar,
-  };
+  return { ...view, ...callbacks, rows, rerenderSidebar };
 }
 
 export function categoryRow(container: HTMLElement): HTMLElement {
