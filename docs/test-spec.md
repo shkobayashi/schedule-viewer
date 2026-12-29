@@ -1419,6 +1419,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not forward pointer handlers when listening is false` | — |
 | 同上 | `does not forward pointer handlers when an ancestor layer is not listening` | — |
 | 同上 | `forwards drag start move and end from pointer events on a draggable node` | — |
+| 同上 | `assigns a Konva-like Group ref whose getRelativePointerPosition defaults to null` | EDIT-03 |
 | `scripts/capture-issue-475-set-view-ui-evidence.mjs` | UI evidence PNGs under `docs/evidence/issue-475/` (1440×900, `--s` 1.15, light/dark; toolbar/chips + chart-context with matched timeline header; baseline vs UI-equivalent after; not MCP) | MCP-01, FILTER-08, VIEW-16 |
 | `excelExportColumns.test.ts` | `rejects excelColumns on html export` | MCP-01, EXPORT-05 |
 | 同上 | `rejects string array excelColumns as invalid shape` | MCP-01, EXPORT-05 |

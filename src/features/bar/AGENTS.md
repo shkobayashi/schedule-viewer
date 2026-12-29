@@ -46,14 +46,17 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [components/TimelineBarResizeHandlePair.tsx](components/TimelineBarResizeHandlePair.tsx) | タスク棒の左右リサイズ取っ手を描き、フックが渡すドラッグハンドラを配線する。 |
 | [components/timelineBarResizeHit.ts](components/timelineBarResizeHit.ts) | 棒リサイズ取っ手の排他当たり領域を描き、クリックの伝播を止める。 |
 | [components/TimelineDragDateLabels.tsx](components/TimelineDragDateLabels.tsx) | 棒ドラッグ中の開始日と終了日チップを Konva で重ねて描く。 |
-| [components/TimelineResizeHandles.tsx](components/TimelineResizeHandles.tsx) | 未選択タスク棒の左右リサイズ取っ手を描き、ドラッグで期間を変える。 |
+| [components/TimelineResizeHandles.tsx](components/TimelineResizeHandles.tsx) | 選択中タスクに載るリサイズ取っ手オーバーレイを描き、ドラッグで期間を変える。 |
 | [components/TimelineTaskBar.tsx](components/TimelineTaskBar.tsx) | チャート上のタスク棒を描き、選択・移動・リサイズ・リンク操作のポインタを扱う。 |
+| [hooks/useTimelineBarResize.ts](hooks/useTimelineBarResize.ts) | タスク棒の左右リサイズ取っ手ドラッグと確定・キャンセル・MCP 世代ガードを扱う。 |
 | [hooks/useTimelineDragDates.ts](hooks/useTimelineDragDates.ts) | 棒ドラッグの日付プレビュー状態と Escape 取り消し、障害矩形の配線を扱う。 |
 | [model/dragDates.ts](model/dragDates.ts) | 棒ドラッグの幾何、日付プレビュー、日付チップの配置候補を純粋に計算する。 |
 | [model/excelBar.ts](model/excelBar.ts) | Excel 書き出し用にタスク棒の列位置・幅・色とハッチを組み立てる。 |
 | [model/taskBarLayout.ts](model/taskBarLayout.ts) | チャート本体座標でタスク棒の矩形とリンク用アンカーを TaskBar と同じ式で求める。 |
+| [model/timelineBarResize.ts](model/timelineBarResize.ts) | タスク棒リサイズ取っ手の寸法とドラッグ位置から新しい左端・幅を求める純粋な式。 |
 | [model/timelineDragCommit.ts](model/timelineDragCommit.ts) | MCP 読み取り中に世代が進んだあとの棒ドラッグ確定を抑止する。 |
 | [model/timelineDragDateChipMetrics.ts](model/timelineDragDateChipMetrics.ts) | ヘッダー高さから棒ドラッグ日付チップの文字サイズと余白を求める。 |
 | [model/timelineDragDatePreviews.ts](model/timelineDragDatePreviews.ts) | 棒と取っ手のドラッグ幾何から、表示用の日付プレビュー列を組み立てる。 |
