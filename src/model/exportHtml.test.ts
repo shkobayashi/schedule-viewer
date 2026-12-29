@@ -465,11 +465,19 @@ describe("schedule export documents", () => {
 
   // feature: VIEW-12, EXPORT-01
   it("leaves an outside label without a knockout", () => {
+    const inside = insideLabelExportInput();
+    const insideHtml = buildScheduleHtml(inside);
+    const insideSvg = buildScheduleSvg(inside);
+    const barY = inside.headerHeight + (inside.rowHeight - inside.barHeight) / 2;
+    const knockout = taskBarKnockoutRectSnippet(0, barY);
+    expect(insideHtml).toContain("設計レビュ…");
+    expect(insideSvg).toContain("設計レビュ…");
+    expect(insideSvg).toContain(knockout);
+    expect(chartSvgFromHtml(insideHtml)).toContain(knockout);
+
     const exp = insideLabelExportInput({ pxPerDay: 30 });
     const html = buildScheduleHtml(exp);
     const svg = buildScheduleSvg(exp);
-    const barY = exp.headerHeight + (exp.rowHeight - exp.barHeight) / 2;
-    const knockout = taskBarKnockoutRectSnippet(0, barY);
     expect(html).not.toContain(knockout);
     expect(svg).not.toContain(knockout);
     expect(svg).toContain("設計レビュー会");
