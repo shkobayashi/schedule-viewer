@@ -7,11 +7,7 @@ import type { DragBarGeometry } from "../model/dragDates";
 import { hatchCanvas } from "../../../model/hatch";
 import { captureMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
 import { shouldApplyTimelineDragCommit } from "../model/timelineDragCommit";
-import {
-  resizeExclusiveInside,
-  TASK_DRAG_THRESHOLD_PX,
-  taskBarResizeEdgeAt,
-} from "../../../model/chartHitTest";
+import { TASK_DRAG_THRESHOLD_PX, taskBarResizeEdgeAt } from "../../../model/chartHitTest";
 import { barColors, barLabelFill } from "../../../model/timeline";
 import {
   taskBarChartLabelStrings,
@@ -25,12 +21,11 @@ import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../.
 import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
 import { taskBarRectInBody } from "../model/taskBarLayout";
 import {
-  exclusiveResizeHit,
-  swallowResizeClick,
-  TASK_BAR_HANDLE_WIDTH,
-} from "./timelineBarResizeHit";
-
-const HANDLE_WIDTH = TASK_BAR_HANDLE_WIDTH;
+  timelineBarHandleHeight,
+  timelineBarHandleY,
+} from "../model/timelineBarResize";
+import { useTimelineBarResize } from "../hooks/useTimelineBarResize";
+import { TimelineBarResizeHandlePair } from "./TimelineBarResizeHandlePair";
 
 export function TimelineTaskBar({
   task,
@@ -145,7 +140,6 @@ export function TimelineTaskBar({
   const origXRef = useRef(0);
   const groupRef = useRef<Konva.Group>(null);
   const bgWidthRef = useRef(w);
-  const leftMaxXRef = useRef<number | null>(null);
   const movePendingRef = useRef<{
     pointerId: number;
     startX: number;
@@ -162,14 +156,45 @@ export function TimelineTaskBar({
   const moveTargetIdsRef = useRef<readonly ScheduleId[]>([task.id]);
   const blockOpenEditRef = useRef(false);
   const dragCommitEpochRef = useRef(captureMcpInProgressGeneration());
+  const handleHeight = timelineBarHandleHeight(barHeight);
+  const handleY = timelineBarHandleY(barHeight, handleHeight);
+  const getBarWidth = useCallback(() => bgWidthRef.current, []);
+  const setBarWidth = useCallback((width: number) => {
+    bgWidthRef.current = width;
+  }, []);
+  const {
+    leftHandleRef,
+    rightHandleRef,
+    getLiveBarWidth,
+    onLeftDragStart,
+    leftDragBoundFunc,
+    onLeftDragMove,
+    onLeftDragEnd,
+    onRightDragStart,
+    rightDragBoundFunc,
+    onRightDragMove,
+    onRightDragEnd,
+  } = useTimelineBarResize({
+    taskId: task.id,
+    barY,
+    barX: x,
+    pxPerDay,
+    handleY,
+    groupRef,
+    getBarWidth,
+    setBarWidth,
+    applyMcpCommitGuard: true,
+    onResizeStart,
+    onResizeEnd,
+    onDragGeometry,
+    registerDragCancel,
+  });
   const resizeEdgeAtPointer = useCallback(() => {
     if (!allowResizeEdges) return null;
     const pos = groupRef.current?.getRelativePointerPosition();
     if (pos == null || pos.y < 0 || pos.y > barHeight) return null;
-    return taskBarResizeEdgeAt(pos.x, bgWidthRef.current);
-  }, [allowResizeEdges, barHeight]);
-  const handleHeight = Math.max(10, Math.round(barHeight * 0.7));
-  const handleY = barHeight / 2 - handleHeight / 2;
+    return taskBarResizeEdgeAt(pos.x, getLiveBarWidth());
+  }, [allowResizeEdges, barHeight, getLiveBarWidth]);
 
   const finishPointerMove = useCallback(
     (commit: boolean) => {
@@ -384,31 +409,6 @@ export function TimelineTaskBar({
     [onBodyPointerDown, resizeEdgeAtPointer],
   );
 
-  const leftHandleRef = useRef<Konva.Rect>(null);
-  const rightHandleRef = useRef<Konva.Rect>(null);
-  const resizeAbortedRef = useRef(false);
-  const origResizeRef = useRef<{ groupX: number; barWidth: number } | null>(
-    null,
-  );
-  const draggingHandleRef = useRef<Konva.Rect | null>(null);
-
-  const cancelUnselectedResize = useCallback(() => {
-    resizeAbortedRef.current = true;
-    const orig = origResizeRef.current;
-    const g = groupRef.current;
-    if (orig && g) {
-      g.x(orig.groupX);
-      bgWidthRef.current = orig.barWidth;
-      leftHandleRef.current?.x(-HANDLE_WIDTH / 2);
-      rightHandleRef.current?.x(orig.barWidth - HANDLE_WIDTH / 2);
-    }
-    draggingHandleRef.current?.stopDrag();
-    draggingHandleRef.current = null;
-    origResizeRef.current = null;
-    registerDragCancel(null);
-    onDragGeometry(null);
-  }, [onDragGeometry, registerDragCancel]);
-
   return (
     <Group
       ref={groupRef}
@@ -549,177 +549,23 @@ export function TimelineTaskBar({
         }
       />
       {!linkMode && !selected ? (
-        <>
-          <Rect
-            ref={leftHandleRef}
-            x={-HANDLE_WIDTH / 2}
-            y={handleY}
-            width={HANDLE_WIDTH}
-            height={handleHeight}
-            name="resize-handle"
-            fill="rgba(0,0,0,0.001)"
-            hitFunc={exclusiveResizeHit(
-              barHeight,
-              handleY,
-              1,
-              resizeExclusiveInside(w),
-            )}
-            draggable
-            onClick={swallowResizeClick}
-            onTap={swallowResizeClick}
-            onDblClick={swallowResizeClick}
-            onDblTap={swallowResizeClick}
-            onDragStart={function (this: Konva.Node) {
-              const parent = this.getParent()!.getAbsolutePosition();
-              const barWidth = bgWidthRef.current;
-              leftMaxXRef.current =
-                parent.x + barWidth - pxPerDay - HANDLE_WIDTH / 2;
-              const g = groupRef.current;
-              if (!g) return;
-              resizeAbortedRef.current = false;
-              origResizeRef.current = {
-                groupX: g.x(),
-                barWidth,
-              };
-              draggingHandleRef.current = this as Konva.Rect;
-              dragCommitEpochRef.current = captureMcpInProgressGeneration();
-              registerDragCancel(() => cancelUnselectedResize());
-              onDragGeometry({
-                taskId: task.id,
-                kind: "start",
-                barLeft: g.x(),
-                barWidth,
-                barTop: barY,
-                originX: g.x(),
-              });
-            }}
-            dragBoundFunc={function (this: Konva.Node, pos) {
-              const parent = this.getParent()!.getAbsolutePosition();
-              if (leftMaxXRef.current == null) {
-                const barWidth = bgWidthRef.current;
-                leftMaxXRef.current =
-                  parent.x + barWidth - pxPerDay - HANDLE_WIDTH / 2;
-              }
-              return {
-                x: Math.min(pos.x, leftMaxXRef.current),
-                y: parent.y + handleY,
-              };
-            }}
-            onDragMove={(e) => {
-              const g = groupRef.current;
-              if (!g) return;
-              const barWidth = bgWidthRef.current;
-              const rightEdge = g.x() + barWidth;
-              const newLeft = g.x() + e.target.x() + HANDLE_WIDTH / 2;
-              const newW = Math.max(pxPerDay, rightEdge - newLeft);
-              g.x(newLeft);
-              e.target.x(-HANDLE_WIDTH / 2);
-              bgWidthRef.current = newW;
-              rightHandleRef.current?.x(newW - HANDLE_WIDTH / 2);
-              onDragGeometry({
-                taskId: task.id,
-                kind: "start",
-                barLeft: newLeft,
-                barWidth: newW,
-                barTop: barY,
-                originX: newLeft,
-              });
-              e.target.getLayer()?.batchDraw();
-            }}
-            onDragEnd={() => {
-              const g = groupRef.current;
-              leftMaxXRef.current = null;
-              registerDragCancel(null);
-              onDragGeometry(null);
-              if (resizeAbortedRef.current) {
-                resizeAbortedRef.current = false;
-                return;
-              }
-              if (!g) return;
-              if (!shouldApplyTimelineDragCommit(true, dragCommitEpochRef.current)) {
-                cancelUnselectedResize();
-                return;
-              }
-              onResizeStart(g.x());
-            }}
-          />
-          <Rect
-            ref={rightHandleRef}
-            x={w - HANDLE_WIDTH / 2}
-            y={handleY}
-            width={HANDLE_WIDTH}
-            height={handleHeight}
-            name="resize-handle"
-            fill="rgba(0,0,0,0.001)"
-            hitFunc={exclusiveResizeHit(
-              barHeight,
-              handleY,
-              -1,
-              resizeExclusiveInside(w),
-            )}
-            draggable
-            onClick={swallowResizeClick}
-            onTap={swallowResizeClick}
-            onDblClick={swallowResizeClick}
-            onDblTap={swallowResizeClick}
-            onDragStart={function (this: Konva.Node) {
-              const g = groupRef.current;
-              if (!g) return;
-              resizeAbortedRef.current = false;
-              origResizeRef.current = {
-                groupX: g.x(),
-                barWidth: bgWidthRef.current,
-              };
-              draggingHandleRef.current = this as Konva.Rect;
-              dragCommitEpochRef.current = captureMcpInProgressGeneration();
-              registerDragCancel(() => cancelUnselectedResize());
-              onDragGeometry({
-                taskId: task.id,
-                kind: "end",
-                barLeft: g.x(),
-                barWidth: bgWidthRef.current,
-                barTop: barY,
-                originX: g.x(),
-              });
-            }}
-            dragBoundFunc={function (this: Konva.Node, pos) {
-              const parent = this.getParent()!.getAbsolutePosition();
-              return {
-                x: Math.max(pos.x, parent.x + pxPerDay - HANDLE_WIDTH / 2),
-                y: parent.y + handleY,
-              };
-            }}
-            onDragMove={(e) => {
-              const newW = Math.max(pxPerDay, e.target.x() + HANDLE_WIDTH / 2);
-              bgWidthRef.current = newW;
-              const barLeft = groupRef.current?.x() ?? x;
-              onDragGeometry({
-                taskId: task.id,
-                kind: "end",
-                barLeft,
-                barWidth: newW,
-                barTop: barY,
-                originX: barLeft,
-              });
-              e.target.getLayer()?.batchDraw();
-            }}
-            onDragEnd={() => {
-              const g = groupRef.current;
-              registerDragCancel(null);
-              onDragGeometry(null);
-              if (resizeAbortedRef.current) {
-                resizeAbortedRef.current = false;
-                return;
-              }
-              if (!g) return;
-              if (!shouldApplyTimelineDragCommit(true, dragCommitEpochRef.current)) {
-                cancelUnselectedResize();
-                return;
-              }
-              onResizeEnd(g.x(), bgWidthRef.current);
-            }}
-          />
-        </>
+        <TimelineBarResizeHandlePair
+          handleY={handleY}
+          handleHeight={handleHeight}
+          barHeight={barHeight}
+          barWidth={w}
+          fill="rgba(0,0,0,0.001)"
+          leftHandleRef={leftHandleRef}
+          rightHandleRef={rightHandleRef}
+          onLeftDragStart={onLeftDragStart}
+          leftDragBoundFunc={leftDragBoundFunc}
+          onLeftDragMove={onLeftDragMove}
+          onLeftDragEnd={onLeftDragEnd}
+          onRightDragStart={onRightDragStart}
+          rightDragBoundFunc={rightDragBoundFunc}
+          onRightDragMove={onRightDragMove}
+          onRightDragEnd={onRightDragEnd}
+        />
       ) : null}
     </Group>
   );

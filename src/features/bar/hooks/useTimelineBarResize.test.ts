@@ -82,10 +82,10 @@ function renderResizeHook(applyMcpCommitGuard: boolean, initialWidth = 30, group
     const right = createHandle(rightX);
     act(() => {
       (
-        result.current.leftHandleRef as MutableRefObject<typeof left>
+        result.current.leftHandleRef as unknown as MutableRefObject<Konva.Rect | null>
       ).current = left as unknown as Konva.Rect;
       (
-        result.current.rightHandleRef as MutableRefObject<typeof right>
+        result.current.rightHandleRef as unknown as MutableRefObject<Konva.Rect | null>
       ).current = right as unknown as Konva.Rect;
     });
     return { left, right };
@@ -130,7 +130,7 @@ describe("useTimelineBarResize", () => {
     const { right } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
 
     act(() => {
-      h.result.current.onRightDragStart.call(right);
+      h.result.current.onRightDragStart.call(right as unknown as Konva.Node);
     });
     act(() => {
       right.x(36);
@@ -151,7 +151,7 @@ describe("useTimelineBarResize", () => {
     const { left } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
 
     act(() => {
-      h.result.current.onLeftDragStart.call(left);
+      h.result.current.onLeftDragStart.call(left as unknown as Konva.Node);
     });
     act(() => {
       left.x(-14);
@@ -171,7 +171,7 @@ describe("useTimelineBarResize", () => {
     const { right } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
 
     act(() => {
-      h.result.current.onRightDragStart.call(right);
+      h.result.current.onRightDragStart.call(right as unknown as Konva.Node);
     });
     expect(h.result.current.getLiveBarWidth()).toBe(30);
 
@@ -189,7 +189,7 @@ describe("useTimelineBarResize", () => {
     const { right } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
 
     act(() => {
-      h.result.current.onRightDragStart.call(right);
+      h.result.current.onRightDragStart.call(right as unknown as Konva.Node);
     });
     act(() => {
       right.x(36);
@@ -212,7 +212,7 @@ describe("useTimelineBarResize", () => {
     const { right } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
 
     act(() => {
-      h.result.current.onRightDragStart.call(right);
+      h.result.current.onRightDragStart.call(right as unknown as Konva.Node);
     });
     act(() => {
       right.x(36);
@@ -232,7 +232,7 @@ describe("useTimelineBarResize", () => {
     const { right } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
 
     act(() => {
-      h.result.current.onRightDragStart.call(right);
+      h.result.current.onRightDragStart.call(right as unknown as Konva.Node);
     });
     act(() => {
       right.x(36);
