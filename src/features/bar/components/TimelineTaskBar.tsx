@@ -11,6 +11,10 @@ import {
   taskBarChartLabelStrings,
   taskBarLabelFontSize,
 } from "../../../model/connections";
+import {
+  layoutTaskBarInsideLabel,
+  measureCanvasChartText,
+} from "../../../model/taskBarInsideLabelLayout";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { Member, MemberId } from "../../../model/memberTypes";
@@ -130,6 +134,17 @@ export function TimelineTaskBar({
     w,
     tier,
     assigneeLabel,
+  );
+  const insideLabelLayout = useMemo(
+    () =>
+      layoutTaskBarInsideLabel({
+        confidence: task.confidence,
+        barWidthPx: w,
+        barHeight,
+        insideText: labelInside,
+        measureText: measureCanvasChartText,
+      }),
+    [task.confidence, w, barHeight, labelInside],
   );
   const hatch =
     task.confidence === "tentative"
@@ -286,6 +301,16 @@ export function TimelineTaskBar({
         fillPatternRepeat="repeat"
         cornerRadius={4}
       />
+      {insideLabelLayout.knockout ? (
+        <Rect
+          x={insideLabelLayout.knockout.x}
+          y={insideLabelLayout.knockout.y}
+          width={insideLabelLayout.knockout.width}
+          height={insideLabelLayout.knockout.height}
+          fill={colors.bg}
+          listening={false}
+        />
+      ) : null}
       {task.progress > 0 && colors.fill ? (
         <Rect
           width={w * (task.progress / 100)}
@@ -325,17 +350,17 @@ export function TimelineTaskBar({
           listening={false}
         />
       ) : null}
-      {labelInside ? (
+      {insideLabelLayout.drawnText !== null &&
+      insideLabelLayout.drawnText !== "" ? (
         <Text
-          x={6}
-          y={barHeight / 2 - fontSize / 2}
-          width={Math.max(0, w - 12)}
-          text={labelInside}
+          x={insideLabelLayout.textX}
+          y={insideLabelLayout.textY}
+          width={insideLabelLayout.maxTextWidth}
+          text={insideLabelLayout.drawnText}
           fontSize={fontSize}
           fontFamily={KONVA_FONT_FAMILY}
           fill={barLabelFill(task, today, colorScheme, statuses)}
           wrap="none"
-          ellipsis
           listening={false}
         />
       ) : null}
