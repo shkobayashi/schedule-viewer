@@ -59,6 +59,7 @@ describe("computeVisibleRows empty hierarchy", () => {
   }
 
   // feature: VIEW-01, VIEW-03, FILTER-09
+  // spec: VIEW-01-EMPTY-HIERARCHY
   it("shows empty groups and categories when filters and lineage are clear", () => {
     const rows = computeVisibleRows(
       hierarchy(),
@@ -83,6 +84,7 @@ describe("computeVisibleRows empty hierarchy", () => {
   });
 
   // feature: FILTER-09
+  // spec: FILTER-09-HIDE-EMPTY
   it("hides empty groups when a filter is set", () => {
     const rows = computeVisibleRows(
       hierarchy(),
@@ -103,6 +105,7 @@ describe("computeVisibleRows empty hierarchy", () => {
   });
 
   // feature: FILTER-09
+  // spec: FILTER-09-HIDE-EMPTY
   it("hides empty groups when lineage is set", () => {
     const rows = computeVisibleRows(
       hierarchy(),
@@ -145,6 +148,7 @@ describe("computeVisibleRows row height", () => {
   ];
 
   // feature: VIEW-01
+  // spec: VIEW-01-ROW-HEIGHT-DEFAULT
   it("uses LAYOUT_ROW_HEIGHT when rowHeight is omitted", () => {
     expect(LAYOUT_ROW_HEIGHT).toBe(32);
     const rowsDefault = computeVisibleRows(
@@ -222,6 +226,7 @@ describe("computeVisibleRows rollupPercent", () => {
   ];
 
   // feature: VIEW-03
+  // spec: VIEW-03-ROLLUP-HIDDEN-TASKS
   it("includes filtered-out tasks in category and group rollup", () => {
     const rows = computeVisibleRows(
       rollupCategoriesSameGroup,
@@ -248,6 +253,7 @@ describe("computeVisibleRows rollupPercent", () => {
   });
 
   // feature: VIEW-03
+  // spec: VIEW-03-ROLLUP-HIDDEN-TASKS
   it("includes collapsed tasks in rollup", () => {
     const rows = computeVisibleRows(
       rollupCategories,
@@ -264,6 +270,7 @@ describe("computeVisibleRows rollupPercent", () => {
   });
 
   // feature: VIEW-03
+  // spec: VIEW-03-ROLLUP-HIDDEN-TASKS
   it("includes lineage-hidden tasks in rollup", () => {
     const rows = computeVisibleRows(
       rollupCategories,
@@ -283,6 +290,7 @@ describe("computeVisibleRows rollupPercent", () => {
   });
 
   // feature: VIEW-03
+  // spec: VIEW-03-PARENT-SUMMARY-VISIBLE
   it("keeps parent bar summary on visible tasks only", () => {
     const rows = computeVisibleRows(
       rollupCategoriesSameGroup,
@@ -303,6 +311,7 @@ describe("computeVisibleRows rollupPercent", () => {
   });
 
   // feature: VIEW-03
+  // spec: VIEW-03-EMPTY-ROLLUP-NULL
   it("sets rollupPercent null on empty hierarchy rows", () => {
     const rows = computeVisibleRows(
       [

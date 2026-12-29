@@ -76,6 +76,7 @@ function sample(): Category[] {
 
 describe("reorderGroups", () => {
   // feature: EDIT-17
+  // spec: EDIT-17-MOVE-GROUP
   it("moves a group and keeps its tasks", () => {
     const cats = sample();
     const next = reorderGroups(cats, GRP_B, 0);
@@ -246,6 +247,7 @@ describe("resolveGroupDropTarget", () => {
   });
 
   // feature: EDIT-17
+  // spec: EDIT-17-MOVE-GROUP
   it("rejects a category that already has the same group name", () => {
     const cats = sample();
     cats[1].groups[0] = { ...cats[1].groups[0], name: "調査" };
@@ -254,6 +256,7 @@ describe("resolveGroupDropTarget", () => {
   });
 
   // feature: EDIT-17
+  // spec: EDIT-17-MOVE-GROUP
   it("rejects moving the last group out of its category", () => {
     const cats = sample();
     const rows = computeVisibleRows(cats, filters, new Set(), "2026-04-01", null);

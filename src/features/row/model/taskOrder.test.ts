@@ -61,6 +61,7 @@ function categories(tasks: Task[]): Category[] {
 
 describe("classifyHandleDrag", () => {
   // feature: EDIT-15
+  // spec: EDIT-15-THRESHOLD-3PX
   it("stays pending until movement passes the threshold", () => {
     expect(classifyHandleDrag(2, 1, true)).toBe("pending");
     expect(classifyHandleDrag(3, 3, true)).toBe("pending");
@@ -68,6 +69,7 @@ describe("classifyHandleDrag", () => {
   });
 
   // feature: EDIT-15, EDIT-16, EDIT-17
+  // spec: EDIT-15-THRESHOLD-3PX
   it("reorders when either axis passes the threshold", () => {
     expect(classifyHandleDrag(4, 0, true)).toBe("reorder");
     expect(classifyHandleDrag(0, 4, true)).toBe("reorder");
@@ -101,6 +103,7 @@ describe("reorderTaskInGroup", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-INSERT-AND-BLOCK
   it("places a task at the insert index from the original row positions", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B"), task(TASK_C, "C")]);
     const groupRows = [
@@ -129,6 +132,7 @@ describe("visibleGroupTaskRows", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-SIBLING-HIDDEN-BLOCKS
   it("returns null when a sibling is filtered out", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B")]);
     const rows = computeVisibleRows(
@@ -195,6 +199,7 @@ describe("taskIndexInGroup", () => {
 
 describe("resolveTaskDropTarget", () => {
   // feature: EDIT-15
+  // spec: EDIT-15-INSERT-AND-BLOCK
   it("places a downward move at the index after the dragged task is removed", () => {
     const cats = categories([
       task(TASK_A, "A"),
@@ -236,6 +241,7 @@ describe("resolveTaskDropTarget", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-NO-DROP-COLLAPSED
   it("does not drop into a collapsed group", () => {
     const cats: Category[] = [
       {
