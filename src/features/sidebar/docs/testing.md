@@ -4,13 +4,13 @@
 
 本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `components/Sidebar.tsx` と `components/Sidebar.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）です。`hooks/` 配下の hook について、1 対 1 の単体試験はまだ無い。
 
-`visibleRows.test.ts` は、行の y が 12 から 228、行高 36、`scrollY` 96、隠す番号 4 のとき、残る行番号が 1・2・3・5 で、内容の高さが 264 であることを見ます。
+`visibleRows.test.ts` は、行の y が 12 から 228、行高 36、`scrollY` 96、隠す番号 4 のとき、残る行番号が 1・2・3・5 で、内容の高さが 264 であることを見ます。別のケースでは、行の y が 16・40・64・88・112・136、行高 24、`scrollY` 72、ビューポート高 80、隠す番号 3 のとき、残る行番号が 1・2・4・5 であることを見ます。
 
 `columnChars.test.ts` は、担当列の文字数が 4 と 8、ステータス列が 5 と 8 であることを見ます。
 
 `Sidebar.dom.test.tsx` は、`src/test/sidebarDomTestHelpers.tsx` が `src/test/sidebarRowReorderHost.tsx` 経由で `Sidebar` を描画し、ホストが実 hook の `useSidebarRowReorder` を呼ぶ。カテゴリ行の進捗 `60%`、グループ行の進捗 `40%`、見出し行の進捗 `15%`、タスク「調査」の追加列進捗 `25%`、未割当、期限超過、マイルストン超過、説明の印、ノートボタン、ステータス札、階層の縦線を見ます。カテゴリの進捗を null にしたときは、同じ準備で先に `60%` が出ていることを見てから消え、グループの `40%` は残ることを見ます。タスク「実装」に TODO があるときは件数 `1/2` を見、「調査」には件数が出ないことを見ます。カテゴリ「設計」は展開時に三角 `▼` を見たあと、折りたたみにすると三角 `▶` とボタンラベル `設計 を展開` を見ます。
 
-`Sidebar.chrome.dom.test.tsx` も同じ補助とホスト経由で描画し、行高 `40` の仮想化、`scrollY` 120 のあと先頭行が消えること、切れた名前の `title`、一覧の上でのホイール（`deltaY` 48）が `onWheelRows` を呼び、一覧の外のホイールでは呼ばないこと、幅のキー操作と倍率 2 のドラッグ、握りを 4px 動かしたゴーストの `top` `84px` と高さ `40px` を見ます。
+`Sidebar.chrome.dom.test.tsx` も同じ補助とホスト経由で描画し、行高 `40` の仮想化、`scrollY` 120 のあと先頭行が消えること、切れた名前の `title`、一覧の上でのホイール（`deltaY` 48）が `onWheelRows` を呼び、一覧の外のホイールでは呼ばないこと、幅のキー操作と倍率 2 のドラッグ、握りを 4px 動かしたゴーストの `top` `84px` と高さ `40px` を見ます。`scrollY` 84 のときは行レイヤが `translateY(-84px)` になることを見ます。
 
 ## 機能外に残す試験
 
