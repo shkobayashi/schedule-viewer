@@ -5,9 +5,7 @@ import type Konva from "konva";
 import { parseDate } from "../../../model/dates";
 import type { DragBarGeometry } from "../model/dragDates";
 import { hatchCanvas } from "../../../model/hatch";
-import { captureMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
-import { shouldApplyTimelineDragCommit } from "../model/timelineDragCommit";
-import { TASK_DRAG_THRESHOLD_PX, taskBarResizeEdgeAt } from "../../../model/chartHitTest";
+import { taskBarResizeEdgeAt } from "../../../model/chartHitTest";
 import { barColors, barLabelFill } from "../../../model/timeline";
 import {
   taskBarChartLabelStrings,
@@ -25,6 +23,7 @@ import {
   timelineBarHandleY,
 } from "../model/timelineBarResize";
 import { useTimelineBarResize } from "../hooks/useTimelineBarResize";
+import { useTimelineTaskBarMove } from "../hooks/useTimelineTaskBarMove";
 import { TimelineBarResizeHandlePair } from "./TimelineBarResizeHandlePair";
 
 export function TimelineTaskBar({
@@ -137,25 +136,8 @@ export function TimelineTaskBar({
       ? hatchCanvas(colors.bg, colorScheme)
       : null;
   const overrunAt = exceeded[0] ? dateToX(parseDate(exceeded[0].date)) - x : null;
-  const origXRef = useRef(0);
   const groupRef = useRef<Konva.Group>(null);
   const bgWidthRef = useRef(w);
-  const movePendingRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    captureTarget: Element;
-  } | null>(null);
-  const moveDragRef = useRef<{
-    pointerId: number;
-    startClientX: number;
-    originBarX: number;
-    captureTarget: Element;
-    detach: () => void;
-  } | null>(null);
-  const moveTargetIdsRef = useRef<readonly ScheduleId[]>([task.id]);
-  const blockOpenEditRef = useRef(false);
-  const dragCommitEpochRef = useRef(captureMcpInProgressGeneration());
   const handleHeight = timelineBarHandleHeight(barHeight);
   const handleY = timelineBarHandleY(barHeight, handleHeight);
   const getBarWidth = useCallback(() => bgWidthRef.current, []);
@@ -189,6 +171,24 @@ export function TimelineTaskBar({
     onDragGeometry,
     registerDragCancel,
   });
+  const {
+    onBodyPointerDown: onBodyPointerDownFromMove,
+    blockOpenEditRef,
+  } = useTimelineTaskBarMove({
+    taskId: task.id,
+    barY,
+    barWidth: w,
+    pxPerDay,
+    groupRef,
+    selected,
+    selectedTaskIds,
+    selectedBubbleIds,
+    onSelect,
+    onDragMoved,
+    onMoveTask,
+    onDragGeometry,
+    registerDragCancel,
+  });
   const resizeEdgeAtPointer = useCallback(() => {
     if (!allowResizeEdges) return null;
     const pos = groupRef.current?.getRelativePointerPosition();
@@ -196,136 +196,9 @@ export function TimelineTaskBar({
     return taskBarResizeEdgeAt(pos.x, getLiveBarWidth());
   }, [allowResizeEdges, barHeight, getLiveBarWidth]);
 
-  const finishPointerMove = useCallback(
-    (commit: boolean) => {
-      const drag = moveDragRef.current;
-      const node = groupRef.current;
-      let shouldCommit = commit;
-      if (drag) {
-        drag.detach();
-        if (drag.captureTarget.hasPointerCapture(drag.pointerId)) {
-          drag.captureTarget.releasePointerCapture(drag.pointerId);
-        }
-        moveDragRef.current = null;
-      }
-      registerDragCancel(null);
-      if (!node) {
-        onDragGeometry(null);
-        return;
-      }
-      if (shouldCommit) {
-        shouldCommit = shouldApplyTimelineDragCommit(
-          true,
-          dragCommitEpochRef.current,
-        );
-      }
-      if (shouldCommit) {
-        const delta = Math.round((node.x() - origXRef.current) / pxPerDay);
-        node.position({ x: origXRef.current + delta * pxPerDay, y: barY });
-        if (delta !== 0) onMoveTask(delta, moveTargetIdsRef.current);
-      } else {
-        node.position({ x: origXRef.current, y: barY });
-      }
-      onDragGeometry(null);
-      node.getLayer()?.batchDraw();
-    },
-    [barY, onDragGeometry, onMoveTask, pxPerDay, registerDragCancel],
-  );
-
-  const cancelMove = useCallback(() => {
-    finishPointerMove(false);
-  }, [finishPointerMove]);
-
   useEffect(() => {
     bgWidthRef.current = w;
   }, [w]);
-
-  useEffect(() => {
-    return () => registerDragCancel(null);
-  }, [registerDragCancel]);
-
-  const beginPointerMove = useCallback(
-    (
-      pointerId: number,
-      startClientX: number,
-      captureTarget: Element,
-    ) => {
-      const node = groupRef.current;
-      if (!node || moveDragRef.current) return;
-      if (
-        selectedBubbleIds.length > 0 &&
-        selectedTaskIds.has(task.id)
-      ) {
-        return;
-      }
-      moveTargetIdsRef.current =
-        selectedTaskIds.has(task.id) && selectedTaskIds.size > 1
-          ? [...selectedTaskIds]
-          : [task.id];
-      origXRef.current = node.x();
-      dragCommitEpochRef.current = captureMcpInProgressGeneration();
-      try {
-        captureTarget.setPointerCapture(pointerId);
-      } catch {
-        // キャプチャできないときは window の監視だけで続ける。
-      }
-      registerDragCancel(() => cancelMove());
-      const reportGeometry = (barLeft: number) => {
-        onDragGeometry({
-          taskId: task.id,
-          kind: "move",
-          barLeft,
-          barWidth: w,
-          barTop: barY,
-          originX: origXRef.current,
-        });
-      };
-      reportGeometry(origXRef.current);
-      const onMove = (evt: PointerEvent) => {
-        const drag = moveDragRef.current;
-        if (!drag || evt.pointerId !== drag.pointerId) return;
-        const dx = evt.clientX - drag.startClientX;
-        const nextX = drag.originBarX + dx;
-        node.x(nextX);
-        reportGeometry(nextX);
-        node.getLayer()?.batchDraw();
-      };
-      const onUp = (evt: PointerEvent) => {
-        if (evt.pointerId !== pointerId) return;
-        finishPointerMove(true);
-      };
-      const onCancel = (evt: PointerEvent) => {
-        if (evt.pointerId !== pointerId) return;
-        finishPointerMove(false);
-      };
-      const detach = () => {
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        window.removeEventListener("pointercancel", onCancel);
-      };
-      moveDragRef.current = {
-        pointerId,
-        startClientX,
-        originBarX: origXRef.current,
-        captureTarget,
-        detach,
-      };
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onCancel);
-    },
-    [
-      barY,
-      cancelMove,
-      finishPointerMove,
-      onDragGeometry,
-      registerDragCancel,
-      selectedBubbleIds,
-      selectedTaskIds,
-      task.id,
-      w,
-    ],
-  );
 
   const onBodyPointerDown = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
@@ -337,63 +210,14 @@ export function TimelineTaskBar({
         onBeginPan(e.evt.clientX, e.evt.clientY);
         return;
       }
-      if (e.evt.button !== 0) return;
-      e.cancelBubble = true;
-      blockOpenEditRef.current =
-        selected && selectedTaskIds.size > 1;
-      const captureTarget = e.target.getStage()?.content;
-      if (!captureTarget) return;
-      movePendingRef.current = {
-        pointerId: e.evt.pointerId,
-        startX: e.evt.clientX,
-        startY: e.evt.clientY,
-        captureTarget,
-      };
-      const onMove = (evt: PointerEvent) => {
-        const pending = movePendingRef.current;
-        if (!pending || evt.pointerId !== pending.pointerId) return;
-        const dx = evt.clientX - pending.startX;
-        const dy = evt.clientY - pending.startY;
-        if (Math.hypot(dx, dy) < TASK_DRAG_THRESHOLD_PX) return;
-        const { pointerId, startX, captureTarget: target } = pending;
-        movePendingRef.current = null;
-        if (!selected) {
-          onSelect({
-            evt: {
-              shiftKey: false,
-              metaKey: false,
-              ctrlKey: false,
-            },
-          } as Konva.KonvaEventObject<MouseEvent>);
-        }
-        onDragMoved();
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        window.removeEventListener("pointercancel", onUp);
-        beginPointerMove(pointerId, startX, target);
-      };
-      const onUp = (evt: PointerEvent) => {
-        const pending = movePendingRef.current;
-        if (!pending || evt.pointerId !== pending.pointerId) return;
-        movePendingRef.current = null;
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        window.removeEventListener("pointercancel", onUp);
-      };
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onUp);
+      onBodyPointerDownFromMove(e);
     },
     [
-      beginPointerMove,
       linkMode,
       onBeginPan,
-      onDragMoved,
+      onBodyPointerDownFromMove,
       onLinkBarPointerDown,
-      onSelect,
       panScrollArmed,
-      selected,
-      selectedTaskIds,
       task.id,
     ],
   );
