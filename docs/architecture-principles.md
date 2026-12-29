@@ -119,7 +119,7 @@ DOM 試験ファイルが対象機能と他機能を **混在** させている�
 
 ## 5. 仕様との対応（ft-map）
 
-§2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。`npm run check:feature-ft-map` は、`src/features/<feature>/docs/spec-units.json` がある機能（いまは吹き出しとマイルストンと行）を順に検査する。汎用検査は、すべての機能カタログに載る ID の和集合に対し、`// spec:` に他カタログに無い ID があれば失敗する。機能別の `check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。
+§2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。`npm run check:feature-ft-map` は、`src/features/<feature>/docs/spec-units.json` がある機能（いまは吹き出し・マイルストン・行・タスク棒）を順に検査する。汎用検査は、すべての機能カタログに載る ID の和集合に対し、`// spec:` に他カタログに無い ID があれば失敗する。機能別の `check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。
 
 汎用の仕様単位カタログのキーは `id`、`featureId`、`summary`、`pinCandidate`、`pinNote`、`noMainFtReason`、`unitTestNotes` とする。吹き出しの `fivePlaces` のような機能固有キーは任意とし、使わない機能へコピーしない。
 
@@ -137,7 +137,9 @@ ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:f
 
 行でも **実装済み** である。仕様単位カタログの SSOT は [src/features/row/docs/spec-units.json](../src/features/row/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/row/feature-tests/` 直下（`RowCollapse.dom.test.tsx`）と、`feature-tests/` の外でも主 FT として走査する次の 9 ファイル内の `// spec:` 注釈である。`src/features/row/model/rows.test.ts`、`src/features/row/model/stickyRows.test.ts`、`src/features/row/model/taskOrder.test.ts`、`src/features/row/model/groupOrder.test.ts`、`src/features/row/model/categoryOrder.test.ts`、`src/features/row/model/outlineTaskOrder.test.ts`、`src/features/row/model/reorderDragBlock.test.ts`、`src/features/row/hooks/useStickyRowLayout.test.ts`、`src/features/row/hooks/useSidebarRowReorder.test.ts`。VIEW-01-GUIDE-LINES、NAV-01-STICKY-HOST-CLIP、EDIT-15-GHOST-AND-UNDO、EDIT-16-GHOST-BLOCK は DOM 主 FT を置かず、カタログの `noMainFtReason` が既存の試験や手動確認を指す。[src/features/row/docs/ft-map.md](../src/features/row/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 25 / 21 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/row/AGENTS.md](../src/features/row/AGENTS.md) と [src/features/row/docs/testing.md](../src/features/row/docs/testing.md) を参照する。
 
-タスク棒など、構造移動だけ済んでカタログがまだ無い機能は、ここで ft-map 済みと書かない。
+タスク棒でも **実装済み** である。仕様単位カタログの SSOT は [src/features/bar/docs/spec-units.json](../src/features/bar/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `feature-tests/` の外でも主 FT として走査する次の 4 ファイル内の `// spec:` 注釈である。`src/features/bar/components/TimelineTaskBar.dom.test.tsx`、`src/features/bar/components/TimelineResizeHandles.dom.test.tsx`、`src/features/bar/model/taskBarLayout.test.ts`、`src/features/bar/model/dragDates.test.ts`。`feature-tests/` 直下の主 FT は無い。VIEW-02-STATUS-COLORS は主 FT を置かず、カタログの `noMainFtReason` がブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts` を指す。[src/features/bar/docs/ft-map.md](../src/features/bar/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 11 / 10 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/bar/AGENTS.md](../src/features/bar/AGENTS.md) と [src/features/bar/docs/testing.md](../src/features/bar/docs/testing.md) を参照する。
+
+構造移動だけ済んで `spec-units.json` や `ft-map.md` がまだ無い機能は、ここで ft-map 済みと書かない。
 
 ## 6. 展開の手順（Step 5）
 

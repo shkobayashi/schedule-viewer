@@ -20,9 +20,17 @@
 
 吹き出しの chrome 試験や MCP 試験で棒ホバーを触るものは、機能外のままです。
 
-## 主 FT・spec-units・ft-map（未配置）
+## 主 FT・spec-units・ft-map
 
-仕様単位カタログ（`docs/spec-units.json`）、`src/features/bar/feature-tests/`、および `docs/ft-map.md` は、この構造移動 PR ではまだ置きません。他機能と同じ型で後続 PR が置くときは、試験の `// spec:` と `npm run check:feature-ft-map` を使う想定です。
+### 主 FT
+
+主 FT は `src/features/bar/feature-tests/` 直下にはありません。仕様単位カタログの正本は [spec-units.json](spec-units.json)（`src/features/bar/docs/spec-units.json`、11 単位）です。主 FT がある単位は 10 です。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本です。対応の検査は `npm run check:feature-ft-map`（タスク棒を含む全カタログ機能）です。`ft-map.md` は `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直しません。検査前に生成物が古いときは同コマンドで再生成します。
+
+`feature-tests/` の外でも主 FT として走査する試験は次の 4 ファイルです。`src/features/bar/components/TimelineTaskBar.dom.test.tsx`、`src/features/bar/components/TimelineResizeHandles.dom.test.tsx`、`src/features/bar/model/taskBarLayout.test.ts`、`src/features/bar/model/dragDates.test.ts`。これらの `// spec:` も対応の正本に含みます。
+
+### 回帰ピン
+
+`feature-tests/regression/` は無い（回帰試験 0 本）です。回帰試験は主 FT ではありません。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書きません。
 
 試験を足すときは、層の置き場は [architecture.md](architecture.md) に従います。[test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へは書かず、各試験の直前に `// feature: <機能ID>` を置きます（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../../docs/external-spec.md) の機能 ID）。Vitest では `it` / `test` / `it.each` / `test.each` の直前です。
 

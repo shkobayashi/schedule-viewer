@@ -29,15 +29,18 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | 文書 | いつ読むか |
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | 層の分担と、共有に残すもの |
-| [docs/testing.md](docs/testing.md) | UT の置き場と、仕様単位カタログ・主 FT・ft-map が無いこと |
+| [docs/testing.md](docs/testing.md) | UT・主 FT・spec-units・ft-map の置き場 |
+| [docs/ft-map.md](docs/ft-map.md) | 仕様単位と主 FT の対応の自動生成サマリ。カタログの正本は [docs/spec-units.json](docs/spec-units.json) |
 
 ## 試験の置き場
 
 単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
 
-仕様単位カタログ（`spec-units.json`）、`feature-tests/`、および `ft-map.md` は、`src/features/bar/` に無い。
+主 FT は `src/features/bar/feature-tests/` 直下には無い。仕様単位カタログの正本は [spec-units.json](docs/spec-units.json)（`src/features/bar/docs/spec-units.json`、11 単位）である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:feature-ft-map` である。`ft-map.md` は上記から `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。
 
-アプリ横断の DOM 試験やホストの煙試験で棒の文脈を含むものは機能外のままである（[docs/testing.md](docs/testing.md) の一覧）。
+`feature-tests/` の外でも主 FT として走査する試験は次の 4 ファイルである。`src/features/bar/components/TimelineTaskBar.dom.test.tsx`、`src/features/bar/components/TimelineResizeHandles.dom.test.tsx`、`src/features/bar/model/taskBarLayout.test.ts`、`src/features/bar/model/dragDates.test.ts`。これらの `// spec:` も対応の正本に含む。
+
+アプリ横断の DOM 試験やホストの煙試験で棒の文脈を含むものは機能外のままである（[docs/testing.md](docs/testing.md) の一覧）。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
 
 ## ファイル索引
 
