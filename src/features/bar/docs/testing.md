@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/dragDates.ts` と `model/dragDates.test.ts`）。いま 1 対 1 があるのは `dragDates`、`timelineDragCommit`、`timelineDragDatePreviews`、`timelineDragDateChipMetrics`、`timelineVisibleBarObstacles`、`excelBar`、`taskBarLayout`、`timelineBarResize`、`useTimelineBarResize`、`TimelineBarResizeHandlePair`（`TimelineBarResizeHandlePair.dom.test.tsx`）です。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/dragDates.ts` と `model/dragDates.test.ts`）。いま 1 対 1 があるのは `dragDates`、`timelineDragCommit`、`timelineDragDatePreviews`、`timelineDragDateChipMetrics`、`timelineVisibleBarObstacles`、`excelBar`、`taskBarLayout`、`timelineBarResize`、`useTimelineBarResize`、`useTimelineTaskBarMove`、`TimelineBarResizeHandlePair`（`TimelineBarResizeHandlePair.dom.test.tsx`）です。
 
 まだ 1 対 1 が無いのは、次の本番ファイルです。
 

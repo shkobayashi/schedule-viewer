@@ -53,6 +53,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/TimelineTaskBar.tsx](components/TimelineTaskBar.tsx) | チャート上のタスク棒を描き、選択・移動・リサイズ・リンク操作のポインタを扱う。 |
 | [hooks/useTimelineBarResize.ts](hooks/useTimelineBarResize.ts) | タスク棒の左右リサイズ取っ手ドラッグと確定・キャンセル・MCP 世代ガードを扱う。 |
 | [hooks/useTimelineDragDates.ts](hooks/useTimelineDragDates.ts) | 棒ドラッグの日付プレビュー状態と Escape 取り消し、障害矩形の配線を扱う。 |
+| [hooks/useTimelineTaskBarMove.ts](hooks/useTimelineTaskBarMove.ts) | タスク棒本体のポインタ移動ドラッグと確定・キャンセル・MCP 世代ガードを扱う。 |
 | [model/dragDates.ts](model/dragDates.ts) | 棒ドラッグの幾何、日付プレビュー、日付チップの配置候補を純粋に計算する。 |
 | [model/excelBar.ts](model/excelBar.ts) | Excel 書き出し用にタスク棒の列位置・幅・色とハッチを組み立てる。 |
 | [model/taskBarLayout.ts](model/taskBarLayout.ts) | チャート本体座標でタスク棒の矩形とリンク用アンカーを TaskBar と同じ式で求める。 |
