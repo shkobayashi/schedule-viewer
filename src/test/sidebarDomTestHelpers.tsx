@@ -1,12 +1,12 @@
 // 責務: Sidebar の DOM 単体試験向けに、描画と行探索の補助を提供する。
 import { render } from "@testing-library/react";
 import { beforeAll, expect, vi } from "vitest";
-import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
-import { BUILTIN_STATUS_ITEMS } from "../../../model/statusCatalog";
-import type { ExplanationOverlayState } from "../../../model/explainOverlay";
-import type { Category, Milestone, ScheduleId, Task, VisibleRow } from "../../../model/types";
-import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
-import { SidebarRowReorderHost } from "../../../test/sidebarRowReorderHost";
+import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
+import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import type { ExplanationOverlayState } from "../model/explainOverlay";
+import type { Category, Milestone, ScheduleId, Task, VisibleRow } from "../model/types";
+import type { SidebarColumnsPreference } from "../model/viewPreferences";
+import { SidebarRowReorderHost } from "./sidebarRowReorderHost";
 
 export const CAT_ID = "11111111-1111-4111-8111-111111111101" as ScheduleId;
 export const GROUP_ID = "22222222-2222-4222-8222-222222222201" as ScheduleId;
