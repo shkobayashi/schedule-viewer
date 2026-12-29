@@ -193,6 +193,8 @@ export const barFtMapConfig: FeatureFtMapConfig = {
 export const SIDEBAR_OUTSIDE_MAIN_FT_FILES = [
   "src/features/sidebar/components/Sidebar.dom.test.tsx",
   "src/features/sidebar/components/Sidebar.chrome.dom.test.tsx",
+  "src/features/sidebar/hooks/useSidebarWidthResize.dom.test.tsx",
+  "src/features/sidebar/hooks/useSidebarWheel.dom.test.tsx",
   "src/features/sidebar/model/visibleRows.test.ts",
   "src/features/sidebar/model/columnChars.test.ts",
 ] as const;
@@ -214,7 +216,7 @@ const SIDEBAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocCh
   { rel: "docs/test-spec.md", needles: ["左一覧 FT 対応表"] },
   {
     rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 4 ファイル"],
+    needles: ["左一覧の仕様単位"],
   },
 ];
 

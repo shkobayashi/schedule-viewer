@@ -108,6 +108,7 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-WHEEL
   it("calls onWheelRows for a wheel inside the list and ignores a wheel outside", () => {
     const onWheelRows = vi.fn();
     const { container } = renderSidebar({ onWheelRows });
@@ -205,6 +206,7 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: NAV-06
+  // spec: NAV-06-SIDEBAR-WIDTH
   it("nudges width by 8 on arrow keys and ignores ctrl+arrow", () => {
     const { container, onSidebarWidthNudge, onSidebarWidthReset } = renderSidebar({
       preferredSidebarWidth: 260,
@@ -221,6 +223,7 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: NAV-06
+  // spec: NAV-06-SIDEBAR-WIDTH
   it("reports unscaled width after a drag longer than 2px", () => {
     const onSidebarWidthChange = vi.fn();
     const onSidebarWidthCommit = vi.fn();
@@ -246,6 +249,7 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-SIDEBAR-GHOST-DRAW
   it("shows a task drag ghost after moving more than 3px", () => {
     const { container } = renderSidebar({ rowHeight: 40, scrollY: 48 });
     const viewport = container.querySelector(".sidebar-viewport");

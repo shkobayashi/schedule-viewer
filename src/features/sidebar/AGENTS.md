@@ -38,9 +38,9 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）、`hooks/useSidebarWidthResize.ts`（`hooks/useSidebarWidthResize.dom.test.tsx`）、`hooks/useSidebarWheel.ts`（`hooks/useSidebarWheel.dom.test.tsx`）である。`Sidebar` の DOM 試験は `src/test/sidebarDomTestHelpers.tsx` 経由で `Sidebar` を描き、並べ替えは `src/test/sidebarRowReorderHost.tsx` が実 hook の `useSidebarRowReorder` を呼ぶ。幅 hook とホイール hook の DOM 試験は `renderHook` で hook を直接呼ぶ。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
 
-主 FT は `src/features/sidebar/feature-tests/` 直下には無い。仕様単位カタログの正本は [spec-units.json](docs/spec-units.json)（`src/features/sidebar/docs/spec-units.json`、13 単位）である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:feature-ft-map` である。`ft-map.md` は上記から `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。
+主 FT は `src/features/sidebar/feature-tests/` 直下には無い。仕様単位カタログの正本は [spec-units.json](docs/spec-units.json)（`src/features/sidebar/docs/spec-units.json`、18 単位）である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:feature-ft-map` である。`ft-map.md` は上記から `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。
 
-`feature-tests/` の外でも主 FT として走査する試験は次の 4 ファイルである。`src/features/sidebar/components/Sidebar.dom.test.tsx`、`src/features/sidebar/components/Sidebar.chrome.dom.test.tsx`、`src/features/sidebar/model/visibleRows.test.ts`、`src/features/sidebar/model/columnChars.test.ts`。これらの `// spec:` も対応の正本に含む。
+`feature-tests/` の外でも主 FT として走査する試験は次の 6 ファイルである。`src/features/sidebar/components/Sidebar.dom.test.tsx`、`src/features/sidebar/components/Sidebar.chrome.dom.test.tsx`、`src/features/sidebar/hooks/useSidebarWidthResize.dom.test.tsx`、`src/features/sidebar/hooks/useSidebarWheel.dom.test.tsx`、`src/features/sidebar/model/visibleRows.test.ts`、`src/features/sidebar/model/columnChars.test.ts`。これらの `// spec:` も対応の正本に含む。
 
 混合の DOM 試験は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
 

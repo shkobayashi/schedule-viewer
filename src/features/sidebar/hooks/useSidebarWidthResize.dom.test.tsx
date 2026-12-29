@@ -76,6 +76,7 @@ describe("useSidebarWidthResize", () => {
   });
 
   // feature: NAV-06
+  // spec: NAV-06-SIDEBAR-WIDTH
   it("applies uiScale when dragging the width handle", () => {
     const { result, target, onChange, onCommit } = mountWidthResizeHook({
       sidebarWidth: 248,
@@ -102,6 +103,7 @@ describe("useSidebarWidthResize", () => {
   });
 
   // feature: NAV-06
+  // spec: NAV-06-SIDEBAR-WIDTH
   it("nudges width on ArrowLeft but not with meta", () => {
     const { result, onNudge } = mountWidthResizeHook({
       sidebarWidth: 200,
@@ -120,6 +122,7 @@ describe("useSidebarWidthResize", () => {
   });
 
   // feature: NAV-06
+  // spec: NAV-06-SIDEBAR-WIDTH
   it("ignores non-primary button on pointer down", () => {
     const { result, target, unmount, onChange } = mountWidthResizeHook({
       sidebarWidth: 248,
@@ -156,6 +159,7 @@ describe("useSidebarWidthResize", () => {
   });
 
   // feature: NAV-06
+  // spec: NAV-06-SIDEBAR-WIDTH
   it("treats uiScale 0 as scale 1 for drag delta", () => {
     const { result, target, onChange } = mountWidthResizeHook({
       sidebarWidth: 232,
@@ -176,6 +180,7 @@ describe("useSidebarWidthResize", () => {
   });
 
   // feature: NAV-06
+  // spec: NAV-06-SIDEBAR-WIDTH
   it("commits on pointer up and on pointer cancel after a moved drag", () => {
     const { result, target, onCommit } = mountWidthResizeHook({
       sidebarWidth: 248,

@@ -116,6 +116,51 @@
       "pinNote": "",
       "noMainFtReason": null,
       "unitTestNotes": "`Sidebar` / `visibleRows`"
+    },
+    {
+      "id": "NAV-06-SIDEBAR-WIDTH",
+      "featureId": "NAV-06",
+      "summary": "希望幅 260 の境界は `aria-valuenow` が `260` である。ArrowRight で `onSidebarWidthNudge` が `8` を受け取り、Ctrl 付きではもう一度は呼ばれず、ダブルクリックで `onSidebarWidthReset` が 1 回呼ばれる。`uiScale` 2・幅 260 で `clientX` 100 から 120 へ動かすと `onSidebarWidthChange` が 270 を受け取り、離すと `onSidebarWidthCommit` が 1 回呼ばれる。2px では change も commit も呼ばれない。hook では開始幅 248・`uiScale` 1.5 のとき `clientX` 140 から 164 へ動かすと `onChange` が 264 を受け取り、離すと `onCommit` が 1 回呼ばれる。ArrowLeft で `onNudge` が `-8` を受け取ったあと、meta 付きではもう一度は呼ばれない。button 0 で `dragging` が true、button 2 では false で `onChange` は呼ばれない。`uiScale` 0・開始幅 232 のとき `clientX` 90 から 114 へ動かすと `onChange` が 256 を受け取る。移動のあるドラッグのあと、pointer up と pointer cancel のどちらでも `onCommit` が一度呼ばれる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar` / `useSidebarWidthResize`"
+    },
+    {
+      "id": "NAV-01-SIDEBAR-WHEEL",
+      "featureId": "NAV-01",
+      "summary": "一覧の内側 `(120, 180)` で `deltaY` 48 のホイールが `onWheelRows` を 1 回呼び、その呼び出しの `deltaY` は 48 である。外側 `clientX` 12 では再度呼ばれない。hook では一覧の内側 `(140, 176)` で `deltaY` 36 のホイールが `onWheelRows` を 1 回呼び、その呼び出しの `deltaY` は 36 である。そのあとヘッダ付近 `clientY` 60・下端 312・右端 268 では呼ばれない。左端 52 では呼ぶ。アンマウント後、同じ内側のホイールでは再度呼ばれない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar` / `useSidebarWheel`"
+    },
+    {
+      "id": "EDIT-15-SIDEBAR-GHOST-DRAW",
+      "featureId": "EDIT-15",
+      "summary": "行高 40・`scrollY` 48 で、握りを動かす前はゴーストが無い。握りを 4px 動かすと `.sidebar-drag-ghost` の `top` は `84px`、高さは `40px`、文言に「調査」を含む。離すとゴーストは消える。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "EDIT-01-SIDEBAR-ROW-SELECT",
+      "featureId": "EDIT-01",
+      "summary": "タスク「実装」をクリックすると `onSelectTask` が 1 回呼ばれ、引数は実装の id と `shiftKey`・`metaKey`・`ctrlKey` が false である。同じ行の握りをクリックしても呼ばれない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "EDIT-13-SIDEBAR-HIERARCHY-DBLCLICK",
+      "featureId": "EDIT-13",
+      "summary": "カテゴリ「設計」をダブルクリックすると `onHierarchyDoubleClick` が 1 回呼ばれ、引数は `category` と設計の id である。タスク「実装」をダブルクリックしても呼ばれない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
     }
   ]
 }
