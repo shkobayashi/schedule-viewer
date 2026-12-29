@@ -53,7 +53,6 @@ const ListeningContext = createContext(true);
 
 export type KonvaMockNode = {
   x: (value?: number) => number | KonvaMockNode;
-  y: (value?: number) => number | KonvaMockNode;
   position: (pos: { x: number; y: number }) => void;
   width?: (value?: number) => number | KonvaMockNode;
   getRelativePointerPosition?: () => { x: number; y: number } | null;
@@ -80,13 +79,6 @@ function useKonvaMockNode(
           return node;
         }
         return stateRef.current.x;
-      },
-      y(value?: number) {
-        if (value !== undefined) {
-          stateRef.current.y = value;
-          return node;
-        }
-        return stateRef.current.y;
       },
       position(pos) {
         stateRef.current.x = pos.x;

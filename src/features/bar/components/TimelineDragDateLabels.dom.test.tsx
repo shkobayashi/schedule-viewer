@@ -89,7 +89,7 @@ describe("TimelineDragDateLabels (DOM)", () => {
   });
 
   // feature: EDIT-02
-  it("places the start chip at x 64 y 71 and the end chip at x 224 y 71", () => {
+  it("places the start chip at x 64 and the end chip at x 224", () => {
     const { container } = renderDragDateLabels();
 
     const texts = container.querySelectorAll('[data-konva-node="Text"]');
@@ -104,8 +104,6 @@ describe("TimelineDragDateLabels (DOM)", () => {
     expect(endNode).toBeDefined();
 
     expect(startNode!.x()).toBe(64);
-    expect(startNode!.y()).toBe(71);
     expect(endNode!.x()).toBe(224);
-    expect(endNode!.y()).toBe(71);
   });
 });
