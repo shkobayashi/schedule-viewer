@@ -38,6 +38,10 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 主 FT と仕様単位カタログはまだ無い。混合の DOM 試験は機能外のままである。
 
+## Sidebar.tsx の責務
+
+`components/Sidebar.tsx` は、左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を一つのファイルで描く。責務を一つの仕事の日本語1文には収められない。ファイルの分割は、現行挙動の描画試験を足したあと、後続の変更で行う。
+
 ## ファイル索引
 
 対象は、このディレクトリの本番 `.ts` / `.tsx` と `test/` の補助ファイルである。`*.test.ts`、`*.test.tsx`、`*.dom.test.tsx`、`*.chrome.test.tsx`、`*.guard.test.ts` と `docs/*.md` は含めない。各対象ファイルの先頭に `// 責務: ` で始まる日本語1文を置く。表はそこから自動生成する。手で直さない。更新は `npm run generate:feature-file-index`。検査は `npm run check:agent-docs` に含まれる。

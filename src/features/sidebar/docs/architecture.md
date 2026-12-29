@@ -4,8 +4,8 @@
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | （まだ無い） | 将来、左一覧専用の純粋な計算を置く予定の層 |
-| hooks | （まだ無い） | 将来、左一覧専用の React 配線を置く予定の層 |
+| model | （まだ無い） | いまこのディレクトリに左一覧専用の純粋な計算は無い |
+| hooks | （まだ無い） | いまこのディレクトリに左一覧専用の React 配線は無い |
 | components | `components/Sidebar.tsx`、`components/HierarchyGuideRail.tsx`、`components/TaskNoteButton.tsx` | 左一覧の行、階層の縦線、ノートボタン、握りと並べ替えゴースト、一覧幅のリサイズ |
 
 いまの本番は components の `Sidebar.tsx`、`HierarchyGuideRail.tsx`、`TaskNoteButton.tsx` のみです。model と hooks はまだこのディレクトリに無い。
