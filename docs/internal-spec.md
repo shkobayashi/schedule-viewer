@@ -108,13 +108,13 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `GuideDialog.tsx` | 操作の案内（`guideContent.ts` の文） |
 | `ShortcutsDialog.tsx` | ショートカット一覧 |
 | `CommandPalette.tsx` | ⌘/Ctrl+K のコマンドパレット |
-| `Sidebar.tsx` | 左の行、階層の細い縦線（`hierarchyGuide.ts` が見えている行から本数を決める）、マイルストングループ名の行の右クリック、折りたたみ、切れた名前の全文、タスク行のクリック選択とホバー帯、左端の握りのマウントと、並べ替え中の半透明の行または塊の描画。握りドラッグの開始・プレビュー・確定・取り消しは `App.tsx` が `src/features/row/hooks/useSidebarRowReorder.ts` を呼び、`Sidebar.tsx` は渡された結果から握りと半透明塊を描く。説明用半透明は `.explanation-sidebar-veil`（DOM）。示すタスク行は `sidebar-row--explanation-mark` で枠線と `z-index` のみ（y は計算しない）。印に `color` があるときは inline の outline と下敷き、無いときは `kind` 用 CSS。行の組み立ては本ファイル。見える行と内容の高さと列幅の文字数は `src/features/sidebar/model/` の `visibleRows.ts` と `columnChars.ts` が返す。カテゴリ行・グループ行・見出し行は `src/features/sidebar/components/` の `SidebarHeadingRow.tsx`。タスク行は `src/features/sidebar/components/` の `SidebarTaskRow.tsx`。並べ替えゴーストは `src/features/sidebar/components/` の `SidebarDragGhost.tsx`。名前は `src/features/sidebar/components/` の `SidebarName.tsx`。一覧幅のリサイズは `src/features/sidebar/components/` の `SidebarResizer.tsx`。握り・折りたたみ三角・ステータス列・階層の縦線・ノートボタンは、見出し行とタスク行がそれぞれのファイルから読む |
+| `Sidebar.tsx` | 左の行、階層の細い縦線（`hierarchyGuide.ts` が見えている行から本数を決める）、マイルストングループ名の行の右クリック、折りたたみ、切れた名前の全文、タスク行のクリック選択とホバー帯、左端の握りのマウントと、並べ替え中の半透明の行または塊の描画。一覧の上のホイールは `src/features/sidebar/hooks/useSidebarWheel` が扱う。握りドラッグの開始・プレビュー・確定・取り消しは `App.tsx` が `src/features/row/hooks/useSidebarRowReorder.ts` を呼び、`Sidebar.tsx` は渡された結果から握りと半透明塊を描く。説明用半透明は `.explanation-sidebar-veil`（DOM）。示すタスク行は `sidebar-row--explanation-mark` で枠線と `z-index` のみ（y は計算しない）。印に `color` があるときは inline の outline と下敷き、無いときは `kind` 用 CSS。行の組み立ては本ファイル。見える行と内容の高さと列幅の文字数は `src/features/sidebar/model/` の `visibleRows.ts` と `columnChars.ts` が返す。カテゴリ行・グループ行・見出し行は `src/features/sidebar/components/` の `SidebarHeadingRow.tsx`。タスク行は `src/features/sidebar/components/` の `SidebarTaskRow.tsx`。並べ替えゴーストは `src/features/sidebar/components/` の `SidebarDragGhost.tsx`。名前は `src/features/sidebar/components/` の `SidebarName.tsx`。一覧幅のリサイズは `src/features/sidebar/components/` の `SidebarResizer.tsx`。握り・折りたたみ三角・ステータス列・階層の縦線・ノートボタンは、見出し行とタスク行がそれぞれのファイルから読む |
 | `visibleRows.ts` | 左一覧で描画する見える行の切り出しと、行レイヤの内容の高さ（`src/features/sidebar/model/`） |
 | `columnChars.ts` | 左一覧の担当列とステータス列の表示幅用の文字数（`src/features/sidebar/model/`） |
 | `SidebarName.tsx` | 左一覧の行名、階層行の進捗表示、タスク行の TODO 件数（`src/features/sidebar/components/`） |
 | `RowGrip.tsx` | 左一覧の行左端の握り（`src/features/sidebar/components/`） |
 | `CollapseButton.tsx` | 階層行の折りたたみ三角と展開・折りたたみの読み上げ名（`src/features/sidebar/components/`） |
-| `SidebarResizer.tsx` | 左一覧の幅境界のドラッグ・キー・ダブルクリック（`src/features/sidebar/components/`） |
+| `SidebarResizer.tsx` | 左一覧の幅境界の描画と hook の取り付け（`src/features/sidebar/components/`） |
 | `StatusSidebarCell.tsx` | ステータス列の表示名、または一覧に無い id の札（`src/features/sidebar/components/`） |
 | `SidebarHeadingRow.tsx` | カテゴリ行、グループ行、見出し行（`src/features/sidebar/components/`） |
 | `SidebarTaskRow.tsx` | タスク行（`src/features/sidebar/components/`） |
@@ -173,6 +173,8 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `useTimelineSpacePanArm` | スペースキーでチャート pan を中ボタン相当として扱う（T5） |
 | `features/milestone/hooks/useTimelineMilestoneHover` | マイルストン帯ホバーから本体上のラベル用 state（T5） |
 | `features/row/hooks/useStickyRowLayout` | 可視行と縦スクロールから固定見出しの段を組み立てる |
+| `features/sidebar/hooks/useSidebarWidthResize` | 左一覧の幅境界のドラッグ、キー、ダブルクリック |
+| `features/sidebar/hooks/useSidebarWheel` | 一覧の上のホイールを `onWheelRows` へ渡す |
 | `features/row/hooks/useSidebarRowReorder` | 左一覧の握りドラッグによる行の並べ替え開始、プレビュー、確定、取り消し |
 | `useTimelineView` | 1日あたりの幅、スクロール、ホイール。キーの `scrollBy` は `useAppKeyboard` から呼ぶ |
 | `useToday` | 今日の日付。日付が変わると更新する |

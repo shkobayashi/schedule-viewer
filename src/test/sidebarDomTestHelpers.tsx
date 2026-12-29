@@ -163,6 +163,7 @@ export type RenderSidebarOptions = {
     insertIndex: number,
   ) => void;
   onCancelReorder?: () => void;
+  onWheelRows?: (event: WheelEvent) => void;
 };
 
 export function sidebarElement(options: RenderSidebarOptions = {}) {
@@ -221,7 +222,7 @@ export function sidebarElement(options: RenderSidebarOptions = {}) {
       onSidebarWidthCommit={options.onSidebarWidthCommit ?? vi.fn()}
       onSidebarWidthReset={options.onSidebarWidthReset ?? vi.fn()}
       onSidebarWidthNudge={options.onSidebarWidthNudge ?? vi.fn()}
-      onWheelRows={vi.fn()}
+      onWheelRows={options.onWheelRows ?? vi.fn()}
       sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
       sidebarColumns={options.sidebarColumns ?? SIDEBAR_COLUMNS_OFF}
       chartTopBannerHeight={0}
@@ -243,6 +244,7 @@ const RENDER_SIDEBAR_CALLBACK_KEYS = [
   "onPreviewGroupReorder",
   "onCommitGroupReorder",
   "onCancelReorder",
+  "onWheelRows",
 ] as const satisfies readonly (keyof RenderSidebarOptions)[];
 
 export function renderSidebar(options: RenderSidebarOptions = {}) {

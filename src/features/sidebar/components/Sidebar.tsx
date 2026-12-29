@@ -1,6 +1,5 @@
 // 責務: 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。
 import {
-  useEffect,
   useMemo,
   useRef,
   type CSSProperties,
@@ -16,6 +15,7 @@ import type { Member, MemberId } from "../../../model/memberTypes";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { ColorItem } from "../../../model/colorCatalog";
 import type { ResolvedColorScheme } from "../../../model/palette";
+import { useSidebarWheel } from "../hooks/useSidebarWheel";
 import {
   sidebarAssigneeColumnChars,
   sidebarStatusColumnChars,
@@ -216,26 +216,7 @@ export function Sidebar({
     [rowHeight, rows],
   );
 
-  useEffect(() => {
-    const sidebar = sidebarRef.current;
-    const viewport = viewportRef.current;
-    if (!sidebar || !viewport) return;
-    const onWheel = (event: WheelEvent) => {
-      const rowBox = viewport.getBoundingClientRect();
-      const side = sidebar.getBoundingClientRect();
-      if (
-        event.clientX < side.left ||
-        event.clientX >= side.right ||
-        event.clientY < rowBox.top ||
-        event.clientY >= rowBox.bottom
-      ) {
-        return;
-      }
-      onWheelRows(event);
-    };
-    sidebar.addEventListener("wheel", onWheel, { passive: false });
-    return () => sidebar.removeEventListener("wheel", onWheel);
-  }, [onWheelRows, viewportRef]);
+  useSidebarWheel({ sidebarRef, viewportRef, onWheelRows });
 
   const explanationActive = explanationOverlayActive(explanationOverlay);
   const sidebarMarksByTask = useMemo(() => {
