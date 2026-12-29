@@ -137,10 +137,55 @@ export const rowFtMapConfig: FeatureFtMapConfig = {
   parseFailureLabel: "row ft-map parse failed",
 };
 
+export const BAR_OUTSIDE_MAIN_FT_FILES = [
+  "src/features/bar/components/TimelineTaskBar.dom.test.tsx",
+  "src/features/bar/components/TimelineResizeHandles.dom.test.tsx",
+  "src/features/bar/model/taskBarLayout.test.ts",
+  "src/features/bar/model/dragDates.test.ts",
+] as const;
+
+const BAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
+  {
+    rel: "src/features/bar/AGENTS.md",
+    needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
+  },
+  {
+    rel: "src/features/bar/docs/testing.md",
+    needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
+  },
+  { rel: "docs/architecture-principles.md", needles: ["タスク棒でも **実装済み**"] },
+  {
+    rel: "docs/development.md",
+    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
+  },
+  { rel: "docs/test-spec.md", needles: ["タスク棒 FT 対応表"] },
+  {
+    rel: "docs/agents-doc-update-map.md",
+    needles: ["`feature-tests/` 外の主 FT 4 ファイル"],
+  },
+];
+
+export const barFtMapConfig: FeatureFtMapConfig = {
+  featureId: "bar",
+  specUnitsRel: "src/features/bar/docs/spec-units.json",
+  ftMapRel: "src/features/bar/docs/ft-map.md",
+  featureTestsDir: "src/features/bar/feature-tests",
+  guardsDirRel: "src/features/bar/guards",
+  outsideMainFtFiles: BAR_OUTSIDE_MAIN_FT_FILES,
+  outsideMainFtDocChecks: BAR_OUTSIDE_MAIN_FT_DOC_CHECKS,
+  generateNpmScript: "generate:feature-ft-map",
+  checkNpmScript: "check:feature-ft-map",
+  testingMdRel: "testing.md",
+  validateFivePlaces: false,
+  successLogLabel: "bar ft-map OK",
+  parseFailureLabel: "bar ft-map parse failed",
+};
+
 const configsByFeatureId = new Map<string, FeatureFtMapConfig>([
   [speechBubbleFtMapConfig.featureId, speechBubbleFtMapConfig],
   [milestoneFtMapConfig.featureId, milestoneFtMapConfig],
   [rowFtMapConfig.featureId, rowFtMapConfig],
+  [barFtMapConfig.featureId, barFtMapConfig],
 ]);
 
 export function getFeatureFtMapConfig(featureId: string): FeatureFtMapConfig | undefined {

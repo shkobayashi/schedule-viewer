@@ -83,6 +83,7 @@ describe("TimelineResizeHandles (DOM)", () => {
   });
 
   // feature: VIEW-02, EDIT-03
+  // spec: VIEW-02-OVERLAY-RECT
   it("places the overlay group at x 10 and the hidden background at width 30 after two handles are present", () => {
     const taskOffsetDates: Task = {
       ...taskA,
