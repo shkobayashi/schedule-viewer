@@ -742,6 +742,8 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     "src/features/row/model/outlineTaskOrder.ts",
     "src/features/row/model/reorderDragBlock.ts",
     "src/features/row/components/TimelineStickyParentRows.tsx",
+    "src/features/row/hooks/useStickyRowLayout.ts",
+    "src/features/row/hooks/useSidebarRowReorder.ts",
   ];
 
   it("current repository guard targets have zero chart-space rule errors", async () => {

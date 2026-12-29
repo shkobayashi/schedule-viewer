@@ -160,6 +160,8 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `useTimelineExplanationLayers` | 説明オーバーレイの幾何、試しマイルストン／棒／前後アーク、MCP 用 liveAnchors ref の同期（T4） |
 | `useTimelineSpacePanArm` | スペースキーでチャート pan を中ボタン相当として扱う（T5） |
 | `features/milestone/hooks/useTimelineMilestoneHover` | マイルストン帯ホバーから本体上のラベル用 state（T5） |
+| `features/row/hooks/useStickyRowLayout` | 可視行と縦スクロールから固定見出しの段を組み立てる |
+| `features/row/hooks/useSidebarRowReorder` | 左一覧の握りドラッグによる行の並べ替え開始、プレビュー、確定、取り消し |
 | `useTimelineView` | 1日あたりの幅、スクロール、ホイール。キーの `scrollBy` は `useAppKeyboard` から呼ぶ |
 | `useToday` | 今日の日付。日付が変わると更新する |
 | `useMemberCatalog` | カタログの読み込みと選択 |
