@@ -21,7 +21,7 @@ vi.mock("../../../model/taskBarInsideLabelLayout", async (importOriginal) => {
   >();
   return {
     ...actual,
-    measureCanvasChartText: vi.fn((_text: string, _fontSize: number) => 11),
+    measureCanvasChartText: vi.fn(() => 11),
   };
 });
 
@@ -31,7 +31,7 @@ import { TimelineTaskBar } from "./TimelineTaskBar";
 const measureCanvasChartTextMock = vi.mocked(measureCanvasChartTextExport);
 
 beforeEach(() => {
-  measureCanvasChartTextMock.mockImplementation((_text, _fontSize) => 11);
+  measureCanvasChartTextMock.mockImplementation(() => 11);
 });
 
 const TASK_A_ID = "00000000-0000-4000-8000-000000000001" as ScheduleId;
