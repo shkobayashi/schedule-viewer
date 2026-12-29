@@ -30,7 +30,7 @@
     {
       "id": "VIEW-02-LABEL-SHORT",
       "featureId": "VIEW-02",
-      "summary": "日表示の見本棒は、外側ラベル Text を 1 つ、x 34 に出す。",
+      "summary": "日表示の棒は、Text を 1 つ、x 34 に出す。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
@@ -39,7 +39,7 @@
     {
       "id": "VIEW-02-LABEL-LONG",
       "featureId": "VIEW-02",
-      "summary": "dragWidth 80 のとき、内側ラベル Text を x 6、外側担当 Text を x 84 に出す。",
+      "summary": "dragWidth 80 のとき、Text を 2 つ出し、1 つ目は x 6、2 つ目は x 84 である。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
@@ -48,7 +48,7 @@
     {
       "id": "VIEW-02-OVERLAY-RECT",
       "featureId": "VIEW-02",
-      "summary": "取っ手が 2 つある選択オーバーレイは、開始 2026-04-02 でグループ x 10、隠し背景の幅 30 である。",
+      "summary": "取っ手が 2 つある選択オーバーレイは、開始 2026-04-02 でグループ x 10、最初の Rect の幅 30 である。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
@@ -66,7 +66,7 @@
     {
       "id": "VIEW-08-PREVIEW-TOUCHED",
       "featureId": "VIEW-08",
-      "summary": "先行 a を start 2026-09-06 / end 2026-09-10 にすると false、start 2026-09-07 / end 2026-09-11 にすると true。触っていない c のプレビューでは、元が broken true の線は true のまま。プレビューが null なら false。",
+      "summary": "先行 a を start 2026-09-06 / end 2026-09-10 にすると false、start 2026-09-07 / end 2026-09-11 にすると true。触っていない c のプレビューでは、元が broken true の線は true のまま。元が broken false の線でプレビューが null なら false。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
