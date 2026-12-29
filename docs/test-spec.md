@@ -854,6 +854,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `hatches tentative bars and labels them, and leaves committed bars solid` | VIEW-12, EXPORT-01 |
 | 同上 | `uses the same hatch stroke for compact and comfortable export sizes` | VIEW-12, EXPORT-01 |
 | 同上 | `uses dark hatch stroke in HTML and SVG when colorScheme is dark` | VIEW-12, EXPORT-01 |
+| 同上 | `draws the export knockout between the hatch and the progress band` | VIEW-12, EXPORT-01 |
+| 同上 | `uses the dark bar ground for the export knockout fill` | VIEW-12, EXPORT-01 |
+| 同上 | `draws the export truncated inside label instead of the full name` | VIEW-12, EXPORT-01 |
+| 同上 | `keeps the export in-progress zero percent suffix` | VIEW-12, EXPORT-01 |
+| 同上 | `omits the export knockout when the same tentative bar has no inside label` | VIEW-12, EXPORT-01 |
 | 同上 | `renders a hollow tentative milestone and a solid committed one` | VIEW-04, VIEW-12, EXPORT-01 |
 | 同上 | `draws guide lines only for milestones in milestoneGuideLineIds` | VIEW-04, EXPORT-02 |
 | 同上 | `fills hierarchy chart rows like the sidebar` | EXPORT-02, VIEW-01 |
