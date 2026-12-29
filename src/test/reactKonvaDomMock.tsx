@@ -109,7 +109,6 @@ function patchCanvas2dMeasure(
       },
     });
   }
-  void originalMeasureText;
   return ctx;
 }
 
