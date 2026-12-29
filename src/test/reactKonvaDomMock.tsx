@@ -1,9 +1,9 @@
 import React, { forwardRef } from "react";
-import type Konva from "konva";
 import {
   KonvaContainer,
   KonvaLeaf,
   KonvaMockStage,
+  type KonvaMockNode,
   type KonvaPointerProps,
 } from "./reactKonvaDomMockNodes";
 
@@ -12,8 +12,12 @@ export type { KonvaDragTarget, KonvaHandler } from "./reactKonvaDomMockNodes";
 export type ReactKonvaDomMockModule = {
   Stage: (props: { children?: React.ReactNode }) => React.JSX.Element;
   Layer: (props: KonvaPointerProps & { children?: React.ReactNode }) => React.JSX.Element;
-  Group: (props: KonvaPointerProps & { children?: React.ReactNode }) => React.JSX.Element;
-  Rect: (props: KonvaPointerProps) => React.JSX.Element;
+  Group: React.ForwardRefExoticComponent<
+    KonvaPointerProps & { children?: React.ReactNode } & React.RefAttributes<KonvaMockNode>
+  >;
+  Rect: React.ForwardRefExoticComponent<
+    KonvaPointerProps & React.RefAttributes<KonvaMockNode>
+  >;
   Line: (props: KonvaPointerProps) => React.JSX.Element;
   Text: (props: KonvaPointerProps) => React.JSX.Element;
   Arrow: (props: KonvaPointerProps) => React.JSX.Element;
@@ -37,7 +41,7 @@ export function createReactKonvaDomMock(): ReactKonvaDomMockModule {
 
   const Group = forwardRef(function Group(
     props: KonvaPointerProps & { children?: React.ReactNode },
-    ref: React.Ref<Konva.Group | null>,
+    ref: React.Ref<KonvaMockNode | null>,
   ) {
     const { children, ...pointerProps } = props;
     return (
@@ -49,7 +53,7 @@ export function createReactKonvaDomMock(): ReactKonvaDomMockModule {
 
   const Rect = forwardRef(function Rect(
     props: KonvaPointerProps,
-    ref: React.Ref<Konva.Rect | null>,
+    ref: React.Ref<KonvaMockNode | null>,
   ) {
     return <KonvaLeaf ref={ref} nodeName="Rect" props={props} />;
   });

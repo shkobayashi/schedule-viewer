@@ -2,6 +2,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createReactKonvaDomMock } from "./reactKonvaDomMock";
+import type { KonvaMockNode } from "./reactKonvaDomMockNodes";
 
 const { Stage, Layer, Group, Rect } = createReactKonvaDomMock();
 
@@ -114,7 +115,7 @@ describe("createReactKonvaDomMock", () => {
 
   // feature: EDIT-03
   it("assigns a Konva-like node with getRelativePointerPosition to a Group ref", () => {
-    const groupRef = { current: null as null | { getRelativePointerPosition: () => { x: number; y: number } } };
+    const groupRef = { current: null as KonvaMockNode | null };
 
     render(
       <Stage>
@@ -125,6 +126,6 @@ describe("createReactKonvaDomMock", () => {
     );
 
     expect(groupRef.current).not.toBeNull();
-    expect(groupRef.current!.getRelativePointerPosition()).toEqual({ x: 0, y: 0 });
+    expect(groupRef.current!.getRelativePointerPosition!()).toEqual({ x: 0, y: 0 });
   });
 });

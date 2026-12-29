@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { parseDate } from "../../../model/dates";
 import { paletteFor } from "../../../model/palette";
 import { BUILTIN_STATUS_ITEMS } from "../../../model/statusCatalog";
-import type { ScheduleId, Task } from "../../../model/types";
+import type { Milestone, ScheduleId, Task } from "../../../model/types";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
 import { TimelineTaskBar } from "./TimelineTaskBar";
 
@@ -230,7 +230,7 @@ describe("TimelineTaskBar resize handles (DOM)", () => {
       barHeight: BAR_HEIGHT,
       pxPerDay: PX_PER_DAY,
       dateToX,
-      exceeded: [] as const,
+      exceeded: [] as Milestone[],
       selectedTaskIds,
       linkMode: false,
       linkTarget: false,

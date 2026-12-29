@@ -49,11 +49,11 @@ type KonvaDomElementProps = React.HTMLAttributes<HTMLElement> & KonvaDomDataAttr
 
 const ListeningContext = createContext(true);
 
-type KonvaMockNode = {
+export type KonvaMockNode = {
   x: (value?: number) => number | KonvaMockNode;
   position: (pos: { x: number; y: number }) => void;
   width?: (value?: number) => number | KonvaMockNode;
-  getRelativePointerPosition?: () => { x: number; y: number };
+  getRelativePointerPosition?: () => { x: number; y: number } | null;
   getParent?: () => KonvaMockNode | null;
   getLayer?: () => { batchDraw: () => void };
   stopDrag?: () => void;
