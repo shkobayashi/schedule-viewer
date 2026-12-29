@@ -1,0 +1,166 @@
+{
+  "units": [
+    {
+      "id": "NAV-05-TRUNCATED-TITLE",
+      "featureId": "NAV-05",
+      "summary": "タスク「調査」の名前で、clientWidth 40・scrollWidth 20 のとき title は無く、clientWidth 40・scrollWidth 80 のとき title は「調査」である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "VIEW-01-SIDEBAR-GUIDE-DRAW",
+      "featureId": "VIEW-01",
+      "summary": "カテゴリ「設計」の縦線は `--guide-step` 5 と stem の guideIndex 0 である。グループ「上流」は full の guideIndex 0、stem の guideIndex 1、elbow がある。最後のタスク「実装」は half の guideIndex 0 と 1、elbow がある。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "SET-01-SIDEBAR-EXTRA-COLUMNS",
+      "featureId": "SET-01",
+      "summary": "追加列オフでは `.sidebar-col.start` が無く、全部オンのあとタスク「調査」は開始 `04/02`、終了 `04/04`、日数 `3日`、進捗 `25%`、ステータス `進行中` である。タスク「実装」の進捗は `70%` である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "VIEW-03-SIDEBAR-ROLLUP-DRAW",
+      "featureId": "VIEW-03",
+      "summary": "カテゴリ「設計」の進捗は `60%`、グループ「上流」は `40%`、見出し「見出し」は `15%` である。カテゴリの進捗を null にしたときは、同じ準備で先に `60%` が出ていることを見てから消え、グループの `40%` は残る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "VIEW-05-SIDEBAR-OVERDUE-DRAW",
+      "featureId": "VIEW-05",
+      "summary": "今日が `2026-04-05` のとき、終了 `2026-04-04` のタスク「調査」の名前には `overdue` が付き、終了 `2026-04-05` のタスク「実装」には付かない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "VIEW-06-SIDEBAR-OVERRUN-DRAW",
+      "featureId": "VIEW-06",
+      "summary": "マイルストン日付 `2026-04-03` のとき、終了 `2026-04-04` のタスク「調査」には「超過」があり、終了 `2026-04-03` では無い。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "VIEW-10-SIDEBAR-ASSIGNEE-DRAW",
+      "featureId": "VIEW-10",
+      "summary": "担当の無いタスク「調査」には「未割当」が出る。担当列の文字数は、見出しと未割当と「佐藤花子」の混在で 4、未割当だけなら 3、不明担当を足すと 8 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar` / `columnChars`"
+    },
+    {
+      "id": "VIEW-11-SIDEBAR-NOTE-BUTTON",
+      "featureId": "VIEW-11",
+      "summary": "ノートが無いタスク「調査」のボタンは「ノートを追加」で class `empty` である。ノート「メモ」があるときは「ノートを表示・編集」で class `has-note` である。そのボタンを押すと `onOpenTaskNote` が 1 回呼ばれ、引数は調査の id である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "VIEW-13-SIDEBAR-STATUS-DRAW",
+      "featureId": "VIEW-13",
+      "summary": "ステータス列だけオンのとき、タスク「調査」に「進行中」が出る。status を `legacy` にすると札は `legacy`、aria-label は「一覧に無いステータス、legacy」である。ステータス列の文字数は、見出しと「進行中」と「レビュー中」の混在で 5、不明 id を足すと 8 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar` / `columnChars`"
+    },
+    {
+      "id": "VIEW-16-SIDEBAR-EXPLAIN-MARK",
+      "featureId": "VIEW-16",
+      "summary": "説明の印をタスク「調査」に付けると、その行に `sidebar-row--explanation-mark` と `sidebar-row--explanation-mark-change` が付き、タスク「実装」には付かない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "EDIT-22-SIDEBAR-TODO-COUNT",
+      "featureId": "EDIT-22",
+      "summary": "タスク「実装」に TODO が 2 件（完了 1）あるとき件数は `1/2` で、タスク「調査」には件数が出ない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "NAV-04-SIDEBAR-TRIANGLE-DRAW",
+      "featureId": "NAV-04",
+      "summary": "カテゴリ「設計」の展開時はボタン「設計 を折りたたむ」の三角が `▼`、折りたたみではボタン「設計 を展開」の三角が `▶` である。グループ「上流」は「上流 を折りたたむ」の `▼`、見出し「見出し」は「見出し を折りたたむ」の `▼` である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "NAV-01-SIDEBAR-VIRTUAL-DRAW",
+      "featureId": "NAV-01",
+      "summary": "行高 40、ビューポート高 80、`scrollY` 0 のとき、タスク A・B・C・D は出て E は出ず、行レイヤは `translateY(0px)` と高さ `200px` である。`scrollY` 120 のあと A は消え B は残り、行レイヤは `translateY(-120px)` である。`scrollY` 84 のときは `translateY(-84px)` である。見える行の切り出しは、行の y が 12 から 228、行高 36、`scrollY` 96、ビューポート高 72、隠す番号 4 のとき残る番号が 1・2・3・5、内容の高さが 264 である。別のケースでは、行の y が 16・40・64・88・112・136、行高 24、`scrollY` 72、ビューポート高 80、隠す番号 3 のとき残る番号が 1・2・4・5 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar` / `visibleRows`"
+    },
+    {
+      "id": "NAV-06-SIDEBAR-WIDTH",
+      "featureId": "NAV-06",
+      "summary": "希望幅 260 の境界は `aria-valuenow` が `260` である。ArrowRight で `onSidebarWidthNudge` が `8` を受け取り、Ctrl 付きではもう一度は呼ばれず、ダブルクリックで `onSidebarWidthReset` が 1 回呼ばれる。`uiScale` 2・幅 260 で `clientX` 100 から 120 へ動かすと `onSidebarWidthChange` が 270 を受け取り、離すと `onSidebarWidthCommit` が 1 回呼ばれる。2px では change も commit も呼ばれない。hook では開始幅 248・`uiScale` 1.5 のとき `clientX` 140 から 164 へ動かすと `onChange` が 264 を受け取り、離すと `onCommit` が 1 回呼ばれる。ArrowLeft で `onNudge` が `-8` を受け取ったあと、meta 付きではもう一度は呼ばれない。button 0 で `dragging` が true、button 2 では false で `onChange` は呼ばれない。`uiScale` 0・開始幅 232 のとき `clientX` 90 から 114 へ動かすと `onChange` が 256 を受け取る。移動のあるドラッグのあと、pointer up と pointer cancel のどちらでも `onCommit` が一度呼ばれる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar` / `useSidebarWidthResize`"
+    },
+    {
+      "id": "NAV-01-SIDEBAR-WHEEL",
+      "featureId": "NAV-01",
+      "summary": "一覧の内側 `(120, 180)` で `deltaY` 48 のホイールが `onWheelRows` を 1 回呼び、その呼び出しの `deltaY` は 48 である。外側 `clientX` 12 では再度呼ばれない。hook では一覧の内側 `(140, 176)` で `deltaY` 36 のホイールが `onWheelRows` を 1 回呼び、その呼び出しの `deltaY` は 36 である。そのあとヘッダ付近 `clientY` 60・下端 312・右端 268 では呼ばれない。左端 52 では呼ぶ。アンマウント後、同じ内側のホイールでは再度呼ばれない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar` / `useSidebarWheel`"
+    },
+    {
+      "id": "EDIT-15-SIDEBAR-GHOST-DRAW",
+      "featureId": "EDIT-15",
+      "summary": "行高 40・`scrollY` 48 で、握りを動かす前はゴーストが無い。握りを 4px 動かすと `.sidebar-drag-ghost` の `top` は `84px`、高さは `40px`、文言に「調査」を含む。離すとゴーストは消える。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "EDIT-01-SIDEBAR-ROW-SELECT",
+      "featureId": "EDIT-01",
+      "summary": "タスク「実装」をクリックすると `onSelectTask` が 1 回呼ばれ、引数は実装の id と `shiftKey`・`metaKey`・`ctrlKey` が false である。同じ行の握りをクリックしても呼ばれない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "EDIT-13-SIDEBAR-HIERARCHY-DBLCLICK",
+      "featureId": "EDIT-13",
+      "summary": "カテゴリ「設計」をダブルクリックすると `onHierarchyDoubleClick` が 1 回呼ばれ、引数は `category` と設計の id である。タスク「実装」をダブルクリックしても呼ばれない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    }
+  ]
+}

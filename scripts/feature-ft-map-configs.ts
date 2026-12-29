@@ -190,11 +190,58 @@ export const barFtMapConfig: FeatureFtMapConfig = {
   parseFailureLabel: "bar ft-map parse failed",
 };
 
+export const SIDEBAR_OUTSIDE_MAIN_FT_FILES = [
+  "src/features/sidebar/components/Sidebar.dom.test.tsx",
+  "src/features/sidebar/components/Sidebar.chrome.dom.test.tsx",
+  "src/features/sidebar/hooks/useSidebarWidthResize.dom.test.tsx",
+  "src/features/sidebar/hooks/useSidebarWheel.dom.test.tsx",
+  "src/features/sidebar/model/visibleRows.test.ts",
+  "src/features/sidebar/model/columnChars.test.ts",
+] as const;
+
+const SIDEBAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
+  {
+    rel: "src/features/sidebar/AGENTS.md",
+    needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
+  },
+  {
+    rel: "src/features/sidebar/docs/testing.md",
+    needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
+  },
+  { rel: "docs/architecture-principles.md", needles: ["左一覧でも **実装済み**"] },
+  {
+    rel: "docs/development.md",
+    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
+  },
+  { rel: "docs/test-spec.md", needles: ["左一覧 FT 対応表"] },
+  {
+    rel: "docs/agents-doc-update-map.md",
+    needles: ["左一覧の仕様単位"],
+  },
+];
+
+export const sidebarFtMapConfig: FeatureFtMapConfig = {
+  featureId: "sidebar",
+  specUnitsRel: "src/features/sidebar/docs/spec-units.json",
+  ftMapRel: "src/features/sidebar/docs/ft-map.md",
+  featureTestsDir: "src/features/sidebar/feature-tests",
+  guardsDirRel: "src/features/sidebar/guards",
+  outsideMainFtFiles: SIDEBAR_OUTSIDE_MAIN_FT_FILES,
+  outsideMainFtDocChecks: SIDEBAR_OUTSIDE_MAIN_FT_DOC_CHECKS,
+  generateNpmScript: "generate:feature-ft-map",
+  checkNpmScript: "check:feature-ft-map",
+  testingMdRel: "testing.md",
+  validateFivePlaces: false,
+  successLogLabel: "sidebar ft-map OK",
+  parseFailureLabel: "sidebar ft-map parse failed",
+};
+
 const configsByFeatureId = new Map<string, FeatureFtMapConfig>([
   [speechBubbleFtMapConfig.featureId, speechBubbleFtMapConfig],
   [milestoneFtMapConfig.featureId, milestoneFtMapConfig],
   [rowFtMapConfig.featureId, rowFtMapConfig],
   [barFtMapConfig.featureId, barFtMapConfig],
+  [sidebarFtMapConfig.featureId, sidebarFtMapConfig],
 ]);
 
 export function getFeatureFtMapConfig(featureId: string): FeatureFtMapConfig | undefined {

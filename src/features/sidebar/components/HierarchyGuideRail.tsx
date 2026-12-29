@@ -1,7 +1,8 @@
+// 責務: 一覧行の階層の細い縦線を描く。
 import {
   HIERARCHY_GUIDE_LINE_STEP_PX,
   type HierarchyGuideSpec,
-} from "../model/hierarchyGuide";
+} from "../../../model/hierarchyGuide";
 
 export function HierarchyGuideRail({ spec }: { spec: HierarchyGuideSpec }) {
   const lines: { index: number; full: boolean; half: boolean; stem: boolean }[] =
