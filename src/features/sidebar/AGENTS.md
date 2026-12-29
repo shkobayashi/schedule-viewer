@@ -31,6 +31,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | 層の分担と、共有に残すもの |
 | [docs/testing.md](docs/testing.md) | UT・主 FT・spec-units・ft-map の置き場 |
+| [docs/sidebar.md](docs/sidebar.md) | 並べ替え、札、選択、行の寄せ |
 
 ## 試験の置き場
 
