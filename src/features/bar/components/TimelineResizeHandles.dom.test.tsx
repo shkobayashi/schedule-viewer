@@ -1,0 +1,96 @@
+// @vitest-environment jsdom
+import { fireEvent, render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { parseDate } from "../../../model/dates";
+import { paletteFor } from "../../../model/palette";
+import type { ScheduleId, Task } from "../../../model/types";
+import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
+import { TimelineResizeHandles } from "./TimelineResizeHandles";
+
+vi.mock("react-konva", async () => {
+  const { createReactKonvaDomMock: createMock } = await import(
+    "../../../test/reactKonvaDomMock"
+  );
+  return createMock();
+});
+
+const TASK_A_ID = "00000000-0000-4000-8000-000000000001" as ScheduleId;
+
+const PX_PER_DAY = 10;
+const Y = 10;
+const ROW_HEIGHT = 24;
+const BAR_HEIGHT = 16;
+const chart = paletteFor("light").chart;
+
+const dateToX = (d: Date) =>
+  ((d.getTime() - parseDate("2026-04-01").getTime()) / 86_400_000) * PX_PER_DAY;
+
+const taskA: Task = {
+  id: TASK_A_ID,
+  name: "A",
+  start: "2026-04-01",
+  end: "2026-04-03",
+  assigneeIds: [],
+  status: "in-progress",
+  progress: 0,
+  confidence: "committed",
+  predecessors: [],
+  milestoneId: null,
+};
+
+function overlayBarWrap(container: HTMLElement): HTMLElement {
+  const layer = container.querySelector('[data-konva-node="Layer"]');
+  expect(layer).not.toBeNull();
+  const wrap = layer!.querySelector(':scope > [data-konva-node="Group"]');
+  expect(wrap).not.toBeNull();
+  return wrap as HTMLElement;
+}
+
+function renderResizeHandles(
+  overrides: Partial<Parameters<typeof TimelineResizeHandles>[0]> = {},
+) {
+  const { Stage, Layer } = createReactKonvaDomMock();
+  const props: Parameters<typeof TimelineResizeHandles>[0] = {
+    task: taskA,
+    y: Y,
+    rowHeight: ROW_HEIGHT,
+    barHeight: BAR_HEIGHT,
+    pxPerDay: PX_PER_DAY,
+    dateToX,
+    onResizeStart: vi.fn(),
+    onResizeEnd: vi.fn(),
+    onDragGeometry: vi.fn(),
+    registerDragCancel: vi.fn(),
+    chart,
+    ...overrides,
+  };
+  return render(
+    <Stage>
+      <Layer>
+        <TimelineResizeHandles {...props} />
+      </Layer>
+    </Stage>,
+  );
+}
+
+describe("TimelineResizeHandles (DOM)", () => {
+  // feature: EDIT-03
+  it("draws two visible resize handles for the selected overlay", () => {
+    const { container } = renderResizeHandles();
+    const wrap = overlayBarWrap(container);
+    expect(wrap.querySelectorAll('[data-konva-draggable="true"]')).toHaveLength(2);
+  });
+
+  // feature: EDIT-03
+  it("opens the overlay context menu at the pointer after handles are present", () => {
+    const onTaskContextMenu = vi.fn();
+    const { container } = renderResizeHandles({ onTaskContextMenu });
+    const wrap = overlayBarWrap(container);
+    expect(wrap.querySelectorAll('[data-konva-draggable="true"]')).toHaveLength(2);
+
+    fireEvent.contextMenu(wrap, { clientX: 40, clientY: 50 });
+
+    expect(onTaskContextMenu).toHaveBeenCalledTimes(1);
+    expect(onTaskContextMenu).toHaveBeenCalledWith(40, 50);
+  });
+});

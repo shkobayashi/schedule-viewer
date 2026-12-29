@@ -1,4 +1,5 @@
-import type React from "react";
+import React, { forwardRef } from "react";
+import type Konva from "konva";
 import {
   KonvaContainer,
   KonvaLeaf,
@@ -34,16 +35,24 @@ export function createReactKonvaDomMock(): ReactKonvaDomMockModule {
     );
   };
 
-  const Group = (props: KonvaPointerProps & { children?: React.ReactNode }) => {
+  const Group = forwardRef(function Group(
+    props: KonvaPointerProps & { children?: React.ReactNode },
+    ref: React.Ref<Konva.Group | null>,
+  ) {
     const { children, ...pointerProps } = props;
     return (
-      <KonvaContainer nodeName="Group" pointerProps={pointerProps}>
+      <KonvaContainer ref={ref} nodeName="Group" pointerProps={pointerProps}>
         {children}
       </KonvaContainer>
     );
-  };
+  });
 
-  const Rect = (props: KonvaPointerProps) => <KonvaLeaf nodeName="Rect" props={props} />;
+  const Rect = forwardRef(function Rect(
+    props: KonvaPointerProps,
+    ref: React.Ref<Konva.Rect | null>,
+  ) {
+    return <KonvaLeaf ref={ref} nodeName="Rect" props={props} />;
+  });
   const Line = (props: KonvaPointerProps) => <KonvaLeaf nodeName="Line" props={props} />;
   const Text = (props: KonvaPointerProps) => <KonvaLeaf nodeName="Text" props={props} />;
   const Arrow = (props: KonvaPointerProps) => <KonvaLeaf nodeName="Arrow" props={props} />;

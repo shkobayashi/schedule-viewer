@@ -111,4 +111,20 @@ describe("createReactKonvaDomMock", () => {
     expect(onDragEnd).toHaveBeenCalledTimes(1);
     expect(onDragMove).toHaveBeenCalledTimes(1);
   });
+
+  // feature:
+  it("assigns a Konva-like node with getRelativePointerPosition to a Group ref", () => {
+    const groupRef = { current: null as null | { getRelativePointerPosition: () => { x: number; y: number } } };
+
+    render(
+      <Stage>
+        <Layer>
+          <Group ref={groupRef} />
+        </Layer>
+      </Stage>,
+    );
+
+    expect(groupRef.current).not.toBeNull();
+    expect(groupRef.current!.getRelativePointerPosition()).toEqual({ x: 0, y: 0 });
+  });
 });

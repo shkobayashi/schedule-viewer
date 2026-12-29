@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useRef } from "react";
+import React, {
+  createContext,
+  forwardRef,
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 
 export type KonvaDragTarget = {
   x: () => number;
@@ -41,6 +48,70 @@ type KonvaDomDataAttributes = {
 type KonvaDomElementProps = React.HTMLAttributes<HTMLElement> & KonvaDomDataAttributes;
 
 const ListeningContext = createContext(true);
+
+type KonvaMockNode = {
+  x: (value?: number) => number | KonvaMockNode;
+  position: (pos: { x: number; y: number }) => void;
+  width?: (value?: number) => number | KonvaMockNode;
+  getRelativePointerPosition?: () => { x: number; y: number };
+  getParent?: () => KonvaMockNode | null;
+  getLayer?: () => { batchDraw: () => void };
+  stopDrag?: () => void;
+};
+
+const KonvaParentNodeContext = createContext<KonvaMockNode | null>(null);
+
+function useKonvaMockNode(
+  pointerProps: KonvaPointerProps,
+  nodeName: string,
+): KonvaMockNode {
+  const parentNode = useContext(KonvaParentNodeContext);
+  const parentNodeRef = useRef(parentNode);
+  parentNodeRef.current = parentNode;
+  const x = typeof pointerProps.x === "number" ? pointerProps.x : 0;
+  const y = typeof pointerProps.y === "number" ? pointerProps.y : 0;
+  const stateRef = useRef({ x, y, width: 0 });
+  const nodeRef = useRef<KonvaMockNode | null>(null);
+  if (nodeRef.current == null) {
+    const node: KonvaMockNode = {
+      x(value?: number) {
+        if (value !== undefined) {
+          stateRef.current.x = value;
+          return node;
+        }
+        return stateRef.current.x;
+      },
+      position(pos) {
+        stateRef.current.x = pos.x;
+        stateRef.current.y = pos.y;
+      },
+      getLayer() {
+        return { batchDraw: () => {} };
+      },
+    };
+    if (nodeName === "Group") {
+      node.getRelativePointerPosition = () => ({ x: 0, y: 0 });
+    }
+    if (nodeName === "Rect") {
+      node.width = (value?: number) => {
+        if (value !== undefined) {
+          stateRef.current.width = value;
+          return node;
+        }
+        return stateRef.current.width;
+      };
+      node.getParent = () => parentNodeRef.current;
+      node.stopDrag = () => {};
+    }
+    nodeRef.current = node;
+  }
+  const node = nodeRef.current;
+  useEffect(() => {
+    stateRef.current.x = x;
+    stateRef.current.y = y;
+  }, [x, y]);
+  return node;
+}
 
 function useEffectiveListening(listening?: boolean): boolean {
   const parentListening = useContext(ListeningContext);
@@ -192,34 +263,46 @@ export function KonvaMockStage({ children }: { children?: React.ReactNode }) {
   );
 }
 
-export function KonvaContainer({
-  nodeName,
-  pointerProps,
-  children,
-}: {
-  nodeName: string;
-  pointerProps: KonvaPointerProps;
-  children?: React.ReactNode;
-}) {
+export const KonvaContainer = forwardRef(function KonvaContainer(
+  {
+    nodeName,
+    pointerProps,
+    children,
+  }: {
+    nodeName: string;
+    pointerProps: KonvaPointerProps;
+    children?: React.ReactNode;
+  },
+  ref: React.Ref<KonvaMockNode | null>,
+) {
+  const konvaNode = useKonvaMockNode(pointerProps, nodeName);
+  useImperativeHandle(ref, () => konvaNode, [konvaNode]);
   const { domProps, providerValue } = useKonvaDomHandlers(pointerProps, nodeName);
   return (
-    <ListeningContext.Provider value={providerValue}>
-      <div {...domProps}>{children}</div>
-    </ListeningContext.Provider>
+    <KonvaParentNodeContext.Provider value={konvaNode}>
+      <ListeningContext.Provider value={providerValue}>
+        <div {...domProps}>{children}</div>
+      </ListeningContext.Provider>
+    </KonvaParentNodeContext.Provider>
   );
-}
+});
 
-export function KonvaLeaf({
-  nodeName,
-  props,
-}: {
-  nodeName: string;
-  props: KonvaPointerProps;
-}) {
+export const KonvaLeaf = forwardRef(function KonvaLeaf(
+  {
+    nodeName,
+    props,
+  }: {
+    nodeName: string;
+    props: KonvaPointerProps;
+  },
+  ref: React.Ref<KonvaMockNode | null>,
+) {
+  const konvaNode = useKonvaMockNode(props, nodeName);
+  useImperativeHandle(ref, () => konvaNode, [konvaNode]);
   const { domProps, providerValue } = useKonvaDomHandlers(props, nodeName);
   return (
     <ListeningContext.Provider value={providerValue}>
       <div {...domProps} />
     </ListeningContext.Provider>
   );
-}
+});
