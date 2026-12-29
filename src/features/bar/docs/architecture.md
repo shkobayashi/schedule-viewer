@@ -20,6 +20,10 @@
 
 `model/` は `hooks/` と `components/` を import しません。React や Konva も入れません。
 
+## 座標
+
+日付の幅、行の縦位置、取っ手の Stage 絶対座標は、chart-space の変換と読み取りだけを使います。一日幅の割り算は `chartPxToDays`、確定後の横位置は `chartDaysToPx`、見える行の y は `contentYToViewportY`、親 Group の絶対座標は `readKonvaAbsolutePosition` です。ホストが渡す `dateToX` はそのまま使います。親行の要約棒はこの機能の外に残るので、この座標の移行対象に含めません。
+
 ## 共有に残すもの
 
 次は `src/features/bar/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
