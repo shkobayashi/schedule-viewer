@@ -374,8 +374,8 @@ import {
 } from "./features/milestone/model/milestoneBandLayout";
 import { milestoneBandStageYFromAccumulated } from "./features/milestone/model/milestoneBandY";
 import type { ChartPointer } from "./model/chartHitTest";
+import { useStickyRowLayout } from "./features/row/hooks/useStickyRowLayout";
 import {
-  layoutStickyHeaders,
   scrollYToRevealTask,
   scrollYToShowSelectedTask,
 } from "./features/row/model/stickyRows";
@@ -3338,10 +3338,12 @@ function App() {
     [viewStart, setTaskStart, xToDate],
   );
 
-  const stickyLayout = useMemo(
-    () => layoutStickyHeaders(chartVisibleRows, scrollY, rowHeight, bodyHeight),
-    [bodyHeight, rowHeight, scrollY, chartVisibleRows],
-  );
+  const stickyLayout = useStickyRowLayout({
+    rows: chartVisibleRows,
+    scrollY,
+    rowHeight,
+    viewportHeight: bodyHeight,
+  });
 
   const sidebarBubbleLayoutEnv = useMemo(
     () =>
