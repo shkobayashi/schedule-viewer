@@ -70,7 +70,7 @@ ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出�
 | [chartSpaceFixture.ts](chartSpaceFixture.ts) | chart-space の座標変換試験で共有する入力値を、互いに異なる具体数として export する。 |
 | [components/ChartDomOverlay.tsx](components/ChartDomOverlay.tsx) | チャート座標とレイヤーと寄せ方を受け、計算した位置へ DOM を重ねる。 |
 | [components/ChartSpaceProvider.tsx](components/ChartSpaceProvider.tsx) | 重ね部品へ、いまのチャート空間を渡す。 |
-| [components/lockKonvaDragAxis.ts](components/lockKonvaDragAxis.ts) | Konva の横ドラッグで、返す y をノードの Stage 絶対座標に固定する。 |
+| [components/lockKonvaDragAxis.ts](components/lockKonvaDragAxis.ts) | Konva の横ドラッグで y を Stage 絶対座標に固定し、ノードの Stage 絶対座標を読み取る。 |
 | [components/useChartSpace.ts](components/useChartSpace.ts) | ChartSpaceProvider 配下で、いまのチャート空間を読む。 |
 | [model/chartClientMap.ts](model/chartClientMap.ts) | クライアント座標と Stage 相対座標、矩形内外の判定の変換を行う。 |
 | [model/chartCoordinates.ts](model/chartCoordinates.ts) | チャートの5種類の座標の型だけを定義する。 |
