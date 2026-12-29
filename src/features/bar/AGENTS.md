@@ -59,6 +59,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [hooks/useTimelineTaskBarMove.ts](hooks/useTimelineTaskBarMove.ts) | タスク棒本体のポインタ移動ドラッグと確定・キャンセル・MCP 世代ガードを扱う。 |
 | [model/dragDates.ts](model/dragDates.ts) | 棒ドラッグの幾何、日付プレビュー、日付チップの配置候補を純粋に計算する。 |
 | [model/excelBar.ts](model/excelBar.ts) | Excel 書き出し用にタスク棒の列位置・幅・色とハッチを組み立てる。 |
+| [model/taskBarInsideLabel.ts](model/taskBarInsideLabel.ts) | バーの中の名前を測って省略し、未確定バーでその文字の後ろを抜く矩形を求める。 |
 | [model/taskBarLayout.ts](model/taskBarLayout.ts) | チャート本体座標でタスク棒の矩形とリンク用アンカーを TaskBar と同じ式で求める。 |
 | [model/timelineBarResize.ts](model/timelineBarResize.ts) | タスク棒リサイズ取っ手の寸法とドラッグ位置から新しい左端・幅を求める純粋な式。 |
 | [model/timelineDragCommit.ts](model/timelineDragCommit.ts) | MCP 読み取り中に世代が進んだあとの棒ドラッグ確定を抑止する。 |
