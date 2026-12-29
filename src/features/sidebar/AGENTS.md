@@ -54,5 +54,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/RowGrip.tsx](components/RowGrip.tsx) | 行の左端の握りを描く。 |
 | [components/Sidebar.tsx](components/Sidebar.tsx) | 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。 |
 | [components/SidebarName.tsx](components/SidebarName.tsx) | 行の名前、階層の進捗、タスクの TODO 件数を描く。 |
+| [components/SidebarResizer.tsx](components/SidebarResizer.tsx) | 一覧幅の境界のドラッグ、キー、ダブルクリックを扱う。 |
+| [components/StatusSidebarCell.tsx](components/StatusSidebarCell.tsx) | ステータス列の表示名、または一覧に無い id の札を描く。 |
 | [components/TaskNoteButton.tsx](components/TaskNoteButton.tsx) | タスク行のノート有無に応じたノートボタンを描く。 |
 <!-- feature-file-index:end -->
