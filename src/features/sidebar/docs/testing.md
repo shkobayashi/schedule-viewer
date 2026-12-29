@@ -2,9 +2,11 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `components/Sidebar.tsx` と `components/Sidebar.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）、`hooks/useSidebarWidthResize.ts`（`hooks/useSidebarWidthResize.dom.test.tsx`）です。`hooks/useSidebarWheel.ts` については、1 対 1 の単体試験はまだ無い。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `components/Sidebar.tsx` と `components/Sidebar.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）、`hooks/useSidebarWidthResize.ts`（`hooks/useSidebarWidthResize.dom.test.tsx`）、`hooks/useSidebarWheel.ts`（`hooks/useSidebarWheel.dom.test.tsx`）です。
 
 `useSidebarWidthResize.dom.test.tsx` は、`renderHook` で hook を直接呼びます。開始幅 248、`uiScale` 1.5 のとき、境界で `clientX` 140 から 164 へ動かすと `onChange` が 264 を受け取ることを見ます。`ArrowLeft` で `onNudge` が `-8` を受け取ったあと、meta 付きの `ArrowLeft` ではもう一度は呼ばれないことを見ます。主ボタン（button 0）でドラッグが始まり、button 2 では始まらないことを見ます。`uiScale` 0、開始幅 232 のとき、`clientX` 90 から 114 へ動かすと `onChange` が 256 を受け取ることを見ます。移動のあるドラッグのあと、pointer up と pointer cancel のどちらでも `onCommit` が一度呼ばれることを見ます。
+
+`useSidebarWheel.dom.test.tsx` は、`renderHook` で hook を直接呼びます。一覧の左端 52・右端 268、ビューポート上端 88・下端 312 を前提に、一覧の内側 `(140, 176)` で `deltaY` 36 のホイールが `onWheelRows` を呼ぶことを見ます。その内側の呼び出しのあと、ヘッダ付近 `clientY` 60・下端 312・右端 268 では呼ばれないことを見ます。左端 52 では呼ぶことを見ます。アンマウント後、同じ内側のホイールでは再度呼ばれないことを見ます。
 
 `visibleRows.test.ts` は、行の y が 12 から 228、行高 36、`scrollY` 96、隠す番号 4 のとき、残る行番号が 1・2・3・5 で、内容の高さが 264 であることを見ます。別のケースでは、行の y が 16・40・64・88・112・136、行高 24、`scrollY` 72、ビューポート高 80、隠す番号 3 のとき、残る行番号が 1・2・4・5 であることを見ます。
 
