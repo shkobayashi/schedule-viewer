@@ -34,13 +34,13 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）である。DOM 試験は `src/test/sidebarDomTestHelpers.tsx` 経由で `Sidebar` を描き、並べ替えは `src/test/sidebarRowReorderHost.tsx` が実 hook の `useSidebarRowReorder` を呼ぶ。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）である。DOM 試験は `src/test/sidebarDomTestHelpers.tsx` 経由で `Sidebar` を描き、並べ替えは `src/test/sidebarRowReorderHost.tsx` が実 hook の `useSidebarRowReorder` を呼ぶ。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
 
 主 FT と仕様単位カタログはまだ無い。混合の DOM 試験は機能外のままである。
 
 ## Sidebar.tsx の責務
 
-`components/Sidebar.tsx` は、左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を一つのファイルで描く。責務を一つの仕事の日本語1文には収められない。ファイルの分割は、現行挙動の描画試験を足したあと、後続の変更で行う。
+`components/Sidebar.tsx` は、左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描く。見える行の切り出し・内容の高さ・担当列とステータス列の文字数は `model/visibleRows.ts` と `model/columnChars.ts` が返す。ファイルの分割は、現行挙動の描画試験を足したあと、後続の変更で行う。
 
 ## ファイル索引
 
@@ -60,4 +60,6 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/SidebarTaskRow.tsx](components/SidebarTaskRow.tsx) | タスク行を描く。 |
 | [components/StatusSidebarCell.tsx](components/StatusSidebarCell.tsx) | ステータス列の表示名、または一覧に無い id の札を描く。 |
 | [components/TaskNoteButton.tsx](components/TaskNoteButton.tsx) | タスク行のノート有無に応じたノートボタンを描く。 |
+| [model/columnChars.ts](model/columnChars.ts) | 左一覧の担当列とステータス列の表示幅用の文字数を、行全体から数える。 |
+| [model/visibleRows.ts](model/visibleRows.ts) | 左一覧で描画する見える行の切り出しと、行レイヤの内容の高さを返す。 |
 <!-- feature-file-index:end -->

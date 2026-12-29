@@ -2,7 +2,11 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `components/Sidebar.tsx` と `components/Sidebar.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）です。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `components/Sidebar.tsx` と `components/Sidebar.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）です。
+
+`visibleRows.test.ts` は、行の y が 12 から 228、行高 36、`scrollY` 96、隠す番号 4 のとき、残る行番号が 1・2・3・5 で、内容の高さが 264 であることを見ます。
+
+`columnChars.test.ts` は、担当列の文字数が 4 と 8、ステータス列が 5 と 8 であることを見ます。
 
 `Sidebar.dom.test.tsx` は、`src/test/sidebarDomTestHelpers.tsx` が `src/test/sidebarRowReorderHost.tsx` 経由で `Sidebar` を描画し、ホストが実 hook の `useSidebarRowReorder` を呼ぶ。カテゴリ行の進捗 `60%`、グループ行の進捗 `40%`、見出し行の進捗 `15%`、タスク「調査」の追加列進捗 `25%`、未割当、期限超過、マイルストン超過、説明の印、ノートボタン、ステータス札、階層の縦線を見ます。カテゴリの進捗を null にしたときは、同じ準備で先に `60%` が出ていることを見てから消え、グループの `40%` は残ることを見ます。タスク「実装」に TODO があるときは件数 `1/2` を見、「調査」には件数が出ないことを見ます。カテゴリ「設計」は展開時に三角 `▼` を見たあと、折りたたみにすると三角 `▶` とボタンラベル `設計 を展開` を見ます。
 
