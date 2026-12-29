@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "./dates";
+import { parseDate } from "../../../model/dates";
 import { timelineVisibleBarObstacles } from "./timelineVisibleBarObstacles";
-import type { Task, VisibleRow } from "./types";
+import type { Task, VisibleRow } from "../../../model/types";
 
 const taskA: Task = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -28,6 +28,7 @@ const dateToX = (d: Date) => (d.getTime() - parseDate("2026-04-01").getTime()) /
 
 describe("timelineVisibleBarObstacles", () => {
   // feature: EDIT-03, EDIT-11
+  // spec: EDIT-03-OBSTACLES
   it("skips rows outside the viewport and skipped task ids", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 500 },
@@ -47,6 +48,7 @@ describe("timelineVisibleBarObstacles", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-OBSTACLES
   it("includes visible task bars and summary bars with layout coordinates", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 10 },
@@ -98,5 +100,25 @@ describe("timelineVisibleBarObstacles", () => {
       width: 50,
       height: 8,
     });
+  });
+
+  // feature: EDIT-03
+  // spec: EDIT-03-OBSTACLES
+  it("subtracts scrollY 24 so a visible task bar sits at viewport y 20", () => {
+    const rows: VisibleRow[] = [
+      { type: "task", task: taskA, y: 40 },
+    ];
+    const obstacles = timelineVisibleBarObstacles({
+      rows,
+      scrollY: 24,
+      rowHeight: 24,
+      barHeight: 16,
+      bodyHeight: 200,
+      dateToX,
+      pxPerDay: 10,
+      skipTaskIds: new Set(),
+    });
+    expect(obstacles).toHaveLength(1);
+    expect(obstacles[0]!.y).toBe(20);
   });
 });

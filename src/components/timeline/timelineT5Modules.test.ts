@@ -5,7 +5,7 @@ import { TimelineChartBodyStage } from "./TimelineChartBodyStage";
 import { useTimelineSpacePanArm } from "../../hooks/useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../../features/milestone/hooks/useTimelineMilestoneHover";
 import { buildTimelineLightningPolyline } from "../../model/timelineLightningPolyline";
-import { timelineDragDateChipMetrics } from "../../model/timelineDragDateChipMetrics";
+import { timelineDragDateChipMetrics } from "../../features/bar/model/timelineDragDateChipMetrics";
 import { filterTimelineBodyGuideLineMilestones } from "../../features/milestone/model/timelineBodyGuideMilestones";
 
 describe("timeline T5 modules", () => {

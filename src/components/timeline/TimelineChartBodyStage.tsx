@@ -8,7 +8,7 @@ import {
   type ChartHover,
 } from "../../model/chartHitTest";
 import { nearestLinkHit } from "../../model/dependencies";
-import type { DragBarGeometry, DragDatePreview } from "../../model/dragDates";
+import type { DragBarGeometry, DragDatePreview } from "../../features/bar/model/dragDates";
 import type { ExplanationOverlayGeometry } from "../../model/explainOverlayLayout";
 import {
   isExplanationTrialVisibleRow,
@@ -24,7 +24,7 @@ import type { StickyLayout } from "../../features/row/model/stickyRows";
 import type { PreparedTimelineConnectionArc } from "../../model/timelinePreparedConnectionArcs";
 import type { TimelineLinkPolyline } from "../../model/timelineLinkPolylines";
 import type { TimelineLiveAnchor } from "../../model/timelineLiveAnchors";
-import { timelineVisibleBarObstacles } from "../../model/timelineVisibleBarObstacles";
+import { timelineVisibleBarObstacles } from "../../features/bar/model/timelineVisibleBarObstacles";
 import type {
   Milestone,
   ScheduleId,
@@ -32,9 +32,9 @@ import type {
   VisibleRow,
 } from "../../model/types";
 import { TimelineSummaryBar as SummaryBar } from "./TimelineSummaryBar";
-import { TimelineTaskBar as TaskBar } from "./TimelineTaskBar";
-import { TimelineResizeHandles as ResizeHandles } from "./TimelineResizeHandles";
-import { TimelineDragDateLabels } from "./TimelineDragDateLabels";
+import { TimelineTaskBar as TaskBar } from "../../features/bar/components/TimelineTaskBar";
+import { TimelineResizeHandles as ResizeHandles } from "../../features/bar/components/TimelineResizeHandles";
+import { TimelineDragDateLabels } from "../../features/bar/components/TimelineDragDateLabels";
 import {
   TimelineLinkPreviewArrow,
   TimelinePredecessorLinks,

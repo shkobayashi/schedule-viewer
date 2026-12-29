@@ -33,7 +33,7 @@ import type {
   ExcelExportSpeechBubbleShape,
 } from "../../../model/excelExportTypes";
 import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
-import { mapChartDateXToExcelDateAreaX } from "../../../model/excelBar";
+import { mapChartDateXToExcelDateAreaX } from "../../bar/model/excelBar";
 import type { GridTier } from "../../../model/timeline";
 import { paletteFor, type ResolvedColorScheme } from "../../../model/palette";
 import type { DependencyLink } from "../../../model/dependencies";

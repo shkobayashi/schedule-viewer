@@ -1,10 +1,10 @@
 # テスト仕様
 
-何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/date/**/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` と `src/features/row/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は、`src/features/speech-bubble/`・`src/features/milestone/`・`src/features/row/`・`src/shared/chart-space/` 以外の `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。上記 4 ディレクトリ配下の jsdom 試験は一覧に載せず、試験直前の `// feature: <機能ID>` で識別する。
+何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/date/**/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` と `src/features/row/**/*.test.ts` と `src/features/bar/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は、`src/features/` 配下と `src/shared/chart-space/` 配下以外の `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。`src/features/` 配下と `src/shared/chart-space/` 配下の jsdom 試験は一覧に載せず、試験直前の `// feature: <機能ID>` で識別する。
 
 自動で試験を足すときは、次のとおりである。
 
-`src/features/speech-bubble/`・`src/features/milestone/`・`src/features/row/`・`src/shared/chart-space/` 配下の試験は、[自動テスト一覧](#自動テスト一覧) には書かず、試験の直前にだけ `// feature: <機能ID>` を置く。上記以外の領域は、一覧（Vitest 表および [Rust 表](#rust)）へ試験名を書き、かつ直前に `// feature: <機能ID>` を置く。複数 ID はカンマ区切り（例: `// feature: VIEW-16, MCP-01`）。Vitest では `it` / `test` / `it.each` / `test.each` の直前、Rust では `#[test]` など属性の塊の直前。`// spec:` とは別行にし、同じ行に混ぜない。機能 ID は [外部仕様](external-spec.md#機能) の ID に合わせる。
+`src/features/` 配下と `src/shared/chart-space/` 配下の試験は、[自動テスト一覧](#自動テスト一覧) には書かず、試験の直前にだけ `// feature: <機能ID>` を置く。それ以外の領域は、一覧（Vitest 表および [Rust 表](#rust)）へ試験名を書き、かつ直前に `// feature: <機能ID>` を置く。複数 ID はカンマ区切り（例: `// feature: VIEW-16, MCP-01`）。Vitest では `it` / `test` / `it.each` / `test.each` の直前、Rust では `#[test]` など属性の塊の直前。`// spec:` とは別行にし、同じ行に混ぜない。機能 ID は [外部仕様](external-spec.md#機能) の ID に合わせる。
 
 ## 方針
 
@@ -30,7 +30,8 @@
 | 吹き出し FT 対応表 | `npm run check:speech-bubble-ft-map` | 仕様単位カタログの正本は [spec-units.json](../src/features/speech-bubble/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下と、機能外の主 FT 9 ファイル（`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`）の `// spec:` 注釈。カタログの検証（`fivePlaces` は `required` か `n/a` のみ。`representative` は不可）、未知の仕様単位 ID、カタログ各行の主 FT または `noMainFtReason`、`fivePlaces=required` の5か所カバレッジ（主 FT の試験名トークンで sidebar／bar／milestone／predecessor／connection が揃うか、試験本体の `for…of` が解決した配列に実際に5か所（`sidebar/row` は sidebar とみなす）を含みループ変数を本文で参照する場合、同ファイルの参照ヘルパー本文の AST 上の文字列リテラル・識別子で5か所が揃うこと。コメントは場所トークンに数えない。試験名の `FivePlaces` などの部分一致では飛ばさない）、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md) との一致（`npm run generate:speech-bubble-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 68 / 64 / 11 / 36 / 37 の5行）。上記 9 ファイルが `docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
 | マイルストン FT 対応表 | `npm run check:feature-ft-map`（マイルストン分） | 仕様単位カタログの正本は [spec-units.json](../src/features/milestone/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `src/features/milestone/feature-tests/` 直下と、`feature-tests/` 外の主 FT 6 ファイル（`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/milestone/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 37 / 29 / 0 / 0 の4行）。上記 6 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
 | 行 FT 対応表 | `npm run check:feature-ft-map`（行分） | 仕様単位カタログの正本は [spec-units.json](../src/features/row/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `src/features/row/feature-tests/` 直下と、`feature-tests/` 外の主 FT 9 ファイル（`src/features/row/model/rows.test.ts`、`src/features/row/model/stickyRows.test.ts`、`src/features/row/model/taskOrder.test.ts`、`src/features/row/model/groupOrder.test.ts`、`src/features/row/model/categoryOrder.test.ts`、`src/features/row/model/outlineTaskOrder.test.ts`、`src/features/row/model/reorderDragBlock.test.ts`、`src/features/row/hooks/useStickyRowLayout.test.ts`、`src/features/row/hooks/useSidebarRowReorder.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/row/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 25 / 21 / 0 / 0 の4行）。上記 9 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
-| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | `spec-units.json` がある機能（いまは吹き出しとマイルストンと行）を順に検査する。吹き出し向けの詳細は上の吹き出し FT 対応表の行、マイルストン向けはマイルストン FT 対応表の行、行向けは行 FT 対応表の行が正本である。`// spec:` の未知 ID は全カタログ ID の和集合で判定する。`check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。振る舞いの正しさは保証しない |
+| タスク棒 FT 対応表 | `npm run check:feature-ft-map`（タスク棒分） | 仕様単位カタログの正本は [spec-units.json](../src/features/bar/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 13 ファイル（`src/features/bar/components/TimelineTaskBar.dom.test.tsx`、`src/features/bar/components/TimelineResizeHandles.dom.test.tsx`、`src/features/bar/model/taskBarLayout.test.ts`、`src/features/bar/model/dragDates.test.ts`、`src/features/bar/hooks/useTimelineTaskBarMove.test.ts`、`src/features/bar/model/timelineDragDateChipMetrics.test.ts`、`src/features/bar/components/TimelineDragDateLabels.dom.test.tsx`、`src/features/bar/hooks/useTimelineDragDates.test.ts`、`src/features/bar/components/TimelineBarResizeHandlePair.dom.test.tsx`、`src/features/bar/model/timelineBarResize.test.ts`、`src/features/bar/hooks/useTimelineBarResize.test.ts`、`src/features/bar/components/timelineBarResizeHit.test.ts`、`src/features/bar/model/timelineVisibleBarObstacles.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/bar/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 32 / 30 / 0 / 0 の4行）。上記 13 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
+| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | `spec-units.json` がある機能（いまは吹き出しとマイルストンと行とタスク棒）を順に検査する。吹き出し向けの詳細は上の吹き出し FT 対応表の行、マイルストン向けはマイルストン FT 対応表の行、行向けは行 FT 対応表の行、タスク棒向けはタスク棒 FT 対応表の行が正本である。`// spec:` の未知 ID は全カタログ ID の和集合で判定する。`check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
 | カバレッジ | `npm run test:coverage` | Vitest coverage。閾値を下回ると CI で失敗する。数値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [開発ガイド](development.md) |
@@ -470,6 +471,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `runs chart-space scroll and px-per-day rules on src/features/speech-bubble/components/ChartLinkBubbles.tsx` | EDIT-24 |
 | 同上 | `does not run chart-space scroll rule on chartBubbleViewport.ts source` | EDIT-24 |
 | 同上 | `does not run chart-space guards on speech-bubble layout test files` | EDIT-24 |
+| 同上 | `runs chart-space getAbsolutePosition rule on src/features/bar/hooks/useTimelineBarResize.ts` | EDIT-03 |
+| 同上 | `runs chart-space px-per-day rule on src/features/bar/model/dragDates.ts` | EDIT-02 |
+| 同上 | `runs chart-space scroll-y rule on src/features/bar/model/dragDates.ts` | EDIT-02 |
+| 同上 | `does not run chart-space guards on src/features/bar/model/dragDates.test.ts` | EDIT-02 |
+| 同上 | `does not run chart-space bar rules on Timeline.tsx` | EDIT-02 |
 | `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | EDIT-24 |
 | 同上 | `runs snap rule on src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx` | EDIT-24 |
 | 同上 | `runs snap rule on src/features/speech-bubble/components/SidebarBubbles.tsx` | EDIT-24 |
@@ -725,20 +731,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps the left edge when a day width does not divide evenly` | EDIT-07, EDIT-11 |
 | 同上 | `returns null outside the timeline and when a day has no width` | EDIT-07, EDIT-11 |
 | 同上 | `formats UTC calendar date` | VIEW-07 |
-| `dragDates.test.ts` | `places both dates above the ends when the bar is long enough` | EDIT-02, EDIT-03 |
-| 同上 | `separates the chips when the bar is shorter than the labels` | EDIT-02, EDIT-03 |
-| 同上 | `shifts a chip inward when the end is at the screen edge` | EDIT-02 |
-| 同上 | `moves dates off the bar when the row is at the top of the chart` | EDIT-02 |
-| 同上 | `keeps chips off the handle padding` | EDIT-03 |
-| 同上 | `avoids another bar when a clear slot exists` | EDIT-02 |
-| 同上 | `sizes the date chip from the display font, not the timeline zoom` | EDIT-02 |
-| 同上 | `moves start and end by the same rounded day count` | EDIT-02 |
-| 同上 | `snaps a resized end to the inclusive day and stops at the start` | EDIT-03 |
-| 同上 | `stops a resized start from passing the end` | EDIT-03 |
-| 同上 | `recolors only the link touched by the dragged task` | VIEW-08, EDIT-02 |
-| 同上 | `uses the successor start when that task is dragged` | VIEW-08 |
-| 同上 | `returns a preview per selected visible task` | EDIT-02 |
-| 同上 | `recolors when either endpoint is in the override map` | VIEW-08, EDIT-02 |
+| `dragDateChipSize.test.ts` | `sizes the date chip from the display font, not the timeline zoom` | EDIT-02 |
 | `taskSelection.test.ts` | `selects a range with shift+click` | EDIT-01 |
 | 同上 | `toggles with meta+click` | EDIT-01 |
 | 同上 | `does not toggle with ctrl+click on Mac` | EDIT-01 |
@@ -799,13 +792,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `estimates width from each label font size` | NAV-02 |
 | 同上 | `hides the next label when the previous label uses a larger font size` | NAV-02 |
 | `excelTimeColumns.ts`（`exportExcel.test.ts` 経由） | `builds day columns for each day in the span` | EXPORT-05 |
-| `excelBar.test.ts` | `scales bar width with date column width` | EXPORT-05 |
-| 同上 | `centers bar vertically from body row height only` | EXPORT-05 |
-| 同上 | `uses solid fill for committed tasks` | EXPORT-05 |
-| 同上 | `uses hatch foreground for tentative tasks` | EXPORT-05 |
-| 同上 | `uses light hatch foreground for not-started, done, and overdue tentative tasks` | EXPORT-05 |
-| 同上 | `changes fill with status, overdue, and color scheme` | EXPORT-05 |
-| 同上 | `does not change fill when only dates change` | EXPORT-05 |
 | `excelConnector.test.ts` | `uses straight connector on the same row` | EXPORT-05 |
 | 同上 | `picks stroke color from broken flag only` | EXPORT-05 |
 | 同上 | `places bent elbow 12px from the predecessor when the gap is wide enough` | EXPORT-05 |
@@ -859,7 +845,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `exportHtml.test.ts` | `buildScheduleHtml_drawsSpeechBubblesFromAllFivePlaces`（dx=0・dy=0 基準との差と保存 width が HTML の left・top・width に載る。レイアウトヘルパに依らない）、`buildScheduleSvg_drawsSpeechBubblesFromAllFivePlaces`（同様に SVG の x・y・width）、`buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_sidebarCollapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_barCollapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_milestoneCollapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_predecessorCollapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_connectionCollapsedBubbleIsPlusWithoutLeader`、`buildScheduleSvg_collapsedBubblesFromAllFivePlacesArePlusWithoutLeader`、`buildScheduleHtml_sidebarOmitsHandleAndResizeChrome`、`buildScheduleSvg_omitsHandleAndResizeChromeAtFivePlaces`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio` | EXPORT-01, EDIT-24 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy`、`buildExcelExportPayload_chartBarBubbleUsesExcelDateColumnPixels`、`buildExcelExportPayload_chartBarBubbleChildKeepsDxAfterRemap`、`buildExcelExportPayload_exportsSpeechBubblesFromAllFivePlaces`、`buildExcelExportPayload_collapsedBubblesFromAllFivePlacesArePlusWithoutLeader`、`buildExcelExportPayload_omitsHandleAndResizeChromeAtFivePlaces`、`buildExcelExportPayload_secondMilestoneBubbleYExceedsBodyRowAndKeepsLeaderX`、`buildExcelExportPayload_weekAndMonthChartBubblesUseExcelDateColumnPixels`、`buildExcelExportPayload_sidebarLeaderGoesUpRightFromDateAreaLeft`、`buildExcelExportPayload_chartLeadersKeepUpRightOrderAfterRemap`、`buildExcelExportPayload_darkSchemeStillUsesLightBubbleBorder`、`buildExcelExportPayload_darkSchemeThemeDefaultBubbleUsesLightFillAndText`、`buildExcelExportPayload_darkSchemeKeepsStoredBubbleFillAndText`、`buildExcelExportPayload_leftClippedBubblesKeepNegativeXAtFivePlaces`、`buildExcelExportPayload_negativeYAndFarRightOffsetsStayFiniteAtFivePlaces`、`buildExcelExportPayload_collapsedLeftClippedBubbleWithoutLeaderKeepsIntegerX`、`buildExcelExportPayload_nonFiniteBubbleOffsetsBecomeZero` | EXPORT-01, EDIT-24 |
 | `errors.test.ts` | `errorMessage_returnsStringInvokeRejection`、`errorMessage_unknownObjectUsesFallback` | EXPORT-01 |
-| `excelBar.test.ts` | `mapChartDateXToExcelDateAreaX_dayViewScalesByDateColumnWidth`、`mapChartDateXToExcelDateAreaX_weekViewMatchesDateAreaLeftPx`、`mapChartDateXToExcelDateAreaX_monthViewMatchesDateAreaLeftPx` | EXPORT-01, EDIT-24 |
 | `excel_speech_bubble.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line`、`speech_bubble_160px_box_and_leader_span_date_columns`、`speech_bubble_wide_shapes_span_columns_with_srgb_text`、`speech_bubble_line_widths_are_12700_and_14288`、`speech_bubble_positive_y_overflow_advances_body_rows`、`speech_bubble_predecessor_connection_and_second_milestone_y_span_rows`、`speech_bubble_month_header_height_used_when_crossing_header`、`speech_bubble_negative_x_box_and_leader_clamp_to_date_origin`、`speech_bubble_negative_x_diagonal_leader_clamps_then_bbox_and_flip`、`speech_bubble_negative_x_clamps_for_all_five_places`、`speech_bubble_out_of_bounds_right_and_bottom_still_builds_valid_anchors`、`speech_bubble_negative_y_still_walks_to_previous_row`、`speech_bubble_leader_bbox_and_flip_all_quadrants_and_axes`、`speech_bubble_cross_row_up_right_leader_bbox_and_flip_v`、`speech_bubble_header_row_height_used_for_cross_row_up_right_leader` | EXPORT-01, EDIT-24 |
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
 | 同上 | `omits overlapping month header labels in month export but keeps grid lines` | NAV-02, EXPORT-02 |
@@ -1440,6 +1425,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not forward pointer handlers when listening is false` | — |
 | 同上 | `does not forward pointer handlers when an ancestor layer is not listening` | — |
 | 同上 | `forwards drag start move and end from pointer events on a draggable node` | — |
+| 同上 | `assigns a Konva-like Group ref whose getRelativePointerPosition defaults to null` | EDIT-03 |
 | `scripts/capture-issue-475-set-view-ui-evidence.mjs` | UI evidence PNGs under `docs/evidence/issue-475/` (1440×900, `--s` 1.15, light/dark; toolbar/chips + chart-context with matched timeline header; baseline vs UI-equivalent after; not MCP) | MCP-01, FILTER-08, VIEW-16 |
 | `excelExportColumns.test.ts` | `rejects excelColumns on html export` | MCP-01, EXPORT-05 |
 | 同上 | `rejects string array excelColumns as invalid shape` | MCP-01, EXPORT-05 |
@@ -1942,14 +1928,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `compares hover including link identity` | EDIT-12 |
 | `mcpInProgressInvalidation.test.ts` | `treats a captured generation as stale after MCP progress bumps` | MCP-01, EDIT-03 |
 | 同上 | `does not mark stale when generation matches` | MCP-01 |
-| `timelineDragCommit.test.ts` | `allows commit when MCP generation is unchanged` | EDIT-03, MCP-01 |
-| 同上 | `rejects commit after MCP generation advanced` | EDIT-03, MCP-01 |
-| 同上 | `rejects when caller already cancelled commit` | EDIT-03 |
 | `timelineLinkPointerClick.test.ts` | `rejects browser double-click detail` | EDIT-12 |
 | 同上 | `rejects a second fire on the same task inside the window` | EDIT-12 |
 | 同上 | `allows fire after the window or on a different task` | EDIT-12 |
-| `timelineVisibleBarObstacles.test.ts` | `skips rows outside the viewport and skipped task ids` | EDIT-03, EDIT-11 |
-| 同上 | `includes visible task bars and summary bars with layout coordinates` | EDIT-03 |
 | `timelineHeaderScrollAnchor.test.ts` | `clamps to day range and floors scroll offset` | NAV-01 |
 | 同上 | `avoids division by zero when pxPerDay is zero` | NAV-01 |
 | `timelineHeaderGrid.test.ts` | `builds month-tier vertical grid lines` | NAV-01, NAV-02 |
@@ -1958,7 +1939,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineTaskBars.test.ts` | `exports Konva bar components and shared resize helpers` | VIEW-04, EDIT-02 |
 | `timelinePointerLayers.test.ts` | `exports drag-date and link Konva components` | EDIT-02, EDIT-12 |
 | `timelineLiveAnchors.test.ts` | `adds linkRight at least six px past the bar left` | EDIT-02, EDIT-03 |
-| `timelineDragDatePreviews.test.ts` | `builds a primary preview for a single selected task move` | EDIT-02 |
 | `timelineLinkPolylines.test.ts` | `marks predecessor links broken when drag overrides break dependency dates` | EDIT-03, EDIT-12 |
 | `timelineLinkPreviewPoints.test.ts` | `builds polyline points from linkRight to preview` | EDIT-12 |
 | `timelinePreparedConnectionArcs.test.ts` | `returns empty when there are no connections` | EDIT-12 |
@@ -1967,8 +1947,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineExplanationLayers.test.ts` | `exports explanation Konva and balloon wrappers` | MCP-01 |
 | `timelineExplainLiveAnchorsRef.test.ts` | `replaces the ref map with live anchors` | MCP-01 |
 | `timelineLightningPolyline.test.ts` | `starts and ends on today x at top and body bottom` | VIEW-04 |
-| `timelineDragDateChipMetrics.test.ts` | `scales chip typography with header height` | EDIT-02 |
-| 同上 | `scales chip typography when header height is twice the layout header` | EDIT-02 |
 | `baselineDiffsClassification.test.ts` | `treats conflicting labels as conflicts` | MCP-01 |
 | `documentSnapshot.test.ts` | `cloneSnapshot preserves documentToJson equality` | FILE-02 |
 | `explainOverlayTrialVisible.test.ts` | `detects explanation trial task rows` | MCP-01 |

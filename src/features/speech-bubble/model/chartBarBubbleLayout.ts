@@ -17,7 +17,7 @@ import {
   buildTimelineTaskAnchors,
   type TimelineLiveAnchor,
 } from "../../../model/timelineLiveAnchors";
-import { taskBarRectInBody } from "../../../model/taskBarLayout";
+import { taskBarRectInBody } from "../../bar/model/taskBarLayout";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
 import {

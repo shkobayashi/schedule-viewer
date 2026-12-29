@@ -32,11 +32,11 @@
 
 ## 機能フォルダへ移す前の領域メモ
 
-吹き出しの作業は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) から、マイルストンの作業は [src/features/milestone/AGENTS.md](../src/features/milestone/AGENTS.md) から、行の作業は [src/features/row/AGENTS.md](../src/features/row/AGENTS.md) から、チャートの座標系・レイヤー・寸法・画面矩形の作業は [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) から始める。それ以外の領域を実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。タイムラインチャート全体や説明オーバーレイなど横断的な話題は [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) と [feature-notes/explain-overlay.md](feature-notes/explain-overlay.md) を読む。のちに feature-notes の文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
+吹き出しの作業は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) から、マイルストンの作業は [src/features/milestone/AGENTS.md](../src/features/milestone/AGENTS.md) から、行の作業は [src/features/row/AGENTS.md](../src/features/row/AGENTS.md) から、タスク棒の作業は [src/features/bar/AGENTS.md](../src/features/bar/AGENTS.md) から、チャートの座標系・レイヤー・寸法・画面矩形の作業は [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) から始める。それ以外の領域を実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。タイムラインチャート全体や説明オーバーレイなど横断的な話題は [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) と [feature-notes/explain-overlay.md](feature-notes/explain-overlay.md) を読む。のちに feature-notes の文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
 
 | 領域 | 文書 | いつ読むか |
 | --- | --- | --- |
-| タイムラインチャート | [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) | チャート、パン、線モード、タスクバー、期間端 |
+| タイムラインチャート | [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) | チャート、パン、線モード、スクロール原点 |
 | 左サイドバー | [feature-notes/sidebar.md](feature-notes/sidebar.md) | 並べ替え、札、選択、行の寄せ |
 | 詳細パネル | [feature-notes/detail-panel.md](feature-notes/detail-panel.md) | 詳細の保存、一括編集、件数切替 |
 | ダイアログとメニュー | [feature-notes/dialogs-menus.md](feature-notes/dialogs-menus.md) | メニュー位置、ダイアログの焦点とスクロール |
@@ -75,6 +75,7 @@
 | 吹き出し機能 | 機能 [AGENTS.md](../src/features/speech-bubble/AGENTS.md)（[ファイル索引](../src/features/speech-bubble/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [click-and-edit.md](../src/features/speech-bubble/docs/click-and-edit.md)） |
 | マイルストン機能 | 機能 [AGENTS.md](../src/features/milestone/AGENTS.md)（[ファイル索引](../src/features/milestone/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [band.md](../src/features/milestone/docs/band.md)） |
 | 行機能 | 機能 [AGENTS.md](../src/features/row/AGENTS.md)（[ファイル索引](../src/features/row/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/row/docs/testing.md)） |
+| タスク棒機能 | 機能 [AGENTS.md](../src/features/bar/AGENTS.md)（[ファイル索引](../src/features/bar/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/bar/docs/testing.md)） |
 | チャート座標系（chart-space） | [AGENTS.md](../src/shared/chart-space/AGENTS.md)（[ファイル索引](../src/shared/chart-space/AGENTS.md#ファイル索引) と各節） |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |
 | スケジュール JSON | write-schedule（他リポジトリ可） |

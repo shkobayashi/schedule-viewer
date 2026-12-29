@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "./dates";
+import { parseDate } from "../../../model/dates";
 import type { DragBarGeometry } from "./dragDates";
 import { buildTimelineDragDatePreviews } from "./timelineDragDatePreviews";
-import type { Task, VisibleRow } from "./types";
+import type { Task, VisibleRow } from "../../../model/types";
 
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",

@@ -24,7 +24,7 @@ const MONTH_HEADER_LABEL_WIDTH_PADDING = 0.5;
 
 /**
  * 月ヘッダー文字の幅。描画より狭く見積もらない。
- * 半角の字幅は dragDateChipSize と同じ。余裕は太字の月ラベル用。
+ * 半角の字幅は dragDateChipSize.ts と同じ。余裕は太字の月ラベル用。
  */
 export function monthHeaderLabelWidth(text: string, fontSize: number): number {
   let width = 0;

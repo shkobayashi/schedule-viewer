@@ -22,6 +22,10 @@ export function chartPxToDays(px: number, pxPerDay: number): number {
   return px / Math.max(pxPerDay, 0.5);
 }
 
+export function chartDaysToPx(days: number, pxPerDay: number): number {
+  return days * pxPerDay;
+}
+
 export function dateToViewportX(
   origin: Date,
   date: Date,
