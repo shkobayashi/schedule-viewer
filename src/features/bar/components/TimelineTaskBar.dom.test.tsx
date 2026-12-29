@@ -18,6 +18,7 @@ vi.mock("react-konva", async () => {
 
 const TASK_A_ID = "00000000-0000-4000-8000-000000000001" as ScheduleId;
 const TASK_B_ID = "00000000-0000-4000-8000-000000000002" as ScheduleId;
+const RENDER_TASK_ID = "00000000-0000-4000-8000-000000000003" as ScheduleId;
 
 const PX_PER_DAY = 10;
 const Y = 10;
@@ -46,6 +47,49 @@ function task(id: ScheduleId, name: string): Task {
 
 const taskA = task(TASK_A_ID, "A");
 const taskB = task(TASK_B_ID, "B");
+
+const RENDER_ROW_Y = 18;
+
+function renderFixtureTask(overrides: Partial<Task> = {}): Task {
+  return {
+    id: RENDER_TASK_ID,
+    name: "Render",
+    start: "2026-04-02",
+    end: "2026-04-04",
+    assigneeIds: [],
+    status: "in-progress",
+    progress: 0,
+    confidence: "committed",
+    predecessors: [],
+    milestoneId: null,
+    ...overrides,
+  };
+}
+
+function renderFixtureTaskBar(
+  overrides: Partial<Parameters<typeof TimelineTaskBar>[0]> = {},
+) {
+  return renderTaskBar({
+    task: renderFixtureTask(),
+    y: RENDER_ROW_Y,
+    rowHeight: ROW_HEIGHT,
+    barHeight: BAR_HEIGHT,
+    selected: false,
+    ...overrides,
+  });
+}
+
+function firstBodyRectInBarWrap(wrap: HTMLElement): HTMLElement {
+  const rects = wrap.querySelectorAll('[data-konva-node="Rect"]');
+  expect(rects.length).toBeGreaterThan(0);
+  return rects[0] as HTMLElement;
+}
+
+function progressRectInBarWrap(wrap: HTMLElement): HTMLElement {
+  const rects = wrap.querySelectorAll('[data-konva-node="Rect"]');
+  expect(rects.length).toBeGreaterThan(1);
+  return rects[1] as HTMLElement;
+}
 
 function barGroupWrap(container: HTMLElement, barIndex = 0): HTMLElement {
   const layer = container.querySelector('[data-konva-node="Layer"]');
@@ -327,5 +371,58 @@ describe("TimelineTaskBar resize handles (DOM)", () => {
 
     fireEvent.doubleClick(wrap);
     expect(onOpenEdit).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("TimelineTaskBar render (DOM)", () => {
+  // feature: VIEW-02
+  it("places the unselected bar group at x 10 for a task starting 2026-04-02", () => {
+    const { container } = renderFixtureTaskBar({ selected: false });
+    const wrap = barGroupWrap(container, 0);
+    const groupNode = (wrap as KonvaMockDomElement).konvaMockNode;
+    expect(groupNode).toBeDefined();
+    expect(groupNode!.x()).toBe(10);
+  });
+
+  // feature: VIEW-02
+  it("sets the body rect width to 30 for 2026-04-02 through 2026-04-04", () => {
+    const { container } = renderFixtureTaskBar();
+    const wrap = barGroupWrap(container, 0);
+    const body = firstBodyRectInBarWrap(wrap);
+    expect(body.getAttribute("data-konva-width")).toBe("30");
+  });
+
+  // feature: VIEW-02
+  it("fills progress 40 as width 12 on a 30px bar", () => {
+    const { container } = renderFixtureTaskBar({
+      task: renderFixtureTask({ progress: 40 }),
+    });
+    const wrap = barGroupWrap(container, 0);
+    const body = firstBodyRectInBarWrap(wrap);
+    expect(body.getAttribute("data-konva-width")).toBe("30");
+    const progress = progressRectInBarWrap(wrap);
+    expect(progress.getAttribute("data-konva-width")).toBe("12");
+  });
+
+  // feature: VIEW-02
+  it("draws one outside label Text at x 34 when the day-tier bar is 30px wide", () => {
+    const { container } = renderFixtureTaskBar({ tier: "day" });
+    const wrap = barGroupWrap(container, 0);
+    const texts = wrap.querySelectorAll('[data-konva-node="Text"]');
+    expect(texts.length).toBe(1);
+    const labelNode = (texts[0] as KonvaMockDomElement).konvaMockNode;
+    expect(labelNode).toBeDefined();
+    expect(labelNode!.x()).toBe(34);
+  });
+
+  // feature: VIEW-02
+  it("draws one inside label Text at x 6 when dragWidth is 80", () => {
+    const { container } = renderFixtureTaskBar({ dragWidth: 80 });
+    const wrap = barGroupWrap(container, 0);
+    const texts = wrap.querySelectorAll('[data-konva-node="Text"]');
+    expect(texts.length).toBe(1);
+    const labelNode = (texts[0] as KonvaMockDomElement).konvaMockNode;
+    expect(labelNode).toBeDefined();
+    expect(labelNode!.x()).toBe(6);
   });
 });
