@@ -22,9 +22,13 @@ export type KonvaHandler = (e: {
 export type KonvaPointerProps = {
   listening?: boolean;
   draggable?: boolean;
+  name?: string;
   x?: number;
   y?: number;
   width?: number;
+  height?: number;
+  fill?: string;
+  text?: string;
   dash?: readonly number[];
   onClick?: KonvaHandler;
   onDblClick?: KonvaHandler;
@@ -43,6 +47,13 @@ export type KonvaPointerProps = {
 
 type KonvaDomDataAttributes = {
   "data-konva-node"?: string;
+  "data-konva-name"?: string;
+  "data-konva-x"?: string;
+  "data-konva-y"?: string;
+  "data-konva-width"?: string;
+  "data-konva-height"?: string;
+  "data-konva-fill"?: string;
+  "data-konva-text"?: string;
   "data-konva-dash"?: string;
   "data-konva-draggable"?: string;
 };
@@ -107,13 +118,45 @@ function useKonvaMockNode(
   useEffect(() => {
     stateRef.current.x = x;
     stateRef.current.y = y;
-  }, [x, y]);
+    domRef.current?.setAttribute("data-konva-x", String(x));
+    domRef.current?.setAttribute("data-konva-y", String(y));
+  }, [domRef, x, y]);
   useEffect(() => {
     if (nodeName !== "Rect") return;
     const w = typeof pointerProps.width === "number" ? pointerProps.width : stateRef.current.width;
     stateRef.current.width = w;
     domRef.current?.setAttribute("data-konva-width", String(w));
   }, [domRef, nodeName, pointerProps.width]);
+  useEffect(() => {
+    const el = domRef.current;
+    if (!el) return;
+    if (pointerProps.name != null) {
+      el.setAttribute("data-konva-name", pointerProps.name);
+    } else {
+      el.removeAttribute("data-konva-name");
+    }
+    if (typeof pointerProps.height === "number") {
+      el.setAttribute("data-konva-height", String(pointerProps.height));
+    } else {
+      el.removeAttribute("data-konva-height");
+    }
+    if (pointerProps.fill != null) {
+      el.setAttribute("data-konva-fill", String(pointerProps.fill));
+    } else {
+      el.removeAttribute("data-konva-fill");
+    }
+    if (pointerProps.text != null) {
+      el.setAttribute("data-konva-text", pointerProps.text);
+    } else {
+      el.removeAttribute("data-konva-text");
+    }
+  }, [
+    domRef,
+    pointerProps.fill,
+    pointerProps.height,
+    pointerProps.name,
+    pointerProps.text,
+  ]);
   return node;
 }
 
