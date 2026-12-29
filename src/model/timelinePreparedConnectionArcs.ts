@@ -1,6 +1,6 @@
 import { connectionArcGeometry } from "./connections";
 import type { ConnectionBarObstacle } from "./connections";
-import { timelineVisibleBarObstacles } from "./timelineVisibleBarObstacles";
+import { timelineVisibleBarObstacles } from "../features/bar/model/timelineVisibleBarObstacles";
 import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
 import type { ScheduleId, TaskConnection, VisibleRow } from "./types";
 

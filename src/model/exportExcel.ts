@@ -47,7 +47,7 @@ import {
   dateAreaRightPx,
   excelBarShapePlacement,
   excelTaskBarFillStyle,
-} from "./excelBar";
+} from "../features/bar/model/excelBar";
 import {
   excelDateColumnsWithBorders,
   type ExcelTimeColumnWithBorder,
@@ -73,8 +73,8 @@ import {
 export const EXCEL_DATE_COLUMN_WIDTH_PX = 48;
 export const EXCEL_DATE_COLUMN_WIDTH_MONTH_PX = 96;
 export const EXCEL_ROW_HEIGHT_PX = EXCEL_DEFAULT_BODY_ROW_HEIGHT_PX;
-export { EXCEL_BAR_HEIGHT_PX } from "./excelBar";
-export { barPixelsInDateColumns } from "./excelBar";
+export { EXCEL_BAR_HEIGHT_PX } from "../features/bar/model/excelBar";
+export { barPixelsInDateColumns } from "../features/bar/model/excelBar";
 export { buildExcelTimeColumns } from "./excelTimeColumns";
 export type { ExcelTimeColumn } from "./excelTimeColumns";
 export const EXCEL_MAX_DATE_COLUMNS = 2_000;

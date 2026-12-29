@@ -1,5 +1,5 @@
 import { linkPoints, type DependencyLink, type LinkPolyline } from "./dependencies";
-import { previewLinkBrokenWithOverrides } from "./dragDates";
+import { previewLinkBrokenWithOverrides } from "../features/bar/model/dragDates";
 import { isExplanationTrialVisibleRow } from "./explainOverlayPatterns";
 import type { PreparedTimelineConnectionArc } from "./timelinePreparedConnectionArcs";
 import type { TimelineLiveAnchor } from "./timelineLiveAnchors";

@@ -1,10 +1,11 @@
-import { addDays, isoDate, parseDate } from "./dates";
-import { hatchStripeColor } from "./hatch";
-import { barColors } from "./timeline";
-import type { Task } from "./types";
-import type { GridTier } from "./timeline";
-import type { ExcelTimeColumn } from "./excelTimeColumns";
-import { columnIndexForDate } from "./excelTimeColumns";
+// 責務: Excel 書き出し用にタスク棒の列位置・幅・色とハッチを組み立てる。
+import { addDays, isoDate, parseDate } from "../../../model/dates";
+import { hatchStripeColor } from "../../../model/hatch";
+import { barColors } from "../../../model/timeline";
+import type { Task } from "../../../model/types";
+import type { GridTier } from "../../../model/timeline";
+import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
+import { columnIndexForDate } from "../../../model/excelTimeColumns";
 
 const DAY_MS = 86400000;
 

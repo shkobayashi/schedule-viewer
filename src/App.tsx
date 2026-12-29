@@ -364,7 +364,7 @@ import {
   clientOffsetInRect,
   clientToStage,
 } from "./shared/chart-space/model/chartClientMap";
-import { resizeEndIso, resizeStartIso } from "./model/dragDates";
+import { resizeEndIso, resizeStartIso } from "./features/bar/model/dragDates";
 import {
   layoutMilestoneBand,
   milestoneBandHeightPx,

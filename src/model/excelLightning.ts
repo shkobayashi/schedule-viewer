@@ -2,7 +2,7 @@ import { parseDate } from "./dates";
 import { paletteFor } from "./palette";
 import type { ExcelTimeColumn } from "./excelTimeColumns";
 import type { GridTier } from "./timeline";
-import { dateAreaLeftPx } from "./excelBar";
+import { dateAreaLeftPx } from "../features/bar/model/excelBar";
 
 const lightLightningRgb = paletteFor("light").chart.lightning.replace("#", "");
 

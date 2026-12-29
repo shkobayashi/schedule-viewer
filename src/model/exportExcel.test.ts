@@ -12,7 +12,7 @@ import {
   excelDateColumnWidthPx,
   type ScheduleExcelInput,
 } from "./exportExcel";
-import { dateAreaRightPx, mapChartDateXToExcelDateAreaX } from "./excelBar";
+import { dateAreaRightPx, mapChartDateXToExcelDateAreaX } from "../features/bar/model/excelBar";
 import { collectExportSpeechBubbleLayouts } from "../features/speech-bubble/model/exportSpeechBubble";
 import type { GridTier } from "./timeline";
 import { exportLabelWidthForBubbles } from "./exportHtml";
