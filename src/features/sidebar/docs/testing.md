@@ -2,7 +2,9 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `components/Sidebar.tsx` と `components/Sidebar.test.tsx`）。いま 1 対 1 がある本番ファイルは無い。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `components/Sidebar.tsx` と `components/Sidebar.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx`）です。
+
+`Sidebar.dom.test.tsx` は、`Sidebar` を直接描画し、カテゴリ行の進捗 `60%`、グループ行の進捗 `40%`、見出し行の進捗 `15%`、タスク「調査」の追加列進捗 `25%`、未割当、期限超過、マイルストン超過、説明の印、ノートボタン、ステータス札、階層の縦線を見ます。カテゴリの進捗を null にしたときは、同じ準備で先に `60%` が出ていることを見てから消え、グループの `40%` は残ることを見ます。
 
 ## 機能外に残す試験
 
