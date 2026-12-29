@@ -1,6 +1,7 @@
 // 責務: タスク棒の左右リサイズ取っ手ドラッグと確定・キャンセル・MCP 世代ガードを扱う。
 import { useCallback, useRef, type RefObject } from "react";
 import type Konva from "konva";
+import { readKonvaAbsolutePosition } from "../../../shared/chart-space/components/lockKonvaDragAxis";
 import { captureMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
 import type { DragBarGeometry } from "../model/dragDates";
 import { shouldApplyTimelineDragCommit } from "../model/timelineDragCommit";
@@ -77,7 +78,7 @@ export function useTimelineBarResize({
   }, [groupRef, onDragGeometry, registerDragCancel, setBarWidth]);
 
   const onLeftDragStart = useCallback(function (this: Konva.Node) {
-    const parent = this.getParent()!.getAbsolutePosition();
+    const parent = readKonvaAbsolutePosition(this.getParent()!);
     const barWidth = getBarWidth();
     leftMaxXRef.current = leftResizeMaxHandleX(parent.x, barWidth, pxPerDay);
     const g = groupRef.current;
@@ -110,7 +111,7 @@ export function useTimelineBarResize({
   ]);
 
   const leftDragBoundFunc = useCallback(function (this: Konva.Node, pos: Konva.Vector2d) {
-    const parent = this.getParent()!.getAbsolutePosition();
+    const parent = readKonvaAbsolutePosition(this.getParent()!);
     if (leftMaxXRef.current == null) {
       const barWidth = getBarWidth();
       leftMaxXRef.current = leftResizeMaxHandleX(
@@ -211,7 +212,7 @@ export function useTimelineBarResize({
   ]);
 
   const rightDragBoundFunc = useCallback(function (this: Konva.Node, pos: Konva.Vector2d) {
-    const parent = this.getParent()!.getAbsolutePosition();
+    const parent = readKonvaAbsolutePosition(this.getParent()!);
     return {
       x: Math.max(pos.x, rightResizeMinHandleX(parent.x, pxPerDay)),
       y: parent.y + handleY,

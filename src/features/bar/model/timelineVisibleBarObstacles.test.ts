@@ -99,4 +99,23 @@ describe("timelineVisibleBarObstacles", () => {
       height: 8,
     });
   });
+
+  // feature: EDIT-03
+  it("subtracts scrollY 24 so a visible task bar sits at viewport y 20", () => {
+    const rows: VisibleRow[] = [
+      { type: "task", task: taskA, y: 40 },
+    ];
+    const obstacles = timelineVisibleBarObstacles({
+      rows,
+      scrollY: 24,
+      rowHeight: 24,
+      barHeight: 16,
+      bodyHeight: 200,
+      dateToX,
+      pxPerDay: 10,
+      skipTaskIds: new Set(),
+    });
+    expect(obstacles).toHaveLength(1);
+    expect(obstacles[0]!.y).toBe(20);
+  });
 });

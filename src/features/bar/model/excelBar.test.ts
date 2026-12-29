@@ -235,6 +235,21 @@ describe("excelBar", () => {
     ).toBe(Math.round(dateAreaLeftPx(iso, columns, "month", width)));
   });
 
+  // feature: EXPORT-01
+  it("maps chartX 80 at 40 px per day to excel x 80 in day view", () => {
+    const timelineStart = parseDate("2026-01-06");
+    expect(
+      mapChartDateXToExcelDateAreaX(
+        80,
+        timelineStart,
+        40,
+        columns,
+        "day",
+        40,
+      ),
+    ).toBe(80);
+  });
+
   // feature: EXPORT-01, EDIT-24
   it("mapChartDateXToExcelDateAreaX_dayViewScalesByDateColumnWidth", () => {
     const timelineStart = parseDate("2026-01-06");

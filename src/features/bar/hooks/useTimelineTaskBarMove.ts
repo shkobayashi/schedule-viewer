@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, type RefObject } from "react";
 import type Konva from "konva";
 import { TASK_DRAG_THRESHOLD_PX } from "../../../model/chartHitTest";
 import { captureMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
-import type { DragBarGeometry } from "../model/dragDates";
+import { chartDaysToPx } from "../../../shared/chart-space/model/chartDateScale";
+import { dragMoveDeltaDays, type DragBarGeometry } from "../model/dragDates";
 import { shouldApplyTimelineDragCommit } from "../model/timelineDragCommit";
 import type { ScheduleId } from "../../../model/types";
 
@@ -80,8 +81,11 @@ export function useTimelineTaskBarMove({
         );
       }
       if (shouldCommit) {
-        const delta = Math.round((node.x() - origXRef.current) / pxPerDay);
-        node.position({ x: origXRef.current + delta * pxPerDay, y: barY });
+        const delta = dragMoveDeltaDays(origXRef.current, node.x(), pxPerDay);
+        node.position({
+          x: origXRef.current + chartDaysToPx(delta, pxPerDay),
+          y: barY,
+        });
         if (delta !== 0) onMoveTask(delta, moveTargetIdsRef.current);
       } else {
         node.position({ x: origXRef.current, y: barY });

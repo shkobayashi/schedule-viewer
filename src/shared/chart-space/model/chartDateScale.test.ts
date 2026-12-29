@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDate, isoDate } from "../../../model/dates";
 import {
+  chartDaysToPx,
   chartPxToDays,
   createChartSpace,
   dateToContentX,
@@ -20,6 +21,12 @@ describe("chartDateScale", () => {
   it("divides pixels by pxPerDay with chartPxToDays", () => {
     expect(chartPxToDays(80, 40)).toBe(2);
     expect(chartPxToDays(66, 22)).toBe(3);
+  });
+
+  // feature: EDIT-02
+  it("multiplies days by pxPerDay with chartDaysToPx", () => {
+    expect(chartDaysToPx(2, 10)).toBe(20);
+    expect(chartDaysToPx(3, 8)).toBe(24);
   });
 
   it("uses 0.5 as the minimum day width in chartPxToDays", () => {

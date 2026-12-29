@@ -192,6 +192,29 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02
+  it("commits a 16px move as 2 days and snaps group x to 20", () => {
+    const h = renderMoveHook();
+    act(() => {
+      h.result.current.onBodyPointerDown(
+        konvaPointerDown(h.captureTarget, DOWN_X),
+      );
+    });
+    act(() => {
+      window.dispatchEvent(pointerEvent("pointermove", 108));
+    });
+    act(() => {
+      window.dispatchEvent(pointerEvent("pointermove", 116));
+    });
+    expect(lastGeometry(h.onDragGeometry)?.barLeft).toBe(16);
+    act(() => {
+      window.dispatchEvent(pointerEvent("pointerup", 116));
+    });
+    expect(h.onMoveTask).toHaveBeenCalledTimes(1);
+    expect(h.onMoveTask).toHaveBeenCalledWith(2, [TASK_A]);
+    expect(h.group.x()).toBe(20);
+  });
+
+  // feature: EDIT-02
   it("starts a move at 8px and reports barLeft 20 width 30 at clientX 120", () => {
     const h = renderMoveHook();
     act(() => {

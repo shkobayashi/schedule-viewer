@@ -1,4 +1,6 @@
 // 責務: 棒ドラッグの幾何、日付プレビュー、日付チップの配置候補を純粋に計算する。
+import { chartPxToDays } from "../../../shared/chart-space/model/chartDateScale";
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { addDays, isoDate, parseDate, roundToDay } from "../../../model/dates";
 import { isBrokenLink } from "../../../model/dependencies";
 import type { ScheduleId } from "../../../model/types";
@@ -257,7 +259,7 @@ export function dragMoveDeltaDays(
   nextX: number,
   pxPerDay: number,
 ): number {
-  return Math.round((nextX - originX) / pxPerDay);
+  return Math.round(chartPxToDays(nextX - originX, pxPerDay));
 }
 
 export function datesMovedBy(
@@ -398,7 +400,8 @@ export function buildMoveDragPreviews(
   for (const row of rows) {
     if (!selectedTaskIds.has(row.task.id)) continue;
     const dates = datesMovedBy(row.task, delta);
-    const barTop = row.y - scrollY + (rowHeight - barHeight) / 2;
+    const barTop =
+      contentYToViewportY(row.y, scrollY) + (rowHeight - barHeight) / 2;
     const barWidth = taskBarWidth(row.task);
     const barLeft =
       row.task.id === geometry.taskId
