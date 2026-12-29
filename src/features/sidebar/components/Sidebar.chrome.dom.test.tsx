@@ -107,6 +107,47 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: NAV-01
+  it("calls onWheelRows for a wheel inside the list and ignores a wheel outside", () => {
+    const onWheelRows = vi.fn();
+    const { container } = renderSidebar({ onWheelRows });
+    const sidebar = container.querySelector(".sidebar");
+    const viewport = container.querySelector(".sidebar-viewport");
+    expect(sidebar).not.toBeNull();
+    expect(viewport).not.toBeNull();
+    const sidebarEl = sidebar as HTMLElement;
+    const viewportEl = viewport as HTMLElement;
+    vi.spyOn(sidebarEl, "getBoundingClientRect").mockReturnValue({
+      left: 40,
+      right: 280,
+      top: 24,
+      bottom: 420,
+      width: 240,
+      height: 396,
+      x: 40,
+      y: 24,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(viewportEl, "getBoundingClientRect").mockReturnValue({
+      left: 40,
+      right: 280,
+      top: 96,
+      bottom: 360,
+      width: 240,
+      height: 264,
+      x: 40,
+      y: 96,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.wheel(sidebarEl, { clientX: 120, clientY: 180, deltaY: 48 });
+    expect(onWheelRows).toHaveBeenCalledTimes(1);
+    expect(onWheelRows.mock.calls[0]![0].deltaY).toBe(48);
+
+    fireEvent.wheel(sidebarEl, { clientX: 12, clientY: 180, deltaY: 36 });
+    expect(onWheelRows).toHaveBeenCalledTimes(1);
+  });
+
+  // feature: NAV-01
   it("drops the first row after scrolling past the margin", () => {
     const { rows, categories } = fiveTaskVirtualRows();
     const { container, rerenderSidebar } = renderSidebar({
