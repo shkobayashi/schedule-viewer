@@ -34,7 +34,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx`）である。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）である。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
 
 主 FT と仕様単位カタログはまだ無い。混合の DOM 試験は機能外のままである。
 
@@ -51,5 +51,6 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | --- | --- |
 | [components/HierarchyGuideRail.tsx](components/HierarchyGuideRail.tsx) | 一覧行の階層の細い縦線を描く。 |
 | [components/Sidebar.tsx](components/Sidebar.tsx) | 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。 |
+| [components/sidebarDomTestHelpers.tsx](components/sidebarDomTestHelpers.tsx) | Sidebar の DOM 単体試験向けに、描画と行探索の補助を提供する。 |
 | [components/TaskNoteButton.tsx](components/TaskNoteButton.tsx) | タスク行のノート有無に応じたノートボタンを描く。 |
 <!-- feature-file-index:end -->
