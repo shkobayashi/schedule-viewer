@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
 import type { Task } from "../../../model/types";
-import { taskBarAnchorInBody, taskBarRectInBody } from "./taskBarLayout";
+import {
+  clipTaskBarRectToDate,
+  taskBarAnchorInBody,
+  taskBarRectInBody,
+} from "./taskBarLayout";
 
 const task = (start: string, end: string): Task => ({
   id: "t1",
@@ -79,4 +83,25 @@ describe("taskBarLayout matches renderer calls", () => {
       expect(rect.height).toBe(barHeight);
     });
   }
+});
+
+describe("clipTaskBarRectToDate", () => {
+  const origin = parseDate("2026-04-01");
+  const pxPerDay = 10;
+  const dateToX = (d: Date) =>
+    Math.floor((d.getTime() - origin.getTime()) / 86400000) * pxPerDay;
+
+  // feature: VIEW-02
+  it("clips a 30px bar to the 10px day starting at x 10", () => {
+    const bar = { x: 0, y: 14, width: 30, height: 16 };
+    expect(bar.width).toBe(30);
+    const clipped = clipTaskBarRectToDate(
+      bar,
+      "2026-04-02",
+      dateToX,
+      pxPerDay,
+    );
+    expect(clipped.x).toBe(10);
+    expect(clipped.width).toBe(10);
+  });
 });
