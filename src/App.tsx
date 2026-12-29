@@ -25,7 +25,7 @@ import { HierarchyNameDialog } from "./components/HierarchyNameDialog";
 import { OutlineHeadingAddDialog } from "./components/OutlineHeadingAddDialog";
 import { MilestoneEditDialog } from "./features/milestone/components/MilestoneEditDialog";
 import { TaskAddDialog } from "./components/TaskAddDialog";
-import { Sidebar } from "./components/Sidebar";
+import { Sidebar } from "./features/sidebar/components/Sidebar";
 import { BulkTaskDetailPanel } from "./components/BulkTaskDetailPanel";
 import {
   TaskDetailPanel,

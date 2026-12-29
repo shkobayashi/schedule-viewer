@@ -1,5 +1,5 @@
-import { hasTaskNote } from "../model/taskNote";
-import type { Task } from "../model/types";
+import { hasTaskNote } from "../../../model/taskNote";
+import type { Task } from "../../../model/types";
 
 type TaskNoteButtonProps = {
   task: Task;
