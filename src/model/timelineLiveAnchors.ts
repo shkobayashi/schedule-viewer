@@ -1,6 +1,6 @@
 import type { ChartTaskAnchor } from "./chartHitTest";
 import type { DragDatePreview } from "./dragDates";
-import { taskBarAnchorInBody } from "./taskBarLayout";
+import { taskBarAnchorInBody } from "../features/bar/model/taskBarLayout";
 import type { ScheduleId, Task, VisibleRow } from "./types";
 
 export type TimelineLiveAnchor = ChartTaskAnchor & { linkRight: number };

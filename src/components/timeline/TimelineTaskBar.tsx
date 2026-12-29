@@ -22,7 +22,7 @@ import type { Member, MemberId } from "../../model/memberTypes";
 import type { Milestone, ScheduleId, Task } from "../../model/types";
 import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../model/palette";
 import { KONVA_FONT_FAMILY } from "../../model/fontStack";
-import { taskBarRectInBody } from "../../model/taskBarLayout";
+import { taskBarRectInBody } from "../../features/bar/model/taskBarLayout";
 import {
   exclusiveResizeHit,
   swallowResizeClick,
