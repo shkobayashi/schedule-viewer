@@ -67,6 +67,7 @@ function sample(): Category[] {
 
 describe("reorderCategories", () => {
   // feature: EDIT-16
+  // spec: EDIT-16-MOVE-CATEGORY
   it("moves a category and keeps its groups", () => {
     const cats = sample();
     const next = reorderCategories(cats, CAT_C, 0);
@@ -123,6 +124,7 @@ describe("visibleCategorySpans", () => {
   });
 
   // feature: EDIT-16
+  // spec: EDIT-16-MOVE-CATEGORY
   it("returns null when a category is filtered out", () => {
     const cats = sample();
     const rows = computeVisibleRows(

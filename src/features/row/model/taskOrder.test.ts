@@ -61,6 +61,7 @@ function categories(tasks: Task[]): Category[] {
 
 describe("classifyHandleDrag", () => {
   // feature: EDIT-15
+  // spec: EDIT-15-THRESHOLD-3PX
   it("stays pending until movement passes the threshold", () => {
     expect(classifyHandleDrag(2, 1, true)).toBe("pending");
     expect(classifyHandleDrag(3, 3, true)).toBe("pending");
@@ -83,6 +84,7 @@ describe("classifyHandleDrag", () => {
 
 describe("reorderTaskInGroup", () => {
   // feature: EDIT-15
+  // spec: EDIT-15-INSERT-AND-BLOCK
   it("moves a task within its group", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B"), task(TASK_C, "C")]);
     const next = reorderTaskInGroup(cats, TASK_C, 0);
@@ -129,6 +131,7 @@ describe("visibleGroupTaskRows", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-SIBLING-HIDDEN-BLOCKS
   it("returns null when a sibling is filtered out", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B")]);
     const rows = computeVisibleRows(
@@ -236,6 +239,7 @@ describe("resolveTaskDropTarget", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-NO-DROP-COLLAPSED
   it("does not drop into a collapsed group", () => {
     const cats: Category[] = [
       {
