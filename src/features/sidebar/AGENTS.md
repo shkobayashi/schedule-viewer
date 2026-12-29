@@ -51,5 +51,6 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | --- | --- |
 | [components/HierarchyGuideRail.tsx](components/HierarchyGuideRail.tsx) | 一覧行の階層の細い縦線を描く。 |
 | [components/Sidebar.tsx](components/Sidebar.tsx) | 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。 |
+| [components/sidebarDomTestHelpers.tsx](components/sidebarDomTestHelpers.tsx) | Sidebar の DOM 単体試験向けに、描画と行探索の補助を提供する。 |
 | [components/TaskNoteButton.tsx](components/TaskNoteButton.tsx) | タスク行のノート有無に応じたノートボタンを描く。 |
 <!-- feature-file-index:end -->
