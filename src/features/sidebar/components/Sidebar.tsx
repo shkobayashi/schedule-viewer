@@ -1,7 +1,6 @@
 // 責務: 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。
 import {
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -10,7 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { AlertTriangle, GripVertical } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import {
   shouldSidebarMilestoneGroupToggle,
   shouldSidebarTaskRowSelect,
@@ -41,7 +40,6 @@ import {
   statusSidebarColumnLabel,
 } from "../../../model/statusDisplay";
 import { isOverdue } from "../../../model/timeline";
-import { taskTodoCountLabel } from "../../../model/taskTodos";
 import {
   HIERARCHY_GUIDE_RAIL_WIDTH_PX,
   SIDEBAR_ROW_GRIP_WIDTH_PX,
@@ -65,6 +63,13 @@ import {
 } from "../../../model/explainOverlay";
 import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
 import { paletteFor } from "../../../model/palette";
+import { CollapseButton } from "./CollapseButton";
+import { RowGrip } from "./RowGrip";
+import {
+  HierarchyNameWithRollup,
+  NameLabel,
+  TaskNameWithTodoCount,
+} from "./SidebarName";
 import { TaskNoteButton } from "./TaskNoteButton";
 import { SIDEBAR_WIDTH_KEY_STEP, SIDEBAR_WIDTH_MIN } from "../../../model/sidebarWidth";
 import type { StickyLayout } from "../../row/model/stickyRows";
@@ -776,118 +781,6 @@ function SidebarResizer({
   );
 }
 
-function HierarchyNameWithRollup({
-  label,
-  rollupPercent,
-}: {
-  label: string;
-  rollupPercent: number | null;
-}) {
-  if (rollupPercent == null) {
-    return <NameLabel text={label} />;
-  }
-  return (
-    <span className="hierarchy-row-title">
-      <NameLabel text={label} />
-      <span className="row-rollup-percent">{rollupPercent}%</span>
-    </span>
-  );
-}
-
-function TaskNameWithTodoCount({
-  task,
-  overdue,
-}: {
-  task: Task;
-  overdue?: boolean;
-}) {
-  const count = taskTodoCountLabel(task);
-  if (!count) {
-    return <NameLabel text={task.name} overdue={overdue} />;
-  }
-  return (
-    <span className="task-row-title">
-      <NameLabel text={task.name} overdue={overdue} />
-      <span className="task-todo-count">{count}</span>
-    </span>
-  );
-}
-
-function NameLabel({ text, overdue }: { text: string; overdue?: boolean }) {
-  const clipRef = useRef<HTMLSpanElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
-  const [overflow, setOverflow] = useState(false);
-
-  useLayoutEffect(() => {
-    const clip = clipRef.current;
-    const label = textRef.current;
-    if (!clip || !label) return;
-
-    const measure = () => {
-      setOverflow(label.scrollWidth - clip.clientWidth > 0);
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(clip);
-    return () => observer.disconnect();
-  }, [text]);
-
-  return (
-    <span
-      ref={clipRef}
-      className={`row-label${overdue ? " overdue" : ""}`}
-      title={overflow ? text : undefined}
-    >
-      <span ref={textRef} className="row-label-text">{text}</span>
-    </span>
-  );
-}
-
-function RowGrip({
-  canReorder,
-  label,
-  onPointerDown,
-}: {
-  canReorder: boolean;
-  label: string;
-  onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
-}) {
-  const [hoverGrabCursor, setHoverGrabCursor] = useState(false);
-  const showGrabCursor = canReorder || hoverGrabCursor;
-
-  const keepGrabCursor = () => {
-    if (canReorder) setHoverGrabCursor(true);
-  };
-
-  return (
-    <div
-      className={`row-grip${showGrabCursor ? " can-reorder" : ""}`}
-      role="button"
-      tabIndex={-1}
-      aria-label={label}
-      aria-disabled={!canReorder}
-      onPointerEnter={keepGrabCursor}
-      onPointerMove={keepGrabCursor}
-      onPointerLeave={() => setHoverGrabCursor(false)}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        event.stopPropagation();
-        onPointerDown(event);
-      }}
-      onClick={(event) => event.stopPropagation()}
-      onDoubleClick={(event) => event.stopPropagation()}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-      }}
-    >
-      <GripVertical size={14} strokeWidth={2.25} aria-hidden="true" />
-    </div>
-  );
-}
-
 function OutlineHierarchySidebarRow({
   row,
   guideSpec,
@@ -1481,28 +1374,5 @@ function SidebarDragGhost({
         );
       })}
     </div>
-  );
-}
-
-function CollapseButton({
-  label,
-  collapsed,
-  onClick,
-}: {
-  label: string;
-  collapsed: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="twist"
-      aria-expanded={!collapsed}
-      aria-label={collapsed ? `${label} を展開` : `${label} を折りたたむ`}
-      onClick={onClick}
-      onDoubleClick={(event) => event.stopPropagation()}
-    >
-      {collapsed ? "▶" : "▼"}
-    </button>
   );
 }

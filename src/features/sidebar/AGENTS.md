@@ -49,7 +49,10 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [components/CollapseButton.tsx](components/CollapseButton.tsx) | 階層行の折りたたみ三角を描く。 |
 | [components/HierarchyGuideRail.tsx](components/HierarchyGuideRail.tsx) | 一覧行の階層の細い縦線を描く。 |
+| [components/RowGrip.tsx](components/RowGrip.tsx) | 行の左端の握りを描く。 |
 | [components/Sidebar.tsx](components/Sidebar.tsx) | 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。 |
+| [components/SidebarName.tsx](components/SidebarName.tsx) | 行の名前、階層の進捗、タスクの TODO 件数を描く。 |
 | [components/TaskNoteButton.tsx](components/TaskNoteButton.tsx) | タスク行のノート有無に応じたノートボタンを描く。 |
 <!-- feature-file-index:end -->

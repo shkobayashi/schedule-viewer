@@ -294,4 +294,55 @@ describe("Sidebar dom render", () => {
     expect(jissouHalves.map((line) => guideIndex(line)).sort()).toEqual(["0", "1"]);
     expect(jissou.querySelector(".hierarchy-guide-elbow")).not.toBeNull();
   });
+
+  // feature: EDIT-22
+  it("shows todo count 1/2 on a task with todos and hides it on 調査", () => {
+    const rows: VisibleRow[] = [
+      defaultRows[0]!,
+      defaultRows[1]!,
+      defaultRows[2]!,
+      {
+        type: "task",
+        task: {
+          ...taskJissou,
+          todos: [
+            { text: "完了した項目", done: true },
+            { text: "未完了の項目", done: false },
+          ],
+        },
+        y: 96,
+      },
+    ];
+    const { container } = renderSidebar({ rows });
+    const jissou = taskRowByName(container, "実装");
+    const chosa = taskRowByName(container, "調査");
+    expect(jissou.querySelector(".task-todo-count")?.textContent).toBe("1/2");
+    expect(chosa.querySelector(".task-todo-count")).toBeNull();
+    expect(within(chosa).queryByText("1/2")).toBeNull();
+  });
+
+  // feature: NAV-04
+  it("shows collapsed category triangle and expand label", () => {
+    const { container, rerenderSidebar } = renderSidebar();
+    const design = categoryRow(container);
+    expect(within(design).getByRole("button", { name: "設計 を折りたたむ" }).textContent).toBe(
+      "▼",
+    );
+
+    const collapsedRows: VisibleRow[] = [
+      {
+        ...(defaultRows[0] as Extract<VisibleRow, { type: "category" }>),
+        collapsed: true,
+      },
+      defaultRows[1]!,
+      defaultRows[2]!,
+      defaultRows[3]!,
+    ];
+    rerenderSidebar({ rows: collapsedRows });
+
+    const designCollapsed = categoryRow(container);
+    expect(within(designCollapsed).getByRole("button", { name: "設計 を展開" }).textContent).toBe(
+      "▶",
+    );
+  });
 });
