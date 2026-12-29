@@ -34,7 +34,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）、`hooks/useSidebarWidthResize.ts`（`hooks/useSidebarWidthResize.dom.test.tsx`）である。`hooks/useSidebarWheel.ts` には、まだ 1 対 1 の単体試験は無い。`Sidebar` の DOM 試験は `src/test/sidebarDomTestHelpers.tsx` 経由で `Sidebar` を描き、並べ替えは `src/test/sidebarRowReorderHost.tsx` が実 hook の `useSidebarRowReorder` を呼ぶ。幅 hook の DOM 試験は `renderHook` で hook を直接呼ぶ。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）、`hooks/useSidebarWidthResize.ts`（`hooks/useSidebarWidthResize.dom.test.tsx`）、`hooks/useSidebarWheel.ts`（`hooks/useSidebarWheel.dom.test.tsx`）である。`Sidebar` の DOM 試験は `src/test/sidebarDomTestHelpers.tsx` 経由で `Sidebar` を描き、並べ替えは `src/test/sidebarRowReorderHost.tsx` が実 hook の `useSidebarRowReorder` を呼ぶ。幅 hook とホイール hook の DOM 試験は `renderHook` で hook を直接呼ぶ。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
 
 主 FT と仕様単位カタログはまだ無い。混合の DOM 試験は機能外のままである。
 
