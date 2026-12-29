@@ -12,7 +12,7 @@
 
 `TimelineTaskBar` は、棒が未選択のときだけ共有部品 `TimelineBarResizeHandlePair` にリサイズ取っ手を載せます。棒本体の移動（ドラッグ）は、いまのところこの部品が引き続き受け持ちます。
 
-`TimelineResizeHandles` は、選択中のタスクに重ねるオーバーレイです。同じ `TimelineBarResizeHandlePair` で取っ手を描き、グループ選択時の右クリックメニューはここに残します。
+`TimelineResizeHandles` は、選択中のタスクに重ねるオーバーレイです。同じ `TimelineBarResizeHandlePair` で取っ手を描き、選択中オーバーレイのグループ右クリックはここに残します。
 
 ホスト（`TimelineChartBodyStage` など）が、選択中の行にだけ `TimelineResizeHandles` を載せる分担は、この PR では変えません。
 
