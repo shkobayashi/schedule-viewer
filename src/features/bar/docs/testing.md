@@ -2,17 +2,11 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/dragDates.ts` と `model/dragDates.test.ts`）。いま 1 対 1 があるのは `dragDates`、`timelineDragCommit`、`timelineDragDatePreviews`、`timelineDragDateChipMetrics`、`timelineVisibleBarObstacles`、`excelBar`、`taskBarLayout`、`timelineBarResize`、`useTimelineBarResize`、`useTimelineTaskBarMove`、`TimelineBarResizeHandlePair`（`TimelineBarResizeHandlePair.dom.test.tsx`）です。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/dragDates.ts` と `model/dragDates.test.ts`）。いま 1 対 1 があるのは `dragDates`、`timelineDragCommit`、`timelineDragDatePreviews`、`timelineDragDateChipMetrics`、`timelineVisibleBarObstacles`、`excelBar`、`taskBarLayout`、`timelineBarResize`、`useTimelineBarResize`、`useTimelineTaskBarMove`、`useTimelineDragDates`、`TimelineBarResizeHandlePair`（`TimelineBarResizeHandlePair.dom.test.tsx`）、`TimelineDragDateLabels`（`TimelineDragDateLabels.dom.test.tsx`）、`timelineBarResizeHit`、`TimelineTaskBar`（`TimelineTaskBar.dom.test.tsx`）、`TimelineResizeHandles`（`TimelineResizeHandles.dom.test.tsx`）です。
 
-まだ 1 対 1 が無いのは、次の本番ファイルです。
+1 対 1 が無い本番ファイルは、いまはありません。
 
-- `components/TimelineTaskBar.tsx`
-- `components/TimelineResizeHandles.tsx`
-- `components/TimelineDragDateLabels.tsx`
-- `components/timelineBarResizeHit.ts`
-- `hooks/useTimelineDragDates.ts`
-
-`TimelineTaskBar.tsx` と `TimelineResizeHandles.tsx` には、棒描画全体の 1 対 1 はまだありませんが、取っ手の有無を見る `TimelineTaskBar.dom.test.tsx` と `TimelineResizeHandles.dom.test.tsx` があります。共有取っ手部品は `TimelineBarResizeHandlePair.dom.test.tsx` が対応します。
+`TimelineTaskBar.tsx` と `TimelineResizeHandles.tsx` には、1 対 1 の DOM 試験（`TimelineTaskBar.dom.test.tsx` と `TimelineResizeHandles.dom.test.tsx`）はありますが、棒描画全体を見る 1 対 1 はまだありません。4b で足す予定です。共有取っ手部品は `TimelineBarResizeHandlePair.dom.test.tsx` が対応します。
 
 `test/` 配下の共有ハーネスは、まだタスク棒機能にはありません。
 
