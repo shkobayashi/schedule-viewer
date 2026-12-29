@@ -124,6 +124,7 @@ describe("useTimelineBarResize", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-RESIZE-GEOMETRY EDIT-03-RESIZE-COMMIT
   it("commits right resize to width 40 from handle x 36", () => {
     setMcpInProgressGeneration(0);
     const h = renderResizeHook(true);
@@ -163,6 +164,7 @@ describe("useTimelineBarResize", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-RESIZE-GEOMETRY
   it("commits left resize to group x -10 from handle x -14", () => {
     const h = renderResizeHook(true);
     const { left } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
@@ -200,6 +202,7 @@ describe("useTimelineBarResize", () => {
   });
 
   // feature: EDIT-03, MCP-01
+  // spec: EDIT-03-RESIZE-COMMIT
   it("rejects unselected resize commit after MCP generation advances", () => {
     setMcpInProgressGeneration(2);
     const h = renderResizeHook(true);
@@ -223,6 +226,7 @@ describe("useTimelineBarResize", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-RESIZE-COMMIT
   it("still commits selected resize after MCP generation advances", () => {
     setMcpInProgressGeneration(2);
     const h = renderResizeHook(false);
@@ -244,6 +248,7 @@ describe("useTimelineBarResize", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-RESIZE-COMMIT
   it("cancel restores width 30 and does not commit", () => {
     const h = renderResizeHook(true);
     const { right } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);

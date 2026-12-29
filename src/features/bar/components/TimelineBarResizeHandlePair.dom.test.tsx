@@ -15,6 +15,7 @@ vi.mock("react-konva", async () => {
 
 describe("TimelineBarResizeHandlePair (DOM)", () => {
   // feature: EDIT-03
+  // spec: EDIT-03-HANDLES
   it("draws two draggable resize handles", () => {
     const { Stage, Layer, Group } = createReactKonvaDomMock();
     const leftHandleRef = createRef<Konva.Rect | null>();

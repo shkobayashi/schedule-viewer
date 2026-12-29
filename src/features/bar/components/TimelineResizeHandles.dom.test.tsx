@@ -76,6 +76,7 @@ function renderResizeHandles(
 
 describe("TimelineResizeHandles (DOM)", () => {
   // feature: EDIT-03
+  // spec: EDIT-03-HANDLES
   it("draws two visible resize handles for the selected overlay", () => {
     const { container } = renderResizeHandles();
     const wrap = overlayBarWrap(container);
@@ -102,6 +103,7 @@ describe("TimelineResizeHandles (DOM)", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-OVERLAY-MENU
   it("opens the overlay context menu at the pointer after handles are present", () => {
     const onTaskContextMenu = vi.fn();
     const { container } = renderResizeHandles({ onTaskContextMenu });
@@ -119,6 +121,7 @@ describe("TimelineResizeHandles (DOM)", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-PROGRESS-SYNC
   it("syncs overlay progress fill width on right-handle drag and cancel", () => {
     const taskWithProgress: Task = { ...taskA, progress: 50 };
     let dragCancel: (() => void) | null = null;

@@ -156,12 +156,14 @@ function renderTaskBar(
 
 describe("TimelineTaskBar resize handles (DOM)", () => {
   // feature: EDIT-03
+  // spec: EDIT-03-HANDLES
   it("draws two resize handles when the bar is unselected", () => {
     const { container } = renderTaskBar({ selected: false, linkMode: false });
     expect(draggableCountInBarWrap(container, 0)).toBe(2);
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-HANDLES
   it("hides resize handles after the same bar becomes selected", () => {
     const { Stage, Layer } = createReactKonvaDomMock();
     const selectedTaskIds = new Set<ScheduleId>([TASK_A_ID]);
@@ -218,6 +220,7 @@ describe("TimelineTaskBar resize handles (DOM)", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-HANDLES
   it("hides resize handles in link mode after they were present", () => {
     const { Stage, Layer } = createReactKonvaDomMock();
     const baseProps: Parameters<typeof TimelineTaskBar>[0] = {
@@ -273,6 +276,7 @@ describe("TimelineTaskBar resize handles (DOM)", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-HANDLES
   it("keeps two handles on the unselected bar and none on the multi-selected bar", () => {
     const { Stage, Layer } = createReactKonvaDomMock();
     const selectedTaskIds = new Set<ScheduleId>([TASK_A_ID, TASK_B_ID]);
@@ -331,6 +335,7 @@ describe("TimelineTaskBar resize handles (DOM)", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-EDGE-CLICK
   it("treats right-edge clicks using live bar width during resize", () => {
     const onSelect = vi.fn();
     const { container } = renderTaskBar({ selected: false, onSelect });

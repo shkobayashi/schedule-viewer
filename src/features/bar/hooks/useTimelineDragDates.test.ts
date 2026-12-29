@@ -82,6 +82,7 @@ function renderDragDatesHook(options: HookOptions = {}) {
 
 describe("useTimelineDragDates", () => {
   // feature: EDIT-02
+  // spec: EDIT-02-PREVIEW-HOOK
   it("builds a move preview from barLeft 30 (originX 10) as dates 2026-04-03 to 2026-04-05", () => {
     const { result } = renderDragDatesHook();
 
@@ -97,6 +98,7 @@ describe("useTimelineDragDates", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-PREVIEW-HOOK
   it("clears drag previews on Escape after a preview is showing", () => {
     const cancel = vi.fn();
     const { result } = renderDragDatesHook();
@@ -121,6 +123,7 @@ describe("useTimelineDragDates", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-PREVIEW-HOOK
   it("keeps drag previews when Escape is pressed with altKey", () => {
     const { result } = renderDragDatesHook();
 
@@ -144,6 +147,7 @@ describe("useTimelineDragDates", () => {
   });
 
   // feature: EDIT-02, EDIT-03
+  // spec: EDIT-03-OBSTACLES
   it("skips the dragged task and places the other bar at y 20 when scrollY is 24", () => {
     const { result } = renderDragDatesHook({ scrollY: 24 });
 
@@ -157,6 +161,7 @@ describe("useTimelineDragDates", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-PREVIEW-HOOK
   it("reports drag active true while a preview exists and false after geometry is cleared", () => {
     const onBarDragActiveChange = vi.fn();
     const { result } = renderDragDatesHook({ onBarDragActiveChange });

@@ -28,6 +28,7 @@ const dateToX = (d: Date) => (d.getTime() - parseDate("2026-04-01").getTime()) /
 
 describe("timelineVisibleBarObstacles", () => {
   // feature: EDIT-03, EDIT-11
+  // spec: EDIT-03-OBSTACLES
   it("skips rows outside the viewport and skipped task ids", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 500 },
@@ -47,6 +48,7 @@ describe("timelineVisibleBarObstacles", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-OBSTACLES
   it("includes visible task bars and summary bars with layout coordinates", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 10 },
@@ -101,6 +103,7 @@ describe("timelineVisibleBarObstacles", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-OBSTACLES
   it("subtracts scrollY 24 so a visible task bar sits at viewport y 20", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 40 },

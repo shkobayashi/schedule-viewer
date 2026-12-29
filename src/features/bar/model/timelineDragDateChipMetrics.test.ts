@@ -4,6 +4,7 @@ import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
 
 describe("timelineDragDateChipMetrics", () => {
   // feature: EDIT-02
+  // spec: EDIT-02-CHIP-DRAW
   it("scales chip typography with header height", () => {
     const atDefault = timelineDragDateChipMetrics(LAYOUT_HEADER_HEIGHT);
     expect(atDefault.dateFontSize).toBe(11);
@@ -11,6 +12,7 @@ describe("timelineDragDateChipMetrics", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-CHIP-DRAW
   it("scales chip typography when header height is twice the layout header", () => {
     const doubled = timelineDragDateChipMetrics(LAYOUT_HEADER_HEIGHT * 2);
     expect(doubled.dateFontSize).toBe(22);

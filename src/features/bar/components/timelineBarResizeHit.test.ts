@@ -19,6 +19,7 @@ function fakeShape(width = 8) {
 
 describe("timelineBarResizeHit", () => {
   // feature: EDIT-03
+  // spec: EDIT-03-HIT
   it("draws the left exclusive hit rect at x -8 width 23", () => {
     const context = fakeHitContext();
     const shape = fakeShape();
@@ -30,6 +31,7 @@ describe("timelineBarResizeHit", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-HIT
   it("draws the right exclusive hit rect at x -7 width 23", () => {
     const context = fakeHitContext();
     const shape = fakeShape();
@@ -41,6 +43,7 @@ describe("timelineBarResizeHit", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-HIT
   it("sets cancelBubble true after swallowResizeClick", () => {
     const e = { cancelBubble: false };
     expect(e.cancelBubble).toBe(false);
