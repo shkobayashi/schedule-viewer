@@ -37,6 +37,17 @@ describe("layoutTaskBarInsideLabel", () => {
     expect(result.textWidth).toBe(51);
     expect(result.maxTextWidth).toBe(84);
     expect(result.knockout).toEqual({ x: 4, y: 3, width: 55, height: 17 });
+
+    const committed = layoutTaskBarInsideLabel({
+      confidence: "committed",
+      barWidthPx: 96,
+      barHeight: 23,
+      insideText: "要件整理 35%",
+      measureText,
+    });
+    expect(committed.drawnText).toBe("要件整理 35%");
+    expect(committed.textWidth).toBe(51);
+    expect(committed.knockout).toBeNull();
   });
 
   // feature: VIEW-12
