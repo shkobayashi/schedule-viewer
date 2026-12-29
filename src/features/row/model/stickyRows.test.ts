@@ -121,6 +121,7 @@ describe("layoutStickyHeaders", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-STICKY-CATEGORY-GROUP
   it("sticks the open category and its first group after a short scroll", () => {
     const layout = layoutAt(16);
     expect(layout.draws).toEqual([
@@ -219,6 +220,7 @@ describe("layoutStickyHeaders", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-STICKY-NONE-WHEN-FITS
   it("sticks nothing when the viewport is taller than the content", () => {
     const layout = layoutAt(400, sample, sample.length * H + 1);
     expect(layout.draws).toEqual([]);
@@ -226,6 +228,7 @@ describe("layoutStickyHeaders", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-STICKY-SKIP-COLLAPSED
   it("skips a collapsed group", () => {
     const rows = rowsFrom([
       { kind: "category" },
@@ -244,6 +247,7 @@ describe("layoutStickyHeaders", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-STICKY-SKIP-COLLAPSED
   it("skips a collapsed category", () => {
     const rows = rowsFrom([
       { kind: "category", collapsed: true },
@@ -360,6 +364,7 @@ describe("layoutStickyHeaders (hierarchy)", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-STICKY-OUTLINE-ANCESTORS
   it("sticks all ancestor headers when scrolled into a deep task", () => {
     const scrollY = 128;
     const layout = layoutStickyHeaders(hierarchyDeep, scrollY, H, VIEWPORT);
@@ -401,6 +406,7 @@ describe("layoutStickyHeaders (hierarchy)", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-STICKY-SKIP-COLLAPSED
   it("skips a collapsed hierarchy header", () => {
     const rows = hierarchyRowsFrom([
       { levelIndex: 0, depth: 0, ancestorIds: [], rowKind: "top" },
@@ -418,6 +424,7 @@ describe("layoutStickyHeaders (hierarchy)", () => {
   });
 
   // feature: NAV-01, EDIT-01, EDIT-14
+  // spec: NAV-01-REVEAL-UNDER-STICKY
   it("places a task just below the full sticky band", () => {
     const taskY = hierarchyDeep[9].y;
     const scrollY = scrollYToRevealTask(hierarchyDeep, taskY, H, VIEWPORT);
@@ -451,6 +458,7 @@ describe("scrollYToRevealTask", () => {
 
 describe("scrollYToShowSelectedTask", () => {
   // feature: EDIT-01, NAV-01
+  // spec: NAV-01-SELECT-REVEAL
   it("keeps scroll when the task row is already visible", () => {
     const scrollY = 120;
     const taskY = 160;
@@ -470,6 +478,7 @@ describe("scrollYToShowSelectedTask", () => {
   });
 
   // feature: EDIT-01, NAV-01
+  // spec: NAV-01-SELECT-REVEAL
   it("scrolls down only until the row bottom fits", () => {
     const scrollY = 0;
     const taskY = 384;

@@ -263,6 +263,7 @@ describe("resolveOutlineTaskDropTarget", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-OUTLINE-DROP
   it("inserts at the start when dropped on the open parent header", () => {
     const rows = visibleRowsForOutline(outline2, levels2, 2);
     expect(
@@ -306,6 +307,7 @@ describe("resolveOutlineTaskDropTarget", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-OUTLINE-DROP
   it("does not drop into a collapsed outline parent", () => {
     const rows = visibleRowsForOutline(
       outline2,

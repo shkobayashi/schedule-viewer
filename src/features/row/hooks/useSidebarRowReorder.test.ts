@@ -279,6 +279,7 @@ describe("useSidebarRowReorder", () => {
   });
 
   // feature: EDIT-15, EDIT-16, EDIT-17
+  // spec: EDIT-15-THRESHOLD-3PX
   it("starts reorder only after the pointer moves more than 3px", () => {
     const categories = singleGroupCategories();
     const { viewportRef, grip, cleanup } = createGripHarness(
