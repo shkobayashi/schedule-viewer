@@ -71,6 +71,10 @@ import {
   visibleMonthHeaderLabels,
 } from "./monthHeader";
 import { paletteFor, type ResolvedColorScheme } from "./palette";
+import {
+  ellipsizeChartText,
+  taskBarLabelKnockoutRect,
+} from "../features/bar/model/taskBarInsideLabel";
 
 export type ScheduleExportInput = {
   title: string;
@@ -1210,9 +1214,37 @@ function renderTaskBar(
     task.confidence === "tentative"
       ? `url(#${hatchPatternId(colors.bg)})`
       : colors.bg;
+  const fontSize = Math.max(10, Math.round(input.barHeight * 0.55));
+  const labelInsideRaw =
+    w >= 72 && input.tier !== "month"
+      ? `${task.name}${task.status === "in-progress" ? ` ${task.progress}%` : ""}`
+      : null;
+  let labelInsideText: string | null = null;
+  let insideLabelWidth = 0;
+  if (labelInsideRaw) {
+    const maxWidth = Math.max(0, w - 12);
+    const ellipsized = ellipsizeChartText(labelInsideRaw, maxWidth, fontSize);
+    labelInsideText = ellipsized.text;
+    insideLabelWidth = ellipsized.width;
+  }
   const parts = [
     `<rect x="${n(x)}" y="${n(barY)}" width="${n(w)}" height="${n(input.barHeight)}" rx="4" fill="${fill}"/>`,
   ];
+  if (labelInsideRaw) {
+    const knockout = taskBarLabelKnockoutRect({
+      barWidth: w,
+      barHeight: input.barHeight,
+      fontSize,
+      labelWidth: insideLabelWidth,
+      tentative: task.confidence === "tentative",
+      labelInside: true,
+    });
+    if (knockout) {
+      parts.push(
+        `<rect x="${n(x + knockout.x)}" y="${n(barY + knockout.y)}" width="${n(knockout.width)}" height="${n(knockout.height)}" fill="${colors.bg}"/>`,
+      );
+    }
+  }
   if (task.status === "in-progress" && colors.fill && task.progress > 0) {
     parts.push(
       `<rect x="${n(x)}" y="${n(barY)}" width="${n(w * (task.progress / 100))}" height="${n(input.barHeight)}" rx="4" fill="${colors.fill}"/>`,
@@ -1221,21 +1253,16 @@ function renderTaskBar(
   parts.push(
     `<rect x="${n(x)}" y="${n(barY)}" width="${n(w)}" height="${n(input.barHeight)}" rx="4" fill="none" stroke="${colors.border}" stroke-width="1"/>`,
   );
-  const fontSize = Math.max(10, Math.round(input.barHeight * 0.55));
   const labelFill = barLabelFill(task, input.today, input.colorScheme, input.statuses);
-  const labelInside =
-    w >= 72 && input.tier !== "month"
-      ? `${task.name}${task.status === "in-progress" ? ` ${task.progress}%` : ""}`
-      : null;
   const labelOutside =
     input.tier === "month" || w < 72
       ? `${task.name} ${assigneeLabel}`.trim()
       : assigneeLabel
         ? assigneeLabel
         : null;
-  if (labelInside) {
+  if (labelInsideText) {
     parts.push(
-      `<text x="${n(x + 6)}" y="${n(barY + input.barHeight / 2 + fontSize * 0.35)}" font-family="${SVG_FONT_FAMILY}" font-size="${n(fontSize)}" fill="${labelFill}">${escapeXmlText(labelInside)}</text>`,
+      `<text x="${n(x + 6)}" y="${n(barY + input.barHeight / 2 + fontSize * 0.35)}" font-family="${SVG_FONT_FAMILY}" font-size="${n(fontSize)}" fill="${labelFill}">${escapeXmlText(labelInsideText)}</text>`,
     );
   } else if (labelOutside) {
     parts.push(
