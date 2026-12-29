@@ -91,7 +91,13 @@ export const milestoneFtMapConfig: FeatureFtMapConfig = {
 export const ROW_OUTSIDE_MAIN_FT_FILES = [
   "src/features/row/model/rows.test.ts",
   "src/features/row/model/stickyRows.test.ts",
+  "src/features/row/model/taskOrder.test.ts",
+  "src/features/row/model/groupOrder.test.ts",
+  "src/features/row/model/categoryOrder.test.ts",
+  "src/features/row/model/outlineTaskOrder.test.ts",
+  "src/features/row/model/reorderDragBlock.test.ts",
   "src/features/row/hooks/useStickyRowLayout.test.ts",
+  "src/features/row/hooks/useSidebarRowReorder.test.ts",
 ] as const;
 
 const ROW_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
@@ -111,7 +117,7 @@ const ROW_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks
   { rel: "docs/test-spec.md", needles: ["行 FT 対応表"] },
   {
     rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 3 ファイル"],
+    needles: ["`feature-tests/` 外の主 FT 9 ファイル"],
   },
 ];
 
