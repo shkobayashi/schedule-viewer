@@ -15,6 +15,7 @@ import type { Member, MemberId } from "../../../model/memberTypes";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { ColorItem } from "../../../model/colorCatalog";
 import type { ResolvedColorScheme } from "../../../model/palette";
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { useSidebarWheel } from "../hooks/useSidebarWheel";
 import {
   sidebarAssigneeColumnChars,
@@ -348,7 +349,7 @@ export function Sidebar({
           className="sidebar-rows"
           style={{
             height: contentHeight,
-            transform: `translateY(${-scrollY}px)`,
+            transform: `translateY(${contentYToViewportY(0, scrollY)}px)`,
             "--assignee-chars": String(assigneeChars),
             "--status-chars": String(statusChars),
           } as CSSProperties}
