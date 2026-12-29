@@ -1,0 +1,103 @@
+{
+  "units": [
+    {
+      "id": "VIEW-02-BAR-X",
+      "featureId": "VIEW-02",
+      "summary": "開始 2026-04-02 の未選択棒のグループ x は 10 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineTaskBar`"
+    },
+    {
+      "id": "VIEW-02-BAR-WIDTH",
+      "featureId": "VIEW-02",
+      "summary": "開始 2026-04-02、終了 2026-04-04 の本体幅は 30 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineTaskBar`"
+    },
+    {
+      "id": "VIEW-02-PROGRESS-WIDTH",
+      "featureId": "VIEW-02",
+      "summary": "進捗 40 のとき、幅 30 の棒の進捗塗り幅は 12 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineTaskBar`"
+    },
+    {
+      "id": "VIEW-02-LABEL-SHORT",
+      "featureId": "VIEW-02",
+      "summary": "日表示の棒は、Text を 1 つ、x 34 に出す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineTaskBar`"
+    },
+    {
+      "id": "VIEW-02-LABEL-LONG",
+      "featureId": "VIEW-02",
+      "summary": "dragWidth 80 のとき、Text を 2 つ出し、1 つ目は x 6、2 つ目は x 84 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineTaskBar`"
+    },
+    {
+      "id": "VIEW-02-OVERLAY-RECT",
+      "featureId": "VIEW-02",
+      "summary": "取っ手が 2 つある選択オーバーレイは、開始 2026-04-02 でグループ x 10、最初の Rect の幅 30 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineResizeHandles`"
+    },
+    {
+      "id": "VIEW-02-CLIP-TO-DATE",
+      "featureId": "VIEW-02",
+      "summary": "幅 15 の棒を 2026-04-02 で切ると x 10・幅 5、幅 25 の棒を 2026-04-03 で切ると x 20・幅 5 になり、y と高さは残る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`clipTaskBarRectToDate`"
+    },
+    {
+      "id": "VIEW-08-PREVIEW-TOUCHED",
+      "featureId": "VIEW-08",
+      "summary": "先行 a を start 2026-09-06 / end 2026-09-10 にすると false、start 2026-09-07 / end 2026-09-11 にすると true。触っていない c のプレビューでは、元が broken true の線は true のまま。元が broken false の線でプレビューが null なら false。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`previewLinkBroken`"
+    },
+    {
+      "id": "VIEW-08-PREVIEW-SUCCESSOR",
+      "featureId": "VIEW-08",
+      "summary": "後続 b を start 2026-09-05 / end 2026-09-07 にすると false、start 2026-09-04 / end 2026-09-06 にすると true。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`previewLinkBroken`"
+    },
+    {
+      "id": "VIEW-08-PREVIEW-OVERRIDE",
+      "featureId": "VIEW-08",
+      "summary": "上書き地図に a と b が入っているとき、元が broken false の線を true と判定する。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`previewLinkBrokenWithOverrides`"
+    },
+    {
+      "id": "VIEW-02-STATUS-COLORS",
+      "featureId": "VIEW-02",
+      "summary": "行「進行中（青）」の棒は進行中の地色と進捗塗りがあり、進捗塗りは進行中の塗り色である。行「完了（緑）」の地色は完了の地色、行「未着手（灰）」の地色は未着手の地色である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "主 FT なし。e2e/browser-regression/specs/view-appearance.spec.ts#fills in-progress bars with a darker progress segment, done in green, and not-started in gray が、行「進行中（青）」の地色と進捗塗りの有無と進捗塗りの色、行「完了（緑）」の地色、行「未着手（灰）」の地色を見る。棒の DOM 試験は地色を見ていない。",
+      "unitTestNotes": "—"
+    }
+  ]
+}

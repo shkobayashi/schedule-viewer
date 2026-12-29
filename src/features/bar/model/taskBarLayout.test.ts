@@ -92,6 +92,7 @@ describe("clipTaskBarRectToDate", () => {
     Math.floor((d.getTime() - origin.getTime()) / 86400000) * pxPerDay;
 
   // feature: VIEW-02
+  // spec: VIEW-02-CLIP-TO-DATE
   it("clips a 15px bar to the remainder of 2026-04-02 starting at x 10", () => {
     const bar = { x: 0, y: 14, width: 15, height: 16 };
     expect(bar.width).toBe(15);
@@ -108,6 +109,7 @@ describe("clipTaskBarRectToDate", () => {
   });
 
   // feature: VIEW-02
+  // spec: VIEW-02-CLIP-TO-DATE
   it("clips a 25px bar to the remainder of 2026-04-03 starting at x 20", () => {
     const bar = { x: 0, y: 14, width: 25, height: 16 };
     expect(bar.width).toBe(25);

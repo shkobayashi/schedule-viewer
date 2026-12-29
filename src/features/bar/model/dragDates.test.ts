@@ -291,6 +291,7 @@ describe("buildMoveDragPreviews", () => {
 
 describe("previewLinkBrokenWithOverrides", () => {
   // feature: VIEW-08, EDIT-02
+  // spec: VIEW-08-PREVIEW-OVERRIDE
   it("recolors when either endpoint is in the override map", () => {
     const tasks = new Map([
       ["a", { start: "2026-09-01", end: "2026-09-05" }],
@@ -313,6 +314,7 @@ describe("previewLinkBroken", () => {
   const link = { fromId: "a", toId: "b", broken: false };
 
   // feature: VIEW-08, EDIT-02
+  // spec: VIEW-08-PREVIEW-TOUCHED
   it("recolors only the link touched by the dragged task", () => {
     expect(
       previewLinkBroken(link, tasks, {
@@ -339,6 +341,7 @@ describe("previewLinkBroken", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-PREVIEW-SUCCESSOR
   it("uses the successor start when that task is dragged", () => {
     expect(
       previewLinkBroken(link, tasks, {

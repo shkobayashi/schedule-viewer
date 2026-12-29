@@ -376,6 +376,7 @@ describe("TimelineTaskBar resize handles (DOM)", () => {
 
 describe("TimelineTaskBar render (DOM)", () => {
   // feature: VIEW-02
+  // spec: VIEW-02-BAR-X
   it("places the unselected bar group at x 10 for a task starting 2026-04-02", () => {
     const { container } = renderFixtureTaskBar({ selected: false });
     const wrap = barGroupWrap(container, 0);
@@ -385,6 +386,7 @@ describe("TimelineTaskBar render (DOM)", () => {
   });
 
   // feature: VIEW-02
+  // spec: VIEW-02-BAR-WIDTH
   it("sets the body rect width to 30 for 2026-04-02 through 2026-04-04", () => {
     const { container } = renderFixtureTaskBar();
     const wrap = barGroupWrap(container, 0);
@@ -393,6 +395,7 @@ describe("TimelineTaskBar render (DOM)", () => {
   });
 
   // feature: VIEW-02
+  // spec: VIEW-02-PROGRESS-WIDTH
   it("fills progress 40 as width 12 on a 30px bar", () => {
     const { container } = renderFixtureTaskBar({
       task: renderFixtureTask({ progress: 40 }),
@@ -405,6 +408,7 @@ describe("TimelineTaskBar render (DOM)", () => {
   });
 
   // feature: VIEW-02
+  // spec: VIEW-02-LABEL-SHORT
   it("draws one outside label Text at x 34 when the day-tier bar is 30px wide", () => {
     const { container } = renderFixtureTaskBar({ tier: "day" });
     const wrap = barGroupWrap(container, 0);
@@ -416,6 +420,7 @@ describe("TimelineTaskBar render (DOM)", () => {
   });
 
   // feature: VIEW-02
+  // spec: VIEW-02-LABEL-LONG
   it("draws an inside label Text at x 6 and an outside assignee Text at x 84 when dragWidth is 80", () => {
     const { container } = renderFixtureTaskBar({ dragWidth: 80 });
     const wrap = barGroupWrap(container, 0);
