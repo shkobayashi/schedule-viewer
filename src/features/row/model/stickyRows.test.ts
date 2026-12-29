@@ -424,6 +424,7 @@ describe("layoutStickyHeaders (hierarchy)", () => {
   });
 
   // feature: NAV-01, EDIT-01, EDIT-14
+  // spec: NAV-01-REVEAL-UNDER-STICKY
   it("places a task just below the full sticky band", () => {
     const taskY = hierarchyDeep[9].y;
     const scrollY = scrollYToRevealTask(hierarchyDeep, taskY, H, VIEWPORT);
@@ -435,7 +436,6 @@ describe("layoutStickyHeaders (hierarchy)", () => {
 
 describe("scrollYToRevealTask", () => {
   // feature: NAV-01, EDIT-01, EDIT-14
-  // spec: NAV-01-REVEAL-UNDER-STICKY
   it("scrolls a task to just under the sticky headers", () => {
     expect(scrollYToRevealTask(sample, 64, H, VIEWPORT)).toBe(0);
     expect(scrollYToRevealTask(sample, 96, H, VIEWPORT)).toBe(32);

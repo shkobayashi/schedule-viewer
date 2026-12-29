@@ -66,7 +66,7 @@
     {
       "id": "NAV-04-TRIANGLE-TOGGLE",
       "featureId": "NAV-04",
-      "summary": "カテゴリの三角を一度押すと配下の行が隠れ、もう一度押すと戻る。",
+      "summary": "カテゴリの三角を一度押すと配下のタスク行が隠れ、もう一度押すと戻る。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
@@ -111,7 +111,7 @@
     {
       "id": "NAV-01-REVEAL-UNDER-STICKY",
       "featureId": "NAV-01",
-      "summary": "試験した見本の行の形では、タスクは固定段のすぐ下に出る位置までスクロールする。",
+      "summary": "階層の見本では、タスクを寄せる縦位置は、タスクの y から引いた値が固定段の clipTop と一致する。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,

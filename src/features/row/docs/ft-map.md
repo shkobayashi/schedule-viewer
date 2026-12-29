@@ -24,12 +24,12 @@ catalog と走査した試験から数える。
 | VIEW-03-EMPTY-ROLLUP-NULL | タスクが無いカテゴリ行とグループ行には進捗を出さない。 | `rows.test.ts#sets rollupPercent null on empty hierarchy rows` |
 | FILTER-09-HIDE-EMPTY | 検索で残ったタスクが無いグループとカテゴリは行から省く。系統で残ったタスクが無いグループとカテゴリも行から省く。 | `rows.test.ts#hides empty groups when a filter is set`；`rows.test.ts#hides empty groups when lineage is set` |
 | NAV-04-HIDE-DESCENDANTS | カテゴリまたはグループの三角で折りたたむと、配下のタスク行を隠す。 | `RowCollapse.dom#hides descendant tasks when collapsing 計画 and shows 調査 again after expand`；`RowCollapse.dom#hides descendant tasks when collapsing 前半` |
-| NAV-04-TRIANGLE-TOGGLE | カテゴリの三角を一度押すと配下の行が隠れ、もう一度押すと戻る。 | `RowCollapse.dom#hides descendant tasks when collapsing 計画 and shows 調査 again after expand` |
+| NAV-04-TRIANGLE-TOGGLE | カテゴリの三角を一度押すと配下のタスク行が隠れ、もう一度押すと戻る。 | `RowCollapse.dom#hides descendant tasks when collapsing 計画 and shows 調査 again after expand` |
 | NAV-01-STICKY-CATEGORY-GROUP | 短い縦スクロールのあと、展開しているカテゴリ行とその最初のグループ行が固定段に残る。 | `src/features/row/hooks/useStickyRowLayout.test.ts#returns concrete sticky draws after a short scroll`；`stickyRows.test.ts#sticks the open category and its first group after a short scroll` |
 | NAV-01-STICKY-SKIP-COLLAPSED | 折りたたんだカテゴリ、グループ、見出しは残さない。 | `stickyRows.test.ts#skips a collapsed group`；`stickyRows.test.ts#skips a collapsed category`；`stickyRows.test.ts#skips a collapsed hierarchy header` |
 | NAV-01-STICKY-NONE-WHEN-FITS | 一覧より画面が高いときは残さない。 | `stickyRows.test.ts#sticks nothing when the viewport is taller than the content` |
 | NAV-01-STICKY-OUTLINE-ANCESTORS | 深い階層のタスクまでスクロールしたとき、見ている枝の祖先見出しが固定段に残る。 | `stickyRows.test.ts#sticks all ancestor headers when scrolled into a deep task` |
-| NAV-01-REVEAL-UNDER-STICKY | 試験した見本の行の形では、タスクは固定段のすぐ下に出る位置までスクロールする。 | `stickyRows.test.ts#scrolls a task to just under the sticky headers` |
+| NAV-01-REVEAL-UNDER-STICKY | 階層の見本では、タスクを寄せる縦位置は、タスクの y から引いた値が固定段の clipTop と一致する。 | `stickyRows.test.ts#places a task just below the full sticky band` |
 | NAV-01-SELECT-REVEAL | 選択では、見えている行は縦位置を変えず、下にはみ出した行は入るところまで動かす。 | `stickyRows.test.ts#keeps scroll when the task row is already visible`；`stickyRows.test.ts#scrolls down only until the row bottom fits` |
 | VIEW-01-GUIDE-LINES | 5段ではタスクの深さに応じた祖先の縦線を出し、見出しを折りたたむと配下の行が消え、残った見出しの下へ続く stem は出ない。 | — |
 | NAV-01-STICKY-HOST-CLIP | 前後の線、イナズマ線、残していない行のバーは固定段の下で切れ、固定段の上には描かない。固定中の行の握りからも並べ替えを始められる。 | — |
