@@ -4,9 +4,17 @@
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/taskBarLayout.ts`、`model/dragDates.ts`、`model/timelineDragCommit.ts` ほか `model/*.ts` | 棒矩形とアンカー、ドラッグ日付の幾何とチップ配置、確定の世代判定、見える棒の障害矩形、Excel 用の棒ピクセル |
-| hooks | `hooks/useTimelineDragDates.ts` | ドラッグ幾何から日付プレビュー列への配線、Escape 取り消し、ドラッグ中フラグ |
-| components | `components/TimelineTaskBar.tsx`、`TimelineResizeHandles.tsx`、`TimelineDragDateLabels.tsx`、`timelineBarResizeHit.ts` | 棒本体の Konva 描画とポインタ、未選択棒のリサイズ取っ手、日付チップの描画、取っ手の排他当たり |
+| model | `model/taskBarLayout.ts`、`model/dragDates.ts`、`model/timelineDragCommit.ts`、`model/timelineBarResize.ts` ほか `model/*.ts` | 棒矩形とアンカー、ドラッグ日付の幾何とチップ配置、確定の世代判定、リサイズ取っ手の寸法とドラッグ後の左端・幅、見える棒の障害矩形、Excel 用の棒ピクセル |
+| hooks | `hooks/useTimelineDragDates.ts`、`hooks/useTimelineBarResize.ts` | ドラッグ幾何から日付プレビュー列への配線と Escape 取り消し・ドラッグ中フラグ、左右取っ手のドラッグ・確定・取り消し・未選択時の MCP 世代ガード |
+| components | `components/TimelineTaskBar.tsx`、`TimelineResizeHandles.tsx`、`TimelineBarResizeHandlePair.tsx`、`TimelineDragDateLabels.tsx`、`timelineBarResizeHit.ts` | 棒本体の Konva 描画とポインタ、未選択・選択中オーバーレイへの共有取っ手の描画、日付チップの描画、取っ手の排他当たり |
+
+## 棒本体とリサイズ取っ手
+
+`TimelineTaskBar` は、棒が未選択のときだけ共有部品 `TimelineBarResizeHandlePair` にリサイズ取っ手を載せます。棒本体の移動（ドラッグ）は、いまのところこの部品が引き続き受け持ちます。
+
+`TimelineResizeHandles` は、選択中のタスクに重ねるオーバーレイです。同じ `TimelineBarResizeHandlePair` で取っ手を描き、グループ選択時の右クリックメニューはここに残します。
+
+ホスト（`TimelineChartBodyStage` など）が、選択中の行にだけ `TimelineResizeHandles` を載せる分担は、この PR では変えません。
 
 ## 本機能の `model/` が import しないもの
 
