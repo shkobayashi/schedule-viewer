@@ -21,7 +21,7 @@ vi.mock("../../../model/taskBarInsideLabelLayout", async (importOriginal) => {
   >();
   return {
     ...actual,
-    measureCanvasChartText: vi.fn((text: string, _fontSize: number) => 11),
+    measureCanvasChartText: vi.fn((_text: string, _fontSize: number) => 11),
   };
 });
 
@@ -110,7 +110,9 @@ function progressRectInBarWrap(wrap: HTMLElement): HTMLElement {
 }
 
 function directChildNodes(wrap: HTMLElement, nodeName: string): HTMLElement[] {
-  return [...wrap.querySelectorAll(`:scope > [data-konva-node="${nodeName}"]`)];
+  return [
+    ...wrap.querySelectorAll(`:scope > [data-konva-node="${nodeName}"]`),
+  ] as HTMLElement[];
 }
 
 function directChildRects(wrap: HTMLElement): HTMLElement[] {
@@ -122,7 +124,7 @@ function directChildTexts(wrap: HTMLElement): HTMLElement[] {
 }
 
 function directKonvaChildrenInDomOrder(wrap: HTMLElement): HTMLElement[] {
-  return [...wrap.querySelectorAll(":scope > [data-konva-node]")];
+  return [...wrap.querySelectorAll(":scope > [data-konva-node]")] as HTMLElement[];
 }
 
 function installStrictMeasureTable(
