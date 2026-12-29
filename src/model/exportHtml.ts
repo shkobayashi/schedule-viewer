@@ -72,7 +72,9 @@ import {
 } from "./monthHeader";
 import { paletteFor, type ResolvedColorScheme } from "./palette";
 import {
+  type ChartTextWidthMeasure,
   ellipsizeChartText,
+  measureChartCanvasTextWidth,
   taskBarLabelKnockoutRect,
 } from "../features/bar/model/taskBarInsideLabel";
 
@@ -117,6 +119,8 @@ export type ScheduleExportInput = {
   bubblesHidden?: boolean;
   /** 人が畳んだ吹き出し id。説明の一時畳みは含めない。 */
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  /** 試験向け。無いときは canvas で文字幅を測る。 */
+  measureChartTextWidth?: ChartTextWidthMeasure;
 };
 
 export type ScheduleExportFormat = "html" | "svg" | "xlsx";
@@ -1223,7 +1227,14 @@ function renderTaskBar(
   let insideLabelWidth = 0;
   if (labelInsideRaw) {
     const maxWidth = Math.max(0, w - 12);
-    const ellipsized = ellipsizeChartText(labelInsideRaw, maxWidth, fontSize);
+    const measure =
+      input.measureChartTextWidth ?? measureChartCanvasTextWidth;
+    const ellipsized = ellipsizeChartText(
+      labelInsideRaw,
+      maxWidth,
+      fontSize,
+      measure,
+    );
     labelInsideText = ellipsized.text;
     insideLabelWidth = ellipsized.width;
   }
