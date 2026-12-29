@@ -142,6 +142,15 @@ export const BAR_OUTSIDE_MAIN_FT_FILES = [
   "src/features/bar/components/TimelineResizeHandles.dom.test.tsx",
   "src/features/bar/model/taskBarLayout.test.ts",
   "src/features/bar/model/dragDates.test.ts",
+  "src/features/bar/hooks/useTimelineTaskBarMove.test.ts",
+  "src/features/bar/model/timelineDragDateChipMetrics.test.ts",
+  "src/features/bar/components/TimelineDragDateLabels.dom.test.tsx",
+  "src/features/bar/hooks/useTimelineDragDates.test.ts",
+  "src/features/bar/components/TimelineBarResizeHandlePair.dom.test.tsx",
+  "src/features/bar/model/timelineBarResize.test.ts",
+  "src/features/bar/hooks/useTimelineBarResize.test.ts",
+  "src/features/bar/components/timelineBarResizeHit.test.ts",
+  "src/features/bar/model/timelineVisibleBarObstacles.test.ts",
 ] as const;
 
 const BAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
@@ -161,7 +170,7 @@ const BAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks
   { rel: "docs/test-spec.md", needles: ["タスク棒 FT 対応表"] },
   {
     rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 4 ファイル"],
+    needles: ["`feature-tests/` 外の主 FT 13 ファイル"],
   },
 ];
 

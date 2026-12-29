@@ -152,6 +152,7 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-MOVE-THRESHOLD
   it("does not start a move after a 7px pointer travel", () => {
     const h = renderMoveHook();
     act(() => {
@@ -192,6 +193,7 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-MOVE-COMMIT
   it("commits a 16px move as 2 days and snaps group x to 20", () => {
     const h = renderMoveHook();
     act(() => {
@@ -215,6 +217,7 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-MOVE-THRESHOLD
   it("starts a move at 8px and reports barLeft 20 width 30 at clientX 120", () => {
     const h = renderMoveHook();
     act(() => {
@@ -235,6 +238,7 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-MOVE-COMMIT
   it("commits onMoveTask 2 days once on release", () => {
     const h = renderMoveHook();
     act(() => {
@@ -257,6 +261,7 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-MOVE-MULTI
   it("passes multi-select ids captured at pointerdown", () => {
     const initialIds = new Set<ScheduleId>([TASK_A, TASK_B]);
     const h = renderMoveHook({ selectedTaskIds: initialIds });
@@ -282,6 +287,7 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-MOVE-BUBBLE
   it("does not start a move when a callout is selected with the task", () => {
     const h = renderMoveHook({ selectedBubbleIds: [] });
     act(() => {
@@ -321,6 +327,7 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02, MCP-01
+  // spec: EDIT-02-MOVE-CANCEL-MCP
   it("rejects move commit after MCP generation advances", () => {
     setMcpInProgressGeneration(2);
     const h = renderMoveHook();
@@ -346,6 +353,7 @@ describe("useTimelineTaskBarMove", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-MOVE-CANCEL-MCP
   it("cancel restores x 0 and does not commit", () => {
     const h = renderMoveHook();
     act(() => {

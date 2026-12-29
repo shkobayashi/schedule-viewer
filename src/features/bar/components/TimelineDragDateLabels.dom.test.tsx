@@ -69,6 +69,7 @@ function chipRect(group: HTMLElement): KonvaMockDomElement {
 
 describe("TimelineDragDateLabels (DOM)", () => {
   // feature: EDIT-02
+  // spec: EDIT-02-CHIP-DRAW
   it("draws two date chips for a move preview", () => {
     const { container } = renderDragDateLabels();
 
@@ -80,6 +81,7 @@ describe("TimelineDragDateLabels (DOM)", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-CHIP-DRAW
   it("sizes the start chip to width 32 for the short date 4/1", () => {
     const { container } = renderDragDateLabels();
 
@@ -93,6 +95,7 @@ describe("TimelineDragDateLabels (DOM)", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-CHIP-DRAW
   it("places the start chip at x 64 and the end chip at x 224", () => {
     const { container } = renderDragDateLabels();
 

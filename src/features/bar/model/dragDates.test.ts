@@ -38,6 +38,7 @@ describe("layoutDragDateChips", () => {
   const chip = { width: 40, height: 16 };
 
   // feature: EDIT-02, EDIT-03
+  // spec: EDIT-02-DATE-CHIPS
   it("places both dates above the ends when the bar is long enough", () => {
     const bar = { x: 80, y: 90, width: 160, height: 20 };
     const layout = layoutDragDateChips({
@@ -57,6 +58,7 @@ describe("layoutDragDateChips", () => {
   });
 
   // feature: EDIT-02, EDIT-03
+  // spec: EDIT-02-DATE-CHIPS
   it("separates the chips when the bar is shorter than the labels", () => {
     const bar = { x: 180, y: 100, width: 8, height: 20 };
     const wide = { width: 80, height: 30 };
@@ -75,6 +77,7 @@ describe("layoutDragDateChips", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-DATE-CHIPS
   it("shifts a chip inward when the end is at the screen edge", () => {
     const bar = { x: 150, y: 80, width: 40, height: 20 };
     const narrow = { width: 200, height: 300 };
@@ -91,6 +94,7 @@ describe("layoutDragDateChips", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-DATE-CHIPS
   it("moves dates off the bar when the row is at the top of the chart", () => {
     const bar = { x: 120, y: 2, width: 80, height: 20 };
     const layout = layoutDragDateChips({
@@ -107,6 +111,7 @@ describe("layoutDragDateChips", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-CHIP-AVOID
   it("keeps chips off the handle padding", () => {
     const bar = { x: 120, y: 0, width: 80, height: 20 };
     const avoid = { x: 116, y: 0, width: 88, height: 20 };
@@ -126,6 +131,7 @@ describe("layoutDragDateChips", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-DATE-CHIPS
   it("avoids another bar when a clear slot exists", () => {
     const bar = { x: 100, y: 80, width: 120, height: 20 };
     const obstacle = { x: 40, y: 40, width: 240, height: 24 };
@@ -147,11 +153,13 @@ describe("layoutDragDateChips", () => {
 
 describe("dragMoveDeltaDays", () => {
   // feature: EDIT-02
+  // spec: EDIT-02-DELTA-DATES
   it("rounds a 16px move at 10 px per day to 2 days", () => {
     expect(dragMoveDeltaDays(0, 16, 10)).toBe(2);
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-DELTA-DATES
   it("rounds a 15px move at 10 px per day to 2 days", () => {
     expect(dragMoveDeltaDays(0, 15, 10)).toBe(2);
   });
@@ -163,6 +171,7 @@ describe("previewDatesForDrag", () => {
   const task = { start: "2026-09-14", end: "2026-09-19" };
 
   // feature: EDIT-02
+  // spec: EDIT-02-DELTA-DATES
   it("moves start and end by the same rounded day count", () => {
     expect(dragMoveDeltaDays(0, 20, 10)).toBe(2);
     expect(datesMovedBy(task, 2)).toEqual({
@@ -181,6 +190,7 @@ describe("previewDatesForDrag", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-MIN-DAY-DATES
   it("snaps a resized end to the inclusive day and stops at the start", () => {
     expect(resizeEndIso(timelineStart, xToDate, 0, 30)).toBe("2026-09-03");
     expect(
@@ -198,6 +208,7 @@ describe("previewDatesForDrag", () => {
   });
 
   // feature: EDIT-03
+  // spec: EDIT-03-MIN-DAY-DATES
   it("stops a resized start from passing the end", () => {
     expect(
       datesResizedFromStart({ end: "2026-09-03" }, timelineStart, xToDate, 50),
@@ -207,6 +218,7 @@ describe("previewDatesForDrag", () => {
 
 describe("buildMoveDragPreviews", () => {
   // feature: EDIT-02
+  // spec: EDIT-02-MULTI-PREVIEW
   it("returns a preview per selected visible task", () => {
     const geometry = {
       taskId: "a",
@@ -249,6 +261,7 @@ describe("buildMoveDragPreviews", () => {
   });
 
   // feature: EDIT-02
+  // spec: EDIT-02-MULTI-PREVIEW
   it("places multi-select preview barTop at 18 when scrollY is 8", () => {
     const geometry = {
       taskId: "a",
