@@ -114,7 +114,7 @@ describe("createReactKonvaDomMock", () => {
   });
 
   // feature: EDIT-03
-  it("assigns a Konva-like node with getRelativePointerPosition to a Group ref", () => {
+  it("assigns a Konva-like Group ref whose getRelativePointerPosition defaults to null", () => {
     const groupRef = { current: null as KonvaMockNode | null };
 
     render(
@@ -126,6 +126,6 @@ describe("createReactKonvaDomMock", () => {
     );
 
     expect(groupRef.current).not.toBeNull();
-    expect(groupRef.current!.getRelativePointerPosition!()).toEqual({ x: 0, y: 0 });
+    expect(groupRef.current!.getRelativePointerPosition!()).toBeNull();
   });
 });

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { parseDate } from "../../../model/dates";
 import { paletteFor } from "../../../model/palette";
 import { BUILTIN_STATUS_ITEMS } from "../../../model/statusCatalog";
 import type { Milestone, ScheduleId, Task } from "../../../model/types";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
+import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
 import { TimelineTaskBar } from "./TimelineTaskBar";
 
 vi.mock("react-konva", async () => {
@@ -45,6 +46,14 @@ function task(id: ScheduleId, name: string): Task {
 
 const taskA = task(TASK_A_ID, "A");
 const taskB = task(TASK_B_ID, "B");
+
+function barGroupWrap(container: HTMLElement, barIndex = 0): HTMLElement {
+  const layer = container.querySelector('[data-konva-node="Layer"]');
+  expect(layer).not.toBeNull();
+  const wraps = layer!.querySelectorAll(':scope > [data-konva-node="Group"]');
+  expect(wraps.length).toBeGreaterThan(barIndex);
+  return wraps[barIndex] as HTMLElement;
+}
 
 function draggableCountInBarWrap(container: HTMLElement, barIndex: number): number {
   const layer = container.querySelector('[data-konva-node="Layer"]');
@@ -275,5 +284,48 @@ describe("TimelineTaskBar resize handles (DOM)", () => {
 
     expect(draggableCountInBarWrap(container, 0)).toBe(2);
     expect(draggableCountInBarWrap(container, 1)).toBe(0);
+  });
+
+  // feature: EDIT-03
+  it("treats right-edge clicks using live bar width during resize", () => {
+    const onSelect = vi.fn();
+    const { container } = renderTaskBar({ selected: false, onSelect });
+    const wrap = barGroupWrap(container);
+    const groupNode = (wrap as KonvaMockDomElement).konvaMockNode;
+    expect(groupNode).toBeDefined();
+    groupNode!.getRelativePointerPosition = () => ({ x: 22, y: 8 });
+
+    fireEvent.click(wrap);
+    expect(onSelect).not.toHaveBeenCalled();
+
+    const draggables = wrap.querySelectorAll('[data-konva-draggable="true"]');
+    const rightHandle = draggables[1]!;
+    fireEvent.mouseDown(rightHandle, { clientX: 100 });
+    fireEvent.mouseMove(rightHandle, { clientX: 110 });
+    fireEvent.mouseUp(rightHandle);
+
+    onSelect.mockClear();
+    fireEvent.click(wrap);
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  // feature: EDIT-03
+  it("forwards click and tap on an unselected bar to onSelect when pointer position is unknown", () => {
+    const onSelect = vi.fn();
+    const { container } = renderTaskBar({ onSelect });
+    const wrap = barGroupWrap(container);
+
+    fireEvent.click(wrap);
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  // feature: EDIT-03
+  it("forwards double-click on an unselected bar to onOpenEdit when pointer position is unknown", () => {
+    const onOpenEdit = vi.fn();
+    const { container } = renderTaskBar({ onOpenEdit });
+    const wrap = barGroupWrap(container);
+
+    fireEvent.doubleClick(wrap);
+    expect(onOpenEdit).toHaveBeenCalledTimes(2);
   });
 });

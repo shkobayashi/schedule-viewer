@@ -5,6 +5,7 @@ import { parseDate } from "../../../model/dates";
 import { paletteFor } from "../../../model/palette";
 import type { ScheduleId, Task } from "../../../model/types";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
+import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
 import { TimelineResizeHandles } from "./TimelineResizeHandles";
 
 vi.mock("react-konva", async () => {
@@ -88,9 +89,41 @@ describe("TimelineResizeHandles (DOM)", () => {
     const wrap = overlayBarWrap(container);
     expect(wrap.querySelectorAll('[data-konva-draggable="true"]')).toHaveLength(2);
 
+    const groupNode = (wrap as KonvaMockDomElement).konvaMockNode;
+    expect(groupNode).toBeDefined();
+    groupNode!.getRelativePointerPosition = () => ({ x: 12, y: 8 });
+
     fireEvent.contextMenu(wrap, { clientX: 40, clientY: 50 });
 
     expect(onTaskContextMenu).toHaveBeenCalledTimes(1);
     expect(onTaskContextMenu).toHaveBeenCalledWith(40, 50);
+  });
+
+  // feature: EDIT-03
+  it("syncs overlay progress fill width on right-handle drag and cancel", () => {
+    const taskWithProgress: Task = { ...taskA, progress: 50 };
+    let dragCancel: (() => void) | null = null;
+    const registerDragCancel = vi.fn((cancel: (() => void) | null) => {
+      dragCancel = cancel;
+    });
+    const { container } = renderResizeHandles({
+      task: taskWithProgress,
+      registerDragCancel,
+    });
+    const wrap = overlayBarWrap(container);
+    const rects = wrap.querySelectorAll('[data-konva-node="Rect"]');
+    expect(rects.length).toBeGreaterThanOrEqual(2);
+    const fillRect = rects[1]!;
+    expect(fillRect).toHaveAttribute("data-konva-width", "15");
+
+    const draggables = wrap.querySelectorAll('[data-konva-draggable="true"]');
+    const rightHandle = draggables[1]!;
+    fireEvent.mouseDown(rightHandle, { clientX: 200 });
+    fireEvent.mouseMove(rightHandle, { clientX: 210 });
+    expect(fillRect).toHaveAttribute("data-konva-width", "20");
+
+    expect(dragCancel).not.toBeNull();
+    dragCancel!();
+    expect(fillRect).toHaveAttribute("data-konva-width", "15");
   });
 });
