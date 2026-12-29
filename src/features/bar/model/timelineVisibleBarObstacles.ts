@@ -1,4 +1,5 @@
 // 責務: 日付チップ避け用に、見えているタスク棒と親棒の矩形を集める。
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import type { Rect } from "./dragDates";
 import { summaryBarWidthPx } from "../../../model/summary";
 import type { ScheduleId, VisibleRow } from "../../../model/types";
@@ -27,7 +28,7 @@ export function timelineVisibleBarObstacles(input: {
   } = input;
   const rects: Rect[] = [];
   for (const row of rows) {
-    const y = row.y - scrollY;
+    const y = contentYToViewportY(row.y, scrollY);
     if (y + rowHeight < 0 || y > bodyHeight) continue;
     if (row.type !== "task") {
       if (row.summary == null) continue;

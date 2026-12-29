@@ -1,4 +1,5 @@
 // 責務: Excel 書き出し用にタスク棒の列位置・幅・色とハッチを組み立てる。
+import { chartPxToDays } from "../../../shared/chart-space/model/chartDateScale";
 import { addDays, isoDate, parseDate } from "../../../model/dates";
 import { hatchStripeColor } from "../../../model/hatch";
 import { barColors } from "../../../model/timeline";
@@ -133,7 +134,7 @@ export function mapChartDateXToExcelDateAreaX(
 ): number {
   if (columns.length === 0 || pxPerDay <= 0) return chartX;
   const instantMs =
-    timelineStart.getTime() + (chartX / pxPerDay) * DAY_MS;
+    timelineStart.getTime() + chartPxToDays(chartX, pxPerDay) * DAY_MS;
   const instant = new Date(instantMs);
 
   if (tier === "day") {
