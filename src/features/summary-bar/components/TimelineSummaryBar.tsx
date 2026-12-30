@@ -4,7 +4,7 @@ import { Group, Line, Rect } from "react-konva";
 import { parseDate } from "../../../model/dates";
 import type { ChartPalette } from "../../../model/palette";
 import { coveredSpanWidthPx, summaryBarWidthPx, type SummarySpan } from "../model/summary";
-import { summaryBarCapPx, summaryBarHeightPx } from "../model/summaryBarLayout";
+import { summaryBarCapPx, summaryBarHeightPx } from "../model/summary";
 
 export function TimelineSummaryBar({
   summary,

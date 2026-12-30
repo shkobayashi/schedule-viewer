@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
-import { summarizeSpans, summaryBarWidthPx } from "./summary";
+import {
+  summarizeSpans,
+  summaryBarCapPx,
+  summaryBarHeightPx,
+  summaryBarWidthPx,
+} from "./summary";
 
 describe("summarizeSpans", () => {
   // feature: VIEW-03
@@ -59,5 +64,14 @@ describe("summarizeSpans", () => {
       x: 0,
       width: 10,
     });
+  });
+});
+
+describe("summaryBarLayout", () => {
+  // feature: VIEW-03
+  it("keeps a minimum height and scales with bar height", () => {
+    expect(summaryBarHeightPx(16)).toBe(6);
+    expect(summaryBarHeightPx(4)).toBe(3);
+    expect(summaryBarCapPx(summaryBarHeightPx(16))).toBe(5);
   });
 });

@@ -46,5 +46,4 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 | [components/TimelineSummaryBar.tsx](components/TimelineSummaryBar.tsx) | カテゴリ・グループ・見出し行の親バーを Konva で描く。 |
 | [model/excelSummaryBar.ts](model/excelSummaryBar.ts) | Excel 書き出し用に親バーの区間、点線、角を組み立てる。 |
 | [model/summary.ts](model/summary.ts) | 子の期間をつなぎ、親バーの開始・終了と塗りの区間を返す。 |
-| [model/summaryBarLayout.ts](model/summaryBarLayout.ts) | 親バーの高さと両端の角の寸法を barHeight から求める。 |
 <!-- feature-file-index:end -->
