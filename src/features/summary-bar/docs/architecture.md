@@ -4,7 +4,7 @@
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/summary.ts`、`model/summaryBarLayout.ts`、`model/excelSummaryBar.ts` | 子期間の結合と親バーの開始・終了・塗り区間、親バーの高さと両端キャップの寸法、Excel 用の区間・点線・角 |
+| model | `model/summary.ts`、`model/htmlSummaryBar.ts`、`model/excelSummaryBar.ts` | 子期間の結合と親バーの開始・終了・塗り区間、高さと両端キャップと画面・HTML が使う配置（`summary.ts`）、HTML / SVG 書き出し用の塗り・点線・角（`htmlSummaryBar.ts`）、Excel 用の区間・点線・角（`excelSummaryBar.ts`） |
 | components | `components/TimelineSummaryBar.tsx` | カテゴリ・グループ・見出し行の親バーを Konva で描く |
 
 ## 本機能の `model/` が import しないもの

@@ -26,11 +26,8 @@ import {
   milestoneGroupLocalYToBandStageY,
 } from "../features/milestone/model/milestoneBandY";
 import { milestonesExceededBy } from "../features/milestone/model/milestones";
-import {
-  coveredSpanWidthPx,
-  summaryBarWidthPx,
-  type SummarySpan,
-} from "../features/summary-bar/model/summary";
+import { renderSummaryBarSvg } from "../features/summary-bar/model/htmlSummaryBar";
+import type { SummarySpan } from "../features/summary-bar/model/summary";
 import {
   barColors,
   barLabelFill,
@@ -1136,53 +1133,15 @@ function renderSummary(
   dateToX: (d: Date) => number,
 ): string {
   const { chart } = palettes(input);
-  const { x, width } = summaryBarWidthPx(
-    summary.start,
-    summary.end,
+  return renderSummaryBarSvg(
+    summary,
+    y,
+    input.rowHeight,
+    input.barHeight,
     dateToX,
-    6,
+    chart.summaryCovered,
+    chart.summaryGap,
   );
-  const height = Math.max(3, Math.round(input.barHeight * 0.35));
-  const barY = y + (input.rowHeight - height) / 2;
-  const cap = Math.max(3, Math.round(height * 0.9));
-  const parts: string[] = [];
-  const sorted = [...summary.covered].sort((a, b) =>
-    a.start.localeCompare(b.start),
-  );
-  for (const span of sorted) {
-    const spanX = dateToX(parseDate(span.start)) - x;
-    const spanW = coveredSpanWidthPx(span.start, span.end, dateToX, 2);
-    parts.push(
-      `<rect x="${n(x + spanX)}" y="${n(barY)}" width="${n(spanW)}" height="${n(height)}" fill="${chart.summaryCovered}"/>`,
-    );
-  }
-  let cursor = summary.start;
-  for (const span of sorted) {
-    if (span.start > cursor) {
-      const gx = dateToX(parseDate(cursor)) - x;
-      const gw = dateToX(parseDate(span.start)) - x - gx;
-      if (gw > 2) {
-        parts.push(
-          `<line x1="${n(x + gx)}" y1="${n(barY + height / 2)}" x2="${n(x + gx + gw)}" y2="${n(barY + height / 2)}" stroke="${chart.summaryGap}" stroke-width="1" stroke-dasharray="4 3"/>`,
-        );
-      }
-    }
-    cursor = span.end > cursor ? span.end : cursor;
-  }
-  if (cursor < summary.end) {
-    const gx = dateToX(parseDate(cursor)) - x;
-    const gw = dateToX(parseDate(summary.end)) - x - gx;
-    if (gw > 2) {
-      parts.push(
-        `<line x1="${n(x + gx)}" y1="${n(barY + height / 2)}" x2="${n(x + gx + gw)}" y2="${n(barY + height / 2)}" stroke="${chart.summaryGap}" stroke-width="1" stroke-dasharray="4 3"/>`,
-      );
-    }
-  }
-  parts.push(
-    `<polygon points="${n(x)},${n(barY + height)} ${n(x + cap)},${n(barY + height + cap)} ${n(x)},${n(barY + height + cap)}" fill="${chart.summaryCovered}"/>`,
-    `<polygon points="${n(x + width)},${n(barY + height)} ${n(x + width - cap)},${n(barY + height + cap)} ${n(x + width)},${n(barY + height + cap)}" fill="${chart.summaryCovered}"/>`,
-  );
-  return parts.join("\n  ");
 }
 
 function escapeXmlText(value: string): string {

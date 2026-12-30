@@ -14,7 +14,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 - **可視行の summary 組み立て** — `src/features/row/model/rows.ts` が子の期間から親行の表示データを作る
 - **共有の可視行型** — `src/model/types.ts` の `VisibleRow` など
 - **日付チップ避けの障害矩形** — `src/features/bar/model/timelineVisibleBarObstacles.ts` が親棒矩形も集める
-- **HTML 書き出し入口** — `src/model/exportHtml.ts` が親バー区間を payload に載せる
+- **HTML 書き出し入口** — `src/model/exportHtml.ts` が `htmlSummaryBar` を呼び、親バーの HTML / SVG を payload に載せる
 - **Excel 書き出し入口** — `src/model/exportExcel.ts` が `excelSummaryBar` を呼ぶ
 
 ## import 境界
@@ -45,6 +45,6 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 | --- | --- |
 | [components/TimelineSummaryBar.tsx](components/TimelineSummaryBar.tsx) | カテゴリ・グループ・見出し行の親バーを Konva で描く。 |
 | [model/excelSummaryBar.ts](model/excelSummaryBar.ts) | Excel 書き出し用に親バーの区間、点線、角を組み立てる。 |
-| [model/summary.ts](model/summary.ts) | 子の期間をつなぎ、親バーの開始・終了と塗りの区間を返す。 |
-| [model/summaryBarLayout.ts](model/summaryBarLayout.ts) | 親バーの高さと両端の角の寸法を barHeight から求める。 |
+| [model/htmlSummaryBar.ts](model/htmlSummaryBar.ts) | HTML と SVG の書き出し用に親バーの塗り、点線、角を組み立てる。 |
+| [model/summary.ts](model/summary.ts) | 子の期間をつなぎ、親バーの開始・終了・塗り区間と、画面と HTML で使う配置寸法を返す。 |
 <!-- feature-file-index:end -->

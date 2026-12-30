@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
-import { summarizeSpans, summaryBarWidthPx } from "./summary";
+import {
+  layoutSummaryBar,
+  summarizeSpans,
+  summaryBarCapPx,
+  summaryBarHeightPx,
+  summaryBarWidthPx,
+} from "./summary";
 
 describe("summarizeSpans", () => {
   // feature: VIEW-03
@@ -59,5 +65,44 @@ describe("summarizeSpans", () => {
       x: 0,
       width: 10,
     });
+  });
+});
+
+describe("summaryBarLayout", () => {
+  // feature: VIEW-03
+  it("keeps a minimum height and scales with bar height", () => {
+    expect(summaryBarHeightPx(16)).toBe(6);
+    expect(summaryBarHeightPx(4)).toBe(3);
+    expect(summaryBarCapPx(summaryBarHeightPx(16))).toBe(5);
+  });
+
+  // feature: VIEW-03
+  it("places covered rects and one gap for a split summary span", () => {
+    const origin = parseDate("2026-01-01").getTime();
+    const dateToX = (date: Date) => ((date.getTime() - origin) / 86_400_000) * 10;
+    const layout = layoutSummaryBar({
+      summary: {
+        start: "2026-01-01",
+        end: "2026-01-04",
+        covered: [
+          { start: "2026-01-01", end: "2026-01-01" },
+          { start: "2026-01-03", end: "2026-01-04" },
+        ],
+      },
+      y: 10,
+      rowHeight: 32,
+      barHeight: 16,
+      dateToX,
+    });
+    expect(layout.x).toBe(0);
+    expect(layout.width).toBe(40);
+    expect(layout.height).toBe(6);
+    expect(layout.barY).toBe(23);
+    expect(layout.cap).toBe(5);
+    expect(layout.covered).toEqual([
+      { start: "2026-01-01", end: "2026-01-01", x: 0, width: 10 },
+      { start: "2026-01-03", end: "2026-01-04", x: 20, width: 20 },
+    ]);
+    expect(layout.gaps).toEqual([{ x: 0, width: 20 }]);
   });
 });

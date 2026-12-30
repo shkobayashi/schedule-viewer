@@ -129,11 +129,11 @@ const sidebarCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい summary-bar モジュール（拡張子なし・パスは features/summary-bar/ 以降） */
 const summaryBarPublicImportPath =
-  "(?:model/summary|model/excelSummaryBar|components/TimelineSummaryBar)";
+  "(?:model/summary|model/excelSummaryBar|model/htmlSummaryBar|components/TimelineSummaryBar)";
 
 /** 他機能から import してよい summary-bar の公開 model のみ */
 const summaryBarPublicModelImportPath =
-  "(?:model/summary|model/excelSummaryBar)";
+  "(?:model/summary|model/excelSummaryBar|model/htmlSummaryBar)";
 
 const summaryBarExternalImportPattern = featureExternalImportPattern(
   "summary-bar",
