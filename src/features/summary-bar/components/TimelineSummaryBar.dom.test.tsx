@@ -81,6 +81,7 @@ describe("TimelineSummaryBar (DOM)", () => {
     );
     expect(dashedGapLines).toHaveLength(1);
 
+    expect(wrap).not.toHaveAttribute("data-konva-draggable", "true");
     expect(wrap.querySelectorAll('[data-konva-draggable="true"]')).toHaveLength(
       0,
     );
