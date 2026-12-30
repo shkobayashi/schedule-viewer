@@ -67,6 +67,7 @@ function minimalDoc(
 
 describe("connectionPairKey", () => {
   // feature: VIEW-15
+  // spec: VIEW-15-PAIR-KEY-ORDER
   it("treats reversed task order as the same pair", () => {
     expect(connectionPairKey(TASK_A, TASK_B)).toBe(
       connectionPairKey(TASK_B, TASK_A),
@@ -76,6 +77,7 @@ describe("connectionPairKey", () => {
 
 describe("validateConnections", () => {
   // feature: VIEW-15
+  // spec: VIEW-15-VALIDATE-OK
   it("accepts two existing tasks and a label", () => {
     const doc = minimalDoc([
       { taskIds: [TASK_A, TASK_B], label: "関連" },
@@ -84,6 +86,7 @@ describe("validateConnections", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-REJECT-DUPLICATE-PAIR
   it("rejects duplicate pairs regardless of order", () => {
     const doc = minimalDoc([
       { taskIds: [TASK_A, TASK_B], label: "1" },
@@ -95,6 +98,7 @@ describe("validateConnections", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-REJECT-MISSING-OR-EMPTY
   it("rejects missing task ids and empty label", () => {
     const doc = minimalDoc([
       { taskIds: [TASK_A, TASK_C], label: " " },
@@ -107,6 +111,7 @@ describe("validateConnections", () => {
 
 describe("removeConnectionsForDeletedTasks", () => {
   // feature: VIEW-15
+  // spec: VIEW-15-DROP-DELETED-TASK
   it("drops only connections touching deleted tasks", () => {
     const connections: TaskConnection[] = [
       { taskIds: [TASK_A, TASK_B], label: "残る" },
@@ -122,6 +127,7 @@ describe("removeConnectionsForDeletedTasks", () => {
 
 describe("visibleConnectionsFromTasks", () => {
   // feature: VIEW-15
+  // spec: VIEW-15-VISIBLE-BOTH-ENDS
   it("requires both endpoints visible", () => {
     const connections: TaskConnection[] = [
       { taskIds: [TASK_A, TASK_B], label: "x" },
@@ -137,6 +143,7 @@ describe("visibleConnectionsFromTasks", () => {
 
 describe("connection edit helpers", () => {
   // feature: VIEW-15
+  // spec: EDIT-23-REJECT-EMPTY-SELF-DUP
   it("rejects empty label, self, and duplicate pair", () => {
     expect(tryAddConnection(undefined, TASK_A, TASK_B, "  ").ok).toBe(false);
     expect(tryAddConnection(undefined, TASK_A, TASK_A, "x").ok).toBe(false);
@@ -148,6 +155,7 @@ describe("connection edit helpers", () => {
   });
 
   // feature: VIEW-15
+  // spec: EDIT-23-ADD-UPDATE-REMOVE
   it("adds, updates label, and removes one pair", () => {
     const added = tryAddConnection(undefined, TASK_A, TASK_B, "初期");
     expect(added.ok).toBe(true);

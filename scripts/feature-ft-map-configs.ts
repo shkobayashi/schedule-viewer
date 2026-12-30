@@ -335,6 +335,14 @@ export const DEPENDENCY_LINE_OUTSIDE_MAIN_FT_FILES = [
   "src/features/dependency-line/model/htmlDependencyLine.test.ts",
   "src/features/dependency-line/model/excelConnector.test.ts",
   "src/features/dependency-line/components/TimelinePredecessorLinks.dom.test.tsx",
+  "src/features/dependency-line/model/connectionGraph.test.ts",
+  "src/features/dependency-line/model/connectionArcGeometry.test.ts",
+  "src/features/dependency-line/model/connectionArcLabelLayout.test.ts",
+  "src/features/dependency-line/model/timelinePreparedConnectionArcs.test.ts",
+  "src/features/dependency-line/model/excelConnectionCurve.test.ts",
+  "src/features/dependency-line/model/connectionScheduleDiff.test.ts",
+  "src/features/dependency-line/components/TimelineConnectionArcs.dom.test.tsx",
+  "src/features/dependency-line/components/AddConnectionDialog.test.tsx",
 ] as const;
 
 const DEPENDENCY_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] =
@@ -347,15 +355,21 @@ const DEPENDENCY_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMai
       rel: "src/features/dependency-line/docs/testing.md",
       needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
     },
-    { rel: "docs/architecture-principles.md", needles: ["前後の依存線でも **実装済み**"] },
+    {
+      rel: "docs/architecture-principles.md",
+      needles: ["前後（VIEW-08）と繋がり（VIEW-15）の依存線でも **実装済み**"],
+    },
     {
       rel: "docs/development.md",
       needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
     },
-    { rel: "docs/test-spec.md", needles: ["前後の依存線 FT 対応表"] },
+    {
+      rel: "docs/test-spec.md",
+      needles: ["前後（VIEW-08）と繋がり（VIEW-15）の依存線 FT 対応表"],
+    },
     {
       rel: "docs/agents-doc-update-map.md",
-      needles: ["`feature-tests/` 外の主 FT 8 ファイル"],
+      needles: ["`feature-tests/` 外の主 FT 16 ファイル"],
     },
   ];
 
