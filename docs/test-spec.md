@@ -803,12 +803,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `estimates width from each label font size` | NAV-02 |
 | 同上 | `hides the next label when the previous label uses a larger font size` | NAV-02 |
 | `excelTimeColumns.ts`（`exportExcel.test.ts` 経由） | `builds day columns for each day in the span` | EXPORT-05 |
-| `excelConnector.test.ts` | `uses straight connector on the same row` | EXPORT-05 |
-| 同上 | `picks stroke color from broken flag only` | EXPORT-05 |
-| 同上 | `places bent elbow 12px from the predecessor when the gap is wide enough` | EXPORT-05 |
-| 同上 | `places bent elbow at the midpoint when the gap is narrower than 12px` | EXPORT-05 |
-| 同上 | `descriptor uses straight geometry on the same row` | EXPORT-05 |
-| 同上 | `descriptor uses bent geometry across rows` | EXPORT-05 |
 | `excelConnectionCurve.test.ts` | `includes a visible connection curve` | EXPORT-05 |
 | 同上 | `omits a connection when one task is hidden` | EXPORT-05 |
 | 同上 | `uses light arc color when the app is dark` | EXPORT-05 |
@@ -1924,9 +1918,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `compares hover including link identity` | EDIT-12 |
 | `mcpInProgressInvalidation.test.ts` | `treats a captured generation as stale after MCP progress bumps` | MCP-01, EDIT-03 |
 | 同上 | `does not mark stale when generation matches` | MCP-01 |
-| `timelineLinkPointerClick.test.ts` | `rejects browser double-click detail` | EDIT-12 |
-| 同上 | `rejects a second fire on the same task inside the window` | EDIT-12 |
-| 同上 | `allows fire after the window or on a different task` | EDIT-12 |
 | `timelineHeaderScrollAnchor.test.ts` | `clamps to day range and floors scroll offset` | NAV-01 |
 | 同上 | `avoids division by zero when pxPerDay is zero` | NAV-01 |
 | `timelineHeaderGrid.test.ts` | `builds month-tier vertical grid lines` | NAV-01, NAV-02 |
@@ -1934,8 +1925,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineTaskBars.test.ts` | `exports Konva bar components and shared resize helpers` | VIEW-04, EDIT-02 |
 | `timelinePointerLayers.test.ts` | `exports drag-date and link Konva components` | EDIT-02, EDIT-12 |
 | `timelineLiveAnchors.test.ts` | `adds linkRight at least six px past the bar left` | EDIT-02, EDIT-03 |
-| `timelineLinkPolylines.test.ts` | `marks predecessor links broken when drag overrides break dependency dates` | EDIT-03, EDIT-12 |
-| `timelineLinkPreviewPoints.test.ts` | `builds polyline points from linkRight to preview` | EDIT-12 |
 | `timelinePreparedConnectionArcs.test.ts` | `returns empty when there are no connections` | EDIT-12 |
 | `timelineExplanationTrialIds.test.ts` | `collects unique milestone ids from trial layouts` | MCP-01 |
 | `timelineExplanationBandProps.test.ts` | `clears band explanation props when overlay is inactive` | MCP-01 |
