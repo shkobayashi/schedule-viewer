@@ -28,14 +28,8 @@ import {
 import { milestonesExceededBy } from "../features/milestone/model/milestones";
 import { renderSummaryBarSvg } from "../features/summary-bar/model/htmlSummaryBar";
 import type { SummarySpan } from "../features/summary-bar/model/summary";
-import {
-  barColors,
-  barLabelFill,
-  isOverdue,
-  lightningDate,
-  taskBarExclusiveEnd,
-  taskBarWidthPx,
-} from "./timeline";
+import { barColors, barLabelFill, isOverdue, taskBarExclusiveEnd, taskBarWidthPx } from "./timeline";
+import { lightningDate } from "../features/lightning-line/model/lightningDate";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
 import { hasTaskNote, normalizeTaskNote } from "./taskNote";
 import type { Member, MemberId } from "./memberTypes";

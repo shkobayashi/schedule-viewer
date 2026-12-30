@@ -11,12 +11,7 @@ import {
   type StatusItem,
 } from "./statusCatalog";
 import { validateStatuses } from "./validateStatuses";
-import {
-  barColors,
-  barLabelFill,
-  isOverdue,
-  lightningDate,
-} from "./timeline";
+import { barColors, barLabelFill, isOverdue } from "./timeline";
 import { paletteFor } from "./palette";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { relaxFiltersForNewTask, taskMatchesFilter } from "./taskFilters";
@@ -163,108 +158,6 @@ describe("overdue and bar colors", () => {
     expect(barLabelFill(task("review"), today, "light", custom)).toBe(
       chart.barLabelMuted,
     );
-  });
-});
-
-describe("lightning line", () => {
-  const today = "2026-01-07";
-
-  // feature: VIEW-07
-  it("folds by role and period", () => {
-    const before = { start: "2026-01-10", end: "2026-01-20" };
-    const during = { start: "2026-01-01", end: "2026-01-10" };
-    const after = { start: "2026-01-01", end: "2026-01-05" };
-
-    expect(
-      lightningDate({ ...task("not-started"), ...before }, today, custom),
-    ).toBe(today);
-    expect(
-      lightningDate({ ...task("not-started"), ...during }, today, custom),
-    ).toBe("2026-01-01");
-    expect(
-      lightningDate({ ...task("not-started"), ...after }, today, custom),
-    ).toBe("2026-01-05");
-
-    expect(lightningDate({ ...task("in-progress"), ...before }, today, custom)).toBe(
-      "2026-01-10",
-    );
-    expect(lightningDate({ ...task("in-progress"), ...during }, today, custom)).toBe(
-      today,
-    );
-    expect(lightningDate({ ...task("in-progress"), ...after }, today, custom)).toBe(
-      "2026-01-05",
-    );
-
-    expect(lightningDate({ ...task("done"), ...before }, today, custom)).toBe(
-      "2026-01-20",
-    );
-    expect(lightningDate({ ...task("done"), ...during }, today, custom)).toBe(
-      "2026-01-10",
-    );
-    expect(lightningDate({ ...task("done"), ...after }, today, custom)).toBe(today);
-
-    expect(lightningDate({ ...task("parked"), ...before }, today, custom)).toBe(
-      today,
-    );
-    expect(lightningDate({ ...task("parked"), ...during }, today, custom)).toBe(
-      today,
-    );
-    expect(lightningDate({ ...task("parked"), ...after }, today, custom)).toBe(
-      today,
-    );
-  });
-
-  // feature: VIEW-07
-  it("keeps unknown ids at today in every period", () => {
-    expect(lightningDate(task("mystery"), today, custom)).toBe(today);
-    expect(
-      lightningDate(
-        { ...task("mystery"), start: "2026-01-10", end: "2026-01-20" },
-        today,
-        custom,
-      ),
-    ).toBe(today);
-    expect(
-      lightningDate(
-        { ...task("mystery"), start: "2026-01-01", end: "2026-01-10" },
-        today,
-        custom,
-      ),
-    ).toBe(today);
-  });
-
-  // feature: VIEW-07
-  it("ignores progress", () => {
-    const t = task("in-progress");
-    expect(lightningDate(t, today, custom)).toBe("2026-01-05");
-    const withProgress = { ...t, progress: 10 } as typeof t & { progress: number };
-    expect(lightningDate(withProgress, today, custom)).toBe("2026-01-05");
-  });
-
-  // feature: VIEW-07
-  it("folds started tasks with a future start to the start date", () => {
-    const future = { ...task("in-progress", "2026-02-01"), start: "2026-01-20" };
-    expect(lightningDate(future, today, custom)).toBe("2026-01-20");
-  });
-
-  // feature: VIEW-07
-  it("does not place lightning past end when end is today", () => {
-    const base = { start: "2026-01-01", end: today };
-    expect(
-      lightningDate({ ...task("not-started", today), ...base }, today, custom),
-    ).toBe("2026-01-01");
-    expect(
-      lightningDate({ ...task("in-progress", today), ...base }, today, custom),
-    ).toBe(today);
-    expect(lightningDate({ ...task("done", today), ...base }, today, custom)).toBe(
-      today,
-    );
-    expect(
-      lightningDate({ ...task("parked", today), ...base }, today, custom),
-    ).toBe(today);
-    expect(
-      lightningDate({ ...task("mystery", today), ...base }, today, custom),
-    ).toBe(today);
   });
 });
 

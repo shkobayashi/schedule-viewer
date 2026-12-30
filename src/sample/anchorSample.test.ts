@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, daysBetween, isoDate, parseDate } from "../model/dates";
-import { lightningDate } from "../model/timeline";
+import { lightningDate } from "../features/lightning-line/model/lightningDate";
 import { SAMPLE_TASK_IDS } from "./ids";
 import {
   SAMPLE_REFERENCE_TODAY,
