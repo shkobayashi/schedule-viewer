@@ -932,7 +932,7 @@ export function Timeline({
   const { linkBarPointerDown, onBodyMouseDown, linkPressRef } =
     useTimelineLinkGesture({
     linkMode,
-    bodyRef,
+    readBodyClientRect: () => bodyRef.current?.getBoundingClientRect() ?? null,
     liveAnchors,
     barHeight,
     selectedTaskId,

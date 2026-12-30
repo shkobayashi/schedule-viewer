@@ -5,6 +5,14 @@ import type { ScheduleId } from "../../../model/types";
 /** 矢印の頭の長さ。画面の Arrow と書き出しの marker と揃える。 */
 export const LINK_POINTER_LENGTH = 7;
 
+/** 先行バーの右端。短い棒でも左端から 6px は残す。 */
+export function linkRight(x: number, right: number): number {
+  return Math.max(x + 6, right);
+}
+
+export const LINK_STROKE_WIDTH = 1.25;
+export const LINK_BROKEN_STROKE_WIDTH = 1.75;
+
 /** 後続バーの左に残す水平区間。頭がバーに隠れない長さ。 */
 export const LINK_ARROW_CLEARANCE = LINK_POINTER_LENGTH + 3;
 

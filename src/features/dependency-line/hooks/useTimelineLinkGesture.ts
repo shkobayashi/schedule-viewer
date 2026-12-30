@@ -1,5 +1,5 @@
 // 責務: 系統モードの押下、スクロール、対象クリックを扱う。
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type Konva from "konva";
 import {
   clientOffsetInRect,
@@ -19,7 +19,7 @@ const LINK_DOUBLE_CLICK_MS = TIMELINE_LINK_DOUBLE_CLICK_MS;
 
 type UseTimelineLinkGestureOptions = {
   linkMode: boolean;
-  bodyRef: RefObject<HTMLDivElement | null>;
+  readBodyClientRect: () => { left: number; top: number } | null;
   liveAnchors: ReadonlyMap<ScheduleId, TimelineLiveAnchor>;
   barHeight: number;
   selectedTaskId: ScheduleId | null;
@@ -39,7 +39,7 @@ type UseTimelineLinkGestureOptions = {
 
 export function useTimelineLinkGesture({
   linkMode,
-  bodyRef,
+  readBodyClientRect,
   liveAnchors,
   barHeight,
   selectedTaskId,
@@ -103,7 +103,7 @@ export function useTimelineLinkGesture({
 
   const taskIdAtChartClient = useCallback(
     (clientX: number, clientY: number): ScheduleId | null => {
-      const body = bodyRef.current?.getBoundingClientRect();
+      const body = readBodyClientRect();
       if (!body) return null;
       const pos = clientOffsetInRect(clientX, clientY, body);
       const hit = hitTaskAnchor(pos, liveAnchors, barHeight, {
@@ -112,7 +112,7 @@ export function useTimelineLinkGesture({
       });
       return hit?.taskId ?? null;
     },
-    [barHeight, bodyRef, liveAnchors, selectedTaskId],
+    [barHeight, liveAnchors, readBodyClientRect, selectedTaskId],
   );
 
   const fireLinkTargetClick = useCallback(

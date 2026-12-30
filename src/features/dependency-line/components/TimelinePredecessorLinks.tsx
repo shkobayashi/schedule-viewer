@@ -1,6 +1,10 @@
 // 責務: チャート上の前後関係の矢印と系統プレビュー矢印を Konva で描く。
 import { Arrow } from "react-konva";
-import { LINK_POINTER_LENGTH } from "../model/dependencyLineGeometry";
+import {
+  LINK_BROKEN_STROKE_WIDTH,
+  LINK_POINTER_LENGTH,
+  LINK_STROKE_WIDTH,
+} from "../model/dependencyLineGeometry";
 import type { ChartHover } from "../../../model/chartHitTest";
 import type { ChartPalette } from "../../../model/palette";
 import type { TimelineLinkPolyline } from "../model/timelineLinkPolylines";
@@ -21,7 +25,9 @@ export function TimelinePredecessorLinks({
       hover.link.toId === link.toId &&
       (hover.link.kind ?? "predecessor") === (link.kind ?? "predecessor");
     const color = link.broken ? chart.linkBroken : chart.linkOk;
-    const strokeWidth = link.broken ? 1.75 : 1.25;
+    const strokeWidth = link.broken
+      ? LINK_BROKEN_STROKE_WIDTH
+      : LINK_STROKE_WIDTH;
     return [
       <Arrow
         key={`${link.fromId}-${link.toId}`}
@@ -50,7 +56,7 @@ export function TimelineLinkPreviewArrow({
       points={previewPoints}
       stroke={chart.linkOk}
       fill={chart.linkOk}
-      strokeWidth={1.25}
+      strokeWidth={LINK_STROKE_WIDTH}
       pointerLength={LINK_POINTER_LENGTH}
       pointerWidth={LINK_POINTER_LENGTH}
       listening={false}

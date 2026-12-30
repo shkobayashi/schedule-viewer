@@ -169,11 +169,11 @@ const lightningLineCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい dependency-line モジュール（拡張子なし・パスは features/dependency-line/ 以降） */
 const dependencyLinePublicImportPath =
-  "(?:model/dependencyGraph|model/dependencyLineGeometry|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector|components/TimelinePredecessorLinks|hooks/useTimelineLinkGesture)";
+  "(?:model/dependencyGraph|model/dependencyLineGeometry|model/htmlDependencyLine|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector|components/TimelinePredecessorLinks|hooks/useTimelineLinkGesture)";
 
 /** 他機能から import してよい dependency-line の公開 model のみ */
 const dependencyLinePublicModelImportPath =
-  "(?:model/dependencyGraph|model/dependencyLineGeometry|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector)";
+  "(?:model/dependencyGraph|model/dependencyLineGeometry|model/htmlDependencyLine|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector)";
 
 const dependencyLineExternalImportPattern = featureExternalImportPattern(
   "dependency-line",
@@ -658,6 +658,25 @@ export default tseslint.config(
   },
   {
     files: ["src/features/lightning-line/**/*.{ts,tsx}"],
+    plugins: {
+      "chart-space": chartSpace,
+    },
+    rules: {
+      "chart-space/no-scroll-x-math-outside-helper": "error",
+      "chart-space/no-scroll-y-math-outside-helper": "error",
+      "chart-space/no-ui-scale-for-coords": "error",
+      "chart-space/no-read-css-scale": "error",
+      "chart-space/no-header-height-literal": "error",
+      "chart-space/no-milestone-header-constants": "error",
+      "chart-space/no-px-per-day-date-math": "error",
+      "chart-space/no-chart-get-bounding-client-rect": "error",
+      "chart-space/no-konva-get-absolute-position": "error",
+      "chart-space/no-dom-chart-header-height": "error",
+      "chart-space/no-milestone-offset-y-math-outside-helper": "error",
+    },
+  },
+  {
+    files: ["src/features/dependency-line/**/*.{ts,tsx}"],
     plugins: {
       "chart-space": chartSpace,
     },
