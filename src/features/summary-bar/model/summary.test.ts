@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
 import { DAY_MS } from "../../../shared/date/utcDays";
 import {
+  coveredSpanWidthPx,
   layoutSummaryBar,
   summarizeSpans,
   summaryBarCapPx,
@@ -10,6 +11,11 @@ import {
 } from "./summary";
 
 describe("summarizeSpans", () => {
+  // feature: VIEW-03
+  it("returns null when there are no child spans", () => {
+    expect(summarizeSpans([])).toBeNull();
+  });
+
   // feature: VIEW-03
   it("merges spans that start the day after the previous end", () => {
     const result = summarizeSpans([
@@ -69,6 +75,21 @@ describe("summarizeSpans", () => {
   });
 });
 
+describe("coveredSpanWidthPx", () => {
+  const origin = parseDate("2026-01-01").getTime();
+  const dateToX = (date: Date) => ((date.getTime() - origin) / DAY_MS) * 10;
+
+  // feature: VIEW-03
+  it("returns 10 for a single covered day", () => {
+    expect(coveredSpanWidthPx("2026-01-01", "2026-01-01", dateToX, 2)).toBe(10);
+  });
+
+  // feature: VIEW-03
+  it("returns 20 for two covered days", () => {
+    expect(coveredSpanWidthPx("2026-01-03", "2026-01-04", dateToX, 2)).toBe(20);
+  });
+});
+
 describe("summaryBarLayout", () => {
   // feature: VIEW-03
   it("keeps a minimum height and scales with bar height", () => {
@@ -105,5 +126,31 @@ describe("summaryBarLayout", () => {
       { start: "2026-01-03", end: "2026-01-04", x: 20, width: 20 },
     ]);
     expect(layout.gaps).toEqual([{ x: 0, width: 20 }]);
+  });
+
+  // feature: VIEW-03
+  it("leaves no gap when covered spans are continuous", () => {
+    const origin = parseDate("2026-01-01").getTime();
+    const dateToX = (date: Date) => ((date.getTime() - origin) / DAY_MS) * 10;
+    const layout = layoutSummaryBar({
+      summary: {
+        start: "2026-01-01",
+        end: "2026-01-02",
+        covered: [{ start: "2026-01-01", end: "2026-01-02" }],
+      },
+      y: 10,
+      rowHeight: 32,
+      barHeight: 16,
+      dateToX,
+    });
+    expect(layout.x).toBe(0);
+    expect(layout.width).toBe(20);
+    expect(layout.height).toBe(6);
+    expect(layout.barY).toBe(23);
+    expect(layout.cap).toBe(5);
+    expect(layout.covered).toEqual([
+      { start: "2026-01-01", end: "2026-01-02", x: 0, width: 20 },
+    ]);
+    expect(layout.gaps).toEqual([]);
   });
 });
