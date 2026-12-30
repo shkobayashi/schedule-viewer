@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  brokenLinkTaskIdsFromTasks,
   dropPredecessorLink,
+  isBrokenLink,
   tryAddPredecessorLink,
   visibleLinksFromTasks,
 } from "./dependencyGraph";
@@ -15,12 +17,16 @@ const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";
 const TASK_C = "00000000-0000-4000-8000-00000000000c";
 
-function task(id: string, predecessors: string[] = []): Task {
+function task(
+  id: string,
+  predecessors: string[] = [],
+  dates?: { start?: string; end?: string },
+): Task {
   return {
     id,
     name: id,
-    start: "2026-01-01",
-    end: "2026-01-03",
+    start: dates?.start ?? "2026-01-01",
+    end: dates?.end ?? "2026-01-03",
     assigneeIds: [],
     status: "not-started",
     progress: 0,
@@ -102,6 +108,22 @@ describe("tryAddPredecessorLink", () => {
   });
 });
 
+describe("isBrokenLink", () => {
+  // feature: VIEW-08
+  it("marks a link broken when the successor starts the day before the predecessor ends", () => {
+    expect(isBrokenLink({ end: "2026-04-10" }, { start: "2026-04-09" })).toBe(
+      true,
+    );
+  });
+
+  // feature: VIEW-08
+  it("does not mark a link broken when the successor starts on the predecessor end day", () => {
+    const predecessor = { end: "2026-04-10" };
+    expect(isBrokenLink(predecessor, { start: "2026-04-09" })).toBe(true);
+    expect(isBrokenLink(predecessor, { start: "2026-04-10" })).toBe(false);
+  });
+});
+
 describe("visibleLinksFromTasks", () => {
   // feature: EXPORT-02
   it("links outline tasks when both ends are visible", () => {
@@ -129,6 +151,53 @@ describe("visibleLinksFromTasks", () => {
     expect(
       visibleLinksFromTasks([predecessor, successor], new Set([TASK_B])),
     ).toEqual([]);
+  });
+
+  // feature: VIEW-08
+  it("keeps a same-day successor link unbroken", () => {
+    const predecessor = task(TASK_A, [], {
+      start: "2026-04-06",
+      end: "2026-04-10",
+    });
+    const successorBroken = task(TASK_B, [TASK_A], {
+      start: "2026-04-09",
+      end: "2026-04-12",
+    });
+    const visibleIds = new Set([TASK_A, TASK_B]);
+    expect(
+      visibleLinksFromTasks([predecessor, successorBroken], visibleIds),
+    ).toEqual([{ fromId: TASK_A, toId: TASK_B, broken: true }]);
+    const successorSameDay = task(TASK_B, [TASK_A], {
+      start: "2026-04-10",
+      end: "2026-04-12",
+    });
+    expect(
+      visibleLinksFromTasks([predecessor, successorSameDay], visibleIds),
+    ).toEqual([{ fromId: TASK_A, toId: TASK_B, broken: false }]);
+  });
+});
+
+describe("brokenLinkTaskIdsFromTasks", () => {
+  // feature: VIEW-08
+  it("collects both ends of a broken link and skips a same-day successor", () => {
+    const predecessor = task(TASK_A, [], { end: "2026-04-10" });
+    const successorBroken = task(TASK_B, [TASK_A], {
+      start: "2026-04-09",
+      end: "2026-04-12",
+    });
+    const brokenIds = brokenLinkTaskIdsFromTasks([
+      predecessor,
+      successorBroken,
+    ]);
+    expect(brokenIds.has(TASK_A)).toBe(true);
+    expect(brokenIds.has(TASK_B)).toBe(true);
+    const successorSameDay = task(TASK_B, [TASK_A], {
+      start: "2026-04-10",
+      end: "2026-04-12",
+    });
+    expect(
+      brokenLinkTaskIdsFromTasks([predecessor, successorSameDay]).size,
+    ).toBe(0);
   });
 });
 
