@@ -2,9 +2,9 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/summary.ts` と `model/summary.test.ts`）。いま 1 対 1 があるのは `summary`、`htmlSummaryBar`、`excelSummaryBar` です。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/summary.ts` と `model/summary.test.ts`）。いま 1 対 1 があるのは `summary`、`htmlSummaryBar`、`excelSummaryBar`、`TimelineSummaryBar`（`TimelineSummaryBar.dom.test.tsx`）です。
 
-`TimelineSummaryBar` の 1 対 1 描画試験は、いまはまだ無い。
+`TimelineSummaryBar.dom.test.tsx` は、途切れた親バーで塗り Rect が 2 つ（幅 10 と 20）、点線の Line が 1 つ、角の Line を含めて Line が 3 つ、グループ自身とその中がドラッグできないことを見ます。つながった親バーでは、同じ準備で先に点線が出ることを見てから、Rect が 1 つで幅 20、点線が無く、角の Line が 2 つ残ることを見ます。
 
 `test/` 配下の共有ハーネスは、まだ親バー機能にはありません。
 
