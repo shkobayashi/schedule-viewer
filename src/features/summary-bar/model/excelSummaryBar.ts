@@ -1,3 +1,4 @@
+// 責務: Excel 書き出し用に親バーの区間、点線、角を組み立てる。
 import { addDays, isoDate, parseDate } from "../../../model/dates";
 import { paletteFor } from "../../../model/palette";
 import type { GridTier } from "../../../model/timeline";

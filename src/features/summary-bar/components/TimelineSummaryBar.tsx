@@ -1,3 +1,4 @@
+// 責務: カテゴリ・グループ・見出し行の親バーを Konva で描く。
 import type { ReactNode } from "react";
 import { Group, Line, Rect } from "react-konva";
 import { parseDate } from "../../../model/dates";

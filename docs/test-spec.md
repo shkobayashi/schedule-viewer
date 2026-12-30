@@ -816,7 +816,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `excelLayout.test.ts` | `uses 28px header when date columns are 96px or wider` | EXPORT-05 |
 | 同上 | `uses 22px header when date columns are narrower than 96px` | EXPORT-05 |
 | `excelDateColumnBorder.test.ts` | `uses one light border color for all tiers` | EXPORT-05 |
-| `excelSummaryBar.test.ts` | `splits covered spans and adds gap lines between them` | EXPORT-05 |
 | `exportExcel.test.ts` | `spans a task bar across start and end day columns in day view` | EXPORT-05 |
 | 同上 | `puts visible task rows and shapes into the payload` | EXPORT-02, EXPORT-05 |
 | 同上 | `uses 28px header and 22px body rows for month export columns` | EXPORT-05 |
@@ -1835,11 +1834,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps the preferred width when a key cannot move the edge` | NAV-06 |
 | 同上 | `stores a custom width and clears the key at the default` | NAV-06 |
 | 同上 | `ignores localStorage failures` | NAV-06 |
-| `summary.test.ts` | `merges spans that start the day after the previous end` | VIEW-03 |
-| 同上 | `keeps a single day as one span` | VIEW-03 |
-| 同上 | `merges overlapping spans` | VIEW-03 |
-| 同上 | `leaves a one-day gap between spans` | VIEW-03 |
-| 同上 | `draws a single-day summary through the exclusive end` | VIEW-03 |
 | `tasks.test.ts` | `inserts the copy immediately after the source` | EDIT-14 |
 | 同上 | `does not copy predecessors or progress when patch starts fresh` | EDIT-14 |
 | 同上 | `copies fields and predecessors without changing successors` | EDIT-14 |
@@ -1940,7 +1934,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `avoids division by zero when pxPerDay is zero` | NAV-01 |
 | `timelineHeaderGrid.test.ts` | `builds month-tier vertical grid lines` | NAV-01, NAV-02 |
 | 同上 | `includes header border and year-month label keys` | NAV-01, NAV-02 |
-| `summaryBarLayout.test.ts` | `keeps a minimum height and scales with bar height` | VIEW-04 |
 | `timelineTaskBars.test.ts` | `exports Konva bar components and shared resize helpers` | VIEW-04, EDIT-02 |
 | `timelinePointerLayers.test.ts` | `exports drag-date and link Konva components` | EDIT-02, EDIT-12 |
 | `timelineLiveAnchors.test.ts` | `adds linkRight at least six px past the bar left` | EDIT-02, EDIT-03 |

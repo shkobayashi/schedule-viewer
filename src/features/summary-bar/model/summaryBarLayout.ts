@@ -1,3 +1,4 @@
+// 責務: 親バーの高さと両端の角の寸法を barHeight から求める。
 /** 親行バーの高さ（px）。チャートの barHeight から求める。 */
 export function summaryBarHeightPx(barHeight: number): number {
   return Math.max(3, Math.round(barHeight * 0.35));
