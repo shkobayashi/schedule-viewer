@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   connectionPairRejection,
   tryAddConnection,
-} from "../model/connections";
+} from "../features/dependency-line/model/connectionGraph";
 import { EMPTY_CHART_LINK_CHART_STATE, requestChartLink } from "../model/chartLinkMode";
 import type { TaskConnection } from "../model/types";
 import { openHeadlessSchedule } from "./headlessScheduleSession";

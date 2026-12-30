@@ -1,4 +1,4 @@
-import { connectionPairKey } from "./connections";
+import { connectionPairKey } from "../features/dependency-line/model/connectionGraph";
 import type { DiffNavTarget } from "./scheduleDiffEntry";
 import type { ScheduleDocument, ScheduleId, TaskConnection } from "./types";
 

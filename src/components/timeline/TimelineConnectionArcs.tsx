@@ -4,9 +4,11 @@ import { collectTaskBarLabelObstacles } from "../../model/chartTextMetrics";
 import {
   CONNECTION_HALO_STROKE_WIDTH,
   CONNECTION_STROKE_WIDTH,
+} from "../../features/dependency-line/model/connectionArcGeometry";
+import {
+  connectionArcLabelFontSize,
   layoutConnectionArcLabelsInOrder,
-} from "../../model/connections";
-import { connectionArcLabelFontSize } from "../../model/connectionArcLabelFontSize";
+} from "../../features/dependency-line/model/connectionArcLabelLayout";
 import { duplicateMemberNamesFromCatalog } from "../../model/assigneeDisplay";
 import { KONVA_FONT_FAMILY } from "../../model/fontStack";
 import type { ChartPalette } from "../../model/palette";

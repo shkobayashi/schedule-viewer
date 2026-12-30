@@ -1,4 +1,4 @@
-import { visibleConnectionsFromTasks } from "./connections";
+import { visibleConnectionsFromTasks } from "../features/dependency-line/model/connectionGraph";
 import { paletteFor } from "./palette";
 import type { ScheduleId, TaskConnection } from "./types";
 

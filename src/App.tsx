@@ -76,7 +76,7 @@ import {
   milestoneSpeechBubbleAddOffer,
 } from "./features/speech-bubble/model/chartMilestoneBubbleLayout";
 import { linkSpeechBubbleAddOffer } from "./features/speech-bubble/model/chartLinkBubbleLayout";
-import { connectionPairKey } from "./model/connections";
+import { connectionPairKey } from "./features/dependency-line/model/connectionGraph";
 import { buildTimelineTaskAnchors } from "./model/timelineLiveAnchors";
 import {
   contextMenuTarget,
@@ -329,7 +329,7 @@ import {
   connectionPairRejection,
   visibleConnectionsFromTasks,
   connectionsForTask,
-} from "./model/connections";
+} from "./features/dependency-line/model/connectionGraph";
 import {
   chartLinkChartStateAfterSelectionChange,
   requestChartLink,

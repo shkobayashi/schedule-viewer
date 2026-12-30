@@ -8,7 +8,7 @@ import {
 import {
   CONNECTION_HALO_STROKE_WIDTH,
   CONNECTION_STROKE_WIDTH,
-} from "../model/connections";
+} from "../features/dependency-line/model/connectionArcGeometry";
 import { registerExplanationKonvaCapture } from "../model/explanationKonvaCapture";
 import type {
   ExplanationTrialBarLayout,

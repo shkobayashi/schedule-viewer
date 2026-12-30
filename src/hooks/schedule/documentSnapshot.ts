@@ -1,6 +1,6 @@
 import { cloneBubbles } from "../../features/speech-bubble/model/bubbles";
 import { cloneCategories } from "../../model/tasks";
-import { cloneConnections } from "../../model/connections";
+import { cloneConnections } from "../../features/dependency-line/model/connectionGraph";
 import { cloneOutlineRoot } from "../../model/hierarchy";
 import type { DocumentSnapshot } from "../../model/history";
 import { SCHEDULE_SCHEMA_VERSION } from "../../model/types";

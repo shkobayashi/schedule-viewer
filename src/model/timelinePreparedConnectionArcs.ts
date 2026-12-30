@@ -1,5 +1,7 @@
-import { connectionArcGeometry } from "./connections";
-import type { ConnectionBarObstacle } from "./connections";
+import {
+  connectionArcGeometry,
+  type ConnectionBarObstacle,
+} from "../features/dependency-line/model/connectionArcGeometry";
 import { timelineVisibleBarObstacles } from "../features/bar/model/timelineVisibleBarObstacles";
 import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
 import type { ScheduleId, TaskConnection, VisibleRow } from "./types";

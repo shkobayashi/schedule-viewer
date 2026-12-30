@@ -1,6 +1,6 @@
 import { cloneOutlineRoot } from "./hierarchy";
 import { cloneBubbles } from "../features/speech-bubble/model/bubbles";
-import { cloneConnections } from "./connections";
+import { cloneConnections } from "../features/dependency-line/model/connectionGraph";
 import { cloneCategories } from "./tasks";
 import type {
   Category,
