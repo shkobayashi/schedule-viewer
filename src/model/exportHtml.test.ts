@@ -1720,4 +1720,28 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain(marker);
     expect(svg).not.toContain("demo_score");
   });
+
+  // feature: VIEW-07, EXPORT-01, EXPORT-02
+  it("draws lightning polyline in HTML and SVG when shown", () => {
+    const html = buildScheduleHtml(input());
+    const svg = buildScheduleSvg(input());
+    expect(html).toContain('stroke-opacity="0.55"');
+    expect(html).toContain('stroke-width="1.5"');
+    expect(svg).toContain('stroke-opacity="0.55"');
+    expect(svg).toContain('stroke-width="1.5"');
+  });
+
+  // feature: VIEW-07, EXPORT-01, EXPORT-02
+  it("omits lightning polyline from HTML and SVG after showing it", () => {
+    const shown = input();
+    const htmlShown = buildScheduleHtml(shown);
+    const svgShown = buildScheduleSvg(shown);
+    expect(htmlShown).toContain('stroke-opacity="0.55"');
+    expect(svgShown).toContain('stroke-opacity="0.55"');
+    const hidden = { ...input(), showLightningLine: false };
+    const htmlHidden = buildScheduleHtml(hidden);
+    const svgHidden = buildScheduleSvg(hidden);
+    expect(htmlHidden).not.toContain('stroke-opacity="0.55"');
+    expect(svgHidden).not.toContain('stroke-opacity="0.55"');
+  });
 });
