@@ -7,7 +7,7 @@ import {
   hitTaskResizeEdge,
   type ChartHover,
 } from "../../model/chartHitTest";
-import { nearestLinkHit } from "../../model/dependencies";
+import { nearestLinkHit } from "../../features/dependency-line/model/dependencyLineGeometry";
 import type { DragBarGeometry, DragDatePreview } from "../../features/bar/model/dragDates";
 import type { ExplanationOverlayGeometry } from "../../model/explainOverlayLayout";
 import {

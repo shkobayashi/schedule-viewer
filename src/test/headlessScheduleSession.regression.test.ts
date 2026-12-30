@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { applyBulkTaskEdit } from "../model/bulkTaskEdit";
-import { tryAddPredecessorLink } from "../model/dependencies";
+import { tryAddPredecessorLink } from "../features/dependency-line/model/dependencyGraph";
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,

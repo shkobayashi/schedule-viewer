@@ -14,7 +14,11 @@ import {
   type ChartSpace,
 } from "../shared/chart-space/model/chartDateScale";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
-import { LINK_POINTER_LENGTH, linkPoints, type DependencyLink } from "./dependencies";
+import type { DependencyLink } from "../features/dependency-line/model/dependencyGraph";
+import {
+  LINK_POINTER_LENGTH,
+  linkPoints,
+} from "../features/dependency-line/model/dependencyLineGeometry";
 import {
   MILESTONE_GUIDE_DASH,
   MILESTONE_LABEL_GAP,

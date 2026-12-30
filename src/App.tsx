@@ -323,7 +323,7 @@ import {
   dependencyCountFromTasks,
   successorIdsFromTasks,
   visibleLinksFromTasks,
-} from "./model/dependencies";
+} from "./features/dependency-line/model/dependencyGraph";
 import {
   connectionAddCandidatesForAnchor,
   connectionPairRejection,

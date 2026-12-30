@@ -13,8 +13,8 @@ import type {
 } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import { connectionPairKey } from "../../../model/connections";
-import { pointOnPolylineAtRatio } from "../../../model/dependencies";
-import type { DependencyLink } from "../../../model/dependencies";
+import type { DependencyLink } from "../../dependency-line/model/dependencyGraph";
+import { pointOnPolylineAtRatio } from "../../dependency-line/model/dependencyLineGeometry";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { prepareTimelineConnectionArcs } from "../../../model/timelinePreparedConnectionArcs";
 import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";

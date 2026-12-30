@@ -1,5 +1,6 @@
 // 責務: 見えている前後の依存と繋がりの折れ線座標を組み立てる。
-import { linkPoints, type DependencyLink, type LinkPolyline } from "../../../model/dependencies";
+import type { DependencyLink } from "./dependencyGraph";
+import { linkPoints, type LinkPolyline } from "./dependencyLineGeometry";
 import { previewLinkBrokenWithOverrides } from "../../bar/model/dragDates";
 import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
 import type { PreparedTimelineConnectionArc } from "../../../model/timelinePreparedConnectionArcs";

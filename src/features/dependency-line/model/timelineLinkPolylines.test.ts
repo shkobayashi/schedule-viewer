@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DependencyLink } from "../../../model/dependencies";
+import type { DependencyLink } from "./dependencyGraph";
 import { buildTimelineLinkPolylines } from "./timelineLinkPolylines";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { ScheduleId, Task, VisibleRow } from "../../../model/types";

@@ -2,9 +2,9 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/excelConnector.ts` と `model/excelConnector.test.ts`）。いま 1 対 1 があるのは `timelineLinkPolylines`、`timelineLinkPreviewPoints`、`timelineLinkPointerClick`、`excelConnector` です。`TimelinePredecessorLinks` と `useTimelineLinkGesture` の専用試験は、まだありません。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/excelConnector.ts` と `model/excelConnector.test.ts`）。いま 1 対 1 があるのは `dependencyGraph`、`dependencyLineGeometry`、`timelineLinkPolylines`、`timelineLinkPreviewPoints`、`timelineLinkPointerClick`、`excelConnector` です。`TimelinePredecessorLinks` と `useTimelineLinkGesture` の専用試験は、まだありません。
 
-`timelineLinkPolylines.test.ts` は、ドラッグ中の日付上書きで前後リンクが broken になることを見ます。`timelineLinkPreviewPoints.test.ts` は、ソースや終点が無いとき null になることと、`linkRight` からプレビュー終点への座標を見ます。`timelineLinkPointerClick.test.ts` は、ブラウザの二重クリック detail、同じタスクへの連続発火、窓の外や別タスクでの再発火を見ます。`excelConnector.test.ts` は、同じ行の直線、broken による色、折れ位置、descriptor の直線と折れを見ます。
+`dependencyGraph.test.ts` は、先行の追加・重複・循環、見えているリンク、先行の削除を見ます。`dependencyLineGeometry.test.ts` は、折れ線の肘、当たり、経路上の中点を見ます。`timelineLinkPolylines.test.ts` は、ドラッグ中の日付上書きで前後リンクが broken になることを見ます。`timelineLinkPreviewPoints.test.ts` は、ソースや終点が無いとき null になることと、`linkRight` からプレビュー終点への座標を見ます。`timelineLinkPointerClick.test.ts` は、ブラウザの二重クリック detail、同じタスクへの連続発火、窓の外や別タスクでの再発火を見ます。`excelConnector.test.ts` は、同じ行の直線、broken による色、折れ位置、descriptor の直線と折れを見ます。
 
 `test/` 配下の共有ハーネスは、まだ前後の依存線機能にはありません。
 
@@ -12,6 +12,7 @@
 
 前後の依存線だけを深く試すわけではないが、前後の依存線を含む経路を確認する試験は、引き続きホスト側や書き出し側に置きます。
 
+- `src/model/dependencies.test.ts` — 系統 FILTER-08
 - `src/components/timeline/timelinePointerLayers.test.ts` — `TimelinePredecessorLinks` と `TimelineLinkPreviewArrow` の export
 - `src/model/exportExcel.test.ts` — Excel 書き出しの前後コネクタ
 - `src/model/chartHitTest` 関連の試験 — 系統モードの当たり

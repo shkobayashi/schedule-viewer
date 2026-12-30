@@ -1,6 +1,6 @@
 # 前後の依存線機能（`src/features/dependency-line/`）
 
-前後の依存線に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`Timeline.tsx`、`TimelineChartBodyStage.tsx`）。書き出しのオーケストレータも外に残る（`exportHtml.ts`、`exportExcel.ts`）。HTML / SVG の前後の折れ線組み立ては、まだ `exportHtml.ts` にある。グラフ判定と折れ線幾何の一部は、まだ `src/model/dependencies.ts` にある。
+前後の依存線に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`Timeline.tsx`、`TimelineChartBodyStage.tsx`）。書き出しのオーケストレータも外に残る（`exportHtml.ts`、`exportExcel.ts`）。HTML / SVG の前後の折れ線組み立ては、まだ `exportHtml.ts` にある。系統（FILTER-08）と `listTasks` は `src/model/dependencies.ts` に残る。
 
 ## 層と依存
 
@@ -43,6 +43,8 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | --- | --- |
 | [components/TimelinePredecessorLinks.tsx](components/TimelinePredecessorLinks.tsx) | チャート上の前後関係の矢印と系統プレビュー矢印を Konva で描く。 |
 | [hooks/useTimelineLinkGesture.ts](hooks/useTimelineLinkGesture.ts) | 系統モードの押下、スクロール、対象クリックを扱う。 |
+| [model/dependencyGraph.ts](model/dependencyGraph.ts) | 前後の依存の破綻、見えているリンク、本数、先行の追加と削除を扱う。 |
+| [model/dependencyLineGeometry.ts](model/dependencyLineGeometry.ts) | 前後の依存線の折れ線座標、当たり、経路上の点を計算する。 |
 | [model/excelConnector.ts](model/excelConnector.ts) | Excel 書き出しの前後コネクタの種類と色と折れ位置を決める。 |
 | [model/timelineLinkPointerClick.ts](model/timelineLinkPointerClick.ts) | 線を引くモードの pointerup をリンク先クリックとして扱えるか判定する。 |
 | [model/timelineLinkPolylines.ts](model/timelineLinkPolylines.ts) | 見えている前後の依存と繋がりの折れ線座標を組み立てる。 |

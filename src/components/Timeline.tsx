@@ -13,7 +13,7 @@ import {
   hitTaskResizeEdge,
   type ChartPointer,
 } from "../model/chartHitTest";
-import type { DependencyLink } from "../model/dependencies";
+import type { DependencyLink } from "../features/dependency-line/model/dependencyGraph";
 import { useTimelinePointer } from "../hooks/useTimelinePointer";
 import { useTimelineChartPan } from "../hooks/useTimelineChartPan";
 import { useTimelineDragDates } from "../features/bar/hooks/useTimelineDragDates";

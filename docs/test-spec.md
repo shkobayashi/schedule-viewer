@@ -765,8 +765,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `fileSaveFlow.dom.test.tsx` | `adding a bubble marks dirty and shows the collapsed diff handle` | FILE-07, EDIT-24 |
 | `diffNavigation.test.ts` | `reveals the earlier task for connection diff rows` | FILE-07 |
 | `dependencies.test.ts` | `includes connection partner reachable through dependencies` | FILTER-08 |
-| 同上 | `approaches from the left when the gap is shorter than the arrow` | VIEW-08 |
-| 同上 | `routes around a bar that starts before the predecessor ends` | VIEW-08 |
 | `chartLinkMode.test.ts` | `no-ops when idle without a selected task` | EDIT-12, EDIT-23 |
 | 同上 | `enters predecessor mode from idle` | EDIT-12 |
 | 同上 | `exits when the same kind is already active` | EDIT-12, EDIT-23 |
@@ -786,14 +784,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps default when all four candidates overlap` | VIEW-15 |
 | 同上 | `skips up candidate above chart body top` | VIEW-15 |
 | 同上 | `later labels avoid earlier connection labels` | VIEW-15 |
-| 同上 | `hits the segment, the elbow, and the endpoint` | EDIT-12 |
-| 同上 | `picks the closer line and ignores points outside the threshold` | EDIT-12 |
-| 同上 | `appends the predecessor in one list` | EDIT-12 |
-| 同上 | `rejects a duplicate with the same message as a repeated predecessor id` | EDIT-12 |
-| 同上 | `rejects a cycle with the edit dialog message` | EDIT-12, EDIT-05 |
-| 同上 | `removes only that predecessor id` | EDIT-12 |
-| 同上 | `links outline tasks when both ends are visible` | EXPORT-02 |
-| 同上 | `omits links when a task is not visible` | EXPORT-02 |
 | `monthHeader.test.ts` | `formats year and month in Japanese` | NAV-02 |
 | 同上 | `shows distant month labels` | NAV-02 |
 | 同上 | `hides a month label that overlaps a fixed label` | NAV-02 |
@@ -1348,7 +1338,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
-| `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartConnectionIncludesVisibleChild` | EDIT-24, EXPORT-01 |
