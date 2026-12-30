@@ -147,6 +147,26 @@ const summaryBarCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "他機能から summary-bar/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
+/** 機能外から import してよい lightning-line モジュール（拡張子なし・パスは features/lightning-line/ 以降） */
+const lightningLinePublicImportPath =
+  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning|components/TimelineLightningLine)";
+
+/** 他機能から import してよい lightning-line の公開 model のみ */
+const lightningLinePublicModelImportPath =
+  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning)";
+
+const lightningLineExternalImportPattern = featureExternalImportPattern(
+  "lightning-line",
+  lightningLinePublicImportPath,
+  "features/lightning-line の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const lightningLineCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "lightning-line",
+  lightningLinePublicModelImportPath,
+  "他機能から lightning-line/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
 /** 共有層が機能の hooks / components / operations を import しない */
 const sharedLayerFeatureUiImportGroup = [
   "../features/*/hooks",
@@ -229,6 +249,7 @@ export default tseslint.config(
             barExternalImportPattern,
             sidebarExternalImportPattern,
             summaryBarExternalImportPattern,
+            lightningLineExternalImportPattern,
           ],
         },
       ],
@@ -349,6 +370,7 @@ export default tseslint.config(
             barExternalImportPattern,
             sidebarExternalImportPattern,
             summaryBarExternalImportPattern,
+            lightningLineExternalImportPattern,
           ],
         },
       ],
@@ -389,6 +411,7 @@ export default tseslint.config(
             barExternalImportPattern,
             sidebarExternalImportPattern,
             summaryBarExternalImportPattern,
+            lightningLineExternalImportPattern,
           ],
         },
       ],
@@ -413,6 +436,7 @@ export default tseslint.config(
             barExternalImportPattern,
             sidebarExternalImportPattern,
             summaryBarExternalImportPattern,
+            lightningLineExternalImportPattern,
           ],
         },
       ],
@@ -430,6 +454,7 @@ export default tseslint.config(
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
           ],
         },
       ],
@@ -447,6 +472,7 @@ export default tseslint.config(
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
           ],
         },
       ],
@@ -464,6 +490,7 @@ export default tseslint.config(
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
           ],
         },
       ],
@@ -481,6 +508,7 @@ export default tseslint.config(
             rowCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
           ],
         },
       ],
@@ -498,6 +526,7 @@ export default tseslint.config(
             barCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
           ],
         },
       ],
@@ -515,6 +544,25 @@ export default tseslint.config(
             barCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/lightning-line/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -613,6 +661,7 @@ export default tseslint.config(
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
           ],
         },
       ],
@@ -643,6 +692,7 @@ export default tseslint.config(
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
           ],
         },
       ],
@@ -679,6 +729,7 @@ export default tseslint.config(
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
           ],
         },
       ],

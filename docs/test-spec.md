@@ -812,11 +812,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `uses light arc color when the app is dark` | EXPORT-05 |
 | 同上 | `includes the connection label` | EXPORT-05 |
 | 同上 | `uses light label color when the app is dark` | EXPORT-05 |
-| `excelLightning.test.ts` | `returns null when the lightning line is off` | EXPORT-05 |
-| 同上 | `returns null when today is outside the timeline` | EXPORT-05 |
-| 同上 | `returns null when there are no body rows` | EXPORT-05 |
-| 同上 | `places today line on the today column with lightning color` | EXPORT-05 |
-| 同上 | `scales height with body row count and row height only` | EXPORT-05 |
 | `excelLayout.test.ts` | `uses 28px header when date columns are 96px or wider` | EXPORT-05 |
 | 同上 | `uses 22px header when date columns are narrower than 96px` | EXPORT-05 |
 | `excelDateColumnBorder.test.ts` | `uses one light border color for all tiers` | EXPORT-05 |
@@ -892,12 +887,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not mark a task ending today overdue` | VIEW-05 |
 | 同上 | `keeps the status fill when overdue and only reddens the border` | VIEW-05 |
 | 同上 | `chooses a readable label color from the fill` | VIEW-02 |
-| 同上 | `folds by role and period` | VIEW-07 |
-| 同上 | `keeps unknown ids at today in every period` | VIEW-07 |
-| 同上 | `ignores progress` | VIEW-07 |
-| 同上 | `folds started tasks with a future start to the start date` | VIEW-07 |
-| 同上 | `does not place lightning past end when end is today` | VIEW-07 |
-| 同上 | `drops only done items for not-done` | FILTER-04 |
+| `statusCatalog.test.ts` | `drops only done items for not-done` | FILTER-04 |
 | 同上 | `matches one id exactly, including ids added to the list` | FILTER-04 |
 | 同上 | `relaxes a status filter that hides a new task` | FILTER-04 |
 | 同上 | `computes visible rows with the catalog` | FILTER-04 |
@@ -1948,7 +1938,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineExplanationBandProps.test.ts` | `clears band explanation props when overlay is inactive` | MCP-01 |
 | `timelineExplanationLayers.test.ts` | `exports explanation Konva and balloon wrappers` | MCP-01 |
 | `timelineExplainLiveAnchorsRef.test.ts` | `replaces the ref map with live anchors` | MCP-01 |
-| `timelineLightningPolyline.test.ts` | `starts and ends on today x at top and body bottom` | VIEW-04 |
 | `baselineDiffsClassification.test.ts` | `treats conflicting labels as conflicts` | MCP-01 |
 | `documentSnapshot.test.ts` | `cloneSnapshot preserves documentToJson equality` | FILE-02 |
 | `explainOverlayTrialVisible.test.ts` | `detects explanation trial task rows` | MCP-01 |
