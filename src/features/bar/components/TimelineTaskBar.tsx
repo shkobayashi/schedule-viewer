@@ -17,6 +17,10 @@ import type { Member, MemberId } from "../../../model/memberTypes";
 import type { Milestone, ScheduleId, Task } from "../../../model/types";
 import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../../model/palette";
 import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
+import {
+  ellipsizeChartText,
+  taskBarLabelKnockoutRect,
+} from "../model/taskBarInsideLabel";
 import { taskBarRectInBody } from "../model/taskBarLayout";
 import {
   timelineBarHandleHeight,
@@ -131,6 +135,33 @@ export function TimelineTaskBar({
     tier,
     assigneeLabel,
   );
+  const insideLabelEllipsis = useMemo(() => {
+    if (!labelInside) {
+      return null;
+    }
+    const maxWidth = Math.max(0, w - 12);
+    return ellipsizeChartText(labelInside, maxWidth, fontSize);
+  }, [fontSize, labelInside, w]);
+  const labelKnockout = useMemo(() => {
+    if (!labelInside || !insideLabelEllipsis) {
+      return null;
+    }
+    return taskBarLabelKnockoutRect({
+      barWidth: w,
+      barHeight,
+      fontSize,
+      labelWidth: insideLabelEllipsis.width,
+      tentative: task.confidence === "tentative",
+      labelInside: true,
+    });
+  }, [
+    barHeight,
+    fontSize,
+    insideLabelEllipsis,
+    labelInside,
+    task.confidence,
+    w,
+  ]);
   const hatch =
     task.confidence === "tentative"
       ? hatchCanvas(colors.bg, colorScheme)
@@ -286,6 +317,17 @@ export function TimelineTaskBar({
         fillPatternRepeat="repeat"
         cornerRadius={4}
       />
+      {labelKnockout ? (
+        <Rect
+          name="task-bar-label-knockout"
+          x={labelKnockout.x}
+          y={labelKnockout.y}
+          width={labelKnockout.width}
+          height={labelKnockout.height}
+          fill={colors.bg}
+          listening={false}
+        />
+      ) : null}
       {task.progress > 0 && colors.fill ? (
         <Rect
           width={w * (task.progress / 100)}
@@ -325,17 +367,15 @@ export function TimelineTaskBar({
           listening={false}
         />
       ) : null}
-      {labelInside ? (
+      {labelInside && insideLabelEllipsis ? (
         <Text
           x={6}
           y={barHeight / 2 - fontSize / 2}
-          width={Math.max(0, w - 12)}
-          text={labelInside}
+          text={insideLabelEllipsis.text}
           fontSize={fontSize}
           fontFamily={KONVA_FONT_FAMILY}
           fill={barLabelFill(task, today, colorScheme, statuses)}
           wrap="none"
-          ellipsis
           listening={false}
         />
       ) : null}

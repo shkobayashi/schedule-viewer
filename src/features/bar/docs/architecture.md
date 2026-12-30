@@ -4,7 +4,7 @@
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/taskBarLayout.ts`、`model/dragDates.ts`、`model/timelineDragCommit.ts`、`model/timelineBarResize.ts` ほか `model/*.ts` | 棒矩形とアンカー、ドラッグ日付の幾何とチップ配置、確定の世代判定、リサイズ取っ手の寸法とドラッグ後の左端・幅、見える棒の障害矩形、Excel 用の棒ピクセル |
+| model | `model/taskBarLayout.ts`、`model/taskBarInsideLabel.ts`、`model/dragDates.ts`、`model/timelineDragCommit.ts`、`model/timelineBarResize.ts` ほか `model/*.ts` | 棒矩形とアンカー、ドラッグ日付の幾何とチップ配置、確定の世代判定、リサイズ取っ手の寸法とドラッグ後の左端・幅、見える棒の障害矩形、Excel 用の棒ピクセル、バーの中の名前の省略と未確定バーの抜き矩形 |
 | hooks | `hooks/useTimelineDragDates.ts`、`hooks/useTimelineBarResize.ts`、`hooks/useTimelineTaskBarMove.ts` | ドラッグ幾何から日付プレビュー列への配線と Escape 取り消し・ドラッグ中フラグ、左右取っ手のドラッグ・確定・取り消し・未選択時の MCP 世代ガード、棒本体の移動ドラッグ・確定・取り消し・MCP 世代ガード |
 | components | `components/TimelineTaskBar.tsx`、`TimelineResizeHandles.tsx`、`TimelineBarResizeHandlePair.tsx`、`TimelineDragDateLabels.tsx`、`timelineBarResizeHit.ts` | 棒本体の Konva 描画とポインタ、未選択・選択中オーバーレイへの共有取っ手の描画、日付チップの描画、取っ手の排他当たり |
 

@@ -896,6 +896,7 @@ export async function readTaskBarKonvaForRow(
       const stages = eval(collector) as Array<{
         container?: () => HTMLElement | null;
         find: (selector: string) => Array<{
+          name?: () => string;
           width?: () => number;
           height?: () => number;
           fill?: () => string;
@@ -962,6 +963,8 @@ export async function readTaskBarKonvaForRow(
         }
         if (!bar) continue;
         for (const rect of rects) {
+          const rectName = rect.name?.() ?? "";
+          if (rectName === "task-bar-label-knockout") continue;
           const w = rect.width?.() ?? 0;
           const h = rect.height?.() ?? 0;
           if (w < 4 || h < 4 || h > 28) continue;

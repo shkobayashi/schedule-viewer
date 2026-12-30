@@ -3,6 +3,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { parseDate } from "../../../model/dates";
 import { paletteFor } from "../../../model/palette";
+import { barColors } from "../../../model/timeline";
 import { BUILTIN_STATUS_ITEMS } from "../../../model/statusCatalog";
 import type { Milestone, ScheduleId, Task } from "../../../model/types";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
@@ -437,5 +438,213 @@ describe("TimelineTaskBar render (DOM)", () => {
     const outsideAssigneeNode = (texts[1] as KonvaMockDomElement).konvaMockNode;
     expect(outsideAssigneeNode).toBeDefined();
     expect(outsideAssigneeNode!.x()).toBe(84);
+  });
+});
+
+function mockChartTextWidthMeasure(text: string, fontSize: number): number {
+  if (fontSize <= 0) {
+    return 0;
+  }
+  let width = 0;
+  for (const ch of text) {
+    if (ch === "…") {
+      width += 12;
+    } else if (ch === " ") {
+      width += 5;
+    } else if (ch.charCodeAt(0) > 0xff) {
+      width += 14;
+    } else {
+      width += 8;
+    }
+  }
+  return width;
+}
+
+const KNOCKOUT_LABEL_TASK = {
+  name: "設計レビュー会",
+  confidence: "tentative" as const,
+  progress: 0,
+};
+
+function knockoutBarRects(wrap: HTMLElement): HTMLElement[] {
+  return [...wrap.querySelectorAll('[data-konva-node="Rect"]')] as HTMLElement[];
+}
+
+function knockoutRectInWrap(wrap: HTMLElement): HTMLElement | null {
+  return wrap.querySelector('[data-konva-name="task-bar-label-knockout"]');
+}
+
+function renderInsideLabelKnockoutBar(
+  overrides: Partial<Parameters<typeof TimelineTaskBar>[0]> = {},
+) {
+  createReactKonvaDomMock({ measureChartTextWidth: mockChartTextWidthMeasure });
+  return renderFixtureTaskBar({
+    barHeight: BAR_HEIGHT,
+    tier: "week",
+    dragWidth: 96,
+    task: renderFixtureTask(KNOCKOUT_LABEL_TASK),
+    ...overrides,
+  });
+}
+
+describe("TimelineTaskBar inside label knockout (DOM)", () => {
+  // feature: VIEW-12
+  it("draws a knockout behind a truncated tentative inside label", () => {
+    const task = renderFixtureTask(KNOCKOUT_LABEL_TASK);
+    const { container } = renderInsideLabelKnockoutBar({ task });
+    const wrap = barGroupWrap(container, 0);
+    const texts = wrap.querySelectorAll('[data-konva-node="Text"]');
+    const insideLabel = [...texts].find(
+      (node) => (node as HTMLElement).getAttribute("data-konva-text") === "設計レビュ…",
+    ) as HTMLElement | undefined;
+    expect(insideLabel).toBeDefined();
+
+    const knockout = knockoutRectInWrap(wrap);
+    expect(knockout).not.toBeNull();
+    expect(knockout!.getAttribute("data-konva-name")).toBe("task-bar-label-knockout");
+    expect(knockout!.getAttribute("data-konva-x")).toBe("4");
+    expect(knockout!.getAttribute("data-konva-y")).toBe("1");
+    expect(knockout!.getAttribute("data-konva-width")).toBe("86");
+    expect(knockout!.getAttribute("data-konva-height")).toBe("14");
+    const expectedFill = barColors(task, TODAY, "light", BUILTIN_STATUS_ITEMS).bg;
+    expect(knockout!.getAttribute("data-konva-fill")).toBe(expectedFill);
+
+    const rects = knockoutBarRects(wrap);
+    expect(rects[0]).toBe(firstBodyRectInBarWrap(wrap));
+    expect(rects[1]).toBe(knockout);
+    expect(rects[1]!.getAttribute("data-konva-width")).toBe("86");
+    const progressRects = rects.filter(
+      (rect) =>
+        rect !== rects[0] &&
+        rect.getAttribute("data-konva-name") !== "task-bar-label-knockout" &&
+        rect.getAttribute("data-konva-fill") === barColors(task, TODAY, "light", BUILTIN_STATUS_ITEMS).fill,
+    );
+    expect(progressRects.length).toBe(0);
+  });
+
+  // feature: VIEW-12
+  it("does not draw a knockout on a committed inside label", () => {
+    const task = renderFixtureTask(KNOCKOUT_LABEL_TASK);
+    const { Stage, Layer } = createReactKonvaDomMock({
+      measureChartTextWidth: mockChartTextWidthMeasure,
+    });
+    const baseProps: Parameters<typeof TimelineTaskBar>[0] = {
+      task,
+      y: RENDER_ROW_Y,
+      rowHeight: ROW_HEIGHT,
+      barHeight: BAR_HEIGHT,
+      pxPerDay: PX_PER_DAY,
+      dateToX,
+      exceeded: [],
+      selected: false,
+      selectedTaskIds: new Set(),
+      linkMode: false,
+      linkTarget: false,
+      onLinkBarPointerDown: vi.fn(),
+      allowResizeEdges: true,
+      onSelect: vi.fn(),
+      onOpenEdit: vi.fn(),
+      onContextMenu: vi.fn(),
+      onMoveTask: vi.fn(),
+      onResizeStart: vi.fn(),
+      onResizeEnd: vi.fn(),
+      onDragGeometry: vi.fn(),
+      onBeginPan: vi.fn(),
+      panScrollArmed: false,
+      onDragMoved: vi.fn(),
+      registerDragCancel: vi.fn(),
+      chart,
+      today: TODAY,
+      statuses: BUILTIN_STATUS_ITEMS,
+      memberCatalog: null,
+      colorScheme: "light",
+      tier: "week",
+      dragWidth: 96,
+    };
+
+    const { container, rerender } = render(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar {...baseProps} />
+        </Layer>
+      </Stage>,
+    );
+    const wrap = barGroupWrap(container, 0);
+    expect(knockoutRectInWrap(wrap)).not.toBeNull();
+
+    rerender(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar
+            {...baseProps}
+            task={renderFixtureTask({ ...KNOCKOUT_LABEL_TASK, confidence: "committed" })}
+          />
+        </Layer>
+      </Stage>,
+    );
+    expect(knockoutRectInWrap(barGroupWrap(container, 0))).toBeNull();
+  });
+
+  // feature: VIEW-12
+  it("does not draw a knockout when the name is outside the bar", () => {
+    const task = renderFixtureTask(KNOCKOUT_LABEL_TASK);
+    const { Stage, Layer } = createReactKonvaDomMock({
+      measureChartTextWidth: mockChartTextWidthMeasure,
+    });
+    const baseProps: Parameters<typeof TimelineTaskBar>[0] = {
+      task,
+      y: RENDER_ROW_Y,
+      rowHeight: ROW_HEIGHT,
+      barHeight: BAR_HEIGHT,
+      pxPerDay: PX_PER_DAY,
+      dateToX,
+      exceeded: [],
+      selected: false,
+      selectedTaskIds: new Set(),
+      linkMode: false,
+      linkTarget: false,
+      onLinkBarPointerDown: vi.fn(),
+      allowResizeEdges: true,
+      onSelect: vi.fn(),
+      onOpenEdit: vi.fn(),
+      onContextMenu: vi.fn(),
+      onMoveTask: vi.fn(),
+      onResizeStart: vi.fn(),
+      onResizeEnd: vi.fn(),
+      onDragGeometry: vi.fn(),
+      onBeginPan: vi.fn(),
+      panScrollArmed: false,
+      onDragMoved: vi.fn(),
+      registerDragCancel: vi.fn(),
+      chart,
+      today: TODAY,
+      statuses: BUILTIN_STATUS_ITEMS,
+      memberCatalog: null,
+      colorScheme: "light",
+      tier: "week",
+      dragWidth: 96,
+    };
+
+    const { container, rerender } = render(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar {...baseProps} />
+        </Layer>
+      </Stage>,
+    );
+    expect(knockoutRectInWrap(barGroupWrap(container, 0))).not.toBeNull();
+
+    rerender(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar {...baseProps} tier="day" dragWidth={undefined} />
+        </Layer>
+      </Stage>,
+    );
+    const wrap = barGroupWrap(container, 0);
+    expect(knockoutRectInWrap(wrap)).toBeNull();
+    const texts = wrap.querySelectorAll('[data-konva-node="Text"]');
+    expect(texts.length).toBe(1);
+    expect((texts[0] as HTMLElement).getAttribute("data-konva-text")).toContain("設計レビュー会");
   });
 });

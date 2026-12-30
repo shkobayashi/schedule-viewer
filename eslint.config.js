@@ -32,11 +32,11 @@ const rowPublicModelImportPath =
 
 /** 機能外から import してよい bar モジュール（拡張子なし・パスは features/bar/ 以降） */
 const barPublicImportPath =
-  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout|hooks/useTimelineDragDates|components/TimelineTaskBar|components/TimelineResizeHandles|components/TimelineDragDateLabels|components/timelineBarResizeHit)";
+  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout|model/taskBarInsideLabel|hooks/useTimelineDragDates|components/TimelineTaskBar|components/TimelineResizeHandles|components/TimelineDragDateLabels|components/timelineBarResizeHit)";
 
 /** 他機能から import してよい bar の公開 model のみ */
 const barPublicModelImportPath =
-  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout)";
+  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout|model/taskBarInsideLabel)";
 
 /** 機能外から features/<feature>/ へ import するときの no-restricted-imports パターン */
 function featureExternalImportPattern(featureSlug, publicImportPath, message) {

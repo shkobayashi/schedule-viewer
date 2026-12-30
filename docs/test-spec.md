@@ -842,6 +842,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
 | 同上 | `omits overlapping month header labels in month export but keeps grid lines` | NAV-02, EXPORT-02 |
 | 同上 | `hatches tentative bars and labels them, and leaves committed bars solid` | VIEW-12, EXPORT-01 |
+| 同上 | `knocks hatch out behind the drawn inside label in HTML and SVG` | VIEW-12, EXPORT-01 |
+| 同上 | `ellipsizes a long inside label the same way in HTML and SVG` | VIEW-12, EXPORT-01 |
+| 同上 | `leaves a committed inside label without a knockout` | VIEW-12, EXPORT-01 |
+| 同上 | `leaves an outside label without a knockout` | VIEW-12, EXPORT-01 |
 | 同上 | `uses the same hatch stroke for compact and comfortable export sizes` | VIEW-12, EXPORT-01 |
 | 同上 | `uses dark hatch stroke in HTML and SVG when colorScheme is dark` | VIEW-12, EXPORT-01 |
 | 同上 | `renders a hollow tentative milestone and a solid committed one` | VIEW-04, VIEW-12, EXPORT-01 |
