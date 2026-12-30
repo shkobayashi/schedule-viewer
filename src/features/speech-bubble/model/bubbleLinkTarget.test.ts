@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connectionPairKey } from "../../../model/connections";
+import { connectionPairKey } from "../../dependency-line/model/connectionGraph";
 import {
   connectionBubbleTargetIdsOrdered,
   connectionLinkExistsInDocument,

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { BaselineDiffClassification } from "./baselineDiffsClassification";
+import type { BaselineDiffClassification } from "../../../model/baselineDiffsClassification";
 import {
   appendConnectionBaselineClassification,
   mergeBaselineConnections,
 } from "./baselineDiffsConnections";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type Task } from "./types";
+import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type Task } from "../../../model/types";
 
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

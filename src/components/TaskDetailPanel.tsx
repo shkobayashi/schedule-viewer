@@ -51,7 +51,7 @@ import { DateInput } from "./DateInput";
 import { isDatePopoverTarget } from "./datePopover";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
-import { TaskConnectionSection } from "./TaskConnectionSection";
+import { TaskConnectionSection } from "../features/dependency-line/components/TaskConnectionSection";
 
 export type TaskDetailPanelHandle = {
   focusName: () => void;

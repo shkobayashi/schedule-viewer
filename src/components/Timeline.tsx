@@ -67,7 +67,7 @@ import {
 } from "../model/timelineLiveAnchors";
 import { buildTimelineLinkPolylines } from "../features/dependency-line/model/timelineLinkPolylines";
 import { buildTimelineLinkPreviewPoints } from "../features/dependency-line/model/timelineLinkPreviewPoints";
-import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnectionArcs";
+import { prepareTimelineConnectionArcs } from "../features/dependency-line/model/timelinePreparedConnectionArcs";
 import {
   MilestoneHoverOverlay,
 } from "../features/milestone/components/MilestoneHoverOverlay";
@@ -145,7 +145,7 @@ type TimelineProps = {
   colorScheme: ResolvedColorScheme;
   rowColors: readonly ColorItem[] | null;
   linkSourceId: ScheduleId | null;
-  chartLinkKind: import("../model/chartLinkMode").ChartLinkKind | null;
+  chartLinkKind: import("../features/dependency-line/model/chartLinkMode").ChartLinkKind | null;
   onLinkTargetClick: (taskId: ScheduleId) => void;
   onLinkContextMenu: (
     fromId: ScheduleId,

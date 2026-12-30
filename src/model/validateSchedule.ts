@@ -16,7 +16,7 @@ import {
   validateScheduleSemantics,
   type ValidationIssue,
 } from "./scheduleSemantics";
-import { validateConnections } from "./connections";
+import { validateConnections } from "../features/dependency-line/model/connectionGraph";
 import { normalizeScheduleFieldsForValidation } from "./taskFields";
 import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "./assigneeIds";
 import { normalizeScheduleDocument } from "./taskTodos";

@@ -19,7 +19,7 @@ import {
   removeConnectionsForDeletedTasks,
   tryAddConnection,
   tryUpdateConnectionLabel,
-} from "../model/connections";
+} from "../features/dependency-line/model/connectionGraph";
 import {
   bubbleRetargetWouldCycle,
   collectDisappearingRowIdsForCategory,

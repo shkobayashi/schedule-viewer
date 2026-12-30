@@ -12,11 +12,11 @@ import type {
   SpeechBubbleAddOffer,
 } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
-import { connectionPairKey } from "../../../model/connections";
+import { connectionPairKey } from "../../dependency-line/model/connectionGraph";
 import type { DependencyLink } from "../../dependency-line/model/dependencyGraph";
 import { pointOnPolylineAtRatio } from "../../dependency-line/model/dependencyLineGeometry";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
-import { prepareTimelineConnectionArcs } from "../../../model/timelinePreparedConnectionArcs";
+import { prepareTimelineConnectionArcs } from "../../dependency-line/model/timelinePreparedConnectionArcs";
 import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
 import {
   buildTimelineLinkPolylines,

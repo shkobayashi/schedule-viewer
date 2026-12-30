@@ -3,7 +3,7 @@ import type { DependencyLink } from "./dependencyGraph";
 import { linkPoints, type LinkPolyline } from "./dependencyLineGeometry";
 import { previewLinkBrokenWithOverrides } from "../../bar/model/dragDates";
 import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
-import type { PreparedTimelineConnectionArc } from "../../../model/timelinePreparedConnectionArcs";
+import type { PreparedTimelineConnectionArc } from "./timelinePreparedConnectionArcs";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { ScheduleId, VisibleRow } from "../../../model/types";
 

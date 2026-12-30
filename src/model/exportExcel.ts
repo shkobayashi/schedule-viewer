@@ -12,7 +12,7 @@ import { scheduleXlsxFilename } from "./exportFilename";
 import { isOverdue, taskBarExclusiveEnd } from "./timeline";
 import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "./statusCatalog";
 import { excelRowFillForColorId } from "./colorCatalog";
-import { excelConnectionCurvesForExport } from "./excelConnectionCurve";
+import { excelConnectionCurvesForExport } from "../features/dependency-line/model/excelConnectionCurve";
 import type {
   Milestone,
   MilestoneGroup,

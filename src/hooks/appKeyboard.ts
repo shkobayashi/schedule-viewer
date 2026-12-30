@@ -30,7 +30,7 @@ import {
   type ShortcutKeyEvent,
   type ViewTierShortcut,
 } from "../model/shortcuts";
-import type { ChartLinkKind } from "../model/chartLinkMode";
+import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
