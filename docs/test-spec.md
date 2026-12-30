@@ -34,8 +34,8 @@
 | 左一覧 FT 対応表 | `npm run check:feature-ft-map`（左一覧分） | 仕様単位カタログの正本は [spec-units.json](../src/features/sidebar/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 6 ファイル（`src/features/sidebar/components/Sidebar.dom.test.tsx`、`src/features/sidebar/components/Sidebar.chrome.dom.test.tsx`、`src/features/sidebar/hooks/useSidebarWidthResize.dom.test.tsx`、`src/features/sidebar/hooks/useSidebarWheel.dom.test.tsx`、`src/features/sidebar/model/visibleRows.test.ts`、`src/features/sidebar/model/columnChars.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/sidebar/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 18 / 18 / 0 / 0 の4行）。上記 6 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
 | 親バー FT 対応表 | `npm run check:feature-ft-map`（親バー分） | 仕様単位カタログの正本は [spec-units.json](../src/features/summary-bar/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 4 ファイル（`src/features/summary-bar/model/summary.test.ts`、`src/features/summary-bar/model/htmlSummaryBar.test.ts`、`src/features/summary-bar/model/excelSummaryBar.test.ts`、`src/features/summary-bar/components/TimelineSummaryBar.dom.test.tsx`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/summary-bar/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 15 / 15 / 0 / 0 の4行）。上記 4 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
 | イナズマ線 FT 対応表 | `npm run check:feature-ft-map`（イナズマ線分） | 仕様単位カタログの正本は [spec-units.json](../src/features/lightning-line/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 5 ファイル（`src/features/lightning-line/model/lightningDate.test.ts`、`src/features/lightning-line/model/lightningPolyline.test.ts`、`src/features/lightning-line/model/htmlLightning.test.ts`、`src/features/lightning-line/model/excelLightning.test.ts`、`src/features/lightning-line/components/TimelineLightningLine.dom.test.tsx`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/lightning-line/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 22 / 22 / 0 / 0 の4行）。上記 5 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
-| 前後の依存線 FT 対応表 | `npm run check:feature-ft-map`（前後の依存線分） | 仕様単位カタログの正本は [spec-units.json](../src/features/dependency-line/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 8 ファイル（`src/features/dependency-line/model/dependencyGraph.test.ts`、`src/features/dependency-line/model/dependencyLineGeometry.test.ts`、`src/features/dependency-line/model/timelineLinkPolylines.test.ts`、`src/features/dependency-line/model/timelineLinkPreviewPoints.test.ts`、`src/features/dependency-line/model/timelineLinkPointerClick.test.ts`、`src/features/dependency-line/model/htmlDependencyLine.test.ts`、`src/features/dependency-line/model/excelConnector.test.ts`、`src/features/dependency-line/components/TimelinePredecessorLinks.dom.test.tsx`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/dependency-line/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 43 / 43 / 0 / 0 の4行）。上記 8 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
-| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | `src/features/<feature>/docs/spec-units.json` がある機能を順に検査する。吹き出し向けの詳細は上の吹き出し FT 対応表の行、マイルストン向けはマイルストン FT 対応表の行、行向けは行 FT 対応表の行、タスク棒向けはタスク棒 FT 対応表の行、左一覧向けは左一覧 FT 対応表の行、親バー向けは親バー FT 対応表の行、イナズマ線向けはイナズマ線 FT 対応表の行、前後の依存線向けは前後の依存線 FT 対応表の行が正本である。`// spec:` の未知 ID は全カタログ ID の和集合で判定する。`check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。振る舞いの正しさは保証しない |
+| 前後（VIEW-08）と繋がり（VIEW-15）の依存線 FT 対応表 | `npm run check:feature-ft-map`（前後（VIEW-08）と繋がり（VIEW-15）の依存線分） | 仕様単位カタログの正本は [spec-units.json](../src/features/dependency-line/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 16 ファイル（`src/features/dependency-line/model/dependencyGraph.test.ts`、`src/features/dependency-line/model/dependencyLineGeometry.test.ts`、`src/features/dependency-line/model/timelineLinkPolylines.test.ts`、`src/features/dependency-line/model/timelineLinkPreviewPoints.test.ts`、`src/features/dependency-line/model/timelineLinkPointerClick.test.ts`、`src/features/dependency-line/model/htmlDependencyLine.test.ts`、`src/features/dependency-line/model/excelConnector.test.ts`、`src/features/dependency-line/components/TimelinePredecessorLinks.dom.test.tsx`、`src/features/dependency-line/model/connectionGraph.test.ts`、`src/features/dependency-line/model/connectionArcGeometry.test.ts`、`src/features/dependency-line/model/connectionArcLabelLayout.test.ts`、`src/features/dependency-line/model/timelinePreparedConnectionArcs.test.ts`、`src/features/dependency-line/model/excelConnectionCurve.test.ts`、`src/features/dependency-line/model/connectionScheduleDiff.test.ts`、`src/features/dependency-line/components/TimelineConnectionArcs.dom.test.tsx`、`src/features/dependency-line/components/AddConnectionDialog.test.tsx`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/dependency-line/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 84 / 84 / 0 / 0 の4行）。上記 16 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
+| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | `src/features/<feature>/docs/spec-units.json` がある機能を順に検査する。吹き出し向けの詳細は上の吹き出し FT 対応表の行、マイルストン向けはマイルストン FT 対応表の行、行向けは行 FT 対応表の行、タスク棒向けはタスク棒 FT 対応表の行、左一覧向けは左一覧 FT 対応表の行、親バー向けは親バー FT 対応表の行、イナズマ線向けはイナズマ線 FT 対応表の行、前後（VIEW-08）と繋がり（VIEW-15）の依存線向けは前後（VIEW-08）と繋がり（VIEW-15）の依存線 FT 対応表の行が正本である。`// spec:` の未知 ID は全カタログ ID の和集合で判定する。`check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
 | カバレッジ | `npm run test:coverage` | Vitest coverage。閾値を下回ると CI で失敗する。数値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [開発ガイド](development.md) |
@@ -761,31 +761,16 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/hooks/useTimelineView.zoom.test.ts` | `keeps the zoom anchor day at the same viewport x after changing pxPerDay` | — |
 | `appKeyboard.test.ts` | `shifts dates when multiple tasks are selected without a primary id` | EDIT-03, EDIT-04 |
 | 同上 | `deletes when multiple tasks are selected` | EDIT-01, EDIT-09 |
-| `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
 | `scheduleMigrate.test.ts` | `only bumps schemaVersion` | FILE-01, FILE-04 |
 | 同上 | `canonicalizes to v9 without content change besides version` | FILE-01, FILE-04 |
 | `fileSaveFlow.dom.test.tsx` | `adding a bubble marks dirty and shows the collapsed diff handle` | FILE-07, EDIT-24 |
 | `diffNavigation.test.ts` | `reveals the earlier task for connection diff rows` | FILE-07 |
 | `dependencies.test.ts` | `includes connection partner reachable through dependencies` | FILTER-08 |
-| `chartLinkMode.test.ts` | `no-ops when idle without a selected task` | EDIT-12, EDIT-23 |
-| 同上 | `enters predecessor mode from idle` | EDIT-12 |
-| 同上 | `exits when the same kind is already active` | EDIT-12, EDIT-23 |
-| 同上 | `switches kind and keeps the source` | EDIT-12, EDIT-23 |
-| 同上 | `enters connection mode from idle` | EDIT-23 |
 | `chartConnectionFromChart.test.ts` | `rejects an existing pair before opening the dialog` | EDIT-23 |
 | 同上 | `adds one pair and exits connection mode after confirm` | EDIT-23 |
 | 同上 | `cancels without changing connections` | EDIT-23 |
 | `connections.test.ts` | `accepts sample schedule without connections` | VIEW-15 |
 | 同上 | `accepts connections example schedule` | VIEW-15 |
-| 同上 | `rejects duplicate pairs regardless of order` | VIEW-15 |
-| 同上 | `routes above an obstacle bar between rows` | VIEW-15 |
-| 同上 | `keeps default position when nothing overlaps` | VIEW-15 |
-| 同上 | `shifts up when default overlaps` | VIEW-15 |
-| 同上 | `shifts left when default and up overlap` | VIEW-15 |
-| 同上 | `shifts right when other candidates overlap` | VIEW-15 |
-| 同上 | `keeps default when all four candidates overlap` | VIEW-15 |
-| 同上 | `skips up candidate above chart body top` | VIEW-15 |
-| 同上 | `later labels avoid earlier connection labels` | VIEW-15 |
 | `monthHeader.test.ts` | `formats year and month in Japanese` | NAV-02 |
 | 同上 | `shows distant month labels` | NAV-02 |
 | 同上 | `hides a month label that overlaps a fixed label` | NAV-02 |
@@ -795,11 +780,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `estimates width from each label font size` | NAV-02 |
 | 同上 | `hides the next label when the previous label uses a larger font size` | NAV-02 |
 | `excelTimeColumns.ts`（`exportExcel.test.ts` 経由） | `builds day columns for each day in the span` | EXPORT-05 |
-| `excelConnectionCurve.test.ts` | `includes a visible connection curve` | EXPORT-05 |
-| 同上 | `omits a connection when one task is hidden` | EXPORT-05 |
-| 同上 | `uses light arc color when the app is dark` | EXPORT-05 |
-| 同上 | `includes the connection label` | EXPORT-05 |
-| 同上 | `uses light label color when the app is dark` | EXPORT-05 |
 | `excelLayout.test.ts` | `uses 28px header when date columns are 96px or wider` | EXPORT-05 |
 | 同上 | `uses 22px header when date columns are narrower than 96px` | EXPORT-05 |
 | `excelDateColumnBorder.test.ts` | `uses one light border color for all tiers` | EXPORT-05 |
@@ -1100,8 +1080,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `dismisses from the close button and Escape` | NAV-08 |
 | 同上 | `shows the llm example only when the desktop runtime is on` | NAV-08, NAV-09 |
 | `Toolbar.link.dom.test.tsx` | `requests predecessor from the main button and connection from the menu` | EDIT-12, EDIT-23 |
-| `AddConnectionDialog.test.tsx` | `focuses the label field and shows the prefilled other task` | EDIT-23 |
-| 同上 | `starts without a selected other task when initialOtherTaskId is omitted` | EDIT-23 |
 | `searchErrorKeys.dom.test.tsx` | `keeps only tasks whose name contains the query` | FILTER-01 |
 | 同上 | `keeps lineage when every filter chip is cleared` | FILTER-01, FILTER-08 |
 | 同上 | `focuses the search field and selects its text on ctrl+f` | FILTER-01 |
@@ -1917,7 +1895,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineTaskBars.test.ts` | `exports Konva bar components and shared resize helpers` | VIEW-04, EDIT-02 |
 | `timelinePointerLayers.test.ts` | `exports drag-date and link Konva components` | EDIT-02, EDIT-12 |
 | `timelineLiveAnchors.test.ts` | `adds linkRight at least six px past the bar left` | EDIT-02, EDIT-03 |
-| `timelinePreparedConnectionArcs.test.ts` | `returns empty when there are no connections` | EDIT-12 |
 | `timelineExplanationTrialIds.test.ts` | `collects unique milestone ids from trial layouts` | MCP-01 |
 | `timelineExplanationBandProps.test.ts` | `clears band explanation props when overlay is inactive` | MCP-01 |
 | `timelineExplanationLayers.test.ts` | `exports explanation Konva and balloon wrappers` | MCP-01 |
@@ -1931,7 +1908,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `taskRef.test.ts` | `describes a task with category and group` | EDIT-02 |
 | `taskTraversal.test.ts` | `visits each task in category group order` | EDIT-02 |
 | 同上 | `exports T5 hooks and pure helpers` | VIEW-04, NAV-01 |
-| `connectionArcLabelFontSize.test.ts` | `scales with bar height and keeps a readable minimum` | VIEW-04 |
 | `colorScheme.test.ts` | `accepts light and dark` | SET-04 |
 | `autoUpdate.test.ts` | `treats on as enabled`、localStorage の読み書き、更新確認の失敗を出さない条件、`classifyUpdateCheckError` | SET-06 |
 | `storeDistribution.test.ts` | `readStoreDistribution` が Tauri で `is_store_distribution` を呼ぶ | SET-06 |

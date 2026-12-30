@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TimelineConnectionArcs } from "./TimelineConnectionArcs";
+import { TimelineConnectionArcs } from "../../features/dependency-line/components/TimelineConnectionArcs";
 import { TimelineDragDateLabels } from "../../features/bar/components/TimelineDragDateLabels";
 import {
   TimelineLinkPreviewArrow,

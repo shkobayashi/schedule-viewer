@@ -36,7 +36,7 @@ import {
   estimateChartTextWidth,
   type TaskBarAnchor,
   type TextObstacleRect,
-} from "./connections";
+} from "./chartTextMetrics";
 import type { ExplanationMark, ExplanationMarkKind } from "./explainOverlayTypes";
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 import { trialMarkBarRect } from "./explainOverlayPatterns";

@@ -386,6 +386,375 @@
       "pinNote": "",
       "noMainFtReason": null,
       "unitTestNotes": "`TimelineLinkPreviewArrow`"
+    },
+    {
+      "id": "VIEW-15-PAIR-KEY-ORDER",
+      "featureId": "VIEW-15",
+      "summary": "タスク ID の順を逆にしても、同じ組のキーになる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`connectionPairKey`"
+    },
+    {
+      "id": "VIEW-15-VALIDATE-OK",
+      "featureId": "VIEW-15",
+      "summary": "存在する 2 タスクと言葉があれば、繋がりの検証は空になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`validateConnections`"
+    },
+    {
+      "id": "VIEW-15-REJECT-DUPLICATE-PAIR",
+      "featureId": "VIEW-15",
+      "summary": "順を入れ替えた同じ組は、重複として拒否される。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`validateConnections`"
+    },
+    {
+      "id": "VIEW-15-REJECT-MISSING-OR-EMPTY",
+      "featureId": "VIEW-15",
+      "summary": "無いタスク ID と空の言葉は拒否される。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`validateConnections`"
+    },
+    {
+      "id": "VIEW-15-DROP-DELETED-TASK",
+      "featureId": "VIEW-15",
+      "summary": "消したタスクを含む繋がりだけが外れる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`removeConnectionsForDeletedTasks`"
+    },
+    {
+      "id": "VIEW-15-VISIBLE-BOTH-ENDS",
+      "featureId": "VIEW-15",
+      "summary": "両端が見えているときだけ、見えている繋がり一覧に載る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`visibleConnectionsFromTasks`"
+    },
+    {
+      "id": "EDIT-23-REJECT-EMPTY-SELF-DUP",
+      "featureId": "EDIT-23",
+      "summary": "空の言葉、自分自身、重複組は足せない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`tryAddConnection`"
+    },
+    {
+      "id": "EDIT-23-ADD-UPDATE-REMOVE",
+      "featureId": "EDIT-23",
+      "summary": "1 組を足し、言葉を直し、その組だけ外せる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`tryAddConnection`"
+    },
+    {
+      "id": "VIEW-15-BULGE-UP-WEEK",
+      "featureId": "VIEW-15",
+      "summary": "円弧は上へふくらみ、言葉位置は始点より上の具体ピクセルになる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`connectionArcGeometry`"
+    },
+    {
+      "id": "VIEW-15-GEOM-DEFAULT-PIXELS",
+      "featureId": "VIEW-15",
+      "summary": "既定の円弧の始点・中点・終点と言葉位置が具体ピクセルになる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`connectionArcGeometry`"
+    },
+    {
+      "id": "VIEW-15-GEOM-OBSTACLE-PIXELS",
+      "featureId": "VIEW-15",
+      "summary": "あいだの棒を渡しても、円弧の始点・中点・終点と言葉位置は障害が無いときと同じ具体ピクセルになる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`connectionArcGeometry`"
+    },
+    {
+      "id": "VIEW-15-GEOM-WEEK-PIXELS",
+      "featureId": "VIEW-15",
+      "summary": "週スケールの幾何が具体ピクセルになる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`connectionArcGeometry`"
+    },
+    {
+      "id": "VIEW-15-LABEL-FONT-MIN",
+      "featureId": "VIEW-15",
+      "summary": "言葉の fontSize は棒高さに沿い、読める下限を保つ。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`connectionArcLabelFontSize`"
+    },
+    {
+      "id": "VIEW-15-LABEL-FONT-24-16",
+      "featureId": "VIEW-15",
+      "summary": "棒高さ 24 では fontSize 13、16 では 10 になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`connectionArcLabelFontSize`"
+    },
+    {
+      "id": "VIEW-15-LABEL-DEFAULT",
+      "featureId": "VIEW-15",
+      "summary": "何も重ならないとき、言葉は既定位置のままである。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-SHIFT-UP",
+      "featureId": "VIEW-15",
+      "summary": "既定位置だけ重なるとき、言葉は上へずれる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-SHIFT-LEFT",
+      "featureId": "VIEW-15",
+      "summary": "既定と上が重なるとき、言葉は左へずれる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-SHIFT-RIGHT",
+      "featureId": "VIEW-15",
+      "summary": "ほかの候補が重なるとき、言葉は右へずれる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-KEEP-ALL-OVERLAP",
+      "featureId": "VIEW-15",
+      "summary": "4 か所とも重なるとき、既定位置のまま出す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-AVOID-EARLIER",
+      "featureId": "VIEW-15",
+      "summary": "後の言葉は、先に置いた繋がりの言葉を避ける。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabelsInOrder`"
+    },
+    {
+      "id": "VIEW-15-LABEL-DEFAULT-OFFSET",
+      "featureId": "VIEW-15",
+      "summary": "何も重ならないとき、位置は既定で offsetX は 13.5 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-UP-Y-76",
+      "featureId": "VIEW-15",
+      "summary": "既定だけ重なるとき、言葉は y 76 へ上がる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-LEFT-X-116",
+      "featureId": "VIEW-15",
+      "summary": "既定と上が重なるとき、言葉は x 116 へ寄る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-RIGHT-X-164",
+      "featureId": "VIEW-15",
+      "summary": "既定・上・左が重なるとき、言葉は x 164 へ寄る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-KEEP-WIDE-RECT",
+      "featureId": "VIEW-15",
+      "summary": "広い矩形で 4 候補が重なるとき、既定位置のままである。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-SKIP-UP-TOP-40",
+      "featureId": "VIEW-15",
+      "summary": "本体上端 40 では上候補を飛ばし、左の x 116 へ寄る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabel`"
+    },
+    {
+      "id": "VIEW-15-LABEL-LATER-X-116",
+      "featureId": "VIEW-15",
+      "summary": "先の短い言葉が 140 に残ったあと、後の言葉は x 116 に置く。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutConnectionArcLabelsInOrder`"
+    },
+    {
+      "id": "VIEW-15-PREPARED-EMPTY",
+      "featureId": "VIEW-15",
+      "summary": "繋がりが無いとき、画面用円弧は空になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`prepareTimelineConnectionArcs`"
+    },
+    {
+      "id": "VIEW-15-PREPARED-SKIP-ANCHOR",
+      "featureId": "VIEW-15",
+      "summary": "どちらかの端のアンカーが無いとき、円弧は出ない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`prepareTimelineConnectionArcs`"
+    },
+    {
+      "id": "EXPORT-05-CONN-CURVE-VISIBLE",
+      "featureId": "EXPORT-05",
+      "summary": "見えている繋がりの曲線が Excel 用一覧に載る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectionCurvesForExport`"
+    },
+    {
+      "id": "EXPORT-05-CONN-CURVE-HIDDEN",
+      "featureId": "EXPORT-05",
+      "summary": "片方のタスクが隠れると、その曲線は載らない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectionCurvesForExport`"
+    },
+    {
+      "id": "EXPORT-05-CONN-CURVE-LIGHT",
+      "featureId": "EXPORT-05",
+      "summary": "画面がダークでも、曲線色はライトの connectionArc である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectionCurveStrokeRgb`"
+    },
+    {
+      "id": "EXPORT-05-CONN-CURVE-LABEL",
+      "featureId": "EXPORT-05",
+      "summary": "繋がりの言葉が曲線記述に載る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectionCurvesForExport`"
+    },
+    {
+      "id": "EXPORT-05-CONN-LABEL-LIGHT",
+      "featureId": "EXPORT-05",
+      "summary": "画面がダークでも、言葉の色はライトの connectionArcLabel である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectionCurveLabelTextRgb`"
+    },
+    {
+      "id": "EXPORT-05-CONN-SKIP-SHAPE",
+      "featureId": "EXPORT-05",
+      "summary": "図形番号が無い端の曲線は載らない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectionCurvesForExport`"
+    },
+    {
+      "id": "VIEW-15-DIFF-ADD-LABEL",
+      "featureId": "VIEW-15",
+      "summary": "繋がりの追加と言葉変更を差分に出し、taskIds の逆順は同じ組とみなす。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`appendConnectionScheduleDiff`"
+    },
+    {
+      "id": "VIEW-15-DRAW-ARC",
+      "featureId": "VIEW-15",
+      "summary": "円弧の縁・線・言葉が繋がりの色と太さで描かれ、矢印は無い。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineConnectionArcs`"
+    },
+    {
+      "id": "VIEW-15-HOVER-THICKEN",
+      "featureId": "VIEW-15",
+      "summary": "hover 中の円弧と縁は 1.5 太くなる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineConnectionArcs`"
+    },
+    {
+      "id": "VIEW-15-HIDE-AFTER-SHOW",
+      "featureId": "VIEW-15",
+      "summary": "同じ円弧を出したあと空にすると消える。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineConnectionArcs`"
+    },
+    {
+      "id": "EDIT-23-DIALOG-PREFILL",
+      "featureId": "EDIT-23",
+      "summary": "言葉欄にフォーカスし、事前指定の相手タスクを出す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`AddConnectionDialog`"
+    },
+    {
+      "id": "EDIT-23-DIALOG-NO-OTHER",
+      "featureId": "EDIT-23",
+      "summary": "initialOtherTaskId が無いとき、相手は未選択で始まる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`AddConnectionDialog`"
     }
   ]
 }

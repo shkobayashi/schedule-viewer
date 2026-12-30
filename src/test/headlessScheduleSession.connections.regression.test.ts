@@ -5,7 +5,7 @@ import {
   removeConnectionByPair,
   tryAddConnection,
   tryUpdateConnectionLabel,
-} from "../model/connections";
+} from "../features/dependency-line/model/connectionGraph";
 import { brokenLinkTaskIdsFromTasks } from "../features/dependency-line/model/dependencyGraph";
 import { collectTasksFromDocument, hierarchyLayoutContext } from "../model/hierarchy";
 import { categoriesAfterDuplicate } from "../model/tasks";

@@ -18,10 +18,8 @@ import {
 } from "./mcpVisible";
 import { parseExplanationMarkColor } from "./explanationMarkColor";
 import { computeTimelineRange } from "./timeline";
-import {
-  connectionArcGeometry,
-  type TaskBarAnchor,
-} from "./connections";
+import { connectionArcGeometry } from "../features/dependency-line/model/connectionArcGeometry";
+import type { TaskBarAnchor } from "./chartTextMetrics";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,

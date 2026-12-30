@@ -88,7 +88,7 @@ export type SidebarRowReorderHostProps = {
     y: number,
   ) => void;
   onToggleMilestoneGroupGuideLines: (groupId: ScheduleId) => void;
-  chartLinkKind: import("../model/chartLinkMode").ChartLinkKind | null;
+  chartLinkKind: import("../features/dependency-line/model/chartLinkMode").ChartLinkKind | null;
   onChartLinkTargetClick?: (taskId: ScheduleId) => void;
   onHierarchyDoubleClick: (
     kind: "category" | "group" | "outline",

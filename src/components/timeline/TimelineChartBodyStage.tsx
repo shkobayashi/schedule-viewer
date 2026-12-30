@@ -21,7 +21,7 @@ import type { StatusItem } from "../../model/statusCatalog";
 import type { Member, MemberId } from "../../model/memberTypes";
 import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../model/palette";
 import type { StickyLayout } from "../../features/row/model/stickyRows";
-import type { PreparedTimelineConnectionArc } from "../../model/timelinePreparedConnectionArcs";
+import type { PreparedTimelineConnectionArc } from "../../features/dependency-line/model/timelinePreparedConnectionArcs";
 import type { TimelineLinkPolyline } from "../../features/dependency-line/model/timelineLinkPolylines";
 import type { TimelineLiveAnchor } from "../../model/timelineLiveAnchors";
 import { timelineVisibleBarObstacles } from "../../features/bar/model/timelineVisibleBarObstacles";
@@ -40,7 +40,7 @@ import {
   TimelineLinkPreviewArrow,
   TimelinePredecessorLinks,
 } from "../../features/dependency-line/components/TimelinePredecessorLinks";
-import { TimelineConnectionArcs } from "./TimelineConnectionArcs";
+import { TimelineConnectionArcs } from "../../features/dependency-line/components/TimelineConnectionArcs";
 import { TimelineStageExplanationLayers } from "./TimelineBodyExplanationLayers";
 
 export type TimelineChartBodyStageProps = {

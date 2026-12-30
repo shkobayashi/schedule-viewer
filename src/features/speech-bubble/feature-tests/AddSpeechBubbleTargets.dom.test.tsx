@@ -31,7 +31,7 @@ import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
 } from "../../dependency-line/model/timelineLinkPolylines";
-import { prepareTimelineConnectionArcs } from "../../../model/timelinePreparedConnectionArcs";
+import { prepareTimelineConnectionArcs } from "../../dependency-line/model/timelinePreparedConnectionArcs";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import {
   dismissFirstRunIfPresent,

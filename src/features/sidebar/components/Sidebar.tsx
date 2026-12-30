@@ -9,7 +9,7 @@ import {
 import {
   shouldSidebarMilestoneGroupToggle,
   shouldSidebarTaskRowSelect,
-} from "../../../model/chartLinkMode";
+} from "../../dependency-line/model/chartLinkMode";
 import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
 import type { Member, MemberId } from "../../../model/memberTypes";
 import type { StatusItem } from "../../../model/statusCatalog";
@@ -114,7 +114,7 @@ type SidebarProps = {
     y: number,
   ) => void;
   onToggleMilestoneGroupGuideLines: (groupId: ScheduleId) => void;
-  chartLinkKind: import("../../../model/chartLinkMode").ChartLinkKind | null;
+  chartLinkKind: import("../../dependency-line/model/chartLinkMode").ChartLinkKind | null;
   onChartLinkTargetClick?: (taskId: ScheduleId) => void;
   onHierarchyDoubleClick: (
     kind: "category" | "group" | "outline",
