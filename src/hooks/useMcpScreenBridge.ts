@@ -110,7 +110,7 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
     >;
     bubbleMeasuredHeightsRef: RefObject<ReadonlyMap<ScheduleId, number>>;
     linkPolylinesRef: RefObject<
-      readonly import("../model/timelineLinkPolylines").TimelineLinkPolyline[]
+      readonly import("../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
     >;
     collapsedBubbleIds: ReadonlySet<ScheduleId>;
     userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;

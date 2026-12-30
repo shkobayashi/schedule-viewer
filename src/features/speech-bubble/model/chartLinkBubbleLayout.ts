@@ -21,7 +21,7 @@ import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
 import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
-} from "../../../model/timelineLinkPolylines";
+} from "../../dependency-line/model/timelineLinkPolylines";
 import { chartBubbleViewportX } from "./chartBubbleViewport";
 import type {
   BubbleAttach,

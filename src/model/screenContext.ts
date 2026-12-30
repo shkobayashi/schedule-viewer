@@ -80,7 +80,7 @@ import {
   layoutVisibleChartLinkBubblePaints,
 } from "../features/speech-bubble/model/chartLinkBubbleLayout";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
-import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
+import type { TimelineLinkPolyline } from "../features/dependency-line/model/timelineLinkPolylines";
 import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
 import {
   createChartSpace,

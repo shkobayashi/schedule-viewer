@@ -4,7 +4,7 @@ import { TimelineDragDateLabels } from "../../features/bar/components/TimelineDr
 import {
   TimelineLinkPreviewArrow,
   TimelinePredecessorLinks,
-} from "./TimelineConnectionLinks";
+} from "../../features/dependency-line/components/TimelinePredecessorLinks";
 
 describe("timeline pointer and link modules", () => {
   // feature: EDIT-02, EDIT-12
