@@ -26,11 +26,13 @@ function finalSegment(points: number[]): { fromX: number; toX: number; y: number
 
 describe("linkRight", () => {
   // feature: VIEW-08
+  // spec: VIEW-08-LINK-RIGHT-WIDE
   it("keeps linkRight at the bar right when the bar is wider than six px", () => {
     expect(linkRight(18, 40)).toBe(40);
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-LINK-RIGHT-SHORT
   it("extends linkRight six px past the bar left when the bar is shorter", () => {
     expect(linkRight(18, 20)).toBe(24);
   });
@@ -38,6 +40,7 @@ describe("linkRight", () => {
 
 describe("link stroke widths", () => {
   // feature: VIEW-08
+  // spec: VIEW-08-STROKE-WIDTHS
   it("keeps predecessor stroke widths at 1.25 and 1.75", () => {
     expect(LINK_STROKE_WIDTH).toBe(1.25);
     expect(LINK_BROKEN_STROKE_WIDTH).toBe(1.75);
@@ -46,12 +49,14 @@ describe("link stroke widths", () => {
 
 describe("linkPoints", () => {
   // feature: VIEW-08
+  // spec: VIEW-08-ELBOW-GAP
   it("keeps a right elbow when the gap fits the arrow", () => {
     expect(linkPoints(0, 10, 40, 40)).toEqual([0, 10, 12, 10, 12, 40, 40, 40]);
     expect(linkPoints(0, 80, 50, 80)).toEqual([0, 80, 50, 80]);
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-APPROACH-LEFT
   it("approaches from the left when the gap is shorter than the arrow", () => {
     const tight = linkPoints(100, 16, 108, 48, 20);
     const end = finalSegment(tight);
@@ -60,6 +65,7 @@ describe("linkPoints", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-ROUTE-AROUND
   it("routes around a bar that starts before the predecessor ends", () => {
     const overlap = linkPoints(100, 16, 90, 48, 20);
     const end = finalSegment(overlap);
@@ -78,6 +84,7 @@ describe("nearestLinkHit", () => {
   ];
 
   // feature: EDIT-12
+  // spec: EDIT-12-HIT-SEGMENT
   it("hits the segment, the elbow, and the endpoint", () => {
     expect(nearestLinkHit(links, 12, 25)?.toId).toBe(TASK_B);
     expect(nearestLinkHit(links, 12, 10)?.fromId).toBe(TASK_A);
@@ -86,6 +93,7 @@ describe("nearestLinkHit", () => {
   });
 
   // feature: EDIT-12
+  // spec: EDIT-12-HIT-CLOSER
   it("picks the closer line and ignores points outside the threshold", () => {
     expect(nearestLinkHit(links, 12, 10 - (LINK_HIT_DISTANCE - 1))?.toId).toBe(
       TASK_B,
@@ -98,6 +106,7 @@ describe("nearestLinkHit", () => {
 
 describe("pointOnPolylineAtRatio", () => {
   // feature: EDIT-24
+  // spec: EDIT-24-POLYLINE-MIDPOINT
   it("returns polyline midpoint at ratio half", () => {
     const points = [0, 0, 100, 0, 100, 100];
     const mid = pointOnPolylineAtRatio(points, 0.5);

@@ -19,6 +19,18 @@
 - `src/model/chartHitTest` 関連の試験 — 系統モードの当たり
 - ブラウザ回帰（`e2e/browser-regression/`）— チャート上の前後の依存線
 
+## 主 FT・spec-units・ft-map
+
+### 主 FT
+
+主 FT は `src/features/dependency-line/feature-tests/` 直下にはありません。仕様単位カタログの正本は [spec-units.json](spec-units.json)（`src/features/dependency-line/docs/spec-units.json`、43 単位）です。主 FT がある単位は 43 です。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本です。対応の検査は `npm run check:feature-ft-map`（前後の依存線を含む全カタログ機能）です。`ft-map.md` は `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直しません。検査前に生成物が古いときは同コマンドで再生成します。
+
+`feature-tests/` の外でも主 FT として走査する試験は次の 8 ファイルです。`src/features/dependency-line/model/dependencyGraph.test.ts`、`src/features/dependency-line/model/dependencyLineGeometry.test.ts`、`src/features/dependency-line/model/timelineLinkPolylines.test.ts`、`src/features/dependency-line/model/timelineLinkPreviewPoints.test.ts`、`src/features/dependency-line/model/timelineLinkPointerClick.test.ts`、`src/features/dependency-line/model/htmlDependencyLine.test.ts`、`src/features/dependency-line/model/excelConnector.test.ts`、`src/features/dependency-line/components/TimelinePredecessorLinks.dom.test.tsx`。これらの `// spec:` も対応の正本に含みます。
+
+### 回帰ピン
+
+`feature-tests/regression/` は無い（回帰試験 0 本）です。回帰試験は主 FT ではありません。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書きません。
+
 試験を足すときは、層の置き場は [architecture.md](architecture.md) に従います。[test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へは書かず、各試験の直前に `// feature: <機能ID>` を置きます（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../../docs/external-spec.md) の機能 ID）。Vitest では `it` / `test` / `it.each` / `test.each` の直前です。
 
 `src/features/dependency-line/` 配下の Node 試験（`*.test.ts`）も同じく一覧へ載せません。

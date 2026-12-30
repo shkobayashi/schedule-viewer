@@ -56,6 +56,7 @@ function predecessorPolyline(broken: boolean): TimelineLinkPolyline {
 
 describe("TimelinePredecessorLinks (DOM)", () => {
   // feature: VIEW-08
+  // spec: VIEW-08-DRAW-OK
   it("draws predecessor arrow with ok color width points and pointer length", () => {
     const { container } = renderPredecessorLinks([predecessorPolyline(false)]);
 
@@ -74,6 +75,7 @@ describe("TimelinePredecessorLinks (DOM)", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-DRAW-BROKEN
   it("draws broken predecessor arrow with broken color and thicker stroke", () => {
     const { container } = renderPredecessorLinks([predecessorPolyline(true)]);
 
@@ -85,6 +87,7 @@ describe("TimelinePredecessorLinks (DOM)", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-HOVER-THICKEN
   it("thickens hovered predecessor arrow stroke by 1.5", () => {
     const { container } = renderPredecessorLinks([predecessorPolyline(false)], {
       ...emptyHover,
@@ -96,6 +99,7 @@ describe("TimelinePredecessorLinks (DOM)", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-SKIP-CONNECTION
   it("skips connection polylines after drawing a predecessor arrow", () => {
     const { container } = renderPredecessorLinks([predecessorPolyline(false)]);
     expect(container.querySelectorAll('[data-konva-node="Arrow"]')).toHaveLength(
@@ -117,6 +121,7 @@ describe("TimelinePredecessorLinks (DOM)", () => {
   });
 
   // feature: EDIT-12
+  // spec: EDIT-12-HIDE-PREVIEW
   it("hides preview arrow after showing it with the same points", () => {
     const previewPoints = [40, 20, 52, 20, 52, 36, 100, 36];
     const { Stage, Layer } = createReactKonvaDomMock();

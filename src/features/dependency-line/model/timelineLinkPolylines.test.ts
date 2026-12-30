@@ -28,6 +28,7 @@ const taskB: Task = {
 
 describe("buildTimelineLinkPolylines", () => {
   // feature: EDIT-03, EDIT-12
+  // spec: EDIT-03-DRAG-BROKEN
   it("marks predecessor links broken when drag overrides break dependency dates", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 0 },
@@ -56,6 +57,7 @@ describe("buildTimelineLinkPolylines", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-POLYLINE-ANCHOR-Y
   it("builds predecessor polyline points from distinct anchor y values", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 16 },
@@ -83,6 +85,7 @@ describe("buildTimelineLinkPolylines", () => {
   });
 
   // feature: VIEW-08, EDIT-03
+  // spec: VIEW-08-DRAG-SAME-DAY
   it("keeps a same-day drag override unbroken after a broken override", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 16 },

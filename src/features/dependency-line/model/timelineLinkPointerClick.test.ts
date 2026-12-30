@@ -6,6 +6,7 @@ import {
 
 describe("timelineLinkPointerClick", () => {
   // feature: EDIT-12
+  // spec: EDIT-12-REJECT-DBLCLICK
   it("rejects browser double-click detail", () => {
     expect(
       shouldFireTimelineLinkPointerClick({
@@ -18,6 +19,7 @@ describe("timelineLinkPointerClick", () => {
   });
 
   // feature: EDIT-12
+  // spec: EDIT-12-ALLOW-SINGLE
   it("allows pointerup detail zero and single click detail one", () => {
     expect(
       shouldFireTimelineLinkPointerClick({
@@ -38,6 +40,7 @@ describe("timelineLinkPointerClick", () => {
   });
 
   // feature: EDIT-12
+  // spec: EDIT-12-REJECT-SECOND-FIRE
   it("rejects a second fire on the same task inside the window", () => {
     expect(
       shouldFireTimelineLinkPointerClick({
@@ -50,6 +53,7 @@ describe("timelineLinkPointerClick", () => {
   });
 
   // feature: EDIT-12
+  // spec: EDIT-12-ALLOW-AFTER-WINDOW
   it("allows fire after the window or on a different task", () => {
     expect(
       shouldFireTimelineLinkPointerClick({

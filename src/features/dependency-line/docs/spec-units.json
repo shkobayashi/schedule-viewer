@@ -1,0 +1,391 @@
+{
+  "units": [
+    {
+      "id": "EDIT-12-ADD-PREDECESSOR",
+      "featureId": "EDIT-12",
+      "summary": "先行 ID を追加すると、後続タスクの predecessors 一覧に 1 件だけ付く。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`tryAddPredecessorLink`"
+    },
+    {
+      "id": "EDIT-12-REJECT-DUPLICATE",
+      "featureId": "EDIT-12",
+      "summary": "同じ先行 ID を二重に付けようとすると、繰り返し先行 ID と同じメッセージで拒否される。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`tryAddPredecessorLink`"
+    },
+    {
+      "id": "EDIT-12-REJECT-CYCLE",
+      "featureId": "EDIT-12",
+      "summary": "循環する先行関係を足そうとすると、編集ダイアログと同じ検証メッセージで拒否される。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`tryAddPredecessorLink`"
+    },
+    {
+      "id": "VIEW-08-BROKEN-DAY-BEFORE",
+      "featureId": "VIEW-08",
+      "summary": "後続の開始が先行の終了の前日なら、リンクは破綻と判定される。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`isBrokenLink`"
+    },
+    {
+      "id": "VIEW-08-SAME-DAY-UNBROKEN",
+      "featureId": "VIEW-08",
+      "summary": "後続の開始が先行の終了と同じ日なら、リンクは破綻と判定されない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`isBrokenLink`"
+    },
+    {
+      "id": "EXPORT-02-VISIBLE-BOTH-ENDS",
+      "featureId": "EXPORT-02",
+      "summary": "両端のタスクが見えているとき、見えているリンク一覧に非破綻の 1 本が載る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`visibleLinksFromTasks`"
+    },
+    {
+      "id": "EXPORT-02-OMIT-HIDDEN",
+      "featureId": "EXPORT-02",
+      "summary": "片方のタスクが見えていないとき、見えているリンク一覧は空になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`visibleLinksFromTasks`"
+    },
+    {
+      "id": "VIEW-08-VISIBLE-SAME-DAY",
+      "featureId": "VIEW-08",
+      "summary": "見えているリンク一覧で、同日開始の後続は破綻にならず、前日開始は破綻になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`visibleLinksFromTasks`"
+    },
+    {
+      "id": "VIEW-08-BROKEN-BOTH-ENDS",
+      "featureId": "VIEW-08",
+      "summary": "破綻リンクの両端 id を集め、同日後続だけのときは id 集合が空になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`brokenLinkTaskIdsFromTasks`"
+    },
+    {
+      "id": "EDIT-12-DROP-PREDECESSOR",
+      "featureId": "EDIT-12",
+      "summary": "指定した先行 ID だけを predecessors から外し、ほかの先行は残る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`dropPredecessorLink`"
+    },
+    {
+      "id": "VIEW-08-LINK-RIGHT-WIDE",
+      "featureId": "VIEW-08",
+      "summary": "棒幅が 6px より広いとき、linkRight は棒の右端と一致する。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`linkRight`"
+    },
+    {
+      "id": "VIEW-08-LINK-RIGHT-SHORT",
+      "featureId": "VIEW-08",
+      "summary": "棒が 6px 未満のとき、linkRight は棒の左端から 6px 右に伸びる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`linkRight`"
+    },
+    {
+      "id": "VIEW-08-STROKE-WIDTHS",
+      "featureId": "VIEW-08",
+      "summary": "通常の線幅は 1.25、破綻の線幅は 1.75 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`LINK_STROKE_WIDTH` / `LINK_BROKEN_STROKE_WIDTH`"
+    },
+    {
+      "id": "VIEW-08-ELBOW-GAP",
+      "featureId": "VIEW-08",
+      "summary": "矢印の隙間が足りるとき、右肘付きの折れ線座標になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`linkPoints`"
+    },
+    {
+      "id": "VIEW-08-APPROACH-LEFT",
+      "featureId": "VIEW-08",
+      "summary": "隙間が矢印より狭いとき、終端は左から矢印クリアランス分手前を向いて接する。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`linkPoints`"
+    },
+    {
+      "id": "VIEW-08-ROUTE-AROUND",
+      "featureId": "VIEW-08",
+      "summary": "後続棒が先行終了より前に始まるときも、終端は左から矢印クリアランスで接する。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`linkPoints`"
+    },
+    {
+      "id": "EDIT-12-HIT-SEGMENT",
+      "featureId": "EDIT-12",
+      "summary": "折れ線の線分・肘・終点の近くで、対応するリンクの当たりが返る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`nearestLinkHit`"
+    },
+    {
+      "id": "EDIT-12-HIT-CLOSER",
+      "featureId": "EDIT-12",
+      "summary": "複数本あるときは近い方を選び、しきい値外の点では当たりが null になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`nearestLinkHit`"
+    },
+    {
+      "id": "EDIT-24-POLYLINE-MIDPOINT",
+      "featureId": "EDIT-24",
+      "summary": "折れ線上の比率 0.5 は折れ角、0.75 は次の辺の中点を返す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`pointOnPolylineAtRatio`"
+    },
+    {
+      "id": "EDIT-03-DRAG-BROKEN",
+      "featureId": "EDIT-03",
+      "summary": "ドラッグ上書きで日付が依存を破ると、先行ポリラインが broken になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLinkPolylines`"
+    },
+    {
+      "id": "VIEW-08-POLYLINE-ANCHOR-Y",
+      "featureId": "VIEW-08",
+      "summary": "行ごとに異なる anchor y から、先行種別の折れ線座標が組み立てられる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLinkPolylines`"
+    },
+    {
+      "id": "VIEW-08-DRAG-SAME-DAY",
+      "featureId": "VIEW-08",
+      "summary": "破綻になる上書きのあと、同日開始の上書きでは broken にならず座標は同じままである。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLinkPolylines`"
+    },
+    {
+      "id": "EDIT-12-PREVIEW-NULL",
+      "featureId": "EDIT-12",
+      "summary": "ソース id またはプレビュー終点が無いとき、プレビュー折れ線は null になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLinkPreviewPoints`"
+    },
+    {
+      "id": "EDIT-12-PREVIEW-POINTS",
+      "featureId": "EDIT-12",
+      "summary": "ソースと終点があるとき、linkRight を先頭にした折れ線座標が返る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLinkPreviewPoints`"
+    },
+    {
+      "id": "EDIT-12-REJECT-DBLCLICK",
+      "featureId": "EDIT-12",
+      "summary": "ブラウザの二重クリック detail 2 ではリンク先クリックとして発火しない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`shouldFireTimelineLinkPointerClick`"
+    },
+    {
+      "id": "EDIT-12-ALLOW-SINGLE",
+      "featureId": "EDIT-12",
+      "summary": "pointerup の detail 0 と単クリック detail 1 では発火する。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`shouldFireTimelineLinkPointerClick`"
+    },
+    {
+      "id": "EDIT-12-REJECT-SECOND-FIRE",
+      "featureId": "EDIT-12",
+      "summary": "同じタスクで二重クリック抑止窓の内側の連続発火は拒否される。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`shouldFireTimelineLinkPointerClick`"
+    },
+    {
+      "id": "EDIT-12-ALLOW-AFTER-WINDOW",
+      "featureId": "EDIT-12",
+      "summary": "窓を過ぎた後、または別タスクでは再び発火する。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`shouldFireTimelineLinkPointerClick`"
+    },
+    {
+      "id": "VIEW-08-HTML-POLYLINE-Y",
+      "featureId": "VIEW-08",
+      "summary": "行 y と bodyTop から HTML 先行 polyline の points 属性が決まる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlDependencyLinks`"
+    },
+    {
+      "id": "VIEW-08-HTML-BROKEN",
+      "featureId": "VIEW-08",
+      "summary": "破綻リンクの HTML polyline は破綻色・太さ 1.75・破綻 marker を使う。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlDependencyLinks`"
+    },
+    {
+      "id": "VIEW-08-HTML-SHORT-BAR",
+      "featureId": "VIEW-08",
+      "summary": "短い棒のとき HTML 先行の右端は 6px 延長された座標になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlDependencyLinks`"
+    },
+    {
+      "id": "VIEW-08-HTML-MARKER",
+      "featureId": "VIEW-08",
+      "summary": "HTML 矢印 marker の幅は 7 で、通常と破綻の id と色が出力される。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlDependencyMarkers`"
+    },
+    {
+      "id": "EXPORT-05-CONNECTOR-STRAIGHT",
+      "featureId": "EXPORT-05",
+      "summary": "同じ行なら直線コネクタ、異なる行なら折れコネクタと判定される。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectorStraight`"
+    },
+    {
+      "id": "EXPORT-05-CONNECTOR-COLOR",
+      "featureId": "EXPORT-05",
+      "summary": "Excel コネクタの線色 RGB は broken フラグだけで切り替わる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectorStrokeRgb`"
+    },
+    {
+      "id": "EXPORT-05-CONNECTOR-ELBOW-12",
+      "featureId": "EXPORT-05",
+      "summary": "隙間が十分広いとき、折れ肘の adj1 は先行側から 12px 相当になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectorBentAdj1`"
+    },
+    {
+      "id": "EXPORT-05-CONNECTOR-ELBOW-MID",
+      "featureId": "EXPORT-05",
+      "summary": "隙間が 12px 未満のとき、折れ肘は中点相当の adj1 になる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectorBentAdj1`"
+    },
+    {
+      "id": "EXPORT-05-CONNECTOR-DESC-STRAIGHT",
+      "featureId": "EXPORT-05",
+      "summary": "descriptor は同行・非破綻で直線 geometry と既定の adj1・色を返す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectorDescriptor`"
+    },
+    {
+      "id": "EXPORT-05-CONNECTOR-DESC-BENT",
+      "featureId": "EXPORT-05",
+      "summary": "descriptor は行をまたぐ破綻で折れ geometry と 12px 肘・破綻色を返す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelConnectorDescriptor`"
+    },
+    {
+      "id": "VIEW-08-DRAW-OK",
+      "featureId": "VIEW-08",
+      "summary": "DOM 上の先行 Arrow は通常色・太さ 1.25・指定 points・pointer 長 7 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelinePredecessorLinks`"
+    },
+    {
+      "id": "VIEW-08-DRAW-BROKEN",
+      "featureId": "VIEW-08",
+      "summary": "破綻先行 Arrow は破綻色と太さ 1.75 で描かれる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelinePredecessorLinks`"
+    },
+    {
+      "id": "VIEW-08-HOVER-THICKEN",
+      "featureId": "VIEW-08",
+      "summary": "ホバー中の先行 Arrow の線幅は 1.5 だけ太くなる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelinePredecessorLinks`"
+    },
+    {
+      "id": "VIEW-08-SKIP-CONNECTION",
+      "featureId": "VIEW-08",
+      "summary": "connection 種別のポリラインは Arrow を描画しない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelinePredecessorLinks`"
+    },
+    {
+      "id": "EDIT-12-HIDE-PREVIEW",
+      "featureId": "EDIT-12",
+      "summary": "プレビュー points を出したあと null にすると Arrow が消える。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineLinkPreviewArrow`"
+    }
+  ]
+}
