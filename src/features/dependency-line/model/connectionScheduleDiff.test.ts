@@ -57,22 +57,34 @@ describe("appendConnectionScheduleDiff", () => {
   // feature: VIEW-15
   // spec: VIEW-15-DIFF-ADD-LABEL
   it("reports add, label change, and ignores reversed taskIds order", () => {
-    const file = doc([{ taskIds: [A, B], label: "旧" }]);
-    const screen = doc([{ taskIds: [B, A], label: "新" }]);
     const names = new Map([
       [A, "Alpha"],
       [B, "Beta"],
     ]);
-    const lines: string[] = [];
+    const added: string[] = [];
     appendConnectionScheduleDiff(
-      (text) => lines.push(text),
-      screen,
-      file,
+      (text) => added.push(text),
+      doc([{ taskIds: [A, B], label: "新" }]),
+      doc(undefined),
       names,
       names,
       new Set(),
     );
-    expect(lines.some((line) => line.startsWith("変更 繋がり"))).toBe(true);
-    expect(lines.filter((line) => line.includes("追加 繋がり"))).toHaveLength(0);
+    expect(added).toEqual([
+      `追加 繋がり\nAlpha (${A}) / Beta (${B})\nlabel: 新`,
+    ]);
+
+    const changed: string[] = [];
+    appendConnectionScheduleDiff(
+      (text) => changed.push(text),
+      doc([{ taskIds: [B, A], label: "新" }]),
+      doc([{ taskIds: [A, B], label: "旧" }]),
+      names,
+      names,
+      new Set(),
+    );
+    expect(changed).toEqual([
+      `変更 繋がり\nAlpha (${A}) / Beta (${B})\nlabel: 旧 → 新`,
+    ]);
   });
 });

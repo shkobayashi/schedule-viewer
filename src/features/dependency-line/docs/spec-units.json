@@ -462,25 +462,7 @@
     {
       "id": "VIEW-15-BULGE-UP-WEEK",
       "featureId": "VIEW-15",
-      "summary": "円弧は上へふくらみ、ふくらみは 1 週間幅を超えない。",
-      "pinCandidate": false,
-      "pinNote": "",
-      "noMainFtReason": null,
-      "unitTestNotes": "`connectionArcGeometry`"
-    },
-    {
-      "id": "VIEW-15-ROUTE-OVER-OBSTACLE",
-      "featureId": "VIEW-15",
-      "summary": "行のあいだの棒があるとき、円弧はその棒の上を通る。",
-      "pinCandidate": false,
-      "pinNote": "",
-      "noMainFtReason": null,
-      "unitTestNotes": "`connectionArcGeometry`"
-    },
-    {
-      "id": "VIEW-15-WEEK-BULGE-CHART-DAYS",
-      "featureId": "VIEW-15",
-      "summary": "1 週間幅のふくらみ上限は chartDaysToPx(7, pxPerDay) と同じである。",
+      "summary": "円弧は上へふくらみ、言葉位置は始点より上の具体ピクセルになる。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
@@ -498,7 +480,7 @@
     {
       "id": "VIEW-15-GEOM-OBSTACLE-PIXELS",
       "featureId": "VIEW-15",
-      "summary": "あいだの棒がある組の幾何が、障害の有無を問わず具体ピクセルになる。",
+      "summary": "あいだの棒を渡しても、円弧の始点・中点・終点と言葉位置は障害が無いときと同じ具体ピクセルになる。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
@@ -514,8 +496,8 @@
       "unitTestNotes": "`connectionArcGeometry`"
     },
     {
-      "id": "VIEW-04-LABEL-FONT-MIN",
-      "featureId": "VIEW-04",
+      "id": "VIEW-15-LABEL-FONT-MIN",
+      "featureId": "VIEW-15",
       "summary": "言葉の fontSize は棒高さに沿い、読める下限を保つ。",
       "pinCandidate": false,
       "pinNote": "",
@@ -523,8 +505,8 @@
       "unitTestNotes": "`connectionArcLabelFontSize`"
     },
     {
-      "id": "VIEW-04-LABEL-FONT-24-16",
-      "featureId": "VIEW-04",
+      "id": "VIEW-15-LABEL-FONT-24-16",
+      "featureId": "VIEW-15",
       "summary": "棒高さ 24 では fontSize 13、16 では 10 になる。",
       "pinCandidate": false,
       "pinNote": "",
@@ -571,15 +553,6 @@
       "id": "VIEW-15-LABEL-KEEP-ALL-OVERLAP",
       "featureId": "VIEW-15",
       "summary": "4 か所とも重なるとき、既定位置のまま出す。",
-      "pinCandidate": false,
-      "pinNote": "",
-      "noMainFtReason": null,
-      "unitTestNotes": "`layoutConnectionArcLabel`"
-    },
-    {
-      "id": "VIEW-15-LABEL-SKIP-UP-BODY-TOP",
-      "featureId": "VIEW-15",
-      "summary": "上へずらすと本体上端より上に出る候補は使わない。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,

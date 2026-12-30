@@ -7,15 +7,15 @@ import {
 } from "./connectionArcLabelLayout";
 
 describe("connectionArcLabelFontSize", () => {
-  // feature: VIEW-04
-  // spec: VIEW-04-LABEL-FONT-MIN
+  // feature: VIEW-15
+  // spec: VIEW-15-LABEL-FONT-MIN
   it("scales with bar height and keeps a readable minimum", () => {
     expect(connectionArcLabelFontSize(20)).toBe(11);
     expect(connectionArcLabelFontSize(8)).toBe(10);
   });
 
-  // feature: VIEW-04
-  // spec: VIEW-04-LABEL-FONT-24-16
+  // feature: VIEW-15
+  // spec: VIEW-15-LABEL-FONT-24-16
   it("uses font size 13 at bar height 24 and 10 at bar height 16", () => {
     expect(connectionArcLabelFontSize(24)).toBe(13);
     expect(connectionArcLabelFontSize(16)).toBe(10);
@@ -91,7 +91,6 @@ describe("layoutConnectionArcLabel", () => {
   });
 
   // feature: VIEW-15
-  // spec: VIEW-15-LABEL-SKIP-UP-BODY-TOP
   it("skips up candidate above chart body top", () => {
     const block: TextObstacleRect = {
       left: 60,

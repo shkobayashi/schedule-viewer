@@ -8,8 +8,8 @@ catalog と走査した試験から数える。
 
 | 指標 | 件数 |
 | --- | ---: |
-| 仕様単位の件数 | 87 |
-| 主 FT がある件数 | 87 |
+| 仕様単位の件数 | 84 |
+| 主 FT がある件数 | 84 |
 | 回帰ピン候補の件数 | 0 |
 | `feature-tests/regression/` の試験本数 | 0 |
 
@@ -68,20 +68,17 @@ catalog と走査した試験から数える。
 | VIEW-15-VISIBLE-BOTH-ENDS | 両端が見えているときだけ、見えている繋がり一覧に載る。 | `connectionGraph.test.ts#requires both endpoints visible` |
 | EDIT-23-REJECT-EMPTY-SELF-DUP | 空の言葉、自分自身、重複組は足せない。 | `connectionGraph.test.ts#rejects empty label, self, and duplicate pair` |
 | EDIT-23-ADD-UPDATE-REMOVE | 1 組を足し、言葉を直し、その組だけ外せる。 | `connectionGraph.test.ts#adds, updates label, and removes one pair` |
-| VIEW-15-BULGE-UP-WEEK | 円弧は上へふくらみ、ふくらみは 1 週間幅を超えない。 | `connectionArcGeometry.test.ts#bulges upward and caps bulge at one week width` |
-| VIEW-15-ROUTE-OVER-OBSTACLE | 行のあいだの棒があるとき、円弧はその棒の上を通る。 | `connectionArcGeometry.test.ts#routes above an obstacle bar between rows` |
-| VIEW-15-WEEK-BULGE-CHART-DAYS | 1 週間幅のふくらみ上限は chartDaysToPx(7, pxPerDay) と同じである。 | `connectionArcGeometry.test.ts#keeps one week bulge equal to chartDaysToPx` |
+| VIEW-15-BULGE-UP-WEEK | 円弧は上へふくらみ、言葉位置は始点より上の具体ピクセルになる。 | `connectionArcGeometry.test.ts#bulges upward and pins label above the start` |
 | VIEW-15-GEOM-DEFAULT-PIXELS | 既定の円弧の始点・中点・終点と言葉位置が具体ピクセルになる。 | `connectionArcGeometry.test.ts#pins default bulge endpoints midpoint and label to concrete pixels` |
-| VIEW-15-GEOM-OBSTACLE-PIXELS | あいだの棒がある組の幾何が、障害の有無を問わず具体ピクセルになる。 | `connectionArcGeometry.test.ts#pins obstacle-row geometry to concrete pixels with and without the obstacle` |
+| VIEW-15-GEOM-OBSTACLE-PIXELS | あいだの棒を渡しても、円弧の始点・中点・終点と言葉位置は障害が無いときと同じ具体ピクセルになる。 | `connectionArcGeometry.test.ts#pins obstacle-row geometry to concrete pixels with and without the obstacle` |
 | VIEW-15-GEOM-WEEK-PIXELS | 週スケールの幾何が具体ピクセルになる。 | `connectionArcGeometry.test.ts#pins week-scale geometry to concrete pixels without using the chartDaysToPx inputs` |
-| VIEW-04-LABEL-FONT-MIN | 言葉の fontSize は棒高さに沿い、読める下限を保つ。 | `connectionArcLabelLayout.test.ts#scales with bar height and keeps a readable minimum` |
-| VIEW-04-LABEL-FONT-24-16 | 棒高さ 24 では fontSize 13、16 では 10 になる。 | `connectionArcLabelLayout.test.ts#uses font size 13 at bar height 24 and 10 at bar height 16` |
+| VIEW-15-LABEL-FONT-MIN | 言葉の fontSize は棒高さに沿い、読める下限を保つ。 | `connectionArcLabelLayout.test.ts#scales with bar height and keeps a readable minimum` |
+| VIEW-15-LABEL-FONT-24-16 | 棒高さ 24 では fontSize 13、16 では 10 になる。 | `connectionArcLabelLayout.test.ts#uses font size 13 at bar height 24 and 10 at bar height 16` |
 | VIEW-15-LABEL-DEFAULT | 何も重ならないとき、言葉は既定位置のままである。 | `connectionArcLabelLayout.test.ts#keeps default position when nothing overlaps` |
 | VIEW-15-LABEL-SHIFT-UP | 既定位置だけ重なるとき、言葉は上へずれる。 | `connectionArcLabelLayout.test.ts#shifts up when default overlaps` |
 | VIEW-15-LABEL-SHIFT-LEFT | 既定と上が重なるとき、言葉は左へずれる。 | `connectionArcLabelLayout.test.ts#shifts left when default and up overlap` |
 | VIEW-15-LABEL-SHIFT-RIGHT | ほかの候補が重なるとき、言葉は右へずれる。 | `connectionArcLabelLayout.test.ts#shifts right when other candidates overlap` |
 | VIEW-15-LABEL-KEEP-ALL-OVERLAP | 4 か所とも重なるとき、既定位置のまま出す。 | `connectionArcLabelLayout.test.ts#keeps default when all four candidates overlap` |
-| VIEW-15-LABEL-SKIP-UP-BODY-TOP | 上へずらすと本体上端より上に出る候補は使わない。 | `connectionArcLabelLayout.test.ts#skips up candidate above chart body top` |
 | VIEW-15-LABEL-AVOID-EARLIER | 後の言葉は、先に置いた繋がりの言葉を避ける。 | `connectionArcLabelLayout.test.ts#later labels avoid earlier connection labels` |
 | VIEW-15-LABEL-DEFAULT-OFFSET | 何も重ならないとき、位置は既定で offsetX は 13.5 である。 | `connectionArcLabelLayout.test.ts#keeps default label position and offset 13.5 when nothing overlaps` |
 | VIEW-15-LABEL-UP-Y-76 | 既定だけ重なるとき、言葉は y 76 へ上がる。 | `connectionArcLabelLayout.test.ts#shifts label up to y 76 when only the default overlaps` |
