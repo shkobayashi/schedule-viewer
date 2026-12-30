@@ -1,5 +1,5 @@
 // 責務: 系統モード中のプレビュー矢印用の折れ線座標を組み立てる。
-import { linkPoints } from "../../../model/dependencies";
+import { linkPoints } from "./dependencyLineGeometry";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { ScheduleId } from "../../../model/types";
 

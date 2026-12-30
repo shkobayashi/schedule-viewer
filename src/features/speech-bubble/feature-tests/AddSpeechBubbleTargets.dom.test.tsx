@@ -21,11 +21,11 @@ import {
   taskBarContainsPoint,
   TASK_HANDLE_WIDTH,
 } from "../../../model/chartHitTest";
+import { isBrokenLink } from "../../dependency-line/model/dependencyGraph";
 import {
-  isBrokenLink,
   nearestLinkHit,
   pointOnPolylineAtRatio,
-} from "../../../model/dependencies";
+} from "../../dependency-line/model/dependencyLineGeometry";
 import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
 import {
   buildTimelineLinkPolylines,

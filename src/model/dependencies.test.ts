@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  dropPredecessorLink,
+  tryAddPredecessorLink,
+  visibleLinksFromTasks,
+} from "../features/dependency-line/model/dependencyGraph";
+import {
   LINK_ARROW_CLEARANCE,
   LINK_HIT_DISTANCE,
-  dropPredecessorLink,
-  lineageTaskIdsFromTasksWithConnections,
   linkPoints,
   nearestLinkHit,
   pointOnPolylineAtRatio,
-  tryAddPredecessorLink,
-  visibleLinksFromTasks,
   type LinkPolyline,
-} from "./dependencies";
+} from "../features/dependency-line/model/dependencyLineGeometry";
+import { lineageTaskIdsFromTasksWithConnections } from "./dependencies";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
