@@ -33,6 +33,7 @@ describe("renderHtmlLightning", () => {
     ((d.getTime() - todayDate.getTime()) / 86400000) * 10;
 
   // feature: VIEW-07
+  // spec: VIEW-07-HTML-EMPTY
   it("returns empty when content height is not positive", () => {
     const rows: VisibleRow[] = [{ type: "task", task, y: 0 }];
     expect(
@@ -41,6 +42,7 @@ describe("renderHtmlLightning", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-HTML-Y
   it("places row fold at bodyTop plus row y plus half row height", () => {
     const rows: VisibleRow[] = [{ type: "task", task, y: 20 }];
     const svg = renderHtmlLightning(
@@ -58,6 +60,7 @@ describe("renderHtmlLightning", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-HTML-TRIAL
   it("includes explanation trial rows", () => {
     const trialRow: VisibleRow = {
       type: "task",
@@ -81,6 +84,7 @@ describe("renderHtmlLightning", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-HTML-NOT-STARTED-X
   it("uses start date x for html fold of not-started in-period row", () => {
     const dateToX = (d: Date) =>
       ((d.getTime() - parseDate("2026-04-01").getTime()) / 86400000) * 10;
@@ -103,6 +107,7 @@ describe("renderHtmlLightning", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-HTML-STROKE
   it("draws html polyline with lightning stroke width and opacity", () => {
     const rows: VisibleRow[] = [{ type: "task", task, y: 20 }];
     const svg = renderHtmlLightning(

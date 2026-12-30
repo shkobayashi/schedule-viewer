@@ -18,6 +18,18 @@
 - `src/sample/anchorSample.test.ts` — サンプル日の折れ位置
 - ブラウザ回帰（`e2e/browser-regression/`）— チャート上のイナズマ線表示
 
+## 主 FT・spec-units・ft-map
+
+### 主 FT
+
+主 FT は `src/features/lightning-line/feature-tests/` 直下にはありません。仕様単位カタログの正本は [spec-units.json](spec-units.json)（`src/features/lightning-line/docs/spec-units.json`、22 単位）です。主 FT がある単位は 22 です。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本です。対応の検査は `npm run check:feature-ft-map`（イナズマ線を含む全カタログ機能）です。`ft-map.md` は `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直しません。検査前に生成物が古いときは同コマンドで再生成します。
+
+`feature-tests/` の外でも主 FT として走査する試験は次の 5 ファイルです。`src/features/lightning-line/model/lightningDate.test.ts`、`src/features/lightning-line/model/lightningPolyline.test.ts`、`src/features/lightning-line/model/htmlLightning.test.ts`、`src/features/lightning-line/model/excelLightning.test.ts`、`src/features/lightning-line/components/TimelineLightningLine.dom.test.tsx`。これらの `// spec:` も対応の正本に含みます。
+
+### 回帰ピン
+
+`feature-tests/regression/` は無い（回帰試験 0 本）です。回帰試験は主 FT ではありません。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書きません。
+
 試験を足すときは、層の置き場は [architecture.md](architecture.md) に従います。[test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へは書かず、各試験の直前に `// feature: <機能ID>` を置きます（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../../docs/external-spec.md) の機能 ID）。Vitest では `it` / `test` / `it.each` / `test.each` の直前です。
 
 `src/features/lightning-line/` 配下の Node 試験（`*.test.ts`）も同じく一覧へ載せません。
