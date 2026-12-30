@@ -22,7 +22,7 @@ import type { Member, MemberId } from "../../model/memberTypes";
 import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../model/palette";
 import type { StickyLayout } from "../../features/row/model/stickyRows";
 import type { PreparedTimelineConnectionArc } from "../../model/timelinePreparedConnectionArcs";
-import type { TimelineLinkPolyline } from "../../model/timelineLinkPolylines";
+import type { TimelineLinkPolyline } from "../../features/dependency-line/model/timelineLinkPolylines";
 import type { TimelineLiveAnchor } from "../../model/timelineLiveAnchors";
 import { timelineVisibleBarObstacles } from "../../features/bar/model/timelineVisibleBarObstacles";
 import type {
@@ -39,7 +39,7 @@ import { TimelineDragDateLabels } from "../../features/bar/components/TimelineDr
 import {
   TimelineLinkPreviewArrow,
   TimelinePredecessorLinks,
-} from "./TimelineConnectionLinks";
+} from "../../features/dependency-line/components/TimelinePredecessorLinks";
 import { TimelineConnectionArcs } from "./TimelineConnectionArcs";
 import { TimelineStageExplanationLayers } from "./TimelineBodyExplanationLayers";
 

@@ -17,7 +17,7 @@ import type { DependencyLink } from "../model/dependencies";
 import { useTimelinePointer } from "../hooks/useTimelinePointer";
 import { useTimelineChartPan } from "../hooks/useTimelineChartPan";
 import { useTimelineDragDates } from "../features/bar/hooks/useTimelineDragDates";
-import { useTimelineLinkGesture } from "../hooks/useTimelineLinkGesture";
+import { useTimelineLinkGesture } from "../features/dependency-line/hooks/useTimelineLinkGesture";
 import { useTimelineSpacePanArm } from "../hooks/useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../features/milestone/hooks/useTimelineMilestoneHover";
 import type { StatusItem } from "../model/statusCatalog";
@@ -65,8 +65,8 @@ import {
   applyDragPreviewsToTimelineAnchors,
   buildTimelineTaskAnchors,
 } from "../model/timelineLiveAnchors";
-import { buildTimelineLinkPolylines } from "../model/timelineLinkPolylines";
-import { buildTimelineLinkPreviewPoints } from "../model/timelineLinkPreviewPoints";
+import { buildTimelineLinkPolylines } from "../features/dependency-line/model/timelineLinkPolylines";
+import { buildTimelineLinkPreviewPoints } from "../features/dependency-line/model/timelineLinkPreviewPoints";
 import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnectionArcs";
 import {
   MilestoneHoverOverlay,
@@ -223,7 +223,7 @@ type TimelineProps = {
     ReadonlyMap<ScheduleId, number>
   >;
   linkPolylinesRef?: MutableRefObject<
-    readonly import("../model/timelineLinkPolylines").TimelineLinkPolyline[]
+    readonly import("../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
   >;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;

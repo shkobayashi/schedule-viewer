@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildTimelineLinkPreviewPoints } from "./timelineLinkPreviewPoints";
-import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
-import type { ScheduleId } from "./types";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { ScheduleId } from "../../../model/types";
 
 describe("buildTimelineLinkPreviewPoints", () => {
+  // feature: EDIT-12
   it("returns null without source or preview end", () => {
     const anchors = new Map<ScheduleId, TimelineLiveAnchor>();
     expect(

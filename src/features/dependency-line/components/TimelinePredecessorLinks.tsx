@@ -1,8 +1,9 @@
+// 責務: チャート上の前後関係の矢印と系統プレビュー矢印を Konva で描く。
 import { Arrow } from "react-konva";
-import { LINK_POINTER_LENGTH } from "../../model/dependencies";
-import type { ChartHover } from "../../model/chartHitTest";
-import type { ChartPalette } from "../../model/palette";
-import type { TimelineLinkPolyline } from "../../model/timelineLinkPolylines";
+import { LINK_POINTER_LENGTH } from "../../../model/dependencies";
+import type { ChartHover } from "../../../model/chartHitTest";
+import type { ChartPalette } from "../../../model/palette";
+import type { TimelineLinkPolyline } from "../model/timelineLinkPolylines";
 
 export function TimelinePredecessorLinks({
   linkPolylines,

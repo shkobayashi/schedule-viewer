@@ -1,3 +1,4 @@
+// 責務: 系統モードの押下、スクロール、対象クリックを扱う。
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import type Konva from "konva";
 import {
@@ -6,13 +7,13 @@ import {
   type LinkModePointerButton,
   type LinkModePressSurface,
   resolveLinkModeGesture,
-} from "../model/chartHitTest";
-import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
+} from "../../../model/chartHitTest";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import {
   shouldFireTimelineLinkPointerClick,
   TIMELINE_LINK_DOUBLE_CLICK_MS,
 } from "../model/timelineLinkPointerClick";
-import type { ScheduleId } from "../model/types";
+import type { ScheduleId } from "../../../model/types";
 
 const LINK_DOUBLE_CLICK_MS = TIMELINE_LINK_DOUBLE_CLICK_MS;
 

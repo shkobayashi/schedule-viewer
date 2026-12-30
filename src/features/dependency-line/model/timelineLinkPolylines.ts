@@ -1,9 +1,10 @@
-import { linkPoints, type DependencyLink, type LinkPolyline } from "./dependencies";
-import { previewLinkBrokenWithOverrides } from "../features/bar/model/dragDates";
-import { isExplanationTrialVisibleRow } from "./explainOverlayPatterns";
-import type { PreparedTimelineConnectionArc } from "./timelinePreparedConnectionArcs";
-import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
-import type { ScheduleId, VisibleRow } from "./types";
+// 責務: 見えている前後の依存と繋がりの折れ線座標を組み立てる。
+import { linkPoints, type DependencyLink, type LinkPolyline } from "../../../model/dependencies";
+import { previewLinkBrokenWithOverrides } from "../../bar/model/dragDates";
+import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
+import type { PreparedTimelineConnectionArc } from "../../../model/timelinePreparedConnectionArcs";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { ScheduleId, VisibleRow } from "../../../model/types";
 
 export type TimelineLinkPolyline = LinkPolyline & { broken: boolean };
 
