@@ -13,7 +13,7 @@
 
 ## 座標
 
-親バーの横位置は、ホストが渡す `dateToX` をそのまま使います。この PR では chart-space の読み取りガードはまだ掛けません。
+親バーの横位置は、ホストが渡す `dateToX` をそのまま使います。`src/features/summary-bar/` には、タスク棒機能と同様に chart-space のフォルダ全体ガードを掛けます（[eslint.config.js](../../../../eslint.config.js) と [scripts/eslint-rules/chart-space/guard-context.js](../../../../scripts/eslint-rules/chart-space/guard-context.js)）。
 
 ## 共有に残すもの
 
