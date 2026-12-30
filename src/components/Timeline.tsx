@@ -168,7 +168,7 @@ type TimelineProps = {
   explainOverlayCategories?: Category[];
   explainOverlayOutline?: OutlineRoot;
   explainOverlayLiveAnchorsRef?: React.MutableRefObject<
-    Map<ScheduleId, import("../model/connections").TaskBarAnchor>
+    Map<ScheduleId, import("../model/chartTextMetrics").TaskBarAnchor>
   >;
   uiScale?: number;
   sidebarWidth: number;

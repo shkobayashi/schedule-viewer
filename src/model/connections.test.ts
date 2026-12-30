@@ -13,8 +13,8 @@ import {
   tryUpdateConnectionLabel,
   validateConnections,
   visibleConnectionsFromTasks,
-  type TextObstacleRect,
 } from "./connections";
+import type { TextObstacleRect } from "./chartTextMetrics";
 import { validateSchedule } from "./validateSchedule";
 import { removeTask } from "./tasks";
 import { removeTaskFromOutline } from "./outlineTasks";

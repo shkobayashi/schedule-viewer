@@ -1,4 +1,4 @@
-import type { TaskBarAnchor } from "./connections";
+import type { TaskBarAnchor } from "./chartTextMetrics";
 import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
 import type { ScheduleId } from "./types";
 

@@ -1,7 +1,7 @@
 import { Group, Line, Text } from "react-konva";
 import type { ChartHover } from "../../model/chartHitTest";
+import { collectTaskBarLabelObstacles } from "../../model/chartTextMetrics";
 import {
-  collectTaskBarLabelObstacles,
   CONNECTION_HALO_STROKE_WIDTH,
   CONNECTION_STROKE_WIDTH,
   layoutConnectionArcLabelsInOrder,
