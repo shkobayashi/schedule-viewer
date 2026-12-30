@@ -15,7 +15,6 @@
 - `src/model/dependencies.test.ts` — 系統 FILTER-08
 - `src/components/timeline/timelinePointerLayers.test.ts` — `TimelinePredecessorLinks` と `TimelineLinkPreviewArrow` の export
 - `src/model/exportExcel.test.ts` — Excel 書き出しの前後コネクタ
-- `src/model/exportHtml.test.ts` — HTML 書き出しに前後の線が載ること
 - `src/model/chartHitTest` 関連の試験 — 系統モードの当たり
 - ブラウザ回帰（`e2e/browser-regression/`）— チャート上の前後の依存線
 
