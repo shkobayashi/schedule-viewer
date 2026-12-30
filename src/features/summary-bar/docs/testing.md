@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/summary.ts` と `model/summary.test.ts`）。いま 1 対 1 があるのは `summary`（旧 `summaryBarLayout` の高さ試験も `summary.test.ts` にまとめた）、`excelSummaryBar` です。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/summary.ts` と `model/summary.test.ts`）。いま 1 対 1 があるのは `summary`、`htmlSummaryBar`、`excelSummaryBar` です。
 
 `TimelineSummaryBar` の 1 対 1 描画試験は、いまはまだ無い。
 
