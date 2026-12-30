@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "./dates";
-import { buildExcelTimeColumns } from "./excelTimeColumns";
+import { parseDate } from "../../../model/dates";
+import { buildExcelTimeColumns } from "../../../model/excelTimeColumns";
 import {
   EXCEL_SUMMARY_BAR_HEIGHT_PX,
   excelSummaryBarDecorations,

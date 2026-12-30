@@ -30,7 +30,7 @@ import {
   coveredSpanWidthPx,
   summaryBarWidthPx,
   type SummarySpan,
-} from "./summary";
+} from "../features/summary-bar/model/summary";
 import {
   barColors,
   barLabelFill,

@@ -31,7 +31,7 @@ import type {
   Task,
   VisibleRow,
 } from "../../model/types";
-import { TimelineSummaryBar as SummaryBar } from "./TimelineSummaryBar";
+import { TimelineSummaryBar as SummaryBar } from "../../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineTaskBar as TaskBar } from "../../features/bar/components/TimelineTaskBar";
 import { TimelineResizeHandles as ResizeHandles } from "../../features/bar/components/TimelineResizeHandles";
 import { TimelineDragDateLabels } from "../../features/bar/components/TimelineDragDateLabels";

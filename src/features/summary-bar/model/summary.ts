@@ -1,4 +1,5 @@
-import { addDays, parseDate } from "./dates";
+// 責務: 子の期間をつなぎ、親バーの開始・終了と塗りの区間を返す。
+import { addDays, parseDate } from "../../../model/dates";
 
 export type DateSpan = {
   start: string;

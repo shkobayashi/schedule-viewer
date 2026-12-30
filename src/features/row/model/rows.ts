@@ -13,7 +13,7 @@ import {
   categoryRollupPercent,
   groupRollupPercent,
 } from "../../../model/progressRollup";
-import { summarizeSpans } from "../../../model/summary";
+import { summarizeSpans } from "../../../features/summary-bar/model/summary";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../model/statusCatalog";
 import {
   brokenIdsForFilter,

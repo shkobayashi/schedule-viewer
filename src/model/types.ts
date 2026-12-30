@@ -1,5 +1,5 @@
 import type { FieldFiltersState } from "./fieldFiltersTypes";
-import type { SummarySpan } from "./summary";
+import type { SummarySpan } from "../features/summary-bar/model/summary";
 import type { MemberId } from "./memberTypes";
 
 export type ScheduleLevelDef = {
