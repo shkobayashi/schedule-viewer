@@ -1,6 +1,6 @@
 # 前後の依存線機能（`src/features/dependency-line/`）
 
-前後の依存線に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`Timeline.tsx`、`TimelineChartBodyStage.tsx`）。書き出しのオーケストレータも外に残る（`exportHtml.ts`、`exportExcel.ts`）。HTML / SVG の前後の折れ線組み立ては、まだ `exportHtml.ts` にある。系統（FILTER-08）と `listTasks` は `src/model/dependencies.ts` に残る。
+前後の依存線に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`Timeline.tsx`、`TimelineChartBodyStage.tsx`）。書き出しのオーケストレータも外に残る（`exportHtml.ts`、`exportExcel.ts`）。HTML / SVG の前後の折れ線組み立ては `model/htmlDependencyLine.ts` にある。系統（FILTER-08）と `listTasks` は `src/model/dependencies.ts` に残る。
 
 ## 層と依存
 
@@ -11,7 +11,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 次は種類だけ列挙する。前後の依存線の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `Timeline.tsx` が座標列と系統ジェスチャを扱い、`TimelineChartBodyStage.tsx` が `TimelinePredecessorLinks` を載せる
-- **HTML 書き出し入口** — `src/model/exportHtml.ts` が前後の折れ線を組み立てる
+- **HTML 書き出し入口** — `src/model/exportHtml.ts` が `htmlDependencyLine` を呼び、前後の折れ線と矢印 marker を載せる
 - **Excel 書き出し入口** — `src/model/exportExcel.ts` が `excelConnectorDescriptor` を呼ぶ
 - **当たり判定とライブ端点** — `src/model/chartHitTest.ts`、`src/model/timelineLiveAnchors.ts`
 - **吹き出し** — `speech-bubble` は本機能の公開 `model/` のみ import してよい（eslint の一覧に従う）
@@ -46,6 +46,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [model/dependencyGraph.ts](model/dependencyGraph.ts) | 前後の依存の破綻、見えているリンク、本数、先行の追加と削除を扱う。 |
 | [model/dependencyLineGeometry.ts](model/dependencyLineGeometry.ts) | 前後の依存線の折れ線座標、当たり、経路上の点を計算する。 |
 | [model/excelConnector.ts](model/excelConnector.ts) | Excel 書き出しの前後コネクタの種類と色と折れ位置を決める。 |
+| [model/htmlDependencyLine.ts](model/htmlDependencyLine.ts) | HTML と SVG の書き出し用に前後の依存線と矢印 marker を組み立てる。 |
 | [model/timelineLinkPointerClick.ts](model/timelineLinkPointerClick.ts) | 線を引くモードの pointerup をリンク先クリックとして扱えるか判定する。 |
 | [model/timelineLinkPolylines.ts](model/timelineLinkPolylines.ts) | 見えている前後の依存と繋がりの折れ線座標を組み立てる。 |
 | [model/timelineLinkPreviewPoints.ts](model/timelineLinkPreviewPoints.ts) | 系統モード中のプレビュー矢印用の折れ線座標を組み立てる。 |

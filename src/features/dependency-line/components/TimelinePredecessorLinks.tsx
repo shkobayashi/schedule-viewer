@@ -56,7 +56,7 @@ export function TimelineLinkPreviewArrow({
       points={previewPoints}
       stroke={chart.linkOk}
       fill={chart.linkOk}
-      strokeWidth={1.25}
+      strokeWidth={LINK_STROKE_WIDTH}
       pointerLength={LINK_POINTER_LENGTH}
       pointerWidth={LINK_POINTER_LENGTH}
       listening={false}
