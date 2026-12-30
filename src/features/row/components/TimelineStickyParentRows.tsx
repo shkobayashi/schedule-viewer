@@ -7,7 +7,7 @@ import type { ChartPalette } from "../../../model/palette";
 import type { StickyLayout } from "../model/stickyRows";
 import type { VisibleRow } from "../../../model/types";
 import { buildTimelineBodyColumnNodes } from "../../../components/timeline/TimelineBodyGrid";
-import { TimelineSummaryBar as SummaryBar } from "../../../features/summary-bar/components/TimelineSummaryBar";
+import type { SummarySpan } from "../../summary-bar/model/summary";
 
 export function buildTimelineStickyParentRowContent(input: {
   sticky: StickyLayout;
@@ -26,6 +26,14 @@ export function buildTimelineStickyParentRowContent(input: {
   pxPerDay: number;
   calendar: CalendarDocument | null;
   chart: ChartPalette;
+  SummaryBar: (props: {
+    summary: SummarySpan;
+    y: number;
+    rowHeight: number;
+    barHeight: number;
+    dateToX: (d: Date) => number;
+    chart: ChartPalette;
+  }) => ReactNode;
 }): ReactNode[] {
   return input.sticky.draws.map((draw) => {
     const row = input.visibleRows[draw.index];
@@ -83,7 +91,7 @@ export function buildTimelineStickyParentRowContent(input: {
           listening={false}
         />
         {showSummary ? (
-          <SummaryBar
+          <input.SummaryBar
             summary={row.summary!}
             y={draw.top}
             rowHeight={input.rowHeight}
