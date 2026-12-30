@@ -7,7 +7,7 @@ import type { ChartPalette } from "../../../model/palette";
 import type { StickyLayout } from "../model/stickyRows";
 import type { VisibleRow } from "../../../model/types";
 import { buildTimelineBodyColumnNodes } from "../../../components/timeline/TimelineBodyGrid";
-import { TimelineSummaryBar as SummaryBar } from "../../../components/timeline/TimelineSummaryBar";
+import { TimelineSummaryBar as SummaryBar } from "../../summary-bar/components/TimelineSummaryBar";
 
 export function buildTimelineStickyParentRowContent(input: {
   sticky: StickyLayout;
