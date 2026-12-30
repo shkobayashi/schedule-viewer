@@ -14,7 +14,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 - **親行の要約棒** — `src/features/summary-bar/`（本機能の外）
 - **リンクと吹き出しのアンカー** — `timelineLiveAnchors.ts`、吹き出しの `chartBarBubbleLayout`
 - **当たり判定と幅** — `chartHitTest.ts`、`timeline.ts` の棒色と幅
-- **棒ラベル文言** — `connections.ts` のチャート内ラベル
+- **棒ラベル文言** — `src/model/chartTextMetrics.ts` のチャート内ラベル
 - **菱形とヘッダー列矩形** — 共有 `src/model/taskBarLayout.ts` の `TaskBarBodyRect`・`dateColumnRectInHeader`・菱形
 - **日付チップ寸法** — 共有 `src/model/dragDateChipSize.ts`
 

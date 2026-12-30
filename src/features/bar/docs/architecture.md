@@ -31,7 +31,7 @@
 - **親行の要約棒** — `src/features/summary-bar/`（集約行の細い棒）
 - **タイムライン組み立て** — `App.tsx` がアンカー生成を配線し、`Timeline.tsx` と `TimelineChartBodyStage.tsx` が棒・取っ手・日付ラベルを載せ、ポインタとドラッグ状態を渡す
 - **ドラッグ中のライブアンカー** — `src/model/timelineLiveAnchors.ts`（リンク・説明・吹き出しが参照）
-- **棒ラベル文言** — `src/model/connections.ts` の `taskBarChartLabelStrings` など
+- **棒ラベル文言** — `src/model/chartTextMetrics.ts` の `taskBarChartLabelStrings` など
 - **当たり判定** — `src/model/chartHitTest.ts`（リサイズ端、ドラッグしきい値、取っ手幅）
 - **棒の色と幅** — `src/model/timeline.ts` の `barColors`・`taskBarWidthPx` など
 - **チャート横断の矩形型と菱形** — 共有 `src/model/taskBarLayout.ts` の `TaskBarBodyRect`、`dateColumnRectInHeader`、マイルストン菱形の中心座標
