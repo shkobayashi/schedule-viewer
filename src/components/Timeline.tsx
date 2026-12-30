@@ -582,7 +582,6 @@ export function Timeline({
       totalDays,
       visibleRows,
       width,
-      TimelineSummaryBar,
     ],
   );
 
