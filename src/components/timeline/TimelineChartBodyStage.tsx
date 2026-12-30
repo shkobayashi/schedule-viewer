@@ -31,6 +31,7 @@ import type {
   Task,
   VisibleRow,
 } from "../../model/types";
+import { TimelineLightningLine } from "../../features/lightning-line/components/TimelineLightningLine";
 import { TimelineSummaryBar as SummaryBar } from "../../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineTaskBar as TaskBar } from "../../features/bar/components/TimelineTaskBar";
 import { TimelineResizeHandles as ResizeHandles } from "../../features/bar/components/TimelineResizeHandles";
@@ -515,17 +516,11 @@ export function TimelineChartBodyStage({
       clipHeight={Math.max(0, bodyHeight - sticky.clipTop)}
       listening={false}
     >
-      {showLightningLine ? (
-      <Line
-        points={lightningPoints}
-        stroke={chart.lightning}
-        strokeWidth={1.5}
-        opacity={0.55}
-        lineJoin="round"
-        lineCap="round"
-        listening={false}
+      <TimelineLightningLine
+        showLightningLine={showLightningLine}
+        lightningPoints={lightningPoints}
+        chart={chart}
       />
-      ) : null}
     </Group>
   </Layer>
   <Layer>

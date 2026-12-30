@@ -4,7 +4,7 @@ import { buildTimelineStickyParentRowContent } from "../../features/row/componen
 import { TimelineChartBodyStage } from "./TimelineChartBodyStage";
 import { useTimelineSpacePanArm } from "../../hooks/useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../../features/milestone/hooks/useTimelineMilestoneHover";
-import { buildTimelineLightningPolyline } from "../../model/timelineLightningPolyline";
+import { buildTimelineLightningPolyline } from "../../features/lightning-line/model/lightningPolyline";
 import { timelineDragDateChipMetrics } from "../../features/bar/model/timelineDragDateChipMetrics";
 import { filterTimelineBodyGuideLineMilestones } from "../../features/milestone/model/timelineBodyGuideMilestones";
 

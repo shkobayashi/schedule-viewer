@@ -26,6 +26,12 @@ export type KonvaPointerProps = {
   y?: number;
   width?: number;
   dash?: readonly number[];
+  stroke?: string;
+  strokeWidth?: number;
+  opacity?: number;
+  points?: readonly number[];
+  lineJoin?: string;
+  lineCap?: string;
   onClick?: KonvaHandler;
   onDblClick?: KonvaHandler;
   onTap?: KonvaHandler;
@@ -45,6 +51,12 @@ type KonvaDomDataAttributes = {
   "data-konva-node"?: string;
   "data-konva-dash"?: string;
   "data-konva-draggable"?: string;
+  "data-konva-stroke"?: string;
+  "data-konva-stroke-width"?: string;
+  "data-konva-opacity"?: string;
+  "data-konva-points"?: string;
+  "data-konva-line-join"?: string;
+  "data-konva-line-cap"?: string;
 };
 
 type KonvaDomElementProps = React.HTMLAttributes<HTMLElement> & KonvaDomDataAttributes;
@@ -202,6 +214,24 @@ function useKonvaDomHandlers(
   }
   if (props.draggable === true) {
     dataProps["data-konva-draggable"] = "true";
+  }
+  if (props.stroke != null) {
+    dataProps["data-konva-stroke"] = props.stroke;
+  }
+  if (props.strokeWidth != null) {
+    dataProps["data-konva-stroke-width"] = String(props.strokeWidth);
+  }
+  if (props.opacity != null) {
+    dataProps["data-konva-opacity"] = String(props.opacity);
+  }
+  if (props.points != null) {
+    dataProps["data-konva-points"] = JSON.stringify(props.points);
+  }
+  if (props.lineJoin != null) {
+    dataProps["data-konva-line-join"] = props.lineJoin;
+  }
+  if (props.lineCap != null) {
+    dataProps["data-konva-line-cap"] = props.lineCap;
   }
 
   if (!effectiveListening) {

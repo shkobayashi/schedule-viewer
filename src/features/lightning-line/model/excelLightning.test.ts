@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildExcelTimeColumns } from "./excelTimeColumns";
-import { parseDate } from "./dates";
+import { buildExcelTimeColumns } from "../../../model/excelTimeColumns";
+import { parseDate } from "../../../model/dates";
 import { excelTodayLineDescriptor } from "./excelLightning";
 
 describe("excelLightning", () => {
@@ -14,6 +14,7 @@ describe("excelLightning", () => {
   const timelineEnd = parseDate("2026-01-10");
 
   // feature: EXPORT-05
+  // spec: EXPORT-05-LIGHTNING-OFF
   it("returns null when the lightning line is off", () => {
     expect(
       excelTodayLineDescriptor(
@@ -33,6 +34,7 @@ describe("excelLightning", () => {
   });
 
   // feature: EXPORT-05
+  // spec: EXPORT-05-LIGHTNING-OUTSIDE
   it("returns null when today is outside the timeline", () => {
     expect(
       excelTodayLineDescriptor(
@@ -52,6 +54,7 @@ describe("excelLightning", () => {
   });
 
   // feature: EXPORT-05
+  // spec: EXPORT-05-LIGHTNING-NO-ROWS
   it("returns null when there are no body rows", () => {
     expect(
       excelTodayLineDescriptor(
@@ -71,6 +74,7 @@ describe("excelLightning", () => {
   });
 
   // feature: EXPORT-05
+  // spec: EXPORT-05-LIGHTNING-TODAY-COL
   it("places today line on the today column with lightning color", () => {
     const line = excelTodayLineDescriptor(
       true,
@@ -95,6 +99,7 @@ describe("excelLightning", () => {
   });
 
   // feature: EXPORT-05
+  // spec: EXPORT-05-LIGHTNING-HEIGHT
   it("scales height with body row count and row height only", () => {
     const tall = excelTodayLineDescriptor(
       true,

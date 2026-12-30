@@ -1,5 +1,6 @@
 import { expect, type Page } from "playwright/test";
-import { isOverdue, lightningDate } from "../../../src/model/timeline.ts";
+import { lightningDate } from "../../../src/features/lightning-line/model/lightningDate.ts";
+import { isOverdue } from "../../../src/model/timeline.ts";
 import { paletteFor } from "../../../src/model/palette.ts";
 import { BUILTIN_STATUS_ITEMS } from "../../../src/model/statusCatalog.ts";
 import { todayIso } from "../../../src/model/dates.ts";
