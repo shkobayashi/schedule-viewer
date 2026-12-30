@@ -6,7 +6,7 @@ import type { DisplayScalePreference } from "./uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "./viewPreferences";
 import type { ColorItem } from "./colorCatalog";
 import type { StatusItem } from "./statusCatalog";
-import type { TaskBarAnchor } from "./connections";
+import type { TaskBarAnchor } from "./chartTextMetrics";
 import type {
   BuildMcpExplanationOverlayInput,
   ExplanationOverlayState,

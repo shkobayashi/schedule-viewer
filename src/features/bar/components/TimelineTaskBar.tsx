@@ -10,7 +10,7 @@ import { barColors, barLabelFill } from "../../../model/timeline";
 import {
   taskBarChartLabelStrings,
   taskBarLabelFontSize,
-} from "../../../model/connections";
+} from "../../../model/chartTextMetrics";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { Member, MemberId } from "../../../model/memberTypes";

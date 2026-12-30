@@ -300,7 +300,7 @@ import {
   collapsedSetFromIds,
   defaultScheduleFilterViewState,
 } from "./model/scheduleFilterPersistence";
-import type { TaskBarAnchor } from "./model/connections";
+import type { TaskBarAnchor } from "./model/chartTextMetrics";
 import {
   scrollXToPreserveVisibleBarSpan,
   scrollXToRevealTask,

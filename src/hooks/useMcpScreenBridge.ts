@@ -62,7 +62,7 @@ import { captureMainElementForMcp } from "../model/captureMainForMcp";
 import { isTauri } from "../model/scheduleFile";
 import { setMcpInProgressGeneration } from "../model/mcpInProgressInvalidation";
 import type { ScheduleDocument, ScheduleId, SpeechBubble } from "../model/types";
-import type { TaskBarAnchor } from "../model/connections";
+import type { TaskBarAnchor } from "../model/chartTextMetrics";
 import {
   mcpFilteredTasksPayloadInputFromSnap,
   mcpSelectedTaskPayloadInputFromSnap,
