@@ -6,6 +6,7 @@ import { renderSummaryBarSvg } from "./htmlSummaryBar";
 
 describe("renderSummaryBarSvg", () => {
   // feature: VIEW-03
+  // spec: VIEW-03-HTML-SPLIT-SVG
   it("draws covered rects one gap line and both caps", () => {
     const origin = parseDate("2026-01-01").getTime();
     const dateToX = (date: Date) => ((date.getTime() - origin) / DAY_MS) * 10;
