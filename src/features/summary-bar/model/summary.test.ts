@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
+import { DAY_MS } from "../../../shared/date/utcDays";
 import {
   layoutSummaryBar,
   summarizeSpans,
@@ -60,7 +61,7 @@ describe("summarizeSpans", () => {
   // feature: VIEW-03
   it("draws a single-day summary through the exclusive end", () => {
     const origin = parseDate("2026-01-01").getTime();
-    const dateToX = (date: Date) => ((date.getTime() - origin) / 86_400_000) * 10;
+    const dateToX = (date: Date) => ((date.getTime() - origin) / DAY_MS) * 10;
     expect(summaryBarWidthPx("2026-01-01", "2026-01-01", dateToX, 6)).toEqual({
       x: 0,
       width: 10,
@@ -79,7 +80,7 @@ describe("summaryBarLayout", () => {
   // feature: VIEW-03
   it("places covered rects and one gap for a split summary span", () => {
     const origin = parseDate("2026-01-01").getTime();
-    const dateToX = (date: Date) => ((date.getTime() - origin) / 86_400_000) * 10;
+    const dateToX = (date: Date) => ((date.getTime() - origin) / DAY_MS) * 10;
     const layout = layoutSummaryBar({
       summary: {
         start: "2026-01-01",

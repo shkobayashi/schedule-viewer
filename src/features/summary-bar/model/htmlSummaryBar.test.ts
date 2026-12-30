@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
+import { DAY_MS } from "../../../shared/date/utcDays";
 import { paletteFor } from "../../../model/palette";
 import { renderSummaryBarSvg } from "./htmlSummaryBar";
 
@@ -7,7 +8,7 @@ describe("renderSummaryBarSvg", () => {
   // feature: VIEW-03
   it("draws covered rects one gap line and both caps", () => {
     const origin = parseDate("2026-01-01").getTime();
-    const dateToX = (date: Date) => ((date.getTime() - origin) / 86_400_000) * 10;
+    const dateToX = (date: Date) => ((date.getTime() - origin) / DAY_MS) * 10;
     const { chart } = paletteFor("light");
     const svg = renderSummaryBarSvg(
       {
