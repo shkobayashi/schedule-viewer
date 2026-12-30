@@ -280,6 +280,52 @@ export const summaryBarFtMapConfig: FeatureFtMapConfig = {
   parseFailureLabel: "summary-bar ft-map parse failed",
 };
 
+export const LIGHTNING_LINE_OUTSIDE_MAIN_FT_FILES = [
+  "src/features/lightning-line/model/lightningDate.test.ts",
+  "src/features/lightning-line/model/lightningPolyline.test.ts",
+  "src/features/lightning-line/model/htmlLightning.test.ts",
+  "src/features/lightning-line/model/excelLightning.test.ts",
+  "src/features/lightning-line/components/TimelineLightningLine.dom.test.tsx",
+] as const;
+
+const LIGHTNING_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] =
+  [
+    {
+      rel: "src/features/lightning-line/AGENTS.md",
+      needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
+    },
+    {
+      rel: "src/features/lightning-line/docs/testing.md",
+      needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
+    },
+    { rel: "docs/architecture-principles.md", needles: ["イナズマ線でも **実装済み**"] },
+    {
+      rel: "docs/development.md",
+      needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
+    },
+    { rel: "docs/test-spec.md", needles: ["イナズマ線 FT 対応表"] },
+    {
+      rel: "docs/agents-doc-update-map.md",
+      needles: ["`feature-tests/` 外の主 FT 5 ファイル"],
+    },
+  ];
+
+export const lightningLineFtMapConfig: FeatureFtMapConfig = {
+  featureId: "lightning-line",
+  specUnitsRel: "src/features/lightning-line/docs/spec-units.json",
+  ftMapRel: "src/features/lightning-line/docs/ft-map.md",
+  featureTestsDir: "src/features/lightning-line/feature-tests",
+  guardsDirRel: "src/features/lightning-line/guards",
+  outsideMainFtFiles: LIGHTNING_LINE_OUTSIDE_MAIN_FT_FILES,
+  outsideMainFtDocChecks: LIGHTNING_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS,
+  generateNpmScript: "generate:feature-ft-map",
+  checkNpmScript: "check:feature-ft-map",
+  testingMdRel: "testing.md",
+  validateFivePlaces: false,
+  successLogLabel: "lightning-line ft-map OK",
+  parseFailureLabel: "lightning-line ft-map parse failed",
+};
+
 const configsByFeatureId = new Map<string, FeatureFtMapConfig>([
   [speechBubbleFtMapConfig.featureId, speechBubbleFtMapConfig],
   [milestoneFtMapConfig.featureId, milestoneFtMapConfig],
@@ -287,6 +333,7 @@ const configsByFeatureId = new Map<string, FeatureFtMapConfig>([
   [barFtMapConfig.featureId, barFtMapConfig],
   [sidebarFtMapConfig.featureId, sidebarFtMapConfig],
   [summaryBarFtMapConfig.featureId, summaryBarFtMapConfig],
+  [lightningLineFtMapConfig.featureId, lightningLineFtMapConfig],
 ]);
 
 export function getFeatureFtMapConfig(featureId: string): FeatureFtMapConfig | undefined {

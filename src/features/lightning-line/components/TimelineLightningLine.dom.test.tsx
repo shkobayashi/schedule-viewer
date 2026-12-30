@@ -32,6 +32,7 @@ function renderLightningLine(showLightningLine: boolean) {
 
 describe("TimelineLightningLine (DOM)", () => {
   // feature: VIEW-07
+  // spec: VIEW-07-DRAW-LINE
   it("draws lightning line with stroke width opacity and points", () => {
     const { container } = renderLightningLine(true);
 
@@ -53,6 +54,7 @@ describe("TimelineLightningLine (DOM)", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-HIDE-LINE
   it("hides lightning line after showing it with the same points", () => {
     const { container, rerender } = renderLightningLine(true);
 

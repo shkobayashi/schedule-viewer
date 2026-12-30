@@ -21,6 +21,7 @@ const task: Task = {
 
 describe("buildTimelineLightningPolyline", () => {
   // feature: VIEW-07
+  // spec: VIEW-07-POLY-START-END
   it("starts and ends on today x at top and body bottom", () => {
     const todayDate = parseDate("2026-04-01");
     const dateToX = (d: Date) =>
@@ -43,6 +44,7 @@ describe("buildTimelineLightningPolyline", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-VIEWPORT-Y
   it("keeps viewport y equal to content y minus scroll plus half row height", () => {
     const todayDate = parseDate("2026-04-01");
     const dateToX = (d: Date) =>
@@ -64,6 +66,7 @@ describe("buildTimelineLightningPolyline", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-POLY-NOT-STARTED-X
   it("folds not-started in-period row to start date x", () => {
     const todayDate = parseDate("2026-04-02");
     const dateToX = (d: Date) =>
@@ -86,6 +89,7 @@ describe("buildTimelineLightningPolyline", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-POLY-GROUP-TODAY
   it("keeps group row on today x", () => {
     const todayDate = parseDate("2026-04-02");
     const dateToX = (d: Date) =>
@@ -118,6 +122,7 @@ describe("buildTimelineLightningPolyline", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-POLY-SKIP-TRIAL
   it("skips explanation trial rows on screen", () => {
     const todayDate = parseDate("2026-04-02");
     const dateToX = (d: Date) =>

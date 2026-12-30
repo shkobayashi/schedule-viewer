@@ -62,6 +62,7 @@ describe("lightningDate", () => {
   const today = "2026-01-07";
 
   // feature: VIEW-07
+  // spec: VIEW-07-FOLD-ROLE-PERIOD
   it("folds by role and period", () => {
     const before = { start: "2026-01-10", end: "2026-01-20" };
     const during = { start: "2026-01-01", end: "2026-01-10" };
@@ -107,6 +108,7 @@ describe("lightningDate", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-UNKNOWN-TODAY
   it("keeps unknown ids at today in every period", () => {
     expect(lightningDate(task("mystery"), today, custom)).toBe(today);
     expect(
@@ -126,6 +128,7 @@ describe("lightningDate", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-IGNORE-PROGRESS
   it("ignores progress", () => {
     const t = task("in-progress");
     expect(lightningDate(t, today, custom)).toBe("2026-01-05");
@@ -134,12 +137,14 @@ describe("lightningDate", () => {
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-FUTURE-START
   it("folds started tasks with a future start to the start date", () => {
     const future = { ...task("in-progress", "2026-02-01"), start: "2026-01-20" };
     expect(lightningDate(future, today, custom)).toBe("2026-01-20");
   });
 
   // feature: VIEW-07
+  // spec: VIEW-07-END-TODAY
   it("does not place lightning past end when end is today", () => {
     const base = { start: "2026-01-01", end: today };
     expect(
