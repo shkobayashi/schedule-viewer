@@ -78,6 +78,7 @@ describe("renderHtmlDependencyLinks", () => {
   const rows: VisibleRow[] = [predecessorRow, successorRow];
 
   // feature: VIEW-08
+  // spec: VIEW-08-HTML-POLYLINE-Y
   it("places html predecessor polyline from distinct row y and bodyTop", () => {
     const links: DependencyLink[] = [
       { fromId: TASK_A, toId: TASK_B, broken: false },
@@ -100,6 +101,7 @@ describe("renderHtmlDependencyLinks", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-HTML-BROKEN
   it("uses broken stroke and marker on html predecessor polyline", () => {
     const links: DependencyLink[] = [
       { fromId: TASK_A, toId: TASK_B, broken: true },
@@ -122,6 +124,7 @@ describe("renderHtmlDependencyLinks", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-HTML-SHORT-BAR
   it("extends html predecessor right edge six px when the bar is short", () => {
     const dateToX4 = (d: Date) =>
       ((d.getTime() - todayDate.getTime()) / 86400000) * 4;
@@ -153,6 +156,7 @@ describe("renderHtmlDependencyLinks", () => {
 
 describe("renderHtmlDependencyMarkers", () => {
   // feature: VIEW-08
+  // spec: VIEW-08-HTML-MARKER
   it("writes html arrow markers with pointer length 7", () => {
     const markup = renderHtmlDependencyMarkers(linkOk, linkBroken);
     expect(markup).toContain('markerWidth="7"');

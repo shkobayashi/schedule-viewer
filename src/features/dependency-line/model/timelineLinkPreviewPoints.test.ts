@@ -5,6 +5,7 @@ import type { ScheduleId } from "../../../model/types";
 
 describe("buildTimelineLinkPreviewPoints", () => {
   // feature: EDIT-12
+  // spec: EDIT-12-PREVIEW-NULL
   it("returns null without source or preview end", () => {
     const anchors = new Map<ScheduleId, TimelineLiveAnchor>();
     expect(
@@ -18,6 +19,7 @@ describe("buildTimelineLinkPreviewPoints", () => {
   });
 
   // feature: EDIT-12
+  // spec: EDIT-12-PREVIEW-POINTS
   it("builds polyline points from linkRight to preview", () => {
     const id = "00000000-0000-4000-8000-000000000001" as ScheduleId;
     const anchors = new Map<ScheduleId, TimelineLiveAnchor>([

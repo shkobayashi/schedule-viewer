@@ -64,6 +64,7 @@ function dialogMessage(next: Category[]): string {
 
 describe("tryAddPredecessorLink", () => {
   // feature: EDIT-12
+  // spec: EDIT-12-ADD-PREDECESSOR
   it("appends the predecessor in one list", () => {
     const current = categories([
       task(TASK_A),
@@ -80,6 +81,7 @@ describe("tryAddPredecessorLink", () => {
   });
 
   // feature: EDIT-12
+  // spec: EDIT-12-REJECT-DUPLICATE
   it("rejects a duplicate with the same message as a repeated predecessor id", () => {
     const current = categories([task(TASK_A), task(TASK_B, [TASK_A])]);
     const result = tryAddPredecessorLink(current, TASK_A, TASK_B);
@@ -91,6 +93,7 @@ describe("tryAddPredecessorLink", () => {
   });
 
   // feature: EDIT-12, EDIT-05
+  // spec: EDIT-12-REJECT-CYCLE
   it("rejects a cycle with the edit dialog message", () => {
     const current = categories([
       task(TASK_A),
@@ -110,6 +113,7 @@ describe("tryAddPredecessorLink", () => {
 
 describe("isBrokenLink", () => {
   // feature: VIEW-08
+  // spec: VIEW-08-BROKEN-DAY-BEFORE
   it("marks a link broken when the successor starts the day before the predecessor ends", () => {
     expect(isBrokenLink({ end: "2026-04-10" }, { start: "2026-04-09" })).toBe(
       true,
@@ -117,6 +121,7 @@ describe("isBrokenLink", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-SAME-DAY-UNBROKEN
   it("does not mark a link broken when the successor starts on the predecessor end day", () => {
     const predecessor = { end: "2026-04-10" };
     expect(isBrokenLink(predecessor, { start: "2026-04-09" })).toBe(true);
@@ -126,6 +131,7 @@ describe("isBrokenLink", () => {
 
 describe("visibleLinksFromTasks", () => {
   // feature: EXPORT-02
+  // spec: EXPORT-02-VISIBLE-BOTH-ENDS
   it("links outline tasks when both ends are visible", () => {
     const predecessor = {
       ...task(TASK_A),
@@ -145,6 +151,7 @@ describe("visibleLinksFromTasks", () => {
   });
 
   // feature: EXPORT-02
+  // spec: EXPORT-02-OMIT-HIDDEN
   it("omits links when a task is not visible", () => {
     const predecessor = task(TASK_A);
     const successor = task(TASK_B, [TASK_A]);
@@ -154,6 +161,7 @@ describe("visibleLinksFromTasks", () => {
   });
 
   // feature: VIEW-08
+  // spec: VIEW-08-VISIBLE-SAME-DAY
   it("keeps a same-day successor link unbroken", () => {
     const predecessor = task(TASK_A, [], {
       start: "2026-04-06",
@@ -179,6 +187,7 @@ describe("visibleLinksFromTasks", () => {
 
 describe("brokenLinkTaskIdsFromTasks", () => {
   // feature: VIEW-08
+  // spec: VIEW-08-BROKEN-BOTH-ENDS
   it("collects both ends of a broken link and skips a same-day successor", () => {
     const predecessor = task(TASK_A, [], { end: "2026-04-10" });
     const successorBroken = task(TASK_B, [TASK_A], {
@@ -203,6 +212,7 @@ describe("brokenLinkTaskIdsFromTasks", () => {
 
 describe("dropPredecessorLink", () => {
   // feature: EDIT-12
+  // spec: EDIT-12-DROP-PREDECESSOR
   it("removes only that predecessor id", () => {
     const current = categories([
       task(TASK_A),
