@@ -28,6 +28,9 @@ export type KonvaPointerProps = {
   dash?: readonly number[];
   stroke?: string;
   strokeWidth?: number;
+  fill?: string;
+  pointerLength?: number;
+  pointerWidth?: number;
   opacity?: number;
   points?: readonly number[];
   lineJoin?: string;
@@ -53,6 +56,9 @@ type KonvaDomDataAttributes = {
   "data-konva-draggable"?: string;
   "data-konva-stroke"?: string;
   "data-konva-stroke-width"?: string;
+  "data-konva-fill"?: string;
+  "data-konva-pointer-length"?: string;
+  "data-konva-pointer-width"?: string;
   "data-konva-opacity"?: string;
   "data-konva-points"?: string;
   "data-konva-line-join"?: string;
@@ -220,6 +226,15 @@ function useKonvaDomHandlers(
   }
   if (props.strokeWidth != null) {
     dataProps["data-konva-stroke-width"] = String(props.strokeWidth);
+  }
+  if (props.fill != null) {
+    dataProps["data-konva-fill"] = props.fill;
+  }
+  if (props.pointerLength != null) {
+    dataProps["data-konva-pointer-length"] = String(props.pointerLength);
+  }
+  if (props.pointerWidth != null) {
+    dataProps["data-konva-pointer-width"] = String(props.pointerWidth);
   }
   if (props.opacity != null) {
     dataProps["data-konva-opacity"] = String(props.opacity);

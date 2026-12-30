@@ -2,9 +2,9 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/excelConnector.ts` と `model/excelConnector.test.ts`）。いま 1 対 1 があるのは `dependencyGraph`、`dependencyLineGeometry`、`htmlDependencyLine`、`timelineLinkPolylines`、`timelineLinkPreviewPoints`、`timelineLinkPointerClick`、`excelConnector` です。`TimelinePredecessorLinks` と `useTimelineLinkGesture` の専用試験は、まだありません。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/excelConnector.ts` と `model/excelConnector.test.ts`）。いま 1 対 1 があるのは `dependencyGraph`、`dependencyLineGeometry`、`htmlDependencyLine`、`timelineLinkPolylines`、`timelineLinkPreviewPoints`、`timelineLinkPointerClick`、`excelConnector`、`TimelinePredecessorLinks` です。`useTimelineLinkGesture` の専用試験は、まだありません。
 
-`dependencyGraph.test.ts` は、先行の追加・重複・循環、見えているリンク、先行の削除を見ます。`dependencyLineGeometry.test.ts` は、折れ線の肘、当たり、経路上の中点を見ます。`timelineLinkPolylines.test.ts` は、ドラッグ中の日付上書きで前後リンクが broken になることを見ます。`timelineLinkPreviewPoints.test.ts` は、ソースや終点が無いとき null になることと、`linkRight` からプレビュー終点への座標を見ます。`timelineLinkPointerClick.test.ts` は、ブラウザの二重クリック detail、同じタスクへの連続発火、窓の外や別タスクでの再発火を見ます。`excelConnector.test.ts` は、同じ行の直線、broken による色、折れ位置、descriptor の直線と折れを見ます。`htmlDependencyLine.test.ts` は、行ごとに違う y と bodyTop での折れ線、broken の太さと marker、短い棒の右端、marker の頭の長さ 7 を見ます。
+`dependencyGraph.test.ts` は、先行の追加・重複・循環、見えているリンク、先行の削除を見ます。後続の開始が先行の終了と同じ日の組は破綻にせず、破綻なら両端の id を集めることも見ます。`dependencyLineGeometry.test.ts` は、折れ線の肘、当たり、経路上の中点を見ます。`timelineLinkPolylines.test.ts` は、行 y 16 と 40、anchors の y 28 と 52 での折れ線座標と、ドラッグ中の日付上書きで前後リンクが broken になること、同じ日のドラッグ上書きでは broken にならないことを見ます。`timelineLinkPreviewPoints.test.ts` は、ソースや終点が無いとき null になることと、`linkRight` からプレビュー終点への座標を見ます。`timelineLinkPointerClick.test.ts` は、ブラウザの二重クリック detail、同じタスクへの連続発火、窓の外や別タスクでの再発火を見ます。`excelConnector.test.ts` は、同じ行の直線、broken による色、折れ位置、descriptor の直線と折れを見ます。`htmlDependencyLine.test.ts` は、行ごとに違う y と bodyTop での折れ線、broken の太さと marker、短い棒の右端、marker の頭の長さ 7 を見ます。`TimelinePredecessorLinks.dom.test.tsx` は、通常色と太さ 1.25、破綻色と太さ 1.75、hover で 1.5 太くなること、connection 種別は描かないこと、プレビューが null なら消えることを DOM で見ます。
 
 `test/` 配下の共有ハーネスは、まだ前後の依存線機能にはありません。
 
@@ -14,6 +14,7 @@
 
 - `src/model/dependencies.test.ts` — 系統 FILTER-08
 - `src/components/timeline/timelinePointerLayers.test.ts` — `TimelinePredecessorLinks` と `TimelineLinkPreviewArrow` の export
+- `src/model/exportHtml.test.ts` — HTML と SVG の前後の折れ線（表示と、片方の行を外したあとの非表示も見る）
 - `src/model/exportExcel.test.ts` — Excel 書き出しの前後コネクタ
 - `src/model/chartHitTest` 関連の試験 — 系統モードの当たり
 - ブラウザ回帰（`e2e/browser-regression/`）— チャート上の前後の依存線
