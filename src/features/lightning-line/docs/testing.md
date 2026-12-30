@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/lightningDate.ts` と `model/lightningDate.test.ts`）。いま 1 対 1 があるのは `lightningDate`、`lightningPolyline`、`htmlLightning`、`excelLightning` です。`TimelineLightningLine` の DOM 試験は、まだありません。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/lightningDate.ts` と `model/lightningDate.test.ts`、コンポーネントは `TimelineLightningLine.tsx` と `TimelineLightningLine.dom.test.tsx`）。いま 1 対 1 があるのは `lightningDate`、`lightningPolyline`、`htmlLightning`、`excelLightning`、`TimelineLightningLine` です。
 
 `lightningDate.test.ts` は、扱いと期間による折れ位置、一覧に無い id、進捗を見ないこと、未来開始の着手済み、終了日が今日の行を見ます。`lightningPolyline.test.ts` は、座標列が今日の x で始まり本体下端で終わること、scrollY 8・行 y 20・rowHeight 24 のとき画面の y が 24 であることを見ます。`htmlLightning.test.ts` は、contentHeight が正でないとき空であること、bodyTop 40・行 y 20・rowHeight 24 のとき y が 72 であること、試し行を飛ばさないことを見ます。`excelLightning.test.ts` は、オフ・期間外・行なしで null になること、今日の列への置き方、行数と行高だけで高さが変わることを見ます。
 
