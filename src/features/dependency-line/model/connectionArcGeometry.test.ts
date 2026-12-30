@@ -4,6 +4,7 @@ import { connectionArcGeometry } from "./connectionArcGeometry";
 
 describe("connectionArcGeometry", () => {
   // feature: VIEW-15
+  // spec: VIEW-15-BULGE-UP-WEEK
   it("bulges upward and caps bulge at one week width", () => {
     const geom = connectionArcGeometry(10, 40, 100, 200, 50, 140, 20, 10, []);
     const controlY = geom.points[3]!;
@@ -13,6 +14,7 @@ describe("connectionArcGeometry", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-ROUTE-OVER-OBSTACLE
   it("routes above an obstacle bar between rows", () => {
     const geom = connectionArcGeometry(
       10,
@@ -29,6 +31,7 @@ describe("connectionArcGeometry", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-WEEK-BULGE-CHART-DAYS
   it("keeps one week bulge equal to chartDaysToPx", () => {
     expect(chartDaysToPx(7, 11)).toBe(77);
     expect(7 * 11).toBe(77);
@@ -68,6 +71,7 @@ describe("connectionArcGeometry", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-GEOM-DEFAULT-PIXELS
   it("pins default bulge endpoints midpoint and label to concrete pixels", () => {
     const geom = connectionArcGeometry(48, 28, 96, 210, 44, 188, 20, 14, []);
     expect(geom.points.length).toBe(42);
@@ -82,6 +86,7 @@ describe("connectionArcGeometry", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-GEOM-OBSTACLE-PIXELS
   it("pins obstacle-row geometry to concrete pixels with and without the obstacle", () => {
     const withObstacle = connectionArcGeometry(
       36,
@@ -126,6 +131,7 @@ describe("connectionArcGeometry", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-GEOM-WEEK-PIXELS
   it("pins week-scale geometry to concrete pixels without using the chartDaysToPx inputs", () => {
     const geom = connectionArcGeometry(52, 32, 108, 188, 36, 196, 24, 9, []);
     expect(geom.points.length).toBe(42);

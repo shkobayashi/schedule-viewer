@@ -8,8 +8,8 @@ catalog と走査した試験から数える。
 
 | 指標 | 件数 |
 | --- | ---: |
-| 仕様単位の件数 | 43 |
-| 主 FT がある件数 | 43 |
+| 仕様単位の件数 | 87 |
+| 主 FT がある件数 | 87 |
 | 回帰ピン候補の件数 | 0 |
 | `feature-tests/regression/` の試験本数 | 0 |
 
@@ -60,6 +60,50 @@ catalog と走査した試験から数える。
 | VIEW-08-HOVER-THICKEN | ホバー中の先行 Arrow の線幅は 1.5 だけ太くなる。 | `src/features/dependency-line/components/TimelinePredecessorLinks.dom#thickens hovered predecessor arrow stroke by 1.5` |
 | VIEW-08-SKIP-CONNECTION | connection 種別のポリラインは Arrow を描画しない。 | `src/features/dependency-line/components/TimelinePredecessorLinks.dom#skips connection polylines after drawing a predecessor arrow` |
 | EDIT-12-HIDE-PREVIEW | プレビュー points を出したあと null にすると Arrow が消える。 | `src/features/dependency-line/components/TimelinePredecessorLinks.dom#hides preview arrow after showing it with the same points` |
+| VIEW-15-PAIR-KEY-ORDER | タスク ID の順を逆にしても、同じ組のキーになる。 | `connectionGraph.test.ts#treats reversed task order as the same pair` |
+| VIEW-15-VALIDATE-OK | 存在する 2 タスクと言葉があれば、繋がりの検証は空になる。 | `connectionGraph.test.ts#accepts two existing tasks and a label` |
+| VIEW-15-REJECT-DUPLICATE-PAIR | 順を入れ替えた同じ組は、重複として拒否される。 | `connectionGraph.test.ts#rejects duplicate pairs regardless of order` |
+| VIEW-15-REJECT-MISSING-OR-EMPTY | 無いタスク ID と空の言葉は拒否される。 | `connectionGraph.test.ts#rejects missing task ids and empty label` |
+| VIEW-15-DROP-DELETED-TASK | 消したタスクを含む繋がりだけが外れる。 | `connectionGraph.test.ts#drops only connections touching deleted tasks` |
+| VIEW-15-VISIBLE-BOTH-ENDS | 両端が見えているときだけ、見えている繋がり一覧に載る。 | `connectionGraph.test.ts#requires both endpoints visible` |
+| EDIT-23-REJECT-EMPTY-SELF-DUP | 空の言葉、自分自身、重複組は足せない。 | `connectionGraph.test.ts#rejects empty label, self, and duplicate pair` |
+| EDIT-23-ADD-UPDATE-REMOVE | 1 組を足し、言葉を直し、その組だけ外せる。 | `connectionGraph.test.ts#adds, updates label, and removes one pair` |
+| VIEW-15-BULGE-UP-WEEK | 円弧は上へふくらみ、ふくらみは 1 週間幅を超えない。 | `connectionArcGeometry.test.ts#bulges upward and caps bulge at one week width` |
+| VIEW-15-ROUTE-OVER-OBSTACLE | 行のあいだの棒があるとき、円弧はその棒の上を通る。 | `connectionArcGeometry.test.ts#routes above an obstacle bar between rows` |
+| VIEW-15-WEEK-BULGE-CHART-DAYS | 1 週間幅のふくらみ上限は chartDaysToPx(7, pxPerDay) と同じである。 | `connectionArcGeometry.test.ts#keeps one week bulge equal to chartDaysToPx` |
+| VIEW-15-GEOM-DEFAULT-PIXELS | 既定の円弧の始点・中点・終点と言葉位置が具体ピクセルになる。 | `connectionArcGeometry.test.ts#pins default bulge endpoints midpoint and label to concrete pixels` |
+| VIEW-15-GEOM-OBSTACLE-PIXELS | あいだの棒がある組の幾何が、障害の有無を問わず具体ピクセルになる。 | `connectionArcGeometry.test.ts#pins obstacle-row geometry to concrete pixels with and without the obstacle` |
+| VIEW-15-GEOM-WEEK-PIXELS | 週スケールの幾何が具体ピクセルになる。 | `connectionArcGeometry.test.ts#pins week-scale geometry to concrete pixels without using the chartDaysToPx inputs` |
+| VIEW-04-LABEL-FONT-MIN | 言葉の fontSize は棒高さに沿い、読める下限を保つ。 | `connectionArcLabelLayout.test.ts#scales with bar height and keeps a readable minimum` |
+| VIEW-04-LABEL-FONT-24-16 | 棒高さ 24 では fontSize 13、16 では 10 になる。 | `connectionArcLabelLayout.test.ts#uses font size 13 at bar height 24 and 10 at bar height 16` |
+| VIEW-15-LABEL-DEFAULT | 何も重ならないとき、言葉は既定位置のままである。 | `connectionArcLabelLayout.test.ts#keeps default position when nothing overlaps` |
+| VIEW-15-LABEL-SHIFT-UP | 既定位置だけ重なるとき、言葉は上へずれる。 | `connectionArcLabelLayout.test.ts#shifts up when default overlaps` |
+| VIEW-15-LABEL-SHIFT-LEFT | 既定と上が重なるとき、言葉は左へずれる。 | `connectionArcLabelLayout.test.ts#shifts left when default and up overlap` |
+| VIEW-15-LABEL-SHIFT-RIGHT | ほかの候補が重なるとき、言葉は右へずれる。 | `connectionArcLabelLayout.test.ts#shifts right when other candidates overlap` |
+| VIEW-15-LABEL-KEEP-ALL-OVERLAP | 4 か所とも重なるとき、既定位置のまま出す。 | `connectionArcLabelLayout.test.ts#keeps default when all four candidates overlap` |
+| VIEW-15-LABEL-SKIP-UP-BODY-TOP | 上へずらすと本体上端より上に出る候補は使わない。 | `connectionArcLabelLayout.test.ts#skips up candidate above chart body top` |
+| VIEW-15-LABEL-AVOID-EARLIER | 後の言葉は、先に置いた繋がりの言葉を避ける。 | `connectionArcLabelLayout.test.ts#later labels avoid earlier connection labels` |
+| VIEW-15-LABEL-DEFAULT-OFFSET | 何も重ならないとき、位置は既定で offsetX は 13.5 である。 | `connectionArcLabelLayout.test.ts#keeps default label position and offset 13.5 when nothing overlaps` |
+| VIEW-15-LABEL-UP-Y-76 | 既定だけ重なるとき、言葉は y 76 へ上がる。 | `connectionArcLabelLayout.test.ts#shifts label up to y 76 when only the default overlaps` |
+| VIEW-15-LABEL-LEFT-X-116 | 既定と上が重なるとき、言葉は x 116 へ寄る。 | `connectionArcLabelLayout.test.ts#shifts label left to x 116 when default and up overlap` |
+| VIEW-15-LABEL-RIGHT-X-164 | 既定・上・左が重なるとき、言葉は x 164 へ寄る。 | `connectionArcLabelLayout.test.ts#shifts label right to x 164 when default up and left overlap` |
+| VIEW-15-LABEL-KEEP-WIDE-RECT | 広い矩形で 4 候補が重なるとき、既定位置のままである。 | `connectionArcLabelLayout.test.ts#keeps default label position when all four candidates overlap a wide rect` |
+| VIEW-15-LABEL-SKIP-UP-TOP-40 | 本体上端 40 では上候補を飛ばし、左の x 116 へ寄る。 | `connectionArcLabelLayout.test.ts#skips the up candidate above body top 40 and shifts left to x 116` |
+| VIEW-15-LABEL-LATER-X-116 | 先の短い言葉が 140 に残ったあと、後の言葉は x 116 に置く。 | `connectionArcLabelLayout.test.ts#places the later short label at x 116 after the earlier label stays at 140` |
+| VIEW-15-PREPARED-EMPTY | 繋がりが無いとき、画面用円弧は空になる。 | `timelinePreparedConnectionArcs.test.ts#returns empty when there are no connections` |
+| VIEW-15-PREPARED-SKIP-ANCHOR | どちらかの端のアンカーが無いとき、円弧は出ない。 | `timelinePreparedConnectionArcs.test.ts#skips arcs when either anchor is missing` |
+| EXPORT-05-CONN-CURVE-VISIBLE | 見えている繋がりの曲線が Excel 用一覧に載る。 | `excelConnectionCurve.test.ts#includes a visible connection curve` |
+| EXPORT-05-CONN-CURVE-HIDDEN | 片方のタスクが隠れると、その曲線は載らない。 | `excelConnectionCurve.test.ts#omits a connection when one task is hidden` |
+| EXPORT-05-CONN-CURVE-LIGHT | 画面がダークでも、曲線色はライトの connectionArc である。 | `excelConnectionCurve.test.ts#uses light arc color when the app is dark` |
+| EXPORT-05-CONN-CURVE-LABEL | 繋がりの言葉が曲線記述に載る。 | `excelConnectionCurve.test.ts#includes the connection label` |
+| EXPORT-05-CONN-LABEL-LIGHT | 画面がダークでも、言葉の色はライトの connectionArcLabel である。 | `excelConnectionCurve.test.ts#uses light label color when the app is dark` |
+| EXPORT-05-CONN-SKIP-SHAPE | 図形番号が無い端の曲線は載らない。 | `excelConnectionCurve.test.ts#skips curves when a shape index is missing` |
+| VIEW-15-DIFF-ADD-LABEL | 繋がりの追加と言葉変更を差分に出し、taskIds の逆順は同じ組とみなす。 | `connectionScheduleDiff.test.ts#reports add, label change, and ignores reversed taskIds order` |
+| VIEW-15-DRAW-ARC | 円弧の縁・線・言葉が繋がりの色と太さで描かれ、矢印は無い。 | `src/features/dependency-line/components/TimelineConnectionArcs.dom#draws connection arc halo stroke and label with connection colors and widths` |
+| VIEW-15-HOVER-THICKEN | hover 中の円弧と縁は 1.5 太くなる。 | `src/features/dependency-line/components/TimelineConnectionArcs.dom#thickens hovered connection arc and halo strokes by 1.5` |
+| VIEW-15-HIDE-AFTER-SHOW | 同じ円弧を出したあと空にすると消える。 | `src/features/dependency-line/components/TimelineConnectionArcs.dom#hides connection arcs after showing them with the same prepared arc` |
+| EDIT-23-DIALOG-PREFILL | 言葉欄にフォーカスし、事前指定の相手タスクを出す。 | `src/features/dependency-line/components/AddConnectionDialog.test.ts#focuses the label field and shows the prefilled other task` |
+| EDIT-23-DIALOG-NO-OTHER | initialOtherTaskId が無いとき、相手は未選択で始まる。 | `src/features/dependency-line/components/AddConnectionDialog.test.ts#starts without a selected other task when initialOtherTaskId is omitted` |
 
 ## 回帰試験
 

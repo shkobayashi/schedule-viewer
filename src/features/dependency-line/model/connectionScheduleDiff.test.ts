@@ -54,6 +54,8 @@ function doc(connections?: ScheduleDocument["connections"]): ScheduleDocument {
 }
 
 describe("appendConnectionScheduleDiff", () => {
+  // feature: VIEW-15
+  // spec: VIEW-15-DIFF-ADD-LABEL
   it("reports add, label change, and ignores reversed taskIds order", () => {
     const file = doc([{ taskIds: [A, B], label: "旧" }]);
     const screen = doc([{ taskIds: [B, A], label: "新" }]);

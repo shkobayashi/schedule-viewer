@@ -29,7 +29,8 @@ const dateToX = (d: Date) =>
   ((d.getTime() - parseDate("2026-04-01").getTime()) / 86400000) * 10;
 
 describe("prepareTimelineConnectionArcs", () => {
-  // feature: EDIT-12
+  // feature: VIEW-15
+  // spec: VIEW-15-PREPARED-EMPTY
   it("returns empty when there are no connections", () => {
     expect(
       prepareTimelineConnectionArcs({
@@ -46,6 +47,8 @@ describe("prepareTimelineConnectionArcs", () => {
     ).toEqual([]);
   });
 
+  // feature: VIEW-15
+  // spec: VIEW-15-PREPARED-SKIP-ANCHOR
   it("skips arcs when either anchor is missing", () => {
     const rows: VisibleRow[] = [{ type: "task", task: taskA, y: 0 }];
     const prepared = prepareTimelineConnectionArcs({

@@ -23,6 +23,7 @@ const tasks: TaskRef[] = [
 
 describe("AddConnectionDialog", () => {
   // feature: EDIT-23
+  // spec: EDIT-23-DIALOG-PREFILL
   it("focuses the label field and shows the prefilled other task", () => {
     render(
       <AddConnectionDialog
@@ -41,6 +42,7 @@ describe("AddConnectionDialog", () => {
   });
 
   // feature: EDIT-23
+  // spec: EDIT-23-DIALOG-NO-OTHER
   it("starts without a selected other task when initialOtherTaskId is omitted", () => {
     render(
       <AddConnectionDialog

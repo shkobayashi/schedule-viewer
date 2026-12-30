@@ -80,6 +80,7 @@ function renderConnectionArcs(
 
 describe("TimelineConnectionArcs (DOM)", () => {
   // feature: VIEW-15
+  // spec: VIEW-15-DRAW-ARC
   it("draws connection arc halo stroke and label with connection colors and widths", () => {
     const { container } = renderConnectionArcs([preparedConnectionArc()]);
 
@@ -114,6 +115,7 @@ describe("TimelineConnectionArcs (DOM)", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-HOVER-THICKEN
   it("thickens hovered connection arc and halo strokes by 1.5", () => {
     const { container } = renderConnectionArcs([preparedConnectionArc()], {
       ...emptyHover,
@@ -129,6 +131,7 @@ describe("TimelineConnectionArcs (DOM)", () => {
   });
 
   // feature: VIEW-15
+  // spec: VIEW-15-HIDE-AFTER-SHOW
   it("hides connection arcs after showing them with the same prepared arc", () => {
     const prepared = [preparedConnectionArc()];
     const { Stage, Layer } = createReactKonvaDomMock();
