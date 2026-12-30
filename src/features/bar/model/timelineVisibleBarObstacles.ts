@@ -1,7 +1,7 @@
 // 責務: 日付チップ避け用に、見えているタスク棒と親棒の矩形を集める。
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import type { Rect } from "./dragDates";
-import { summaryBarWidthPx } from "../../../model/summary";
+import { summaryBarWidthPx } from "../../../features/summary-bar/model/summary";
 import type { ScheduleId, VisibleRow } from "../../../model/types";
 import { taskBarRectInBody } from "./taskBarLayout";
 

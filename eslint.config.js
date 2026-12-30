@@ -127,6 +127,26 @@ const sidebarCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "他機能から sidebar/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
+/** 機能外から import してよい summary-bar モジュール（拡張子なし・パスは features/summary-bar/ 以降） */
+const summaryBarPublicImportPath =
+  "(?:model/summary|model/excelSummaryBar|model/htmlSummaryBar|components/TimelineSummaryBar)";
+
+/** 他機能から import してよい summary-bar の公開 model のみ */
+const summaryBarPublicModelImportPath =
+  "(?:model/summary|model/excelSummaryBar|model/htmlSummaryBar)";
+
+const summaryBarExternalImportPattern = featureExternalImportPattern(
+  "summary-bar",
+  summaryBarPublicImportPath,
+  "features/summary-bar の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const summaryBarCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "summary-bar",
+  summaryBarPublicModelImportPath,
+  "他機能から summary-bar/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
 /** 共有層が機能の hooks / components / operations を import しない */
 const sharedLayerFeatureUiImportGroup = [
   "../features/*/hooks",
@@ -208,6 +228,7 @@ export default tseslint.config(
             rowExternalImportPattern,
             barExternalImportPattern,
             sidebarExternalImportPattern,
+            summaryBarExternalImportPattern,
           ],
         },
       ],
@@ -327,6 +348,7 @@ export default tseslint.config(
             rowExternalImportPattern,
             barExternalImportPattern,
             sidebarExternalImportPattern,
+            summaryBarExternalImportPattern,
           ],
         },
       ],
@@ -366,6 +388,7 @@ export default tseslint.config(
             rowExternalImportPattern,
             barExternalImportPattern,
             sidebarExternalImportPattern,
+            summaryBarExternalImportPattern,
           ],
         },
       ],
@@ -389,6 +412,7 @@ export default tseslint.config(
             rowExternalImportPattern,
             barExternalImportPattern,
             sidebarExternalImportPattern,
+            summaryBarExternalImportPattern,
           ],
         },
       ],
@@ -405,6 +429,7 @@ export default tseslint.config(
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -421,6 +446,7 @@ export default tseslint.config(
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -437,6 +463,7 @@ export default tseslint.config(
             milestoneCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -453,6 +480,7 @@ export default tseslint.config(
             milestoneCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -469,6 +497,24 @@ export default tseslint.config(
             milestoneCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/summary-bar/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -476,6 +522,25 @@ export default tseslint.config(
   },
   {
     files: ["src/features/bar/**/*.{ts,tsx}"],
+    plugins: {
+      "chart-space": chartSpace,
+    },
+    rules: {
+      "chart-space/no-scroll-x-math-outside-helper": "error",
+      "chart-space/no-scroll-y-math-outside-helper": "error",
+      "chart-space/no-ui-scale-for-coords": "error",
+      "chart-space/no-read-css-scale": "error",
+      "chart-space/no-header-height-literal": "error",
+      "chart-space/no-milestone-header-constants": "error",
+      "chart-space/no-px-per-day-date-math": "error",
+      "chart-space/no-chart-get-bounding-client-rect": "error",
+      "chart-space/no-konva-get-absolute-position": "error",
+      "chart-space/no-dom-chart-header-height": "error",
+      "chart-space/no-milestone-offset-y-math-outside-helper": "error",
+    },
+  },
+  {
+    files: ["src/features/summary-bar/**/*.{ts,tsx}"],
     plugins: {
       "chart-space": chartSpace,
     },
@@ -547,6 +612,7 @@ export default tseslint.config(
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -576,6 +642,7 @@ export default tseslint.config(
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -611,6 +678,7 @@ export default tseslint.config(
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
             sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
           ],
         },
       ],

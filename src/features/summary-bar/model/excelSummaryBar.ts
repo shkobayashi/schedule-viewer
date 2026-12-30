@@ -1,13 +1,15 @@
-import { addDays, isoDate, parseDate } from "./dates";
-import { paletteFor } from "./palette";
-import type { GridTier } from "./timeline";
+// 責務: Excel 書き出し用に親バーの区間、点線、角を組み立てる。
+import { addDays, isoDate } from "../../../shared/date/utcDays";
+import { parseDate } from "../../../model/dates";
+import { paletteFor } from "../../../model/palette";
+import type { GridTier } from "../../../model/timeline";
 import type { SummarySpan } from "./summary";
 import { spanExclusiveEnd } from "./summary";
 import {
   barPixelsInDateColumns,
-} from "../features/bar/model/excelBar";
-import type { ExcelTimeColumn } from "./excelTimeColumns";
-import type { ExcelExportShape } from "./excelExportTypes";
+} from "../../../features/bar/model/excelBar";
+import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
+import type { ExcelExportShape } from "../../../model/excelExportTypes";
 
 export const EXCEL_SUMMARY_BAR_HEIGHT_PX = 5;
 

@@ -77,6 +77,7 @@
 | マイルストン機能 | 機能 [AGENTS.md](../src/features/milestone/AGENTS.md)（[ファイル索引](../src/features/milestone/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [band.md](../src/features/milestone/docs/band.md)） |
 | 行機能 | 機能 [AGENTS.md](../src/features/row/AGENTS.md)（[ファイル索引](../src/features/row/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/row/docs/testing.md)） |
 | タスク棒機能 | 機能 [AGENTS.md](../src/features/bar/AGENTS.md)（[ファイル索引](../src/features/bar/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/bar/docs/testing.md)） |
+| 親バー機能 | 機能 [AGENTS.md](../src/features/summary-bar/AGENTS.md)（[ファイル索引](../src/features/summary-bar/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/summary-bar/docs/testing.md)） |
 | 左一覧機能 | 機能 [AGENTS.md](../src/features/sidebar/AGENTS.md)（[ファイル索引](../src/features/sidebar/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/sidebar/docs/testing.md)） |
 | 横断の仕組み | [src/shared/AGENTS.md](../src/shared/AGENTS.md)（やりたいことと入口の一覧） |
 | チャート座標系（chart-space） | [AGENTS.md](../src/shared/chart-space/AGENTS.md)（[ファイル索引](../src/shared/chart-space/AGENTS.md#ファイル索引) と各節） |

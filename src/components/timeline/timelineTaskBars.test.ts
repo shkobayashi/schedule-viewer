@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TimelineSummaryBar } from "./TimelineSummaryBar";
+import { TimelineSummaryBar } from "../../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineTaskBar } from "../../features/bar/components/TimelineTaskBar";
 import { TimelineResizeHandles } from "../../features/bar/components/TimelineResizeHandles";
 import {

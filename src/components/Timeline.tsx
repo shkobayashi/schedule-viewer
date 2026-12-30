@@ -45,6 +45,7 @@ import { buildTimelineChartHeaderContent } from "./timeline/TimelineChartHeaderC
 import { TimelineHeaderPanel } from "./timeline/TimelineHeaderPanel";
 import { buildTimelineBodyBackgroundContent } from "./timeline/TimelineBodyBackground";
 import { buildTimelineStickyParentRowContent } from "../features/row/components/TimelineStickyParentRows";
+import { TimelineSummaryBar } from "../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineChartBodyStage } from "./timeline/TimelineChartBodyStage";
 import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLayers";
 import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";
@@ -562,6 +563,7 @@ export function Timeline({
         pxPerDay,
         calendar,
         chart,
+        SummaryBar: TimelineSummaryBar,
       }),
     [
       barHeight,

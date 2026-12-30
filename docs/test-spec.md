@@ -32,7 +32,8 @@
 | 行 FT 対応表 | `npm run check:feature-ft-map`（行分） | 仕様単位カタログの正本は [spec-units.json](../src/features/row/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `src/features/row/feature-tests/` 直下と、`feature-tests/` 外の主 FT 9 ファイル（`src/features/row/model/rows.test.ts`、`src/features/row/model/stickyRows.test.ts`、`src/features/row/model/taskOrder.test.ts`、`src/features/row/model/groupOrder.test.ts`、`src/features/row/model/categoryOrder.test.ts`、`src/features/row/model/outlineTaskOrder.test.ts`、`src/features/row/model/reorderDragBlock.test.ts`、`src/features/row/hooks/useStickyRowLayout.test.ts`、`src/features/row/hooks/useSidebarRowReorder.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/row/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 25 / 21 / 0 / 0 の4行）。上記 9 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
 | タスク棒 FT 対応表 | `npm run check:feature-ft-map`（タスク棒分） | 仕様単位カタログの正本は [spec-units.json](../src/features/bar/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 13 ファイル（`src/features/bar/components/TimelineTaskBar.dom.test.tsx`、`src/features/bar/components/TimelineResizeHandles.dom.test.tsx`、`src/features/bar/model/taskBarLayout.test.ts`、`src/features/bar/model/dragDates.test.ts`、`src/features/bar/hooks/useTimelineTaskBarMove.test.ts`、`src/features/bar/model/timelineDragDateChipMetrics.test.ts`、`src/features/bar/components/TimelineDragDateLabels.dom.test.tsx`、`src/features/bar/hooks/useTimelineDragDates.test.ts`、`src/features/bar/components/TimelineBarResizeHandlePair.dom.test.tsx`、`src/features/bar/model/timelineBarResize.test.ts`、`src/features/bar/hooks/useTimelineBarResize.test.ts`、`src/features/bar/components/timelineBarResizeHit.test.ts`、`src/features/bar/model/timelineVisibleBarObstacles.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/bar/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 32 / 30 / 0 / 0 の4行）。上記 13 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
 | 左一覧 FT 対応表 | `npm run check:feature-ft-map`（左一覧分） | 仕様単位カタログの正本は [spec-units.json](../src/features/sidebar/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 6 ファイル（`src/features/sidebar/components/Sidebar.dom.test.tsx`、`src/features/sidebar/components/Sidebar.chrome.dom.test.tsx`、`src/features/sidebar/hooks/useSidebarWidthResize.dom.test.tsx`、`src/features/sidebar/hooks/useSidebarWheel.dom.test.tsx`、`src/features/sidebar/model/visibleRows.test.ts`、`src/features/sidebar/model/columnChars.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/sidebar/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 18 / 18 / 0 / 0 の4行）。上記 6 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
-| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | `src/features/<feature>/docs/spec-units.json` がある機能を順に検査する。吹き出し向けの詳細は上の吹き出し FT 対応表の行、マイルストン向けはマイルストン FT 対応表の行、行向けは行 FT 対応表の行、タスク棒向けはタスク棒 FT 対応表の行、左一覧向けは左一覧 FT 対応表の行が正本である。`// spec:` の未知 ID は全カタログ ID の和集合で判定する。`check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。振る舞いの正しさは保証しない |
+| 親バー FT 対応表 | `npm run check:feature-ft-map`（親バー分） | 仕様単位カタログの正本は [spec-units.json](../src/features/summary-bar/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下は無く、`feature-tests/` 外の主 FT 4 ファイル（`src/features/summary-bar/model/summary.test.ts`、`src/features/summary-bar/model/htmlSummaryBar.test.ts`、`src/features/summary-bar/model/excelSummaryBar.test.ts`、`src/features/summary-bar/components/TimelineSummaryBar.dom.test.tsx`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/summary-bar/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 15 / 15 / 0 / 0 の4行）。上記 4 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
+| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | `src/features/<feature>/docs/spec-units.json` がある機能を順に検査する。吹き出し向けの詳細は上の吹き出し FT 対応表の行、マイルストン向けはマイルストン FT 対応表の行、行向けは行 FT 対応表の行、タスク棒向けはタスク棒 FT 対応表の行、左一覧向けは左一覧 FT 対応表の行、親バー向けは親バー FT 対応表の行が正本である。`// spec:` の未知 ID は全カタログ ID の和集合で判定する。`check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
 | カバレッジ | `npm run test:coverage` | Vitest coverage。閾値を下回ると CI で失敗する。数値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [開発ガイド](development.md) |
@@ -478,6 +479,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `runs chart-space px-per-day rule on src/features/bar/model/dragDates.ts` | EDIT-02 |
 | 同上 | `runs chart-space scroll-y rule on src/features/bar/model/dragDates.ts` | EDIT-02 |
 | 同上 | `does not run chart-space guards on src/features/bar/model/dragDates.test.ts` | EDIT-02 |
+| 同上 | `runs chart-space px-per-day rule on src/features/summary-bar/model/summary.ts` | VIEW-03 |
+| 同上 | `runs chart-space scroll-y rule on src/features/summary-bar/model/summary.ts` | VIEW-03 |
+| 同上 | `does not run chart-space guards on src/features/summary-bar/model/summary.test.ts` | VIEW-03 |
 | 同上 | `does not run chart-space bar rules on Timeline.tsx` | EDIT-02 |
 | `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | EDIT-24 |
 | 同上 | `runs snap rule on src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx` | EDIT-24 |
@@ -816,7 +820,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `excelLayout.test.ts` | `uses 28px header when date columns are 96px or wider` | EXPORT-05 |
 | 同上 | `uses 22px header when date columns are narrower than 96px` | EXPORT-05 |
 | `excelDateColumnBorder.test.ts` | `uses one light border color for all tiers` | EXPORT-05 |
-| `excelSummaryBar.test.ts` | `splits covered spans and adds gap lines between them` | EXPORT-05 |
 | `exportExcel.test.ts` | `spans a task bar across start and end day columns in day view` | EXPORT-05 |
 | 同上 | `puts visible task rows and shapes into the payload` | EXPORT-02, EXPORT-05 |
 | 同上 | `uses 28px header and 22px body rows for month export columns` | EXPORT-05 |
@@ -1835,11 +1838,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps the preferred width when a key cannot move the edge` | NAV-06 |
 | 同上 | `stores a custom width and clears the key at the default` | NAV-06 |
 | 同上 | `ignores localStorage failures` | NAV-06 |
-| `summary.test.ts` | `merges spans that start the day after the previous end` | VIEW-03 |
-| 同上 | `keeps a single day as one span` | VIEW-03 |
-| 同上 | `merges overlapping spans` | VIEW-03 |
-| 同上 | `leaves a one-day gap between spans` | VIEW-03 |
-| 同上 | `draws a single-day summary through the exclusive end` | VIEW-03 |
 | `tasks.test.ts` | `inserts the copy immediately after the source` | EDIT-14 |
 | 同上 | `does not copy predecessors or progress when patch starts fresh` | EDIT-14 |
 | 同上 | `copies fields and predecessors without changing successors` | EDIT-14 |
@@ -1940,7 +1938,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `avoids division by zero when pxPerDay is zero` | NAV-01 |
 | `timelineHeaderGrid.test.ts` | `builds month-tier vertical grid lines` | NAV-01, NAV-02 |
 | 同上 | `includes header border and year-month label keys` | NAV-01, NAV-02 |
-| `summaryBarLayout.test.ts` | `keeps a minimum height and scales with bar height` | VIEW-04 |
 | `timelineTaskBars.test.ts` | `exports Konva bar components and shared resize helpers` | VIEW-04, EDIT-02 |
 | `timelinePointerLayers.test.ts` | `exports drag-date and link Konva components` | EDIT-02, EDIT-12 |
 | `timelineLiveAnchors.test.ts` | `adds linkRight at least six px past the bar left` | EDIT-02, EDIT-03 |
