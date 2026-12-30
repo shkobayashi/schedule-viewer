@@ -1,4 +1,4 @@
-import type { StatusItem } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
 import type { ColorItem } from "./colorCatalog";
 import { rowFillForColorId } from "./colorCatalog";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -29,7 +29,7 @@ import { milestonesExceededBy } from "../features/milestone/model/milestones";
 import { renderSummaryBarSvg } from "../features/summary-bar/model/htmlSummaryBar";
 import type { SummarySpan } from "../features/summary-bar/model/summary";
 import { barColors, barLabelFill, isOverdue, taskBarExclusiveEnd, taskBarWidthPx } from "./timeline";
-import { lightningDate } from "../features/lightning-line/model/lightningDate";
+import { renderHtmlLightning } from "../features/lightning-line/model/htmlLightning";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
 import { hasTaskNote, normalizeTaskNote } from "./taskNote";
 import type { Member, MemberId } from "./memberTypes";
@@ -1080,7 +1080,16 @@ function renderBody(
   }
   marks.push(
     input.showLightningLine
-      ? renderLightning(input, bodyTop, contentHeight, dateToX)
+      ? renderHtmlLightning(
+          input.visibleRows,
+          input.today,
+          input.statuses ?? BUILTIN_STATUS_ITEMS,
+          input.rowHeight,
+          bodyTop,
+          contentHeight,
+          dateToX,
+          palettes(input).chart.lightning,
+        )
       : "",
   );
   return marks.join("\n  ");
@@ -1209,28 +1218,6 @@ function renderTaskBar(
     }
   }
   return parts.join("\n  ");
-}
-
-function renderLightning(
-  input: ScheduleExportInput,
-  bodyTop: number,
-  contentHeight: number,
-  dateToX: (d: Date) => number,
-): string {
-  if (contentHeight <= 0) return "";
-  const { chart } = palettes(input);
-  const todayX = dateToX(parseDate(input.today));
-  const points = [todayX, bodyTop];
-  for (const row of input.visibleRows) {
-    const y = bodyTop + row.y + input.rowHeight / 2;
-    const x =
-      row.type === "task"
-        ? dateToX(parseDate(lightningDate(row.task, input.today, input.statuses)))
-        : todayX;
-    points.push(x, y);
-  }
-  points.push(todayX, bodyTop + contentHeight);
-  return `<polyline points="${pairs(points)}" fill="none" stroke="${chart.lightning}" stroke-width="1.5" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 
 function roundedRect(

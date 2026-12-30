@@ -149,11 +149,11 @@ const summaryBarCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい lightning-line モジュール（拡張子なし・パスは features/lightning-line/ 以降） */
 const lightningLinePublicImportPath =
-  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning|components/TimelineLightningLine)";
+  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning|model/htmlLightning|components/TimelineLightningLine)";
 
 /** 他機能から import してよい lightning-line の公開 model のみ */
 const lightningLinePublicModelImportPath =
-  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning)";
+  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning|model/htmlLightning)";
 
 const lightningLineExternalImportPattern = featureExternalImportPattern(
   "lightning-line",
