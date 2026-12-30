@@ -8,6 +8,18 @@
 
 `test/` 配下の共有ハーネスは、まだイナズマ線機能にはありません。
 
+## 主 FT・spec-units・ft-map
+
+### 主 FT
+
+主 FT は `src/features/lightning-line/feature-tests/` 直下にはありません。仕様単位カタログの正本は [spec-units.json](spec-units.json)（`src/features/lightning-line/docs/spec-units.json`、22 単位）です。主 FT がある単位は 22 です。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本です。対応の検査は `npm run check:feature-ft-map`（イナズマ線を含む全カタログ機能）です。`ft-map.md` は `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直しません。検査前に生成物が古いときは同コマンドで再生成します。
+
+`feature-tests/` の外でも主 FT として走査する試験は次の 5 ファイルです。`src/features/lightning-line/model/lightningDate.test.ts`、`src/features/lightning-line/model/lightningPolyline.test.ts`、`src/features/lightning-line/model/htmlLightning.test.ts`、`src/features/lightning-line/model/excelLightning.test.ts`、`src/features/lightning-line/components/TimelineLightningLine.dom.test.tsx`。これらの `// spec:` も対応の正本に含みます。
+
+### 回帰ピン
+
+`feature-tests/regression/` は無い（回帰試験 0 本）です。回帰試験は主 FT ではありません。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書きません。
+
 ## 機能外に残す試験
 
 イナズマ線だけを深く試すわけではないが、イナズマ線を含む経路を確認する試験は、引き続きホスト側や書き出し側に置きます。

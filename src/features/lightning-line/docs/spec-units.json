@@ -1,0 +1,202 @@
+{
+  "units": [
+    {
+      "id": "VIEW-07-FOLD-ROLE-PERIOD",
+      "featureId": "VIEW-07",
+      "summary": "扱いと三つの期間（開始前・期間中・終了後）で、イナズマ線の折れ位置が仕様表どおりである。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`lightningDate`"
+    },
+    {
+      "id": "VIEW-07-UNKNOWN-TODAY",
+      "featureId": "VIEW-07",
+      "summary": "状態一覧に無い id のタスクは、どの期間でも今日に折れる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`lightningDate`"
+    },
+    {
+      "id": "VIEW-07-IGNORE-PROGRESS",
+      "featureId": "VIEW-07",
+      "summary": "進捗率は折れ位置に影響しない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`lightningDate`"
+    },
+    {
+      "id": "VIEW-07-FUTURE-START",
+      "featureId": "VIEW-07",
+      "summary": "着手済みで開始日が未来のタスクは、開始日に折れる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`lightningDate`"
+    },
+    {
+      "id": "VIEW-07-END-TODAY",
+      "featureId": "VIEW-07",
+      "summary": "終了日が今日のとき、折れ位置が終了日を超えない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`lightningDate`"
+    },
+    {
+      "id": "VIEW-07-POLY-START-END",
+      "featureId": "VIEW-07",
+      "summary": "座標列は今日の x で先頭が本体上端、末尾が本体下端である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLightningPolyline`"
+    },
+    {
+      "id": "VIEW-07-VIEWPORT-Y",
+      "featureId": "VIEW-07",
+      "summary": "scrollY 8・行の content y 20・rowHeight 24 のとき、折れ点の画面 y は 24 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLightningPolyline`"
+    },
+    {
+      "id": "VIEW-07-POLY-NOT-STARTED-X",
+      "featureId": "VIEW-07",
+      "summary": "期間中の未着手行は開始日の x へ折れ、座標列は `[10, 0, 0, 32, 10, 200]` である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLightningPolyline`"
+    },
+    {
+      "id": "VIEW-07-POLY-GROUP-TODAY",
+      "featureId": "VIEW-07",
+      "summary": "見出し（グループ）行の折れは今日の x のままである。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLightningPolyline`"
+    },
+    {
+      "id": "VIEW-07-POLY-SKIP-TRIAL",
+      "featureId": "VIEW-07",
+      "summary": "画面の座標列は説明用試し行を飛ばす。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildTimelineLightningPolyline`"
+    },
+    {
+      "id": "VIEW-07-HTML-EMPTY",
+      "featureId": "VIEW-07",
+      "summary": "contentHeight が正でないとき HTML は空文字である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlLightning`"
+    },
+    {
+      "id": "VIEW-07-HTML-Y",
+      "featureId": "VIEW-07",
+      "summary": "bodyTop 40・行 y 20・rowHeight 24 のとき、折れ点の y は 72 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlLightning`"
+    },
+    {
+      "id": "VIEW-07-HTML-TRIAL",
+      "featureId": "VIEW-07",
+      "summary": "HTML の座標列は説明用試し行を含む。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlLightning`"
+    },
+    {
+      "id": "VIEW-07-HTML-NOT-STARTED-X",
+      "featureId": "VIEW-07",
+      "summary": "期間中の未着手行の HTML 折れは開始日の x を使う。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlLightning`"
+    },
+    {
+      "id": "VIEW-07-HTML-STROKE",
+      "featureId": "VIEW-07",
+      "summary": "HTML polyline の stroke は `#E07B20`、太さ 1.5、不透明度 0.55 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderHtmlLightning`"
+    },
+    {
+      "id": "EXPORT-05-LIGHTNING-OFF",
+      "featureId": "EXPORT-05",
+      "summary": "イナズマ線がオフのとき Excel の今日線は null である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelTodayLineDescriptor`"
+    },
+    {
+      "id": "EXPORT-05-LIGHTNING-OUTSIDE",
+      "featureId": "EXPORT-05",
+      "summary": "今日がタイムライン外のとき Excel の今日線は null である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelTodayLineDescriptor`"
+    },
+    {
+      "id": "EXPORT-05-LIGHTNING-NO-ROWS",
+      "featureId": "EXPORT-05",
+      "summary": "本体行が無いとき Excel の今日線は null である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelTodayLineDescriptor`"
+    },
+    {
+      "id": "EXPORT-05-LIGHTNING-TODAY-COL",
+      "featureId": "EXPORT-05",
+      "summary": "今日の列にイナズマ色（strokeRgb `E07B20`）の縦線を置く。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelTodayLineDescriptor`"
+    },
+    {
+      "id": "EXPORT-05-LIGHTNING-HEIGHT",
+      "featureId": "EXPORT-05",
+      "summary": "縦線の高さは本体行数と行高だけで決まる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelTodayLineDescriptor`"
+    },
+    {
+      "id": "VIEW-07-DRAW-LINE",
+      "featureId": "VIEW-07",
+      "summary": "Konva の Line に橙色・太さ 1.5・不透明度 0.55・座標列が載る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineLightningLine`"
+    },
+    {
+      "id": "VIEW-07-HIDE-LINE",
+      "featureId": "VIEW-07",
+      "summary": "同じ座標列で一度表示したあと非表示にすると Line が無くなる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineLightningLine`"
+    }
+  ]
+}
