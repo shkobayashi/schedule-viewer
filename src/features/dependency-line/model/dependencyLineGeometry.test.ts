@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   LINK_ARROW_CLEARANCE,
+  LINK_BROKEN_STROKE_WIDTH,
   LINK_HIT_DISTANCE,
+  LINK_STROKE_WIDTH,
   linkPoints,
+  linkRight,
   nearestLinkHit,
   pointOnPolylineAtRatio,
   type LinkPolyline,
@@ -20,6 +23,26 @@ function finalSegment(points: number[]): { fromX: number; toX: number; y: number
     y: points[n - 1]!,
   };
 }
+
+describe("linkRight", () => {
+  // feature: VIEW-08
+  it("keeps linkRight at the bar right when the bar is wider than six px", () => {
+    expect(linkRight(18, 40)).toBe(40);
+  });
+
+  // feature: VIEW-08
+  it("extends linkRight six px past the bar left when the bar is shorter", () => {
+    expect(linkRight(18, 20)).toBe(24);
+  });
+});
+
+describe("link stroke widths", () => {
+  // feature: VIEW-08
+  it("keeps predecessor stroke widths at 1.25 and 1.75", () => {
+    expect(LINK_STROKE_WIDTH).toBe(1.25);
+    expect(LINK_BROKEN_STROKE_WIDTH).toBe(1.75);
+  });
+});
 
 describe("linkPoints", () => {
   // feature: VIEW-08

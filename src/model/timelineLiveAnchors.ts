@@ -1,5 +1,6 @@
 import type { ChartTaskAnchor } from "./chartHitTest";
 import type { DragDatePreview } from "../features/bar/model/dragDates";
+import { linkRight } from "../features/dependency-line/model/dependencyLineGeometry";
 import { taskBarAnchorInBody } from "../features/bar/model/taskBarLayout";
 import type { ScheduleId, Task, VisibleRow } from "./types";
 
@@ -8,7 +9,7 @@ export type TimelineLiveAnchor = ChartTaskAnchor & { linkRight: number };
 function anchorWithLinkRight(anchor: ChartTaskAnchor): TimelineLiveAnchor {
   return {
     ...anchor,
-    linkRight: Math.max(anchor.x + 6, anchor.right),
+    linkRight: linkRight(anchor.x, anchor.right),
   };
 }
 
