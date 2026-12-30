@@ -1,5 +1,8 @@
 import { parseDate } from "./dates";
-import { nearestLinkHit, type LinkPolyline } from "./dependencies";
+import {
+  nearestLinkHit,
+  type LinkPolyline,
+} from "../features/dependency-line/model/dependencyLineGeometry";
 import { MILESTONE_LABEL_GAP, milestoneLabelWidth } from "../features/milestone/model/milestoneBandLayout";
 import type { ScheduleId } from "./types";
 

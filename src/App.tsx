@@ -323,7 +323,7 @@ import {
   dependencyCountFromTasks,
   successorIdsFromTasks,
   visibleLinksFromTasks,
-} from "./model/dependencies";
+} from "./features/dependency-line/model/dependencyGraph";
 import {
   connectionAddCandidatesForAnchor,
   connectionPairRejection,
@@ -1098,7 +1098,7 @@ function App() {
   >(new Map());
   const bubbleMeasuredHeightsRef = useRef<Map<ScheduleId, number>>(new Map());
   const linkPolylinesRef = useRef<
-    readonly import("./model/timelineLinkPolylines").TimelineLinkPolyline[]
+    readonly import("./features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
   >([]);
   const schedule = useSchedule(
     SAMPLE_PROJECT_TITLE,

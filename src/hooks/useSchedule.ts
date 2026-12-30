@@ -13,7 +13,7 @@ import {
   brokenLinkTaskIdsFromTasks,
   dropPredecessorLink,
   tryAddPredecessorLink,
-} from "../model/dependencies";
+} from "../features/dependency-line/model/dependencyGraph";
 import {
   removeConnectionByPair,
   removeConnectionsForDeletedTasks,

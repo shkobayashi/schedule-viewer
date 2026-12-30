@@ -14,7 +14,11 @@ import {
   type ChartSpace,
 } from "../shared/chart-space/model/chartDateScale";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
-import { LINK_POINTER_LENGTH, linkPoints, type DependencyLink } from "./dependencies";
+import type { DependencyLink } from "../features/dependency-line/model/dependencyGraph";
+import {
+  renderHtmlDependencyLinks,
+  renderHtmlDependencyMarkers,
+} from "../features/dependency-line/model/htmlDependencyLine";
 import {
   MILESTONE_GUIDE_DASH,
   MILESTONE_LABEL_GAP,
@@ -28,7 +32,7 @@ import {
 import { milestonesExceededBy } from "../features/milestone/model/milestones";
 import { renderSummaryBarSvg } from "../features/summary-bar/model/htmlSummaryBar";
 import type { SummarySpan } from "../features/summary-bar/model/summary";
-import { barColors, barLabelFill, isOverdue, taskBarExclusiveEnd, taskBarWidthPx } from "./timeline";
+import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "./timeline";
 import { renderHtmlLightning } from "../features/lightning-line/model/htmlLightning";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
 import { hasTaskNote, normalizeTaskNote } from "./taskNote";
@@ -243,12 +247,7 @@ function buildChartGraphic(input: ScheduleExportInput): ChartGraphic {
   const parts = [
     `<rect width="${n(chartWidth)}" height="${n(svgHeight)}" fill="${chart.exportBg}"/>`,
     `<defs>
-    <marker id="arrow" markerWidth="${LINK_POINTER_LENGTH}" markerHeight="${LINK_POINTER_LENGTH}" refX="${LINK_POINTER_LENGTH - 1}" refY="${LINK_POINTER_LENGTH / 2}" orient="auto">
-      <path d="M0,0 L${LINK_POINTER_LENGTH},${LINK_POINTER_LENGTH / 2} L0,${LINK_POINTER_LENGTH} Z" fill="${chart.dependencyMarkerOk}"/>
-    </marker>
-    <marker id="arrow-broken" markerWidth="${LINK_POINTER_LENGTH}" markerHeight="${LINK_POINTER_LENGTH}" refX="${LINK_POINTER_LENGTH - 1}" refY="${LINK_POINTER_LENGTH / 2}" orient="auto">
-      <path d="M0,0 L${LINK_POINTER_LENGTH},${LINK_POINTER_LENGTH / 2} L0,${LINK_POINTER_LENGTH} Z" fill="${chart.dependencyMarkerBroken}"/>
-    </marker>
+    ${renderHtmlDependencyMarkers(chart.dependencyMarkerOk, chart.dependencyMarkerBroken)}
     ${tentativeHatchPatterns(input)}
   </defs>`,
     renderHeader(input, chartWidth, dateToX, space),
@@ -1069,7 +1068,18 @@ function renderBody(
       dateToX,
     ),
   );
-  marks.push(renderLinks(input, bodyTop, dateToX));
+  marks.push(
+    renderHtmlDependencyLinks(
+      input.visibleRows,
+      input.links,
+      bodyTop,
+      input.rowHeight,
+      input.barHeight,
+      dateToX,
+      chart.linkOk,
+      chart.linkBroken,
+    ),
+  );
   for (const row of input.visibleRows) {
     const y = bodyTop + row.y;
     if (row.type === "task") {
@@ -1093,40 +1103,6 @@ function renderBody(
       : "",
   );
   return marks.join("\n  ");
-}
-
-function renderLinks(
-  input: ScheduleExportInput,
-  bodyTop: number,
-  dateToX: (d: Date) => number,
-): string {
-  const { chart } = palettes(input);
-  const byId = new Map<
-    ScheduleId,
-    { x: number; right: number; y: number }
-  >();
-  for (const row of input.visibleRows) {
-    if (row.type !== "task") continue;
-    const x = dateToX(parseDate(row.task.start));
-    const right = dateToX(taskBarExclusiveEnd(row.task));
-    byId.set(row.task.id, {
-      x,
-      right: Math.max(x + 6, right),
-      y: bodyTop + row.y + input.rowHeight / 2,
-    });
-  }
-  return input.links
-    .flatMap((link) => {
-      const from = byId.get(link.fromId);
-      const to = byId.get(link.toId);
-      if (!from || !to) return [];
-      const color = link.broken ? chart.linkBroken : chart.linkOk;
-      const marker = link.broken ? "arrow-broken" : "arrow";
-      return [
-        `<polyline points="${pairs(linkPoints(from.right, from.y, to.x, to.y, input.barHeight))}" fill="none" stroke="${color}" stroke-width="${link.broken ? 1.75 : 1.25}" marker-end="url(#${marker})"/>`,
-      ];
-    })
-    .join("\n  ");
 }
 
 function renderSummary(
@@ -1271,14 +1247,6 @@ function text(
   bold: boolean,
 ): string {
   return `<text x="${n(x)}" y="${n(y)}" font-size="${n(size)}" font-weight="${bold ? 700 : 400}" fill="${fill}" dominant-baseline="hanging">${esc(value)}</text>`;
-}
-
-function pairs(points: number[]): string {
-  const out: string[] = [];
-  for (let i = 0; i < points.length; i += 2) {
-    out.push(`${n(points[i])},${n(points[i + 1])}`);
-  }
-  return out.join(" ");
 }
 
 function n(value: number): string {

@@ -323,7 +323,7 @@ export type McpScreenBridgeSelectedBubblesSnap = McpScreenBridgeViewportSnap & {
   stickyDraws?: readonly StickyDraw[];
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
   linkPolylinesRef?: RefObject<
-    readonly import("./timelineLinkPolylines").TimelineLinkPolyline[]
+    readonly import("../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
   >;
 };
 

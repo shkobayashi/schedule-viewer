@@ -326,6 +326,55 @@ export const lightningLineFtMapConfig: FeatureFtMapConfig = {
   parseFailureLabel: "lightning-line ft-map parse failed",
 };
 
+export const DEPENDENCY_LINE_OUTSIDE_MAIN_FT_FILES = [
+  "src/features/dependency-line/model/dependencyGraph.test.ts",
+  "src/features/dependency-line/model/dependencyLineGeometry.test.ts",
+  "src/features/dependency-line/model/timelineLinkPolylines.test.ts",
+  "src/features/dependency-line/model/timelineLinkPreviewPoints.test.ts",
+  "src/features/dependency-line/model/timelineLinkPointerClick.test.ts",
+  "src/features/dependency-line/model/htmlDependencyLine.test.ts",
+  "src/features/dependency-line/model/excelConnector.test.ts",
+  "src/features/dependency-line/components/TimelinePredecessorLinks.dom.test.tsx",
+] as const;
+
+const DEPENDENCY_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] =
+  [
+    {
+      rel: "src/features/dependency-line/AGENTS.md",
+      needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
+    },
+    {
+      rel: "src/features/dependency-line/docs/testing.md",
+      needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
+    },
+    { rel: "docs/architecture-principles.md", needles: ["前後の依存線でも **実装済み**"] },
+    {
+      rel: "docs/development.md",
+      needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
+    },
+    { rel: "docs/test-spec.md", needles: ["前後の依存線 FT 対応表"] },
+    {
+      rel: "docs/agents-doc-update-map.md",
+      needles: ["`feature-tests/` 外の主 FT 8 ファイル"],
+    },
+  ];
+
+export const dependencyLineFtMapConfig: FeatureFtMapConfig = {
+  featureId: "dependency-line",
+  specUnitsRel: "src/features/dependency-line/docs/spec-units.json",
+  ftMapRel: "src/features/dependency-line/docs/ft-map.md",
+  featureTestsDir: "src/features/dependency-line/feature-tests",
+  guardsDirRel: "src/features/dependency-line/guards",
+  outsideMainFtFiles: DEPENDENCY_LINE_OUTSIDE_MAIN_FT_FILES,
+  outsideMainFtDocChecks: DEPENDENCY_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS,
+  generateNpmScript: "generate:feature-ft-map",
+  checkNpmScript: "check:feature-ft-map",
+  testingMdRel: "testing.md",
+  validateFivePlaces: false,
+  successLogLabel: "dependency-line ft-map OK",
+  parseFailureLabel: "dependency-line ft-map parse failed",
+};
+
 const configsByFeatureId = new Map<string, FeatureFtMapConfig>([
   [speechBubbleFtMapConfig.featureId, speechBubbleFtMapConfig],
   [milestoneFtMapConfig.featureId, milestoneFtMapConfig],
@@ -334,6 +383,7 @@ const configsByFeatureId = new Map<string, FeatureFtMapConfig>([
   [sidebarFtMapConfig.featureId, sidebarFtMapConfig],
   [summaryBarFtMapConfig.featureId, summaryBarFtMapConfig],
   [lightningLineFtMapConfig.featureId, lightningLineFtMapConfig],
+  [dependencyLineFtMapConfig.featureId, dependencyLineFtMapConfig],
 ]);
 
 export function getFeatureFtMapConfig(featureId: string): FeatureFtMapConfig | undefined {

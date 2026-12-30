@@ -1721,6 +1721,142 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain("demo_score");
   });
 
+  const predecessorA = "00000000-0000-4000-8000-00000000000a";
+  const predecessorB = "00000000-0000-4000-8000-00000000000b";
+
+  function predecessorLinkExportInput(
+    options: {
+      predecessorEnd?: string;
+      successorStart?: string;
+      linkBroken?: boolean;
+      visibleRows?: VisibleRow[];
+    } = {},
+  ): ScheduleExportInput {
+    const predecessor: Task = {
+      ...task,
+      id: predecessorA,
+      name: "先行",
+      start: "2026-04-03",
+      end: options.predecessorEnd ?? "2026-04-04",
+      predecessors: [],
+    };
+    const successor: Task = {
+      ...task,
+      id: predecessorB,
+      name: "後続",
+      start: options.successorStart ?? "2026-04-09",
+      end: "2026-04-11",
+      predecessors: [predecessorA],
+    };
+    const visibleRows: VisibleRow[] =
+      options.visibleRows ?? [
+        { type: "task", task: predecessor, y: 12 },
+        { type: "task", task: successor, y: 40 },
+      ];
+    return {
+      title: "検証",
+      tierLabel: "日表示",
+      lineageName: null,
+      visibleRows,
+      milestones: [],
+      milestoneBandLayout: layoutMilestoneBand(
+        [],
+        [],
+        new Set(),
+        22,
+        11,
+        11,
+        26,
+        "export",
+      ),
+      links: [
+        {
+          fromId: predecessorA,
+          toId: predecessorB,
+          broken: options.linkBroken ?? false,
+        },
+      ],
+      timelineStart: new Date(Date.UTC(2026, 2, 26)),
+      timelineEnd: new Date(Date.UTC(2026, 3, 20)),
+      totalDays: 25,
+      pxPerDay: 8,
+      tier: "week",
+      headerHeight: 40,
+      rowHeight: 28,
+      barHeight: 18,
+      milestoneBandHeight: 0,
+      milestoneLaneHeight: 26,
+      milestoneDiamondSize: 11,
+      milestoneFontSize: 11,
+      labelScale: 1,
+      today: "2026-04-02",
+      memberCatalog: null,
+      calendar: null,
+      filterSummary: "ステータス: 進行中",
+      colorScheme: "light",
+      showLightningLine: false,
+      milestoneGuideLineIds: new Set(),
+    };
+  }
+
+  // feature: VIEW-08, EXPORT-01, EXPORT-02
+  it("draws predecessor polyline in HTML and SVG with distinct row y", () => {
+    const exp = predecessorLinkExportInput();
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    const points = 'points="80,66 92,66 92,94 112,94"';
+    expect(html).toContain(points);
+    expect(svg).toContain(points);
+    expect(html).toContain('stroke="#8A94A6"');
+    expect(html).toContain('stroke-width="1.25"');
+    expect(html).toContain('marker-end="url(#arrow)"');
+    expect(svg).toContain('stroke="#8A94A6"');
+    expect(svg).toContain('stroke-width="1.25"');
+    expect(svg).toContain('marker-end="url(#arrow)"');
+  });
+
+  // feature: VIEW-08, EXPORT-01, EXPORT-02
+  it("draws broken predecessor polyline in HTML and SVG", () => {
+    const exp = predecessorLinkExportInput({
+      predecessorEnd: "2026-04-10",
+      successorStart: "2026-04-09",
+      linkBroken: true,
+    });
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    const points =
+      'points="128,66 136,66 136,79 102,79 102,94 112,94"';
+    expect(html).toContain(points);
+    expect(svg).toContain(points);
+    expect(html).toContain('stroke="#C4351A"');
+    expect(html).toContain('stroke-width="1.75"');
+    expect(html).toContain('marker-end="url(#arrow-broken)"');
+    expect(svg).toContain('stroke="#C4351A"');
+    expect(svg).toContain('stroke-width="1.75"');
+    expect(svg).toContain('marker-end="url(#arrow-broken)"');
+  });
+
+  // feature: VIEW-08, EXPORT-01, EXPORT-02
+  it("omits predecessor polyline from HTML and SVG after showing it", () => {
+    const shown = predecessorLinkExportInput();
+    const points = 'points="80,66 92,66 92,94 112,94"';
+    const htmlShown = buildScheduleHtml(shown);
+    const svgShown = buildScheduleSvg(shown);
+    expect(htmlShown).toContain(points);
+    expect(svgShown).toContain(points);
+
+    const predecessorOnly = shown.visibleRows.filter(
+      (row) => row.type !== "task" || row.task.id !== predecessorB,
+    );
+    const hidden = predecessorLinkExportInput({
+      visibleRows: predecessorOnly,
+    });
+    const htmlHidden = buildScheduleHtml(hidden);
+    const svgHidden = buildScheduleSvg(hidden);
+    expect(htmlHidden).not.toContain(points);
+    expect(svgHidden).not.toContain(points);
+  });
+
   // feature: VIEW-07, EXPORT-01, EXPORT-02
   it("draws lightning polyline in HTML and SVG when shown", () => {
     const html = buildScheduleHtml(input());

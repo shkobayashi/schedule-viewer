@@ -1,6 +1,6 @@
 import { assigneeIdsEqual } from "./assigneeIds";
 import { applyTaskColorId } from "./taskColorId";
-import { tryAddPredecessorLink } from "./dependencies";
+import { tryAddPredecessorLink } from "../features/dependency-line/model/dependencyGraph";
 import {
   findTaskInOutline,
   mapAllTasksInOutline,

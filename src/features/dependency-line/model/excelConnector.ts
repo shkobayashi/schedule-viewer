@@ -1,4 +1,5 @@
-import { paletteFor } from "./palette";
+// 責務: Excel 書き出しの前後コネクタの種類と色と折れ位置を決める。
+import { paletteFor } from "../../../model/palette";
 
 const EXCEL_LINK_ELBOW_PX = 12;
 

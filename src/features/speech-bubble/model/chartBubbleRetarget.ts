@@ -38,7 +38,7 @@ import {
 import { rootChartSpeechBubbleTarget, speechBubblesById } from "./bubbleGraph";
 import type { StickyDraw } from "../../row/model/stickyRows";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
-import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
+import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import type {

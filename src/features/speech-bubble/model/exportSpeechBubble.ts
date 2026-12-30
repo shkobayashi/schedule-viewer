@@ -36,7 +36,7 @@ import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
 import { mapChartDateXToExcelDateAreaX } from "../../bar/model/excelBar";
 import type { GridTier } from "../../../model/timeline";
 import { paletteFor, type ResolvedColorScheme } from "../../../model/palette";
-import type { DependencyLink } from "../../../model/dependencies";
+import type { DependencyLink } from "../../dependency-line/model/dependencyGraph";
 import type {
   Milestone,
   ScheduleId,

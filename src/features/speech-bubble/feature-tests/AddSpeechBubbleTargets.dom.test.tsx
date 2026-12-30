@@ -21,16 +21,16 @@ import {
   taskBarContainsPoint,
   TASK_HANDLE_WIDTH,
 } from "../../../model/chartHitTest";
+import { isBrokenLink } from "../../dependency-line/model/dependencyGraph";
 import {
-  isBrokenLink,
   nearestLinkHit,
   pointOnPolylineAtRatio,
-} from "../../../model/dependencies";
+} from "../../dependency-line/model/dependencyLineGeometry";
 import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
 import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
-} from "../../../model/timelineLinkPolylines";
+} from "../../dependency-line/model/timelineLinkPolylines";
 import { prepareTimelineConnectionArcs } from "../../../model/timelinePreparedConnectionArcs";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import {

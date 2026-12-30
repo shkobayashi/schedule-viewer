@@ -22,7 +22,8 @@ import { useTimelineView } from "../hooks/useTimelineView";
 import { shouldBumpTimelinePathEpochOnOpen } from "../model/windowUiStateApply";
 import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
-import { listTasks, successorIds } from "../model/dependencies";
+import { successorIds } from "../features/dependency-line/model/dependencyGraph";
+import { listTasks } from "../model/dependencies";
 import { findTaskInDocument, levelBannerText } from "../model/hierarchy";
 import {
   documentHasExplicitLevels,
