@@ -28,7 +28,7 @@
 
 次は `src/features/bar/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
-- **親行の要約棒** — `TimelineSummaryBar` と `src/model/summaryBarLayout.ts`（集約行の細い棒）
+- **親行の要約棒** — `src/features/summary-bar/`（集約行の細い棒）
 - **タイムライン組み立て** — `App.tsx` がアンカー生成を配線し、`Timeline.tsx` と `TimelineChartBodyStage.tsx` が棒・取っ手・日付ラベルを載せ、ポインタとドラッグ状態を渡す
 - **ドラッグ中のライブアンカー** — `src/model/timelineLiveAnchors.ts`（リンク・説明・吹き出しが参照）
 - **棒ラベル文言** — `src/model/connections.ts` の `taskBarChartLabelStrings` など
