@@ -1,8 +1,9 @@
-import { parseDate } from "./dates";
-import { isExplanationTrialVisibleRow } from "./explainOverlayPatterns";
-import { lightningDate } from "./timeline";
-import type { StatusItem } from "./statusCatalog";
-import type { VisibleRow } from "./types";
+// 責務: 画面のイナズマ線用に、行ごとの折れ位置の座標列を組み立てる。
+import { parseDate } from "../../../model/dates";
+import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
+import type { StatusItem } from "../../../model/statusCatalog";
+import type { VisibleRow } from "../../../model/types";
+import { lightningDate } from "./lightningDate";
 
 /** イナズマ線の Konva polyline 用座標列（x,y 交互）。 */
 export function buildTimelineLightningPolyline(input: {

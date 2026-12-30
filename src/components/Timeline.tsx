@@ -24,7 +24,7 @@ import type { StatusItem } from "../model/statusCatalog";
 import type { ColorItem } from "../model/colorCatalog";
 import { visibleDayIndexRange } from "../model/timelineVisibleDays";
 import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
-import { buildTimelineLightningPolyline } from "../model/timelineLightningPolyline";
+import { buildTimelineLightningPolyline } from "../features/lightning-line/model/lightningPolyline";
 import { timelineDragDateChipMetrics } from "../features/bar/model/timelineDragDateChipMetrics";
 import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
 import type { Member, MemberId } from "../model/memberTypes";

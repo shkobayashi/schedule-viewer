@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "./dates";
-import { buildTimelineLightningPolyline } from "./timelineLightningPolyline";
-import type { Task, VisibleRow } from "./types";
+import { parseDate } from "../../../model/dates";
+import type { Task, VisibleRow } from "../../../model/types";
+import { buildTimelineLightningPolyline } from "./lightningPolyline";
 
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -18,7 +18,7 @@ const task: Task = {
 };
 
 describe("buildTimelineLightningPolyline", () => {
-  // feature: VIEW-04
+  // feature: VIEW-07
   it("starts and ends on today x at top and body bottom", () => {
     const todayDate = parseDate("2026-04-01");
     const dateToX = (d: Date) =>
