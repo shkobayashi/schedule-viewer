@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
 import { paletteFor } from "../../../model/palette";
+import { BUILTIN_STATUS_ITEMS } from "../../../model/statusCatalog";
 import type { Task, VisibleRow } from "../../../model/types";
 import { renderHtmlLightning } from "./htmlLightning";
 
@@ -77,5 +78,45 @@ describe("renderHtmlLightning", () => {
     const pairs = polylinePointPairs(svg);
     expect(pairs.length).toBe(3);
     expect(pairs[1]).toBe("0,76");
+  });
+
+  // feature: VIEW-07
+  it("uses start date x for html fold of not-started in-period row", () => {
+    const dateToX = (d: Date) =>
+      ((d.getTime() - parseDate("2026-04-01").getTime()) / 86400000) * 10;
+    const notStartedTask: Task = { ...task, status: "not-started" };
+    const rows: VisibleRow[] = [
+      { type: "task", task: notStartedTask, y: 20 },
+    ];
+    const svg = renderHtmlLightning(
+      rows,
+      "2026-04-02",
+      BUILTIN_STATUS_ITEMS,
+      24,
+      40,
+      200,
+      dateToX,
+      stroke,
+    );
+    const pairs = polylinePointPairs(svg);
+    expect(pairs[1]).toBe("0,72");
+  });
+
+  // feature: VIEW-07
+  it("draws html polyline with lightning stroke width and opacity", () => {
+    const rows: VisibleRow[] = [{ type: "task", task, y: 20 }];
+    const svg = renderHtmlLightning(
+      rows,
+      "2026-04-02",
+      BUILTIN_STATUS_ITEMS,
+      24,
+      40,
+      200,
+      dateToX,
+      stroke,
+    );
+    expect(svg).toContain('stroke="#E07B20"');
+    expect(svg).toContain('stroke-width="1.5"');
+    expect(svg).toContain('stroke-opacity="0.55"');
   });
 });
