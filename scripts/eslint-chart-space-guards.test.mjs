@@ -79,6 +79,9 @@ const barUseTimelineBarResizeFile =
   "src/features/bar/hooks/useTimelineBarResize.ts";
 const barDragDatesFile = "src/features/bar/model/dragDates.ts";
 const barDragDatesTestFile = "src/features/bar/model/dragDates.test.ts";
+const summaryBarSummaryFile = "src/features/summary-bar/model/summary.ts";
+const summaryBarSummaryTestFile =
+  "src/features/summary-bar/model/summary.test.ts";
 
 const barProductionTargets = [
   "src/features/bar/components/TimelineBarResizeHandlePair.tsx",
@@ -792,6 +795,76 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
           .length >= 1,
       );
       await assertProductionFileZeroChartSpaceErrors(barUseTimelineBarResizeFile);
+    },
+  );
+
+  // feature: VIEW-03
+  it(
+    "runs chart-space px-per-day rule on src/features/summary-bar/model/summary.ts",
+    async () => {
+      const filePath = path.join(repoRootResolved, summaryBarSummaryFile);
+      const snippetResults = await eslint.lintText("const d = dx / pxPerDay;", {
+        filePath,
+      });
+      assert.ok(
+        ruleErrors(snippetResults, "chart-space/no-px-per-day-date-math")
+          .length >= 1,
+      );
+      await assertProductionFileZeroChartSpaceErrors(summaryBarSummaryFile);
+    },
+  );
+
+  // feature: VIEW-03
+  it(
+    "runs chart-space scroll-y rule on src/features/summary-bar/model/summary.ts",
+    async () => {
+      const filePath = path.join(repoRootResolved, summaryBarSummaryFile);
+      const snippetResults = await eslint.lintText("const y = rowY - scrollY;", {
+        filePath,
+      });
+      assert.ok(
+        ruleErrors(snippetResults, "chart-space/no-scroll-y-math-outside-helper")
+          .length >= 1,
+      );
+      await assertProductionFileZeroChartSpaceErrors(summaryBarSummaryFile);
+    },
+  );
+
+  // feature: VIEW-03
+  it(
+    "does not run chart-space guards on src/features/summary-bar/model/summary.test.ts",
+    async () => {
+      const prodPath = path.join(repoRootResolved, summaryBarSummaryFile);
+      const pxProd = await eslint.lintText("const d = dx / pxPerDay;", {
+        filePath: prodPath,
+      });
+      assert.ok(
+        ruleErrors(pxProd, "chart-space/no-px-per-day-date-math").length >= 1,
+      );
+      const scrollYProd = await eslint.lintText("const y = rowY - scrollY;", {
+        filePath: prodPath,
+      });
+      assert.ok(
+        ruleErrors(scrollYProd, "chart-space/no-scroll-y-math-outside-helper")
+          .length >= 1,
+      );
+
+      const testPath = path.join(repoRootResolved, summaryBarSummaryTestFile);
+      const pxTest = await eslint.lintText("const d = dx / pxPerDay;", {
+        filePath: testPath,
+      });
+      assert.equal(
+        ruleErrors(pxTest, "chart-space/no-px-per-day-date-math").length,
+        0,
+      );
+      const scrollYTest = await eslint.lintText("const y = rowY - scrollY;", {
+        filePath: testPath,
+      });
+      assert.equal(
+        ruleErrors(scrollYTest, "chart-space/no-scroll-y-math-outside-helper")
+          .length,
+        0,
+      );
     },
   );
 
