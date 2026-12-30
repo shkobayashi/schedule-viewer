@@ -149,11 +149,11 @@ const summaryBarCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい lightning-line モジュール（拡張子なし・パスは features/lightning-line/ 以降） */
 const lightningLinePublicImportPath =
-  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning|components/TimelineLightningLine)";
+  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning|model/htmlLightning|components/TimelineLightningLine)";
 
 /** 他機能から import してよい lightning-line の公開 model のみ */
 const lightningLinePublicModelImportPath =
-  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning)";
+  "(?:model/lightningDate|model/lightningPolyline|model/excelLightning|model/htmlLightning)";
 
 const lightningLineExternalImportPattern = featureExternalImportPattern(
   "lightning-line",
@@ -589,6 +589,25 @@ export default tseslint.config(
   },
   {
     files: ["src/features/summary-bar/**/*.{ts,tsx}"],
+    plugins: {
+      "chart-space": chartSpace,
+    },
+    rules: {
+      "chart-space/no-scroll-x-math-outside-helper": "error",
+      "chart-space/no-scroll-y-math-outside-helper": "error",
+      "chart-space/no-ui-scale-for-coords": "error",
+      "chart-space/no-read-css-scale": "error",
+      "chart-space/no-header-height-literal": "error",
+      "chart-space/no-milestone-header-constants": "error",
+      "chart-space/no-px-per-day-date-math": "error",
+      "chart-space/no-chart-get-bounding-client-rect": "error",
+      "chart-space/no-konva-get-absolute-position": "error",
+      "chart-space/no-dom-chart-header-height": "error",
+      "chart-space/no-milestone-offset-y-math-outside-helper": "error",
+    },
+  },
+  {
+    files: ["src/features/lightning-line/**/*.{ts,tsx}"],
     plugins: {
       "chart-space": chartSpace,
     },

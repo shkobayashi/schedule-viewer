@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
 import type { Task, VisibleRow } from "../../../model/types";
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { buildTimelineLightningPolyline } from "./lightningPolyline";
 
 const task: Task = {
@@ -38,5 +39,26 @@ describe("buildTimelineLightningPolyline", () => {
     expect(points[1]).toBe(0);
     expect(points[points.length - 2]).toBe(0);
     expect(points[points.length - 1]).toBe(200);
+  });
+
+  // feature: VIEW-07
+  it("keeps viewport y equal to content y minus scroll plus half row height", () => {
+    const todayDate = parseDate("2026-04-01");
+    const dateToX = (d: Date) =>
+      ((d.getTime() - todayDate.getTime()) / 86400000) * 10;
+    const rows: VisibleRow[] = [{ type: "task", task, y: 20 }];
+    const points = buildTimelineLightningPolyline({
+      visibleRows: rows,
+      scrollY: 8,
+      rowHeight: 24,
+      bodyHeight: 200,
+      today: "2026-04-01",
+      todayDate,
+      statuses: [],
+      dateToX,
+    });
+    expect(points[3]).toBe(24);
+    expect(points[3]).toBe(contentYToViewportY(20, 8) + 24 / 2);
+    expect(points[3]).not.toBe(32);
   });
 });

@@ -82,6 +82,8 @@ const barDragDatesTestFile = "src/features/bar/model/dragDates.test.ts";
 const summaryBarSummaryFile = "src/features/summary-bar/model/summary.ts";
 const summaryBarSummaryTestFile =
   "src/features/summary-bar/model/summary.test.ts";
+const lightningLinePolylineFile =
+  "src/features/lightning-line/model/lightningPolyline.ts";
 
 const barProductionTargets = [
   "src/features/bar/components/TimelineBarResizeHandlePair.tsx",
@@ -827,6 +829,22 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
           .length >= 1,
       );
       await assertProductionFileZeroChartSpaceErrors(summaryBarSummaryFile);
+    },
+  );
+
+  // feature: VIEW-07
+  it(
+    "runs chart-space scroll-y rule on src/features/lightning-line/model/lightningPolyline.ts",
+    async () => {
+      const filePath = path.join(repoRootResolved, lightningLinePolylineFile);
+      const snippetResults = await eslint.lintText("const y = rowY - scrollY;", {
+        filePath,
+      });
+      assert.ok(
+        ruleErrors(snippetResults, "chart-space/no-scroll-y-math-outside-helper")
+          .length >= 1,
+      );
+      await assertProductionFileZeroChartSpaceErrors(lightningLinePolylineFile);
     },
   );
 
