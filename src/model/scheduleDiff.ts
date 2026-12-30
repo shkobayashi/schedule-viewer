@@ -21,7 +21,7 @@ import {
 import {
   appendConnectionScheduleDiff,
   deletedTaskIdsFromDiff,
-} from "./connectionScheduleDiff";
+} from "../features/dependency-line/model/connectionScheduleDiff";
 import {
   fieldValueChangeLinesForDiff,
   fieldValueSnapshotLinesForDiff,

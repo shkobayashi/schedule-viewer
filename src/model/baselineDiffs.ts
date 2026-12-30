@@ -6,7 +6,7 @@ import {
 import {
   appendConnectionBaselineClassification,
   mergeBaselineConnections,
-} from "./baselineDiffsConnections";
+} from "../features/dependency-line/model/baselineDiffsConnections";
 import {
   anyUsesOutlineBaseline,
   appendOutlineHierarchyClassification,

@@ -27,7 +27,7 @@ import {
   speechBubblePickerColor,
   visibleSpeechBubbleOrder,
 } from "./bubbles";
-import { estimateChartTextWidth } from "../../../model/connections";
+import { estimateChartTextWidth } from "../../../model/chartTextMetrics";
 import type {
   ExcelExportSpeechBubbleLeader,
   ExcelExportSpeechBubbleShape,

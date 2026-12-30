@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TaskBarAnchor } from "./connections";
+import type { TaskBarAnchor } from "./chartTextMetrics";
 import { DEFAULT_SIDEBAR_COLUMNS } from "./viewPreferences";
 import {
   mcpExplanationOverlayBuildFromSnap,

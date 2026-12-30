@@ -1,0 +1,247 @@
+// 責務: タスク間繋がりの組・検証・一覧・追加・更新・削除を扱う。
+import { collectTasksFromDocument } from "../../../model/hierarchy";
+import type { ValidationIssue } from "../../../model/scheduleSemantics";
+import type { ScheduleDocument, ScheduleId, TaskConnection } from "../../../model/types";
+
+export function connectionPairKey(a: ScheduleId, b: ScheduleId): string {
+  return a < b ? `${a}\0${b}` : `${b}\0${a}`;
+}
+
+export function validateConnections(doc: ScheduleDocument): ValidationIssue[] {
+  const connections = doc.connections;
+  if (connections == null || connections.length === 0) return [];
+
+  const taskIds = new Set(
+    collectTasksFromDocument(doc).map((task) => task.id),
+  );
+  const issues: ValidationIssue[] = [];
+  const seenPairs = new Set<string>();
+
+  for (let i = 0; i < connections.length; i += 1) {
+    const connection = connections[i];
+    const base = `/connections/${i}`;
+    const [a, b] = connection.taskIds;
+    if (a === b) {
+      issues.push({
+        path: `${base}/taskIds`,
+        message: "同じタスク同士は指定できません",
+      });
+      continue;
+    }
+    if (!taskIds.has(a)) {
+      issues.push({
+        path: `${base}/taskIds/0`,
+        message: "存在しないタスク ID です",
+      });
+    }
+    if (!taskIds.has(b)) {
+      issues.push({
+        path: `${base}/taskIds/1`,
+        message: "存在しないタスク ID です",
+      });
+    }
+    const pair = connectionPairKey(a, b);
+    if (seenPairs.has(pair)) {
+      issues.push({
+        path: base,
+        message: "同じ2つのタスクの繋がりが重複しています",
+      });
+    } else {
+      seenPairs.add(pair);
+    }
+    if (connection.label.trim().length === 0) {
+      issues.push({
+        path: `${base}/label`,
+        message: "label は空白にできません",
+      });
+    }
+  }
+  return issues;
+}
+
+export function removeConnectionsForDeletedTasks(
+  connections: readonly TaskConnection[] | undefined,
+  deletedIds: ReadonlySet<ScheduleId>,
+): TaskConnection[] | undefined {
+  if (connections == null || connections.length === 0) return undefined;
+  const next = connections.filter(
+    (connection) =>
+      !connection.taskIds.some((id) => deletedIds.has(id)),
+  );
+  return next.length > 0 ? [...next] : undefined;
+}
+
+export function cloneConnections(
+  connections: readonly TaskConnection[] | undefined,
+): TaskConnection[] | undefined {
+  if (connections == null) return undefined;
+  return connections.map((connection) => ({
+    taskIds: [connection.taskIds[0], connection.taskIds[1]],
+    label: connection.label,
+  }));
+}
+
+/** 両方のタスクが見えている繋がりだけ返す。 */
+export function visibleConnectionsFromTasks(
+  connections: readonly TaskConnection[] | undefined,
+  visibleIds: ReadonlySet<ScheduleId>,
+): TaskConnection[] {
+  if (connections == null) return [];
+  return connections.filter(
+    (connection) =>
+      visibleIds.has(connection.taskIds[0]) &&
+      visibleIds.has(connection.taskIds[1]),
+  );
+}
+
+export function normalizeConnectionLabel(raw: string): string {
+  return raw.trim();
+}
+
+export function connectionIncludesTask(
+  connection: TaskConnection,
+  taskId: ScheduleId,
+): boolean {
+  return connection.taskIds[0] === taskId || connection.taskIds[1] === taskId;
+}
+
+/** 開いているタスクを先、相手を後に並べた組。 */
+export function connectionTaskIdsForAnchor(
+  anchorTaskId: ScheduleId,
+  otherTaskId: ScheduleId,
+): [ScheduleId, ScheduleId] {
+  return [anchorTaskId, otherTaskId];
+}
+
+export function connectionsForTask(
+  connections: readonly TaskConnection[] | undefined,
+  taskId: ScheduleId,
+): TaskConnection[] {
+  if (connections == null) return [];
+  return connections.filter((connection) => connectionIncludesTask(connection, taskId));
+}
+
+function otherTaskIdInConnection(
+  connection: TaskConnection,
+  anchorTaskId: ScheduleId,
+): ScheduleId {
+  return connection.taskIds[0] === anchorTaskId
+    ? connection.taskIds[1]
+    : connection.taskIds[0];
+}
+
+/** 詳細パネルとチャートの「繋がりを足す」で選べる相手一覧。 */
+export function connectionAddCandidatesForAnchor<T extends { id: ScheduleId }>(
+  tasks: readonly T[],
+  anchorTaskId: ScheduleId,
+  connections: readonly TaskConnection[] | undefined,
+): T[] {
+  const linked = new Set<ScheduleId>();
+  for (const row of connectionsForTask(connections, anchorTaskId)) {
+    linked.add(otherTaskIdInConnection(row, anchorTaskId));
+  }
+  return tasks.filter(
+    (task) => task.id !== anchorTaskId && !linked.has(task.id),
+  );
+}
+
+export function findConnectionIndexByPair(
+  connections: readonly TaskConnection[] | undefined,
+  a: ScheduleId,
+  b: ScheduleId,
+): number {
+  if (connections == null) return -1;
+  const key = connectionPairKey(a, b);
+  return connections.findIndex(
+    (connection) => connectionPairKey(connection.taskIds[0], connection.taskIds[1]) === key,
+  );
+}
+
+export type ConnectionEditResult =
+  | { ok: true; connections: TaskConnection[] | undefined }
+  | { ok: false; message: string };
+
+function appendConnection(
+  connections: readonly TaskConnection[] | undefined,
+  entry: TaskConnection,
+): TaskConnection[] {
+  return connections != null && connections.length > 0
+    ? [...connections, entry]
+    : [entry];
+}
+
+export function connectionPairRejection(
+  connections: readonly TaskConnection[] | undefined,
+  anchorTaskId: ScheduleId,
+  otherTaskId: ScheduleId,
+): string | null {
+  if (anchorTaskId === otherTaskId) {
+    return "同じタスク同士は指定できません。";
+  }
+  if (findConnectionIndexByPair(connections, anchorTaskId, otherTaskId) >= 0) {
+    return "同じ2つのタスクの繋がりが既にあります。";
+  }
+  return null;
+}
+
+export function tryAddConnection(
+  connections: readonly TaskConnection[] | undefined,
+  anchorTaskId: ScheduleId,
+  otherTaskId: ScheduleId,
+  rawLabel: string,
+): ConnectionEditResult {
+  const pairRejection = connectionPairRejection(
+    connections,
+    anchorTaskId,
+    otherTaskId,
+  );
+  if (pairRejection != null) {
+    return { ok: false, message: pairRejection };
+  }
+  const label = normalizeConnectionLabel(rawLabel);
+  if (label.length === 0) {
+    return { ok: false, message: "繋がりの言葉を入力してください。" };
+  }
+  const entry: TaskConnection = {
+    taskIds: connectionTaskIdsForAnchor(anchorTaskId, otherTaskId),
+    label,
+  };
+  return { ok: true, connections: appendConnection(connections, entry) };
+}
+
+export function tryUpdateConnectionLabel(
+  connections: readonly TaskConnection[] | undefined,
+  anchorTaskId: ScheduleId,
+  otherTaskId: ScheduleId,
+  rawLabel: string,
+): ConnectionEditResult {
+  const label = normalizeConnectionLabel(rawLabel);
+  if (label.length === 0) {
+    return { ok: false, message: "繋がりの言葉を入力してください。" };
+  }
+  const index = findConnectionIndexByPair(connections, anchorTaskId, otherTaskId);
+  if (index < 0) {
+    return { ok: false, message: "繋がりが見つかりません。" };
+  }
+  const current = connections![index]!;
+  if (current.label === label) {
+    return { ok: true, connections: connections != null ? [...connections] : undefined };
+  }
+  const next = [...connections!];
+  next[index] = { taskIds: [...current.taskIds], label };
+  return { ok: true, connections: next };
+}
+
+export function removeConnectionByPair(
+  connections: readonly TaskConnection[] | undefined,
+  a: ScheduleId,
+  b: ScheduleId,
+): TaskConnection[] | undefined {
+  if (connections == null) return undefined;
+  const next = connections.filter(
+    (connection) =>
+      connectionPairKey(connection.taskIds[0], connection.taskIds[1]) !==
+      connectionPairKey(a, b),
+  );
+  return next.length > 0 ? next : undefined;
+}

@@ -36,7 +36,7 @@ type UseTimelineExplanationLayersOptions = {
   explainOverlayCategories?: Category[];
   explainOverlayOutline?: OutlineRoot;
   explainOverlayLiveAnchorsRef?: MutableRefObject<
-    Map<ScheduleId, import("../model/connections").TaskBarAnchor>
+    Map<ScheduleId, import("../model/chartTextMetrics").TaskBarAnchor>
   > | null;
   visibleRows: readonly VisibleRow[];
   dateToX: (d: Date) => number;

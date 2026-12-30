@@ -28,7 +28,7 @@ import {
 } from "./history";
 import * as tasksModule from "./tasks";
 import { cloneCategories } from "./tasks";
-import { cloneConnections } from "./connections";
+import { cloneConnections } from "../features/dependency-line/model/connectionGraph";
 import { cloneBubbles } from "../features/speech-bubble/model/bubbles";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 

@@ -36,7 +36,7 @@ import {
 } from "./ScheduleToolbarTitle";
 import { anchorBelowRect, menuViewportShift } from "./anchoredMenu";
 import { focusMenuEdge } from "./menuFocus";
-import type { ChartLinkKind } from "../model/chartLinkMode";
+import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
 import type { AssigneeFilterOption } from "./assigneeFilterOption";
 
 export type { AssigneeFilterOption } from "./assigneeFilterOption";

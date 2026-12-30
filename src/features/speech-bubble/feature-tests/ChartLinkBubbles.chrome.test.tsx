@@ -16,7 +16,7 @@ import {
 } from "../../../shared/chart-space/model/chartDateScale";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import { connectionArcGeometry } from "../../../model/connections";
+import { connectionArcGeometry } from "../../dependency-line/model/connectionArcGeometry";
 import {
   MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_EXPLAIN_OVERLAY,

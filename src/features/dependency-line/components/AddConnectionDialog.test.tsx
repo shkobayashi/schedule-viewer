@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AddConnectionDialog } from "./AddConnectionDialog";
-import type { TaskRef } from "../model/dependencies";
+import type { TaskRef } from "../../../model/dependencies";
 
 const TASK_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -23,6 +23,7 @@ const tasks: TaskRef[] = [
 
 describe("AddConnectionDialog", () => {
   // feature: EDIT-23
+  // spec: EDIT-23-DIALOG-PREFILL
   it("focuses the label field and shows the prefilled other task", () => {
     render(
       <AddConnectionDialog
@@ -41,6 +42,7 @@ describe("AddConnectionDialog", () => {
   });
 
   // feature: EDIT-23
+  // spec: EDIT-23-DIALOG-NO-OTHER
   it("starts without a selected other task when initialOtherTaskId is omitted", () => {
     render(
       <AddConnectionDialog

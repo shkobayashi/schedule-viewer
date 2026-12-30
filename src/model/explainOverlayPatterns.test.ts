@@ -21,7 +21,7 @@ import { tasksInOutlineParent } from "./outlineTasks";
 import { taskBarAnchorInBody, taskBarRectInBody } from "../features/bar/model/taskBarLayout";
 import { milestoneDiamondRectInBand } from "./taskBarLayout";
 import { serializeScheduleDocument } from "./scheduleFile";
-import type { TaskBarAnchor } from "./connections";
+import type { TaskBarAnchor } from "./chartTextMetrics";
 import type { Category, Milestone, ScheduleDocument, Task, VisibleRow } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 import type { ExplanationPattern } from "./explainOverlayPatterns";

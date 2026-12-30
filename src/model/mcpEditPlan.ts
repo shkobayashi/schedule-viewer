@@ -69,7 +69,7 @@ import {
   predecessorLinkExistsInDocument,
 } from "../features/speech-bubble/model/bubbleLinkTarget";
 import { collectScheduleIds, uniqueScheduleId } from "./tasks";
-import { cloneConnections } from "./connections";
+import { cloneConnections } from "../features/dependency-line/model/connectionGraph";
 import type {
   BubbleAttach,
   Category,

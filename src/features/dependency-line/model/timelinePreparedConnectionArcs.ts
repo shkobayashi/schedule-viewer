@@ -1,8 +1,11 @@
-import { connectionArcGeometry } from "./connections";
-import type { ConnectionBarObstacle } from "./connections";
-import { timelineVisibleBarObstacles } from "../features/bar/model/timelineVisibleBarObstacles";
-import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
-import type { ScheduleId, TaskConnection, VisibleRow } from "./types";
+// 責務: タイムライン表示用に繋がり円弧の幾何を準備する。
+import {
+  connectionArcGeometry,
+  type ConnectionBarObstacle,
+} from "./connectionArcGeometry";
+import { timelineVisibleBarObstacles } from "../../bar/model/timelineVisibleBarObstacles";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { ScheduleId, TaskConnection, VisibleRow } from "../../../model/types";
 
 export type PreparedTimelineConnectionArc = {
   connection: TaskConnection;

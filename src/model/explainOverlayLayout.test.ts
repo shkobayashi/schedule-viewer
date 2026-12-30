@@ -17,7 +17,7 @@ import {
   planExplanationOverlayScroll,
 } from "./explainOverlayLayout";
 import { taskBarRectInBody } from "../features/bar/model/taskBarLayout";
-import { collectTaskBarLabelObstacles } from "./connections";
+import { collectTaskBarLabelObstacles } from "./chartTextMetrics";
 import type { ExplanationMark } from "./explainOverlay";
 import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
 
