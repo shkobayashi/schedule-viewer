@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chartDaysToPx } from "../../../shared/chart-space/model/chartDateScale";
-import {
-  CONNECTION_LABEL_DEFAULT_OFFSET_Y,
-  connectionArcGeometry,
-} from "./connectionArcGeometry";
+import { connectionArcGeometry } from "./connectionArcGeometry";
 
 describe("connectionArcGeometry", () => {
   // feature: VIEW-15
@@ -33,29 +30,40 @@ describe("connectionArcGeometry", () => {
 
   // feature: VIEW-15
   it("keeps one week bulge equal to chartDaysToPx", () => {
-    const pxPerDay = 11;
-    const barHeight = 16;
-    expect(chartDaysToPx(7, pxPerDay)).toBe(77);
+    expect(chartDaysToPx(7, 11)).toBe(77);
     expect(7 * 11).toBe(77);
-    const fromTopY = 120 - barHeight / 2;
-    expect(fromTopY).toBe(112);
-    const maxBulge = Math.max(chartDaysToPx(7, pxPerDay), 10);
-    expect(maxBulge).toBe(77);
-    let cy = fromTopY - 10;
-    cy = Math.min(cy, 30 - 2);
-    cy = Math.max(cy, fromTopY - maxBulge);
-    expect(cy).toBe(35);
-    const geom = connectionArcGeometry(
+    expect(chartDaysToPx(7, 18)).toBe(126);
+    expect(7 * 18).toBe(126);
+
+    const barHeight = 16;
+    const obstacles = [{ left: 70, right: 160, topY: 130 }];
+
+    const geom11 = connectionArcGeometry(
       24,
       36,
-      53,
+      120,
       180,
       52,
       240,
       barHeight,
-      pxPerDay,
-      [{ left: 24, right: 232, topY: 30 }],
+      11,
+      obstacles,
     );
-    expect(geom.labelY).toBe(cy - CONNECTION_LABEL_DEFAULT_OFFSET_Y);
+    expect(geom11.labelY).toBe(98);
+    expect(geom11.points[0]).toBe(42);
+    expect(geom11.points[1]).toBe(112);
+
+    const geom18 = connectionArcGeometry(
+      24,
+      36,
+      120,
+      180,
+      52,
+      240,
+      barHeight,
+      18,
+      obstacles,
+    );
+    expect(geom18.labelY).toBe(98);
   });
 });
