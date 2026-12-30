@@ -1,6 +1,6 @@
 # イナズマ線機能（`src/features/lightning-line/`）
 
-イナズマ線に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`Timeline.tsx`、`TimelineChartBodyStage.tsx`）。書き出しのオーケストレータも外に残る（`exportHtml.ts`、`exportExcel.ts`）。HTML / SVG のイナズマ線組み立ては、まだ `exportHtml.ts` の `renderLightning` にある。
+イナズマ線に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`Timeline.tsx`、`TimelineChartBodyStage.tsx`）。書き出しのオーケストレータも外に残る（`exportHtml.ts`、`exportExcel.ts`）。HTML / SVG のイナズマ線組み立ては `model/htmlLightning.ts` にある。
 
 ## 層と依存
 
@@ -11,7 +11,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 次は種類だけ列挙する。イナズマ線の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `Timeline.tsx` が座標列を作り、`TimelineChartBodyStage.tsx` が `TimelineLightningLine` を載せる
-- **HTML 書き出し入口** — `src/model/exportHtml.ts` の `renderLightning` が折れ線を組み立てる
+- **HTML 書き出し入口** — `src/model/exportHtml.ts` が `htmlLightning` を呼び、イナズマ線の HTML / SVG を payload に載せる
 - **Excel 書き出し入口** — `src/model/exportExcel.ts` が `excelTodayLineDescriptor` を呼ぶ
 - **設定と MCP** — `showLightningLine` の入れ物は横断なので、このディレクトリへ移さない
 
@@ -41,6 +41,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 | --- | --- |
 | [components/TimelineLightningLine.tsx](components/TimelineLightningLine.tsx) | チャート上のイナズマ線を Konva で描く。 |
 | [model/excelLightning.ts](model/excelLightning.ts) | Excel 書き出しで、イナズマ線がオンのときの今日の縦線を組み立てる。 |
+| [model/htmlLightning.ts](model/htmlLightning.ts) | HTML と SVG の書き出し用にイナズマ線の polyline を組み立てる。 |
 | [model/lightningDate.ts](model/lightningDate.ts) | 扱いと日付からイナズマ線の折れ位置を返す。 |
-| [model/lightningPolyline.ts](model/lightningPolyline.ts) | 画面のイナズマ線用に、行ごとの折れ位置の座標列を組み立てる。 |
+| [model/lightningPolyline.ts](model/lightningPolyline.ts) | 画面と HTML で使うイナズマ線の座標列を組み立てる。 |
 <!-- feature-file-index:end -->

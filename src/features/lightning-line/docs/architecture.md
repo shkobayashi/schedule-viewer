@@ -4,7 +4,7 @@
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/lightningDate.ts`、`model/lightningPolyline.ts`、`model/excelLightning.ts` | 扱いと日付からの折れ位置（`lightningDate.ts`）、画面用の座標列（`lightningPolyline.ts`）、Excel 書き出しでイナズマ線がオンのときの今日の縦線（`excelLightning.ts`） |
+| model | `model/lightningDate.ts`、`model/lightningPolyline.ts`、`model/htmlLightning.ts`、`model/excelLightning.ts` | 扱いと日付からの折れ位置（`lightningDate.ts`）、画面用の座標列（`lightningPolyline.ts`）、HTML / SVG 書き出し用の polyline（`htmlLightning.ts`）、Excel 書き出しでイナズマ線がオンのときの今日の縦線（`excelLightning.ts`） |
 | components | `components/TimelineLightningLine.tsx` | チャート上のイナズマ線を Konva で描く |
 
 ## 本機能の `model/` が import しないもの
@@ -13,7 +13,7 @@
 
 ## 座標
 
-画面の横位置は、ホストが渡す `dateToX` をそのまま使います。画面の縦位置は、いま `row.y - scrollY + rowHeight / 2` です。HTML の組み立ては、まだ `exportHtml.ts` に残っています。
+画面の横位置は、ホストが渡す `dateToX` をそのまま使います。画面の縦位置は、`contentYToViewportY(row.y, scrollY) + rowHeight / 2` です。HTML は縦スクロールが無いので、`bodyTop + row.y + rowHeight / 2` です。`src/features/lightning-line/` には、親バー機能と同様に chart-space のフォルダ全体ガードを掛けます（[eslint.config.js](../../../../eslint.config.js)）。
 
 ## 共有に残すもの
 
