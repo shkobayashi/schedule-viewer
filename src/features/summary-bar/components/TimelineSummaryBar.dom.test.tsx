@@ -49,6 +49,7 @@ function summaryGroupWrap(container: HTMLElement): KonvaMockDomElement {
 
 describe("TimelineSummaryBar (DOM)", () => {
   // feature: VIEW-03
+  // spec: VIEW-03-DRAW-SPLIT
   it("draws two covered rects one dashed gap and two caps for a split summary", () => {
     const { container } = renderSummaryBar({
       start: "2026-01-01",
@@ -88,6 +89,7 @@ describe("TimelineSummaryBar (DOM)", () => {
   });
 
   // feature: VIEW-03
+  // spec: VIEW-03-DRAW-CONTINUOUS
   it("draws one covered rect and two caps without a dashed gap when spans are continuous", () => {
     const { container } = renderSummaryBar({
       start: "2026-01-01",

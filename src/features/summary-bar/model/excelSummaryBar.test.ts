@@ -8,6 +8,7 @@ import {
 
 describe("excelSummaryBar", () => {
   // feature: EXPORT-05
+  // spec: EXPORT-05-SUMMARY-SPLIT
   it("splits covered spans and adds gap lines between them", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-01-01"),
@@ -44,6 +45,8 @@ describe("excelSummaryBar", () => {
     expect(rightCap?.sizePx).toBe(5);
   });
 
+  // feature: EXPORT-05
+  // spec: EXPORT-05-SUMMARY-LIGHT-COLORS
   it("uses light summary colors", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-01-01"),
