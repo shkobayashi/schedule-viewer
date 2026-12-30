@@ -79,3 +79,73 @@ export function summaryBarHeightPx(barHeight: number): number {
 export function summaryBarCapPx(summaryBarHeight: number): number {
   return Math.max(3, Math.round(summaryBarHeight * 0.9));
 }
+
+export type SummaryBarCoveredRect = {
+  start: string;
+  end: string;
+  x: number;
+  width: number;
+};
+
+export type SummaryBarGapLine = {
+  x: number;
+  width: number;
+};
+
+export type SummaryBarDrawLayout = {
+  x: number;
+  width: number;
+  height: number;
+  barY: number;
+  cap: number;
+  covered: SummaryBarCoveredRect[];
+  gaps: SummaryBarGapLine[];
+};
+
+export function layoutSummaryBar(input: {
+  summary: SummarySpan;
+  y: number;
+  rowHeight: number;
+  barHeight: number;
+  dateToX: (d: Date) => number;
+}): SummaryBarDrawLayout {
+  const { summary, y, rowHeight, barHeight, dateToX } = input;
+  const { x, width } = summaryBarWidthPx(
+    summary.start,
+    summary.end,
+    dateToX,
+    6,
+  );
+  const height = summaryBarHeightPx(barHeight);
+  const barY = y + (rowHeight - height) / 2;
+  const cap = summaryBarCapPx(height);
+  const sorted = [...summary.covered].sort((a, b) =>
+    a.start.localeCompare(b.start),
+  );
+  const covered: SummaryBarCoveredRect[] = sorted.map((span) => ({
+    start: span.start,
+    end: span.end,
+    x: dateToX(parseDate(span.start)) - x,
+    width: coveredSpanWidthPx(span.start, span.end, dateToX, 2),
+  }));
+  const gaps: SummaryBarGapLine[] = [];
+  let cursor = summary.start;
+  for (const span of sorted) {
+    if (span.start > cursor) {
+      const gx = dateToX(parseDate(cursor)) - x;
+      const gw = dateToX(parseDate(span.start)) - x - gx;
+      if (gw > 2) {
+        gaps.push({ x: gx, width: gw });
+      }
+    }
+    cursor = span.end > cursor ? span.end : cursor;
+  }
+  if (cursor < summary.end) {
+    const gx = dateToX(parseDate(cursor)) - x;
+    const gw = dateToX(parseDate(summary.end)) - x - gx;
+    if (gw > 2) {
+      gaps.push({ x: gx, width: gw });
+    }
+  }
+  return { x, width, height, barY, cap, covered, gaps };
+}
