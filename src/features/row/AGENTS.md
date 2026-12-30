@@ -14,6 +14,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 - **絞り込み判定** — `src/model/taskFilters.ts`。可視行の組み立ては本機能の `model/rows.ts` がこれを呼ぶ
 - **タスク検索** — `src/model/tasks.ts` の `findTaskById`
 - **行の高さトークン** — 画面の倍率付き高さは `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は同じファイルの `LAYOUT_ROW_HEIGHT` である
+- **親行の要約棒** — 固定親行の描画部品はホストが渡す。組み立ては `src/features/summary-bar/`
 - **吹き出し** — `speech-bubble` は本機能の公開 `model/` のみ import してよい（eslint の一覧に従う）
 
 ## import 境界

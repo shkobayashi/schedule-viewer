@@ -1,0 +1,139 @@
+{
+  "units": [
+    {
+      "id": "VIEW-03-EMPTY-SPANS-NULL",
+      "featureId": "VIEW-03",
+      "summary": "子の期間が0件のとき、`summarizeSpans` は null を返す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`summarizeSpans`"
+    },
+    {
+      "id": "VIEW-03-MERGE-NEXT-DAY",
+      "featureId": "VIEW-03",
+      "summary": "前の終了日の翌日に始まる期間は、開始 2026-01-01、終了 2026-01-02、covered 1件にまとめる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`summarizeSpans`"
+    },
+    {
+      "id": "VIEW-03-SINGLE-DAY-SPAN",
+      "featureId": "VIEW-03",
+      "summary": "開始も終了も 2026-01-01 の1日は、covered 1件のまま残す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`summarizeSpans`"
+    },
+    {
+      "id": "VIEW-03-MERGE-OVERLAP",
+      "featureId": "VIEW-03",
+      "summary": "2026-01-01〜2026-01-05 と 2026-01-03〜2026-01-04 が重なるとき、covered は 2026-01-01〜2026-01-05 の1件である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`summarizeSpans`"
+    },
+    {
+      "id": "VIEW-03-ONE-DAY-GAP",
+      "featureId": "VIEW-03",
+      "summary": "2026-01-01 の1日と 2026-01-03 の1日のあいだに1日空くとき、covered は2件のままである。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`summarizeSpans`"
+    },
+    {
+      "id": "VIEW-03-SINGLE-DAY-WIDTH",
+      "featureId": "VIEW-03",
+      "summary": "開始も終了も 2026-01-01、1日 10px のとき、`summaryBarWidthPx` は x 0、幅 10 を返す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`summaryBarWidthPx`"
+    },
+    {
+      "id": "VIEW-03-COVERED-WIDTH",
+      "featureId": "VIEW-03",
+      "summary": "1日 10px のとき、`coveredSpanWidthPx` は 2026-01-01 の1日で 10、2026-01-03〜2026-01-04 の2日で 20 を返す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`coveredSpanWidthPx`"
+    },
+    {
+      "id": "VIEW-03-HEIGHT-AND-CAP",
+      "featureId": "VIEW-03",
+      "summary": "棒の高さ 16 のとき親バーの高さは 6、棒の高さ 4 のとき親バーの高さは 3、高さ 6 の角は 5 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`summaryBarHeightPx` / `summaryBarCapPx`"
+    },
+    {
+      "id": "VIEW-03-SPLIT-LAYOUT",
+      "featureId": "VIEW-03",
+      "summary": "開始 2026-01-01、終了 2026-01-04、covered が 2026-01-01 と 2026-01-03〜2026-01-04、y 10、行高 32、棒の高さ 16、1日 10px のとき、配置は x 0、幅 40、高さ 6、barY 23、角 5、塗りは x 0 幅 10 と x 20 幅 20、すき間は x 0 幅 20 が1件である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutSummaryBar`"
+    },
+    {
+      "id": "VIEW-03-CONTINUOUS-LAYOUT",
+      "featureId": "VIEW-03",
+      "summary": "開始 2026-01-01、終了 2026-01-02、covered がつながった1件、同じ y・行高・棒の高さ・1日幅のとき、配置は x 0、幅 20、高さ 6、barY 23、角 5、塗りは x 0 幅 20 が1件、すき間は0件である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutSummaryBar`"
+    },
+    {
+      "id": "VIEW-03-HTML-SPLIT-SVG",
+      "featureId": "VIEW-03",
+      "summary": "同じ分割期間の HTML / SVG は、塗り Rect が x 0 幅 10 と x 20 幅 20、点線が x1 0 x2 20 の dash 4 3、角が左 0,29 5,34 0,34 と右 40,29 35,34 40,34 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`renderSummaryBarSvg`"
+    },
+    {
+      "id": "EXPORT-05-SUMMARY-SPLIT",
+      "featureId": "EXPORT-05",
+      "summary": "Excel の分割親バーは図形 2、高さ `EXCEL_SUMMARY_BAR_HEIGHT_PX`、点線幅 192 と 240、角 2、右の角の xOffsetPx 43、sizePx 5 である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelSummaryBarDecorations`"
+    },
+    {
+      "id": "EXPORT-05-SUMMARY-LIGHT-COLORS",
+      "featureId": "EXPORT-05",
+      "summary": "Excel の親バーは塗り `8A94A6`、点線 `D5DBE3` である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`excelSummaryBarDecorations`"
+    },
+    {
+      "id": "VIEW-03-DRAW-SPLIT",
+      "featureId": "VIEW-03",
+      "summary": "分割した親バーはグループ x 0、塗り Rect が2つで幅 10 と 20、Line が3つ、そのうち dash `[4, 3]` が1つ、グループ自身とその中はドラッグできない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineSummaryBar`"
+    },
+    {
+      "id": "VIEW-03-DRAW-CONTINUOUS",
+      "featureId": "VIEW-03",
+      "summary": "つながった親バーはグループ x 0、塗り Rect が1つで幅 20、Line が2つ、dash は無い。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`TimelineSummaryBar`"
+    }
+  ]
+}

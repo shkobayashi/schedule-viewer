@@ -21,6 +21,7 @@
 - **タスク検索と文書操作** — `src/model/tasks.ts`（`findTaskById` を含む）
 - **行の高さトークン** — `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は `LAYOUT_ROW_HEIGHT` である
 - **スケジュール文書の型** — `src/model/types.ts`
+- **親行の要約棒** — 固定親行の描画部品はホストが渡す。組み立ては `src/features/summary-bar/`
 - **吹き出し** — `speech-bubble` は公開 `model/` のみ参照可能
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

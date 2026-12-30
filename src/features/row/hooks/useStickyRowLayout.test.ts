@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { SummarySpan } from "../../../model/summary";
+import type { SummarySpan } from "../../../features/summary-bar/model/summary";
 import type { Task, VisibleRow } from "../../../model/types";
 import { useStickyRowLayout } from "./useStickyRowLayout";
 

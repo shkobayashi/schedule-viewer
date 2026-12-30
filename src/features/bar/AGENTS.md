@@ -11,7 +11,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 次は種類だけ列挙する。タスク棒の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウントとポインタホスト** — 棒の載せ方、ドラッグ日付の状態配線、未選択棒のリサイズ取っ手の分離描画
-- **親行の要約棒** — `TimelineSummaryBar` と `summaryBarLayout`（本機能の外）
+- **親行の要約棒** — `src/features/summary-bar/`（本機能の外）
 - **リンクと吹き出しのアンカー** — `timelineLiveAnchors.ts`、吹き出しの `chartBarBubbleLayout`
 - **当たり判定と幅** — `chartHitTest.ts`、`timeline.ts` の棒色と幅
 - **棒ラベル文言** — `connections.ts` のチャート内ラベル
