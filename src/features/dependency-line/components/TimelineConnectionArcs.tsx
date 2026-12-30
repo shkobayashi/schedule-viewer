@@ -1,21 +1,22 @@
+// 責務: タイムライン上の繋がり円弧とラベルを描画する。
 import { Group, Line, Text } from "react-konva";
-import type { ChartHover } from "../../model/chartHitTest";
-import { collectTaskBarLabelObstacles } from "../../model/chartTextMetrics";
+import type { ChartHover } from "../../../model/chartHitTest";
+import { collectTaskBarLabelObstacles } from "../../../model/chartTextMetrics";
 import {
   CONNECTION_HALO_STROKE_WIDTH,
   CONNECTION_STROKE_WIDTH,
-} from "../../features/dependency-line/model/connectionArcGeometry";
+} from "../model/connectionArcGeometry";
 import {
   connectionArcLabelFontSize,
   layoutConnectionArcLabelsInOrder,
-} from "../../features/dependency-line/model/connectionArcLabelLayout";
-import { duplicateMemberNamesFromCatalog } from "../../model/assigneeDisplay";
-import { KONVA_FONT_FAMILY } from "../../model/fontStack";
-import type { ChartPalette } from "../../model/palette";
-import type { PreparedTimelineConnectionArc } from "../../model/timelinePreparedConnectionArcs";
-import type { TimelineLiveAnchor } from "../../model/timelineLiveAnchors";
-import type { Member, MemberId } from "../../model/memberTypes";
-import type { ScheduleId, VisibleRow } from "../../model/types";
+} from "../model/connectionArcLabelLayout";
+import { duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
+import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
+import type { ChartPalette } from "../../../model/palette";
+import type { PreparedTimelineConnectionArc } from "../model/timelinePreparedConnectionArcs";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { Member, MemberId } from "../../../model/memberTypes";
+import type { ScheduleId, VisibleRow } from "../../../model/types";
 
 export function TimelineConnectionArcs({
   preparedConnectionArcs,

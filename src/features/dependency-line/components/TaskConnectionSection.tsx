@@ -1,12 +1,13 @@
+// 責務: タスク詳細の繋がり一覧と編集 UI を表示する。
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { TaskRef } from "../model/dependencies";
+import type { TaskRef } from "../../../model/dependencies";
 import {
   connectionsForTask,
   normalizeConnectionLabel,
-} from "../features/dependency-line/model/connectionGraph";
-import type { ScheduleId, TaskConnection } from "../model/types";
+} from "../model/connectionGraph";
+import type { ScheduleId, TaskConnection } from "../../../model/types";
 import { AddConnectionDialog } from "./AddConnectionDialog";
-import { taskRelationLabel } from "./TaskEditDialog";
+import { taskRelationLabel } from "../../../components/TaskEditDialog";
 
 type TaskConnectionSectionProps = {
   taskId: ScheduleId;

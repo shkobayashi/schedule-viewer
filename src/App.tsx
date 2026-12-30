@@ -334,8 +334,8 @@ import {
   chartLinkChartStateAfterSelectionChange,
   requestChartLink,
   type ChartLinkKind,
-} from "./model/chartLinkMode";
-import { AddConnectionDialog } from "./components/AddConnectionDialog";
+} from "./features/dependency-line/model/chartLinkMode";
+import { AddConnectionDialog } from "./features/dependency-line/components/AddConnectionDialog";
 import { milestoneLinkedByAnyTask } from "./features/milestone/model/milestones";
 import {
   exportSchedule,

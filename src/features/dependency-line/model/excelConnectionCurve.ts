@@ -1,6 +1,7 @@
-import { visibleConnectionsFromTasks } from "../features/dependency-line/model/connectionGraph";
-import { paletteFor } from "./palette";
-import type { ScheduleId, TaskConnection } from "./types";
+// 責務: Excel 出力向けに繋がり曲線の記述を組み立てる。
+import { visibleConnectionsFromTasks } from "./connectionGraph";
+import { paletteFor } from "../../../model/palette";
+import type { ScheduleId, TaskConnection } from "../../../model/types";
 
 export type ExcelConnectionCurveDescriptor = {
   fromShapeIndex: number;

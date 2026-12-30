@@ -4,8 +4,8 @@ import {
   excelConnectionCurveStrokeRgb,
   excelConnectionCurvesForExport,
 } from "./excelConnectionCurve";
-import { paletteFor } from "./palette";
-import type { ScheduleId, TaskConnection } from "./types";
+import { paletteFor } from "../../../model/palette";
+import type { ScheduleId, TaskConnection } from "../../../model/types";
 
 const TASK_A = "a" as ScheduleId;
 const TASK_B = "b" as ScheduleId;

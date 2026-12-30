@@ -7,7 +7,7 @@ import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/h
 import type { ChartPointer } from "../model/chartHitTest";
 import { canReorderTaskInGroup, taskIndexInGroup } from "../features/row/model/taskOrder";
 import { findTaskOwner } from "../model/tasks";
-import type { ChartLinkKind } from "../model/chartLinkMode";
+import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
 import type { Category, ScheduleId, VisibleRow } from "../model/types";
 import {
   resolveUiScale,
