@@ -88,11 +88,13 @@ describe("validateSchedule connections", () => {
 });
 
 describe("document persistence", () => {
+  // feature: VIEW-15
   it("omits empty connections from saved JSON", () => {
     const json = documentToJsonString(minimalDoc(undefined));
     expect(json).not.toContain('"connections"');
   });
 
+  // feature: VIEW-15
   it("round-trips connections through cloneSnapshot", () => {
     const connections: TaskConnection[] = [
       { taskIds: [TASK_A, TASK_B], label: "往復" },
@@ -110,6 +112,7 @@ describe("document persistence", () => {
 });
 
 describe("delete task pruning", () => {
+  // feature: VIEW-15
   it("removes connections in categories storage", () => {
     const doc = minimalDoc([
       { taskIds: [TASK_A, TASK_B], label: "x" },
@@ -123,6 +126,7 @@ describe("delete task pruning", () => {
     expect(collectTasksFromDocument({ ...doc, categories }).length).toBe(1);
   });
 
+  // feature: VIEW-15
   it("removes connections in outline storage", () => {
     const outline = [
       {

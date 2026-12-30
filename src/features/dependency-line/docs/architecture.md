@@ -1,12 +1,12 @@
-# 前後の依存線部品の置き場所
+# 前後（VIEW-08）と繋がり（VIEW-15）の依存線部品の置き場所
 
-前後の依存線機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。`operations/` ディレクトリは使いません。
+前後（VIEW-08）と繋がり（VIEW-15）の依存線機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。`operations/` ディレクトリは使いません。
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/dependencyGraph.ts`、`model/dependencyLineGeometry.ts`、`model/htmlDependencyLine.ts`、`model/timelineLinkPolylines.ts`、`model/timelineLinkPreviewPoints.ts`、`model/timelineLinkPointerClick.ts`、`model/excelConnector.ts` | 前後の依存グラフ（`dependencyGraph.ts`）、折れ線座標と当たりと経路上の点（`dependencyLineGeometry.ts`）、HTML / SVG 書き出し用の前後折れ線と矢印 marker（`htmlDependencyLine.ts`）、画面用の折れ線座標（`timelineLinkPolylines.ts`）、系統モードのプレビュー座標（`timelineLinkPreviewPoints.ts`）、リンク先クリック判定（`timelineLinkPointerClick.ts`）、Excel のコネクタ種類と色と折れ位置（`excelConnector.ts`） |
+| model | `model/dependencyGraph.ts`、`model/dependencyLineGeometry.ts`、`model/htmlDependencyLine.ts`、`model/timelineLinkPolylines.ts`、`model/timelineLinkPreviewPoints.ts`、`model/timelineLinkPointerClick.ts`、`model/excelConnector.ts`、`model/chartLinkMode.ts`、`model/connectionGraph.ts`、`model/connectionArcGeometry.ts`、`model/connectionArcLabelLayout.ts`、`model/timelinePreparedConnectionArcs.ts`、`model/excelConnectionCurve.ts`、`model/connectionScheduleDiff.ts`、`model/baselineDiffsConnections.ts` | 前後の依存グラフ（`dependencyGraph.ts`）、折れ線座標と当たりと経路上の点（`dependencyLineGeometry.ts`）、HTML / SVG 書き出し用の前後折れ線と矢印 marker（`htmlDependencyLine.ts`）、画面用の折れ線座標（`timelineLinkPolylines.ts`）、系統モードのプレビュー座標（`timelineLinkPreviewPoints.ts`）、リンク先クリック判定（`timelineLinkPointerClick.ts`）、Excel の前後コネクタ（`excelConnector.ts`）、線を引くモード（`chartLinkMode.ts`）、繋がりの組と検証（`connectionGraph.ts`）、繋がり円弧の幾何（`connectionArcGeometry.ts`）、繋がりラベル配置（`connectionArcLabelLayout.ts`）、画面用繋がり円弧の準備（`timelinePreparedConnectionArcs.ts`）、Excel の繋がり曲線（`excelConnectionCurve.ts`）、差分の繋がり行（`connectionScheduleDiff.ts`）、ベースライン差分の繋がり（`baselineDiffsConnections.ts`） |
 | hooks | `hooks/useTimelineLinkGesture.ts` | 系統モードの押下、スクロール、対象クリック |
-| components | `components/TimelinePredecessorLinks.tsx` | チャート上の前後関係の矢印と系統プレビュー矢印を Konva で描く |
+| components | `components/TimelinePredecessorLinks.tsx`、`components/TimelineConnectionArcs.tsx`、`components/AddConnectionDialog.tsx`、`components/TaskConnectionSection.tsx` | チャート上の前後関係の矢印と系統プレビュー矢印（`TimelinePredecessorLinks.tsx`）、繋がり円弧とラベル（`TimelineConnectionArcs.tsx`）、繋がり追加ダイアログ（`AddConnectionDialog.tsx`）、タスク詳細の繋がり一覧（`TaskConnectionSection.tsx`） |
 
 ## 本機能の `model/` が import しないもの
 
@@ -20,11 +20,10 @@
 
 次は `src/features/dependency-line/` の外に残り、本機能から export されるモジュールをホストや書き出しが呼びます。
 
-- **タイムライン組み立て** — `Timeline.tsx` と `TimelineChartBodyStage.tsx` が座標列と `TimelinePredecessorLinks` を載せる
+- **タイムライン組み立て** — `Timeline.tsx` と `TimelineChartBodyStage.tsx` が座標列と `TimelinePredecessorLinks`・`TimelineConnectionArcs` を載せる
 - **書き出し** — `src/model/exportHtml.ts`、`src/model/exportExcel.ts`
 - **系統と listTasks** — `src/model/dependencies.ts`
 - **当たり判定とライブ端点** — `src/model/chartHitTest.ts`、`src/model/timelineLiveAnchors.ts`
-- **線を引くモードの共有判定** — `src/model/chartLinkMode.ts`
-- **繋がりの弧** — VIEW-15 の繋がりは本機能に含めない
+- **混合試験** — `src/test/chartConnectionFromChart.test.ts`、`src/test/chartLinkSelectionDrift.dom.test.tsx`、残した `src/model/connections.test.ts`
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

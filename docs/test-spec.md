@@ -761,31 +761,16 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/hooks/useTimelineView.zoom.test.ts` | `keeps the zoom anchor day at the same viewport x after changing pxPerDay` | — |
 | `appKeyboard.test.ts` | `shifts dates when multiple tasks are selected without a primary id` | EDIT-03, EDIT-04 |
 | 同上 | `deletes when multiple tasks are selected` | EDIT-01, EDIT-09 |
-| `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
 | `scheduleMigrate.test.ts` | `only bumps schemaVersion` | FILE-01, FILE-04 |
 | 同上 | `canonicalizes to v9 without content change besides version` | FILE-01, FILE-04 |
 | `fileSaveFlow.dom.test.tsx` | `adding a bubble marks dirty and shows the collapsed diff handle` | FILE-07, EDIT-24 |
 | `diffNavigation.test.ts` | `reveals the earlier task for connection diff rows` | FILE-07 |
 | `dependencies.test.ts` | `includes connection partner reachable through dependencies` | FILTER-08 |
-| `chartLinkMode.test.ts` | `no-ops when idle without a selected task` | EDIT-12, EDIT-23 |
-| 同上 | `enters predecessor mode from idle` | EDIT-12 |
-| 同上 | `exits when the same kind is already active` | EDIT-12, EDIT-23 |
-| 同上 | `switches kind and keeps the source` | EDIT-12, EDIT-23 |
-| 同上 | `enters connection mode from idle` | EDIT-23 |
 | `chartConnectionFromChart.test.ts` | `rejects an existing pair before opening the dialog` | EDIT-23 |
 | 同上 | `adds one pair and exits connection mode after confirm` | EDIT-23 |
 | 同上 | `cancels without changing connections` | EDIT-23 |
 | `connections.test.ts` | `accepts sample schedule without connections` | VIEW-15 |
 | 同上 | `accepts connections example schedule` | VIEW-15 |
-| 同上 | `rejects duplicate pairs regardless of order` | VIEW-15 |
-| 同上 | `routes above an obstacle bar between rows` | VIEW-15 |
-| 同上 | `keeps default position when nothing overlaps` | VIEW-15 |
-| 同上 | `shifts up when default overlaps` | VIEW-15 |
-| 同上 | `shifts left when default and up overlap` | VIEW-15 |
-| 同上 | `shifts right when other candidates overlap` | VIEW-15 |
-| 同上 | `keeps default when all four candidates overlap` | VIEW-15 |
-| 同上 | `skips up candidate above chart body top` | VIEW-15 |
-| 同上 | `later labels avoid earlier connection labels` | VIEW-15 |
 | `monthHeader.test.ts` | `formats year and month in Japanese` | NAV-02 |
 | 同上 | `shows distant month labels` | NAV-02 |
 | 同上 | `hides a month label that overlaps a fixed label` | NAV-02 |
@@ -795,11 +780,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `estimates width from each label font size` | NAV-02 |
 | 同上 | `hides the next label when the previous label uses a larger font size` | NAV-02 |
 | `excelTimeColumns.ts`（`exportExcel.test.ts` 経由） | `builds day columns for each day in the span` | EXPORT-05 |
-| `excelConnectionCurve.test.ts` | `includes a visible connection curve` | EXPORT-05 |
-| 同上 | `omits a connection when one task is hidden` | EXPORT-05 |
-| 同上 | `uses light arc color when the app is dark` | EXPORT-05 |
-| 同上 | `includes the connection label` | EXPORT-05 |
-| 同上 | `uses light label color when the app is dark` | EXPORT-05 |
 | `excelLayout.test.ts` | `uses 28px header when date columns are 96px or wider` | EXPORT-05 |
 | 同上 | `uses 22px header when date columns are narrower than 96px` | EXPORT-05 |
 | `excelDateColumnBorder.test.ts` | `uses one light border color for all tiers` | EXPORT-05 |
@@ -1100,8 +1080,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `dismisses from the close button and Escape` | NAV-08 |
 | 同上 | `shows the llm example only when the desktop runtime is on` | NAV-08, NAV-09 |
 | `Toolbar.link.dom.test.tsx` | `requests predecessor from the main button and connection from the menu` | EDIT-12, EDIT-23 |
-| `AddConnectionDialog.test.tsx` | `focuses the label field and shows the prefilled other task` | EDIT-23 |
-| 同上 | `starts without a selected other task when initialOtherTaskId is omitted` | EDIT-23 |
 | `searchErrorKeys.dom.test.tsx` | `keeps only tasks whose name contains the query` | FILTER-01 |
 | 同上 | `keeps lineage when every filter chip is cleared` | FILTER-01, FILTER-08 |
 | 同上 | `focuses the search field and selects its text on ctrl+f` | FILTER-01 |
@@ -1917,7 +1895,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineTaskBars.test.ts` | `exports Konva bar components and shared resize helpers` | VIEW-04, EDIT-02 |
 | `timelinePointerLayers.test.ts` | `exports drag-date and link Konva components` | EDIT-02, EDIT-12 |
 | `timelineLiveAnchors.test.ts` | `adds linkRight at least six px past the bar left` | EDIT-02, EDIT-03 |
-| `timelinePreparedConnectionArcs.test.ts` | `returns empty when there are no connections` | EDIT-12 |
 | `timelineExplanationTrialIds.test.ts` | `collects unique milestone ids from trial layouts` | MCP-01 |
 | `timelineExplanationBandProps.test.ts` | `clears band explanation props when overlay is inactive` | MCP-01 |
 | `timelineExplanationLayers.test.ts` | `exports explanation Konva and balloon wrappers` | MCP-01 |
@@ -1931,7 +1908,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `taskRef.test.ts` | `describes a task with category and group` | EDIT-02 |
 | `taskTraversal.test.ts` | `visits each task in category group order` | EDIT-02 |
 | 同上 | `exports T5 hooks and pure helpers` | VIEW-04, NAV-01 |
-| `connectionArcLabelFontSize.test.ts` | `scales with bar height and keeps a readable minimum` | VIEW-04 |
 | `colorScheme.test.ts` | `accepts light and dark` | SET-04 |
 | `autoUpdate.test.ts` | `treats on as enabled`、localStorage の読み書き、更新確認の失敗を出さない条件、`classifyUpdateCheckError` | SET-06 |
 | `storeDistribution.test.ts` | `readStoreDistribution` が Tauri で `is_store_distribution` を呼ぶ | SET-06 |
