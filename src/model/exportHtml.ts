@@ -26,10 +26,8 @@ import {
   milestoneGroupLocalYToBandStageY,
 } from "../features/milestone/model/milestoneBandY";
 import { milestonesExceededBy } from "../features/milestone/model/milestones";
-import {
-  layoutSummaryBar,
-  type SummarySpan,
-} from "../features/summary-bar/model/summary";
+import { renderSummaryBarSvg } from "../features/summary-bar/model/htmlSummaryBar";
+import type { SummarySpan } from "../features/summary-bar/model/summary";
 import {
   barColors,
   barLabelFill,
@@ -1135,30 +1133,15 @@ function renderSummary(
   dateToX: (d: Date) => number,
 ): string {
   const { chart } = palettes(input);
-  const layout = layoutSummaryBar({
+  return renderSummaryBarSvg(
     summary,
     y,
-    rowHeight: input.rowHeight,
-    barHeight: input.barHeight,
+    input.rowHeight,
+    input.barHeight,
     dateToX,
-  });
-  const { x, width, height, barY, cap, covered, gaps } = layout;
-  const parts: string[] = [];
-  for (const span of covered) {
-    parts.push(
-      `<rect x="${n(x + span.x)}" y="${n(barY)}" width="${n(span.width)}" height="${n(height)}" fill="${chart.summaryCovered}"/>`,
-    );
-  }
-  for (const gap of gaps) {
-    parts.push(
-      `<line x1="${n(x + gap.x)}" y1="${n(barY + height / 2)}" x2="${n(x + gap.x + gap.width)}" y2="${n(barY + height / 2)}" stroke="${chart.summaryGap}" stroke-width="1" stroke-dasharray="4 3"/>`,
-    );
-  }
-  parts.push(
-    `<polygon points="${n(x)},${n(barY + height)} ${n(x + cap)},${n(barY + height + cap)} ${n(x)},${n(barY + height + cap)}" fill="${chart.summaryCovered}"/>`,
-    `<polygon points="${n(x + width)},${n(barY + height)} ${n(x + width - cap)},${n(barY + height + cap)} ${n(x + width)},${n(barY + height + cap)}" fill="${chart.summaryCovered}"/>`,
+    chart.summaryCovered,
+    chart.summaryGap,
   );
-  return parts.join("\n  ");
 }
 
 function escapeXmlText(value: string): string {
