@@ -43,6 +43,7 @@ export function isInGuardScope(norm) {
     norm.includes("src/features/bar/") ||
     norm.includes("src/features/summary-bar/") ||
     norm.includes("src/features/lightning-line/") ||
+    norm.includes("src/features/dependency-line/") ||
     norm.includes("src/features/row/") ||
     norm.includes("src/features/sidebar/") ||
     isSpeechBubbleChartSpaceGuardFile(norm)

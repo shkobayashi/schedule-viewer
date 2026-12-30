@@ -2,7 +2,7 @@
 import { chartPxToDays } from "../../../shared/chart-space/model/chartDateScale";
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { addDays, isoDate, parseDate, roundToDay } from "../../../model/dates";
-import { isBrokenLink } from "../../../model/dependencies";
+import { isBrokenLink } from "../../dependency-line/model/dependencyGraph";
 import type { ScheduleId } from "../../../model/types";
 
 export type Rect = {

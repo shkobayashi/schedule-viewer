@@ -1,6 +1,6 @@
 // 責務: 可視行の組み立てと折りたたみキーを扱う。
 
-import { brokenLinkTaskIdsFromTasks } from "../../../model/dependencies";
+import { brokenLinkTaskIdsFromTasks } from "../../dependency-line/model/dependencyGraph";
 import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
 import {
   hierarchyRowKind,

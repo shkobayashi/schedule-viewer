@@ -6,7 +6,7 @@ import {
   tryAddConnection,
   tryUpdateConnectionLabel,
 } from "../model/connections";
-import { brokenLinkTaskIdsFromTasks } from "../model/dependencies";
+import { brokenLinkTaskIdsFromTasks } from "../features/dependency-line/model/dependencyGraph";
 import { collectTasksFromDocument, hierarchyLayoutContext } from "../model/hierarchy";
 import { categoriesAfterDuplicate } from "../model/tasks";
 import { computeVisibleRows } from "../features/row/model/rows";

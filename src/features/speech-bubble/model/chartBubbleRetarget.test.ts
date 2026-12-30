@@ -14,7 +14,7 @@ import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
 import type { SidebarBubblePaintLayout } from "./bubbleLayout";
 import type { SpeechBubble } from "../../../model/types";
 import { chartBarBubbleLayoutEnvFromTimeline } from "./chartBarBubbleLayout";
-import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
+import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
 import {
   CHART_LINK_TASK_A,
   CHART_LINK_TASK_B,

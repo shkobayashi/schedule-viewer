@@ -1,4 +1,4 @@
-import { brokenLinkTaskIds, brokenLinkTaskIdsFromTasks } from "./dependencies";
+import { brokenLinkTaskIds, brokenLinkTaskIdsFromTasks } from "../features/dependency-line/model/dependencyGraph";
 import {
   isOutlineBranch,
   isTaskNode,

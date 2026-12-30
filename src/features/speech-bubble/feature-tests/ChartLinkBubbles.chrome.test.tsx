@@ -27,7 +27,7 @@ import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import { documentToJsonString } from "../../../model/serialize";
 import type { SpeechBubble } from "../../../model/types";
-import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
+import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

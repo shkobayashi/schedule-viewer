@@ -12,7 +12,7 @@ import {
   chartLinkSpeechBubbles,
   layoutVisibleChartLinkBubblePaints,
 } from "../model/chartLinkBubbleLayout";
-import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
+import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
 
 const CHART_LINK_BUBBLE_HOST = {
   overlayClassName: "chart-link-bubbles-overlay",
