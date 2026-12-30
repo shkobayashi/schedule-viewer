@@ -61,7 +61,7 @@ import {
   excelSummaryBarDecorations,
   type ExcelExportSummaryCap,
   type ExcelExportSummaryGapLine,
-} from "./excelSummaryBar";
+} from "../features/summary-bar/model/excelSummaryBar";
 import { excelConnectorDescriptor } from "./excelConnector";
 import { excelTodayLineDescriptor } from "./excelLightning";
 import { excelMilestoneExport } from "../features/milestone/model/excelMilestone";

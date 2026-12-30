@@ -1,4 +1,4 @@
-import { addDays, parseDate } from "./dates";
+import { addDays, parseDate } from "../../../model/dates";
 
 export type DateSpan = {
   start: string;

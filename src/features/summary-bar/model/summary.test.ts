@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "./dates";
+import { parseDate } from "../../../model/dates";
 import { summarizeSpans, summaryBarWidthPx } from "./summary";
 
 describe("summarizeSpans", () => {

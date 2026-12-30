@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Group, Line, Rect } from "react-konva";
 import { parseDate } from "../../model/dates";
 import type { ChartPalette } from "../../model/palette";
-import { coveredSpanWidthPx, summaryBarWidthPx, type SummarySpan } from "../../model/summary";
-import { summaryBarCapPx, summaryBarHeightPx } from "../../model/summaryBarLayout";
+import { coveredSpanWidthPx, summaryBarWidthPx, type SummarySpan } from "../../features/summary-bar/model/summary";
+import { summaryBarCapPx, summaryBarHeightPx } from "../../features/summary-bar/model/summaryBarLayout";
 
 export function TimelineSummaryBar({
   summary,

@@ -4,7 +4,7 @@ import {
   scrollYToRevealTask,
   scrollYToShowSelectedTask,
 } from "./stickyRows";
-import type { SummarySpan } from "../../../model/summary";
+import type { SummarySpan } from "../../../features/summary-bar/model/summary";
 import type { Task, VisibleRow } from "../../../model/types";
 
 const H = 32;
