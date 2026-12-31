@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from "react";
-import type { AppStatusesSettings } from "../model/statusAppData";
+import type { AppStatusesSettings } from "../features/catalogs/io/statusAppData";
 import {
   claimStatusCatalogEdit,
   readStatusCatalog,
   releaseStatusCatalogEdit,
   writeStatusesAtPath,
-} from "../model/statusAppData";
+} from "../features/catalogs/io/statusAppData";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
 import {
   overlayReactionToCatalogChange,

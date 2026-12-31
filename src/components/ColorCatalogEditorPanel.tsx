@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { exportColorsJson } from "../model/colorAppData";
+import { exportColorsJson } from "../features/catalogs/io/colorAppData";
 import {
   catalogExportErrorMessage,
   catalogExportResultMessage,

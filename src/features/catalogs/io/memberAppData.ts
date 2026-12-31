@@ -1,22 +1,21 @@
+// 責務: メンバー一覧のアプリデータ読み書きと Tauri 呼び出しを扱う。
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { MemberCatalogInfo } from "../core/catalog/memberTypes";
-import type { MembersDocument } from "../core/catalog/memberTypes";
+import type { MemberCatalogInfo } from "../../../core/catalog/memberTypes";
+import type { MembersDocument } from "../../../core/catalog/memberTypes";
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "../core/catalog/validateMembers";
+} from "../../../core/catalog/validateMembers";
+import { stripUtf8Bom } from "../model/stripUtf8Bom";
 import {
   createCatalogAppDataAccess,
   createCatalogSeedOnce,
-  stripUtf8Bom,
 } from "./catalogAppDataLoader";
 
 export type AppMembersSettings = {
   selectedCatalogId: string | null;
   catalogs: MemberCatalogInfo[];
 };
-
-export { stripUtf8Bom };
 
 const memberCatalogAccess = createCatalogAppDataAccess({
   browser: {

@@ -2,7 +2,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogSelectionClearedMessage } from "../features/catalogs/model/catalogSelectionCleared";
-import * as calendarAppData from "../model/calendarAppData";
+import * as calendarAppData from "../features/catalogs/io/calendarAppData";
 import { useAppCalendar } from "./useAppCalendar";
 
 describe("useAppCalendar cleared notice", () => {

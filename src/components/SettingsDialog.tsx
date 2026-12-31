@@ -75,10 +75,8 @@ import {
   workspaceStatusesError,
   workspaceColorsError,
 } from "../model/workspaceLoad";
-import {
-  parseFieldExtensionCatalogText,
-  pickFieldExtensionsJsonFile,
-} from "../model/fieldExtensionAppData";
+import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
+import { pickFieldExtensionsJsonFile } from "../features/catalogs/io/fieldExtensionAppData";
 import type { AppFieldExtensionsSettings } from "../core/catalog/fieldExtensionTypes";
 
 function formatAppVersionLine(raw: string): string {

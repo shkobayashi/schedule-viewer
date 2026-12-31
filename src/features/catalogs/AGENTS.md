@@ -1,18 +1,19 @@
 # カタログ機能（`src/features/catalogs/`）
 
-メンバー、ステータス、色、カレンダー、拡張項目の編集と表示に触れる純粋関数と、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、設定ダイアログ、各カタログ覆い）。Tauri とブラウザ保存が混ざる `*AppData.ts` と `catalogAppDataLoader.ts` は `src/model/` に残る。
+メンバー、ステータス、色、カレンダー、拡張項目の編集と表示に触れる純粋関数、カタログの読み書き、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、設定ダイアログ、各カタログ覆い）。カタログのフックと編集画面は段階 4-6 まで外に残る。
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`components/`・`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`io/` は本機能の `model/` と core を読んでよい。`hooks/`・`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。カタログの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` と設定ダイアログ、各カタログ覆いが本機能の model を呼ぶ
+- **画面マウント** — `App.tsx` と設定ダイアログ、各カタログ覆いが本機能の model と io を呼ぶ
 - **文書確定** — `useSchedule.ts` が追加項目の初期値を呼ぶ
 - **他機能** — sidebar、bar、filter、export、explain、mcp、dependency-line が公開 model を呼ぶ
+- **作業領域** — `src/model/workspaceJson.ts`、`workspaceLoad.ts`、`workspaceSave.ts` が BOM 除去の公開 model を呼ぶ
 
 ## import 境界
 
@@ -20,7 +21,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`calendarEdit.ts`、`fieldDefinitionEditHistory.ts`、`settingsCalendarSectionCopy.ts` は専用の単体試験を置かない。混合の文言試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`calendarEdit.ts`、`fieldDefinitionEditHistory.ts`、`settingsCalendarSectionCopy.ts`、`calendarCatalogId.ts`、`fieldExtensionCatalogText.ts`、`io/colorAppData.ts`、`io/statusAppData.ts`、`io/fieldExtensionAppData.ts` は専用の単体試験を置かない。`memberAppData.adopt.test.ts` はメンバー採用の Tauri 呼び出しの試験で、対応する本番は `io/memberAppData.ts` である。混合の文言試験は機能外に残る。
 
 ## ファイル索引
 
@@ -29,7 +30,14 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [io/calendarAppData.ts](io/calendarAppData.ts) | カレンダー一覧のアプリデータ読み書きとブラウザ移行を扱う。 |
+| [io/catalogAppDataLoader.ts](io/catalogAppDataLoader.ts) | カタログ一覧のブラウザ保存と Tauri 読み書きを共通化する。 |
+| [io/colorAppData.ts](io/colorAppData.ts) | 色一覧のアプリデータ読み書きと Tauri 呼び出しを扱う。 |
+| [io/fieldExtensionAppData.ts](io/fieldExtensionAppData.ts) | 拡張項目カタログのアプリデータ読み書きと Tauri 呼び出しを扱う。 |
+| [io/memberAppData.ts](io/memberAppData.ts) | メンバー一覧のアプリデータ読み書きと Tauri 呼び出しを扱う。 |
+| [io/statusAppData.ts](io/statusAppData.ts) | ステータス一覧のアプリデータ読み書きと Tauri 呼び出しを扱う。 |
 | [model/assigneeDisplay.ts](model/assigneeDisplay.ts) | 担当の表示名と札の文言を返す。 |
+| [model/calendarCatalogId.ts](model/calendarCatalogId.ts) | カレンダー取り込みファイル名から一覧 ID を返す。 |
 | [model/calendarEdit.ts](model/calendarEdit.ts) | カレンダー一覧 ID と週末の初期文書を返す。 |
 | [model/catalogEditorCopy.ts](model/catalogEditorCopy.ts) | カタログ覆いの利用者向け文言を返す。 |
 | [model/catalogEditorUi.ts](model/catalogEditorUi.ts) | カタログ覆いの編集可否と書き出し名を決める。 |
@@ -41,6 +49,7 @@
 | [model/colorEdit.ts](model/colorEdit.ts) | 色一覧の項目編集と JSON 化を扱う。 |
 | [model/fieldDefinitionEdit.ts](model/fieldDefinitionEdit.ts) | 追加項目定義の下書きと文書への反映を扱う。 |
 | [model/fieldDefinitionEditHistory.ts](model/fieldDefinitionEditHistory.ts) | 追加項目定義の編集履歴を保持する。 |
+| [model/fieldExtensionCatalogText.ts](model/fieldExtensionCatalogText.ts) | 拡張項目カタログの JSON 本文を検証して文書にする。 |
 | [model/fieldExtensionEdit.ts](model/fieldExtensionEdit.ts) | 拡張項目カタログの下書きと保存前判定を扱う。 |
 | [model/memberCatalogEditHistory.ts](model/memberCatalogEditHistory.ts) | メンバー一覧編集の取り消し履歴を保持する。 |
 | [model/memberCatalogEditSession.ts](model/memberCatalogEditSession.ts) | メンバー一覧の外部変更に対する覆いの反応を決める。 |
@@ -51,4 +60,5 @@
 | [model/statusCatalogEditSession.ts](model/statusCatalogEditSession.ts) | ステータス一覧の外部変更に対する覆いの反応を決める。 |
 | [model/statusDisplay.ts](model/statusDisplay.ts) | 左一覧のステータス表示を返す。 |
 | [model/statusEdit.ts](model/statusEdit.ts) | ステータス一覧の項目編集と JSON 化を扱う。 |
+| [model/stripUtf8Bom.ts](model/stripUtf8Bom.ts) | 先頭の UTF-8 BOM を除いた文字列を返す。 |
 <!-- feature-file-index:end -->

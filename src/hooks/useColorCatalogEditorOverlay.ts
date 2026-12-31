@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from "react";
-import type { AppColorsSettings } from "../model/colorAppData";
+import type { AppColorsSettings } from "../features/catalogs/io/colorAppData";
 import {
   claimColorCatalogEdit,
   readColorCatalog,
   releaseColorCatalogEdit,
   writeColorsAtPath,
-} from "../model/colorAppData";
+} from "../features/catalogs/io/colorAppData";
 import { starterColorCatalogDocument, type ColorItem } from "../core/catalog/colorCatalog";
 import {
   overlayReactionToColorCatalogChange,

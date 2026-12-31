@@ -1,10 +1,11 @@
+// 責務: ステータス一覧のアプリデータ読み書きと Tauri 呼び出しを扱う。
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { StatusCatalogInfo, StatusesDocument } from "../core/catalog/statusCatalog";
+import type { StatusCatalogInfo, StatusesDocument } from "../../../core/catalog/statusCatalog";
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "../core/catalog/validateStatuses";
-import { stripUtf8Bom } from "./memberAppData";
+} from "../../../core/catalog/validateStatuses";
+import { stripUtf8Bom } from "../model/stripUtf8Bom";
 import {
   createCatalogAppDataAccess,
   createCatalogSeedOnce,

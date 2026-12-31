@@ -16,7 +16,7 @@ import {
   seedBuiltinStatusCatalogOnce,
   setSelectedStatusCatalog,
   type AppStatusesSettings,
-} from "../model/statusAppData";
+} from "../features/catalogs/io/statusAppData";
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 
 export const BUILTIN_STATUS_CATALOG_ID = "standard";

@@ -12,7 +12,7 @@ import {
   readMemberCatalog,
   setSelectedMemberCatalog,
   type AppMembersSettings,
-} from "../model/memberAppData";
+} from "../features/catalogs/io/memberAppData";
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 import { memberMapFromList } from "../features/catalogs/model/assigneeDisplay";
 

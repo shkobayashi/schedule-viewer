@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { stripUtf8Bom } from "./memberAppData";
+import { stripUtf8Bom } from "../features/catalogs/model/stripUtf8Bom";
 import { validateMembers, formatMembersValidationErrors } from "../core/catalog/validateMembers";
 import { validateCalendar, formatCalendarValidationErrors } from "../core/catalog/validateCalendar";
 import type { Member } from "../core/catalog/memberTypes";

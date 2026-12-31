@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import type { AppCatalogSettings } from "../model/catalogAppDataLoader";
+import type { AppCatalogSettings } from "../features/catalogs/io/catalogAppDataLoader";
 import {
   SETTINGS_CATALOG_SHARED_COPY,
   type SettingsCatalogSectionKindCopy,

@@ -13,7 +13,7 @@ import {
   importFieldExtensionCatalog,
   readFieldExtensionCatalog,
   releaseFieldExtensionEdit,
-} from "../model/fieldExtensionAppData";
+} from "../features/catalogs/io/fieldExtensionAppData";
 import { focusScheduleWindowViaTauri } from "../model/windowSession";
 import type {
   AppFieldExtensionsSettings,
@@ -433,7 +433,7 @@ export function useFieldExtensionEditorOverlay({
           return;
         }
         const { writeFieldExtensionAtPath } = await import(
-          "../model/fieldExtensionAppData"
+          "../features/catalogs/io/fieldExtensionAppData"
         );
         await writeFieldExtensionAtPath(
           workspaceSavePathRef.current,

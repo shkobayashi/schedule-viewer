@@ -1,9 +1,7 @@
 import { useState } from "react";
-import type { AppCalendarSettings } from "../model/calendarAppData";
-import {
-  calendarCatalogIdFromFilename,
-  pickCalendarJsonFile,
-} from "../model/calendarAppData";
+import type { AppCalendarSettings } from "../features/catalogs/io/calendarAppData";
+import { calendarCatalogIdFromFilename } from "../features/catalogs/model/calendarCatalogId";
+import { pickCalendarJsonFile } from "../features/catalogs/io/calendarAppData";
 import {
   calendarDocumentToJson,
   defaultWeekendCalendarDocument,

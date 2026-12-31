@@ -21,7 +21,7 @@ import {
   saveScheduleAtPathViaTauri,
 } from "../model/scheduleFile";
 import { AUTO_UPDATE_LS_KEY, readAutoUpdateEnabled } from "../model/autoUpdate";
-import { importMemberCatalog, readMemberCatalog } from "../model/memberAppData";
+import { importMemberCatalog, readMemberCatalog } from "../features/catalogs/io/memberAppData";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import type { ScheduleDocument } from "../core/schedule/types";

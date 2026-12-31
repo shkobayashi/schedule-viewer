@@ -1,8 +1,8 @@
-import type { AppColorsSettings } from "../model/colorAppData";
+import type { AppColorsSettings } from "../features/catalogs/io/colorAppData";
 import {
   pickColorsJsonFile,
   colorCatalogIdFromFilename,
-} from "../model/colorAppData";
+} from "../features/catalogs/io/colorAppData";
 import {
   formatColorsValidationErrors,
   validateColors,

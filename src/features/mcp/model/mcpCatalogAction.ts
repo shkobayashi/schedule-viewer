@@ -13,7 +13,7 @@ import {
   formatColorsValidationErrors,
   validateColors,
 } from "../../../core/catalog/validateColors";
-import { parseFieldExtensionCatalogText } from "../../../model/fieldExtensionAppData";
+import { parseFieldExtensionCatalogText } from "../../catalogs/model/fieldExtensionCatalogText";
 import type { ColorsDocument } from "../../../core/catalog/colorCatalog";
 import type { StatusesDocument } from "../../../core/catalog/statusCatalog";
 

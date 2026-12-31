@@ -12,7 +12,7 @@ import {
   readCalendarCatalog,
   setSelectedCalendarCatalog,
   type AppCalendarSettings,
-} from "../model/calendarAppData";
+} from "../features/catalogs/io/calendarAppData";
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 
 /** 選んだ稼働日カレンダー。未選択のときは null（土日のみ）。 */

@@ -5,7 +5,7 @@ import {
   releaseMemberCatalogEdit,
   writeMembersAtPath,
   type AppMembersSettings,
-} from "../model/memberAppData";
+} from "../features/catalogs/io/memberAppData";
 import type { Member } from "../core/catalog/memberTypes";
 import {
   overlayReactionToMemberCatalogChange,

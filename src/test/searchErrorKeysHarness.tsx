@@ -31,7 +31,7 @@ import {
   memberOptionLabel,
   resolveAssigneeRowDisplay,
 } from "../features/catalogs/model/assigneeDisplay";
-import { parseCalendarText } from "../model/calendarAppData";
+import { parseCalendarText } from "../features/catalogs/io/calendarAppData";
 import { defaultFieldFilterCondition } from "../features/filter/model/fieldFilters";
 import type { ChartPointer } from "../model/chartHitTest";
 import { parseDate, todayIso } from "../shared/date/dates";

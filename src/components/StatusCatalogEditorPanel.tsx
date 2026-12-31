@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { exportStatusesJson } from "../model/statusAppData";
+import { exportStatusesJson } from "../features/catalogs/io/statusAppData";
 import {
   catalogExportErrorMessage,
   catalogExportResultMessage,

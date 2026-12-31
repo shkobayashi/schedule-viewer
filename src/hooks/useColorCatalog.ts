@@ -11,7 +11,7 @@ import {
   readColorCatalog,
   setSelectedColorCatalog,
   type AppColorsSettings,
-} from "../model/colorAppData";
+} from "../features/catalogs/io/colorAppData";
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 
 /** 選んだ一覧の項目。未選択のときは null。 */
