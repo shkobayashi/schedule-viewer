@@ -8,7 +8,7 @@ import type {
   TaskConfidence,
 } from "../../../model/types";
 import { ModalDialog } from "../../../shared/ui/ModalDialog";
-import { DateInput } from "../../../components/DateInput";
+import { DateInput } from "../../../shared/ui/DateInput";
 
 type MilestoneEditDialogProps = {
   milestone: Milestone;

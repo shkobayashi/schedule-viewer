@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { isIsoDateString, parseDate, todayIso } from "../shared/date/dates";
+import { isIsoDateString, parseDate, todayIso } from "../date/dates";
 import { monthCells, placeDatePopover } from "./datePopover";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;

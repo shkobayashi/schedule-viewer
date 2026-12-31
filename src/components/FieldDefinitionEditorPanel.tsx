@@ -13,7 +13,7 @@ import {
 } from "../model/fieldDefinitionEdit";
 import type { DocumentSnapshot } from "../model/history";
 import { isValidPluginOrItemId } from "../model/fieldExtensionMerge";
-import { DateInput } from "./DateInput";
+import { DateInput } from "../shared/ui/DateInput";
 
 const TASK_FIELD_NONE_VALUE = "__none__";
 
