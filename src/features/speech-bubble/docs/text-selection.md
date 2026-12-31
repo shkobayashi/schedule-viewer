@@ -1,6 +1,6 @@
 # 入力欄以外での文字反転
 
-DOM 上で文字の範囲選択を許す要素と、吹き出し未編集時などで反転を止める条件を読む文書である。判定の実装はモデルの `isTextEntryElement` と App のフックに置く（[architecture.md](architecture.md) の決まり 8）。
+DOM 上で文字の範囲選択を許す要素と、吹き出し未編集時などで反転を止める条件を読む文書である。判定の実装は `src/shared/ui` の `isTextEntryElement` と App のフックに置く（[architecture.md](architecture.md) の決まり 8）。
 
 カーソルで文字を反転できるのは、文字を入力する欄だけです。吹き出しの編集中の `.sidebar-bubble-textarea`、行名のダイアログの `#hierarchyName`、検索欄の `.search-input`、詳細の `#detailName`、そのほかの `textarea`、文字を入れる `input`（type が空、`text`、`search`、`url`、`tel`、`password`、`email`、`number`、`date`、`datetime-local`、`time`、`month`、`week`）、`contenteditable` が `true` または空の要素です。`button`、`checkbox`、`radio`、`range`、`color`、`file`、`submit`、`reset`、`hidden`、`image` の input は欄に数えません。編集中でない吹き出しの本文、説明の帯、版の行、行名の表示は欄ではありません。
 

@@ -87,7 +87,7 @@ import {
   usesCommandKey,
 } from "./model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
-import { useTextSelectionLock } from "./hooks/useTextSelectionLock";
+import { useTextSelectionLock } from "./shared/ui/useTextSelectionLock";
 import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";
 import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
