@@ -17,7 +17,7 @@
 
 ## import 境界
 
-機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/catalogs/index.ts` のようなバレルも作らない。
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/catalogs/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。hooks、編集画面、読み書きは `App.tsx` と、いま残っている組み立て側が読む。
 
 ## 試験の置き場
 
