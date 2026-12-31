@@ -1,10 +1,4 @@
-import { isTauri } from "@tauri-apps/api/core";
-import {
-  getDesktopWindowDisplayCache,
-  isDesktopWindowDisplayHydrated,
-  patchDesktopWindowDisplay,
-} from "./windowDisplayDesktopBridge";
-
+// 責務: 左一覧の希望幅の定数、保存値の読み取り、表示幅の計算を扱う。
 /** 左一覧の基準幅（表示倍率 1 のときの px）。画面上の幅はこれに表示倍率を掛ける。 */
 export const SIDEBAR_WIDTH_DEFAULT = 260;
 export const SIDEBAR_WIDTH_MIN = 140;
@@ -80,31 +74,4 @@ export function nudgeSidebarWidth(
 ): number {
   const visible = appliedSidebarWidth(preferred, mainWidthPx, uiScale);
   return adjustSidebarWidth(preferred, visible + delta, mainWidthPx, uiScale);
-}
-
-export function readSidebarWidth(): number {
-  const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) return cache.sidebarWidth;
-  try {
-    return parseSidebarWidth(localStorage.getItem(SIDEBAR_WIDTH_LS_KEY));
-  } catch {
-    return SIDEBAR_WIDTH_DEFAULT;
-  }
-}
-
-export function writeSidebarWidth(width: number): void {
-  const next = clampPreferredSidebarWidth(width);
-  if (isTauri() && isDesktopWindowDisplayHydrated()) {
-    patchDesktopWindowDisplay({ sidebarWidth: next });
-    return;
-  }
-  try {
-    if (next === SIDEBAR_WIDTH_DEFAULT) {
-      localStorage.removeItem(SIDEBAR_WIDTH_LS_KEY);
-    } else {
-      localStorage.setItem(SIDEBAR_WIDTH_LS_KEY, String(next));
-    }
-  } catch {
-    // ignore quota / private mode
-  }
 }

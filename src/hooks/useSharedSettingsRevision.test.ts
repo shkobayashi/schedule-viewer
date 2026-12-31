@@ -14,7 +14,7 @@ import {
   SHOW_LIGHTNING_LS_KEY,
   SIDEBAR_COLUMNS_LS_KEY,
 } from "../features/settings/model/viewPreferences";
-import { SIDEBAR_WIDTH_LS_KEY } from "../model/sidebarWidth";
+import { SIDEBAR_WIDTH_LS_KEY } from "../features/settings/model/sidebarWidth";
 import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,
   EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY,
