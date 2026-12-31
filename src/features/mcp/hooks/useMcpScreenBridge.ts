@@ -1,22 +1,23 @@
+// 責務: 画面橋の要求を受け、読み取りと置き換えと操作を実行して応答する。
 import { useEffect, useRef, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { loadBaselineDiffsText } from "../features/diff/model/baselineDiffsLoad";
-import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
-import { assessReplaceScheduleLevelCount } from "../model/hierarchyLevelEdit";
+import { loadBaselineDiffsText } from "../../diff/model/baselineDiffsLoad";
+import { loadScheduleDiffText } from "../../diff/model/scheduleDiffLoad";
+import { assessReplaceScheduleLevelCount } from "../../../model/hierarchyLevelEdit";
 import {
   assessReplaceScheduleGate,
   capReplaceScheduleDiffText,
   messageForReplaceScheduleDocumentReject,
   parseReplaceScheduleArguments,
   type ReplaceScheduleDocumentResult,
-} from "../features/mcp/model/replaceSchedule";
+} from "../model/replaceSchedule";
 import {
   assessMcpOperationGate,
   parseMcpActionEnvelope,
-} from "../features/mcp/model/mcpOperationGate";
+} from "../model/mcpOperationGate";
 import {
   MCP_TOOL_CATALOG_ACTION,
   MCP_TOOL_CLOSE_WINDOW,
@@ -31,12 +32,12 @@ import {
   MCP_TOOL_EXPLAIN_VIEW,
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_APPLY_EXPLANATION_PATTERN,
-} from "../model/mcpToolNames";
+} from "../../../model/mcpToolNames";
 import {
   executeMcpActionTool,
   type McpActionExecutorContext,
-} from "../features/mcp/model/mcpActionExecutor";
-import { finishWindowDestroyAfterMcpReply } from "./useWindowSession";
+} from "../model/mcpActionExecutor";
+import { finishWindowDestroyAfterMcpReply } from "../../../hooks/useWindowSession";
 import {
   buildFilteredTasksPayload,
   buildScheduleDiffPayload,
@@ -57,16 +58,16 @@ import {
   isMcpReadToolName,
   mcpToolErrorBody,
   type McpToolResultBody,
-} from "../features/mcp/model/screenContext";
-import { captureMainElementForMcp } from "../features/mcp/model/captureMainForMcp";
-import { isTauri } from "../model/scheduleFile";
-import { setMcpInProgressGeneration } from "../model/mcpInProgressInvalidation";
+} from "../model/screenContext";
+import { captureMainElementForMcp } from "../model/captureMainForMcp";
+import { isTauri } from "../../../model/scheduleFile";
+import { setMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
 import type {
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
-} from "../core/schedule/types";
-import type { TaskBarAnchor } from "../model/chartTextMetrics";
+} from "../../../core/schedule/types";
+import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
 import {
   mcpFilteredTasksPayloadInputFromSnap,
   mcpSelectedTaskPayloadInputFromSnap,
@@ -75,8 +76,8 @@ import {
   type McpScreenBridgeFilteredTasksSnap,
   type McpScreenBridgeSelectedBubblesSnap,
   type McpScreenRequest,
-} from "../features/mcp/model/mcpScreenBridgeSnap";
-import { recordMcpOpenNewWindowDiagnostic } from "../model/mcpOpenNewWindowDiagnostic";
+} from "../model/mcpScreenBridgeSnap";
+import { recordMcpOpenNewWindowDiagnostic } from "../../../model/mcpOpenNewWindowDiagnostic";
 
 export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
   Pick<
@@ -89,7 +90,7 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
     bubbles: readonly SpeechBubble[] | undefined;
     sidebarWidth?: number;
     stickyHiddenIndexes?: readonly number[];
-    stickyDraws?: readonly import("../features/row/model/stickyRows").StickyDraw[];
+    stickyDraws?: readonly import("../../row/model/stickyRows").StickyDraw[];
     getScheduleFilePath: () => string | null;
     getCanonicalJson?: () => string;
     scheduleCurrentJson: string;
@@ -114,7 +115,7 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
     >;
     bubbleMeasuredHeightsRef: RefObject<ReadonlyMap<ScheduleId, number>>;
     linkPolylinesRef: RefObject<
-      readonly import("../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
+      readonly import("../../dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
     >;
     collapsedBubbleIds: ReadonlySet<ScheduleId>;
     userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;

@@ -7,7 +7,11 @@ import {
 } from "react";
 import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
 import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
-import { useMcpActionExecutor } from "../hooks/useMcpActionExecutor";
+import { useMcpActionExecutor } from "../features/mcp/hooks/useMcpActionExecutor";
+import {
+  readExcelExportColumns,
+  readExcelExportFieldColumns,
+} from "../features/export/io/excelExportColumnsStore";
 import type { McpActionResult } from "../features/mcp/model/mcpActionExecutor";
 import { DEFAULT_FILTERS, pruneHiddenMilestoneIds } from "../features/filter/model/filterChips";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
@@ -156,6 +160,8 @@ export const McpSetViewIntegrationHarness = forwardRef<
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
     mcpUiBlocking: () => false,
+    readExcelExportColumns,
+    readExcelExportFieldColumns,
   });
 
   useImperativeHandle(

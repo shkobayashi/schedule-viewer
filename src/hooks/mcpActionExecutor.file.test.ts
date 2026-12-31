@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
-import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
+import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "../features/mcp/hooks/useMcpActionExecutor";
 import {
   MCP_TOOL_CATALOG_ACTION,
   MCP_TOOL_FILE_ACTION,
@@ -29,7 +29,11 @@ import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,
   DEFAULT_EXCEL_EXPORT_COLUMNS,
 } from "../features/export/model/excelExportColumns";
-import { writeExcelExportColumns } from "../features/export/io/excelExportColumnsStore";
+import {
+  readExcelExportColumns,
+  readExcelExportFieldColumns,
+  writeExcelExportColumns,
+} from "../features/export/io/excelExportColumnsStore";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 vi.mock("@tauri-apps/api/core", () => ({
@@ -116,6 +120,8 @@ function baseInput(
     statusCatalogSave: async () => ({ ok: true, text: "" }),
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
+    readExcelExportColumns,
+    readExcelExportFieldColumns,
     saveWorkspaceAtPath: async () => {
       const dirty =
         overrides.getIsDirty?.() ??

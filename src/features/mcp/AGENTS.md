@@ -1,18 +1,16 @@
 # MCP 機能（`src/features/mcp/`）
 
-MCP の読み取り応答、見える行、画面橋の控え、読み取り用 PNG、編集計画、`set_view`、`replace_schedule`、操作の実行、登録用 JSON、画面の状態を読むスキルの配置に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。橋渡しのフックは、この段階では外に残る。
+MCP の読み取り応答、見える行、画面橋の控え、読み取り用 PNG、編集計画、`set_view`、`replace_schedule`、操作の実行、画面橋、操作のフック、登録用 JSON、画面の状態を読むスキルの配置に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。
 
 ## 層と依存
 
-model・io・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+model・io・hooks・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。MCP の読み取り、編集、操作、登録の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が読み取り、置き換え、操作の実行を呼ぶ
-- **画面橋** — `useMcpScreenBridge.ts` が読み取りの組み立て、置き換え、操作の実行を呼ぶ
-- **操作のフック** — `useMcpActionExecutor.ts` が `set_view` と置き換えと操作の実行を呼ぶ
+- **画面マウント** — `App.tsx` が画面橋と操作のフックを載せ、Excel の列の読みを操作のフックへ渡す
 - **設定** — `SettingsDialog.tsx` が登録用 JSON とスキルの配置を呼ぶ
 - **説明** — 説明の model が読み取りの見える行と編集計画を呼ぶ
 - **吹き出し** — 吹き出しの部品が PNG から外す印を呼ぶ
@@ -33,7 +31,7 @@ model・io・docs の分担と依存の向きは [docs/architecture.md](docs/arc
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/readScreenSkill.ts` は専用の単体試験を置かない。操作のフックとファイル操作を一緒に見る試験は `src/hooks/mcpActionExecutor.file.test.ts` に残る。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/readScreenSkill.ts` は専用の単体試験を置かない。操作のフックとファイル操作を一緒に見る試験は `src/hooks/mcpActionExecutor.file.test.ts` に残る。説明のフックと絞り込みのフックを一緒に見る試験は `src/hooks/useMcpActionExecutor.bubblesHidden.explainView.test.ts` に残る。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -42,6 +40,8 @@ model・io・docs の分担と依存の向きは [docs/architecture.md](docs/arc
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [hooks/useMcpActionExecutor.ts](hooks/useMcpActionExecutor.ts) | 画面の操作を MCP の実行口へ渡し、ファイルと見方の要求を実行する。 |
+| [hooks/useMcpScreenBridge.ts](hooks/useMcpScreenBridge.ts) | 画面橋の要求を受け、読み取りと置き換えと操作を実行して応答する。 |
 | [io/mcpRegistration.ts](io/mcpRegistration.ts) | MCP の登録用 JSON を実行ファイルのパスから作る。 |
 | [io/readScreenSkill.ts](io/readScreenSkill.ts) | 画面の状態を読むスキルを Tauri で置くか外す。 |
 | [model/captureMainForMcp.ts](model/captureMainForMcp.ts) | MCP の読み取り用に本体の PNG を取り、説明の印を外す。 |

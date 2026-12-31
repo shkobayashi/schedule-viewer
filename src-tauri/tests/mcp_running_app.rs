@@ -272,7 +272,7 @@ fn flush_gui_harness_stderr_to_test_output(
     }
 }
 
-// GUI の受信トレース。書式の出どころは `src/hooks/useMcpScreenBridge.ts` の
+// GUI の受信トレース。書式の出どころは `src/features/mcp/hooks/useMcpScreenBridge.ts` の
 // `traceMcpHarnessGui("receive", …)` と、`src-tauri/src/mcp_bridge.rs` の `mcp_harness_gui_trace`。
 // 書式が変わると起動待ちが期限切れで失敗する（黙って通らない）。
 const GUI_TRACE_RECEIVE_PREFIX: &str = "h605_gui_receive: window=";

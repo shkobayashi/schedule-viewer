@@ -7,26 +7,30 @@ import {
   type RefObject,
 } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { McpActionExecutorContext } from "../features/mcp/model/mcpActionExecutor";
+import type { McpActionExecutorContext } from "../model/mcpActionExecutor";
 import { useMcpActionExecutor } from "./useMcpActionExecutor";
 import {
   useMcpScreenBridge,
   type UseMcpScreenBridgeInput,
 } from "./useMcpScreenBridge";
-import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
-import { todayIso } from "../shared/date/dates";
+import { DEFAULT_FILTERS } from "../../filter/model/filterChips";
+import {
+  DEFAULT_EXCEL_EXPORT_COLUMNS,
+  defaultExcelExportFieldColumns,
+} from "../../export/model/excelExportColumns";
+import { todayIso } from "../../../shared/date/dates";
 import {
   MCP_TOOL_FILE_ACTION,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
-import type { McpScreenRequest } from "../features/mcp/model/mcpScreenBridgeSnap";
-import { taskMatchesFilter } from "../features/filter/model/taskFilters";
+} from "../../../model/mcpToolNames";
+import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import { taskMatchesFilter } from "../../filter/model/taskFilters";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type Task,
-} from "../core/schedule/types";
-import type { ScheduleFilters } from "../model/types";
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
 
 const SEEDED_TASK = "現状業務ヒアリング";
 const HIDDEN_TASK = "設計レビュー";
@@ -194,6 +198,9 @@ function SetViewExportHarness({
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
     mcpUiBlocking: () => false,
+    readExcelExportColumns: () => ({ ...DEFAULT_EXCEL_EXPORT_COLUMNS }),
+    readExcelExportFieldColumns: (fieldDefs) =>
+      defaultExcelExportFieldColumns(fieldDefs.map((field) => field.key)),
   });
 
   const bridgeInput = {

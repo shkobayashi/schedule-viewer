@@ -105,7 +105,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
 | `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
-| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みのパネルと状態は `src/features/filter/`、Tauri 呼び出しは `src/features/filter/io/`。差分の model は `src/features/diff/model/`、列は `src/features/diff/components/`。書き出しの model は `src/features/export/model/`、保存と列の読み書きは `src/features/export/io/`、形式のダイアログは `src/features/export/components/`。説明の model は `src/features/explain/model/`、部品と状態は `src/features/explain/`。MCP の読み取りと編集と操作の model は `src/features/mcp/model/`、登録とスキル配置は `src/features/mcp/io/` |
+| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みのパネルと状態は `src/features/filter/`、Tauri 呼び出しは `src/features/filter/io/`。差分の model は `src/features/diff/model/`、列は `src/features/diff/components/`。書き出しの model は `src/features/export/model/`、保存と列の読み書きは `src/features/export/io/`、形式のダイアログは `src/features/export/components/`。説明の model は `src/features/explain/model/`、部品と状態は `src/features/explain/`。MCP の読み取りと編集と操作の model は `src/features/mcp/model/`、画面橋と操作のフックは `src/features/mcp/hooks/`、登録とスキル配置は `src/features/mcp/io/` |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
@@ -360,7 +360,7 @@ MCP の `--mcp` プロセスは標準入出力だけを話し、`tools/call` を
 | `install_json_skills` | Cursor、Claude Code、GitHub Copilot の各真偽値、範囲、プロジェクトフォルダ、置き換え。置いたパス、既存パス、Claude の優先警告 | 同梱スキル欠落、パス不正、ツール未選択 | 同上 | 同上 |
 | `uninstall_json_skills` | 上と同じツールの真偽値、範囲、プロジェクトフォルダ。外したパスと無かったパス | パス不正、ツール未選択 | 同上 | 同上 |
 | `get_executable_path` | 引数なし。実行ファイルの絶対パス | — | `mcp.toml` | `src/features/mcp/io/mcpRegistration.ts` |
-| `mcp_reply` | 相関 id、世代、MCP ツール結果の JSON | — | 同上 | `useMcpScreenBridge.ts` |
+| `mcp_reply` | 相関 id、世代、MCP ツール結果の JSON | — | 同上 | `src/features/mcp/hooks/useMcpScreenBridge.ts` |
 | `mcp_screen_listener_ready` | 引数なし。呼び出したウィンドウが `mcp-screen-request` の受け口を用意し終えた | — | 同上 | 同上 |
 | `mcp_harness_gui_trace` | ラベル、段階、詳細。標準エラーへ `[mcp-harness]` の診断行を 1 行書く（実機テストの切り分け用） | — | 同上 | 同上 |
 | `install_read_screen_skill` | Cursor、Claude Code、GitHub Copilot の各真偽値、置き換え。置いたパス、既存パス、検出した実行ファイルのパス | 同梱テンプレート欠落、パス不正、ツール未選択 | `read-screen-skill.toml` | `src/features/mcp/io/readScreenSkill.ts` |

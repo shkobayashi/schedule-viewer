@@ -1,11 +1,12 @@
+// 責務: 画面の操作を MCP の実行口へ渡し、ファイルと見方の要求を実行する。
 import { useMemo } from "react";
 import { flushSync } from "react-dom";
-import { errorMessage } from "../model/errors";
+import { errorMessage } from "../../../model/errors";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { McpActionExecutorContext, McpActionResult } from "../features/mcp/model/mcpActionExecutor";
-import type { McpActionEnvelope } from "../features/mcp/model/mcpOperationGate";
-import { MCP_OPERATION_UI_BUSY } from "../features/mcp/model/mcpOperationGate";
-import type { McpSetViewPatch } from "../features/mcp/model/mcpSetView";
+import type { McpActionExecutorContext, McpActionResult } from "../model/mcpActionExecutor";
+import type { McpActionEnvelope } from "../model/mcpOperationGate";
+import { MCP_OPERATION_UI_BUSY } from "../model/mcpOperationGate";
+import type { McpSetViewPatch } from "../model/mcpSetView";
 import {
   mergeMcpSetViewCollapsed,
   mcpSetViewTouchesFilterState,
@@ -14,60 +15,56 @@ import {
   validateMcpSetViewCollapsedBubblesForApply,
   validateMcpSetViewLineageForApply,
   type McpSetViewLineagePatch,
-} from "../features/mcp/model/mcpSetView";
+} from "../model/mcpSetView";
 import {
   createScheduleWindowViaTauri,
   focusScheduleWindowViaTauri,
   readDroppedScheduleFileViaTauri,
-} from "../model/windowSession";
-import { beginMcpWindowCloseUnregisterWait } from "./useWindowSession";
+} from "../../../model/windowSession";
+import { beginMcpWindowCloseUnregisterWait } from "../../../hooks/useWindowSession";
 import {
   parseScheduleText,
   saveScheduleAtPathViaTauri,
   checkScheduleFileChangedViaTauri,
   DISK_HASH_MISMATCH,
   resolveScheduleComparisonPath,
-} from "../model/scheduleFile";
-import { isAbsoluteFilesystemPath } from "../core/catalog/workspaceRelativePath";
+} from "../../../model/scheduleFile";
+import { isAbsoluteFilesystemPath } from "../../../core/catalog/workspaceRelativePath";
 import {
   assessWorkspaceSaveReady,
   WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,
-} from "../model/workspaceSave";
-import { assessHierarchySave } from "../model/hierarchyLevelEdit";
+} from "../../../model/workspaceSave";
+import { assessHierarchySave } from "../../../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,
-} from "../core/schedule/taskFields";
-import type { ScheduleExportFormat } from "../features/export/model/exportHtml";
+} from "../../../core/schedule/taskFields";
+import type { ScheduleExportFormat } from "../../export/model/exportHtml";
 import {
   resolveFileActionExportColumns,
   type ExcelExportColumnsPreference,
   type ExcelExportFieldColumnsPreference,
-} from "../features/export/model/excelExportColumns";
-import {
-  readExcelExportColumns,
-  readExcelExportFieldColumns,
-} from "../features/export/io/excelExportColumnsStore";
-import { installJsonSkills, uninstallJsonSkills } from "../model/jsonSkills";
-import { writeAutoUpdateEnabled } from "../model/autoUpdate";
+} from "../../export/model/excelExportColumns";
+import { installJsonSkills, uninstallJsonSkills } from "../../../model/jsonSkills";
+import { writeAutoUpdateEnabled } from "../../../model/autoUpdate";
 import {
   editPlanDocumentRejectMessage,
   type ReplaceScheduleDocumentResult,
-} from "../features/mcp/model/replaceSchedule";
-import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
-import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
-import { capReplaceScheduleDiffText } from "../features/mcp/model/replaceSchedule";
+} from "../model/replaceSchedule";
+import type { ExplanationOverlayState } from "../../explain/model/explainOverlay";
+import { loadScheduleDiffText } from "../../diff/model/scheduleDiffLoad";
+import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
 import type {
   ScheduleDocument,
   ScheduleId,
-} from "../core/schedule/types";
-import type { ScheduleFilters } from "../model/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type UseMcpActionExecutorInput = {
   getDocument: () => ScheduleDocument;
   visibleRows: McpActionExecutorContext["visibleRows"];
-  levels: readonly import("../core/schedule/types").ScheduleLevelDef[] | null | undefined;
+  levels: readonly import("../../../core/schedule/types").ScheduleLevelDef[] | null | undefined;
   replaceScheduleDocument: (
     document: ScheduleDocument,
   ) => ReplaceScheduleDocumentResult;
@@ -125,6 +122,10 @@ export type UseMcpActionExecutorInput = {
   exportWorkspaceToFolder: (folder: string) => Promise<McpActionResult>;
   saveWorkspaceAtPath?: (path: string) => Promise<McpActionResult>;
   mcpUiBlocking: () => boolean;
+  readExcelExportColumns: () => ExcelExportColumnsPreference;
+  readExcelExportFieldColumns: (
+    fieldDefs: readonly Pick<ScheduleFieldDef, "key">[],
+  ) => ExcelExportFieldColumnsPreference;
 };
 
 export function useMcpActionExecutor(
@@ -327,8 +328,8 @@ export function useMcpActionExecutor(
             excelColumns: envelope.excelColumns,
             excelFieldColumns: envelope.excelFieldColumns,
             fieldDefs: input.fields ?? [],
-            savedExcelColumns: readExcelExportColumns(),
-            savedExcelFieldColumns: readExcelExportFieldColumns(input.fields ?? []),
+            savedExcelColumns: input.readExcelExportColumns(),
+            savedExcelFieldColumns: input.readExcelExportFieldColumns(input.fields ?? []),
           });
           if (!resolved.ok) return resolved;
           return input.runExport(

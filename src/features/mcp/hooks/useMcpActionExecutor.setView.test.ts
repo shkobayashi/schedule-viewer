@@ -1,18 +1,22 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
+import { executeMcpActionTool } from "../model/mcpActionExecutor";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
-import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
-import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
+import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { DEFAULT_FILTERS } from "../../filter/model/filterChips";
+import {
+  DEFAULT_EXCEL_EXPORT_COLUMNS,
+  defaultExcelExportFieldColumns,
+} from "../../export/model/excelExportColumns";
 import {
   executeMcpCalendarAction,
   type McpCalendarActionDeps,
-} from "../features/mcp/model/mcpCalendarAction";
-import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
+} from "../model/mcpCalendarAction";
+import { loadRegressionSchedule } from "../../../test/searchErrorKeysFixtures";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 const sampleDocument = (): ScheduleDocument =>
   structuredClone(loadRegressionSchedule("smoke.schedule.json"));
@@ -66,6 +70,9 @@ function baseInput(
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
     mcpUiBlocking: () => false,
+    readExcelExportColumns: () => ({ ...DEFAULT_EXCEL_EXPORT_COLUMNS }),
+    readExcelExportFieldColumns: (fieldDefs) =>
+      defaultExcelExportFieldColumns(fieldDefs.map((field) => field.key)),
     ...overrides,
   };
 }
