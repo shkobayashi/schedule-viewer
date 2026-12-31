@@ -32,6 +32,7 @@ const outsideFiles = [
   "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",
   "src/features/speech-bubble/model/speechBubbleContextMenu.test.ts",
   "src/features/speech-bubble/model/speechBubbleVisibility.test.ts",
+  "src/test/sidebarBubbleExplanationChrome.dom.test.tsx",
 ];
 
 // feature: EDIT-24

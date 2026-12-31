@@ -267,13 +267,6 @@ const explainCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "他機能から explain/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
-/** 混合 DOM 試験が、すでに読んでいた explain の公開部品を読むとき */
-const explainCrossFeaturePublicImportPattern = featureCrossFeatureImportPattern(
-  "explain",
-  explainPublicImportPath,
-  "他機能の混合試験から explain/ を import するときは公開モジュールのみ（一覧の正は eslint.config.js）",
-);
-
 
 /** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
 const sharedOutsideImportMessage =
@@ -708,31 +701,6 @@ export default tseslint.config(
             diffCrossFeatureImportPattern,
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: [
-      "src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx",
-    ],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            milestoneCrossFeatureImportPattern,
-            rowCrossFeatureImportPattern,
-            barCrossFeatureImportPattern,
-            sidebarCrossFeatureImportPattern,
-            summaryBarCrossFeatureImportPattern,
-            lightningLineCrossFeatureImportPattern,
-            dependencyLineCrossFeatureImportPattern,
-            filterCrossFeatureImportPattern,
-            diffCrossFeatureImportPattern,
-            exportCrossFeatureImportPattern,
-            explainCrossFeaturePublicImportPattern,
           ],
         },
       ],

@@ -1,12 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "../components/SidebarBubbles";
-import { TimelineExplanationBalloons } from "../../explain/components/TimelineExplanationBalloons";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
-import { buildExplanationOverlayGeometry } from "../../explain/model/explainOverlayLayout";
-import { parseDate } from "../../../shared/date/dates";
 import {
   bubbleRetargetSnapRadius,
   layoutSidebarBubblePaint,
@@ -144,43 +140,9 @@ const styledBubble: SpeechBubble = {
   textColor: "#112233",
 };
 
-const timelineStart = parseDate("2026-01-01");
-const pxPerDay = 20;
-const scrollX = 100;
-const dateToX = (d: Date) =>
-  Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) * pxPerDay -
-  scrollX;
-
-function buildBubbleExplanationGeometry(bubbles: SpeechBubble[]) {
-  return buildExplanationOverlayGeometry({
-    marks: [{ bubbleId: BUBBLE_A, kind: "change", label: "注" }],
-    visibleRows: rows,
-    dateToX,
-    pxPerDay,
-    scrollY: 0,
-    rowHeight: 24,
-    barHeight: 14,
-    bodyHeight: 200,
-    headerHeight: 30,
-    timelineWidth: 400,
-    liveAnchors: new Map(),
-    milestones: [],
-    milestoneCenterYById: new Map(),
-    milestoneDiamondSize: 11,
-    bubbles: bubbles.map((bubble) =>
-      bubble.id === BUBBLE_A ? { ...bubble, dy: 0 } : bubble,
-    ),
-    sidebarWidth: 200,
-    stickyHiddenIndexes: [],
-    stickyDraws: [],
-    displayScale: 1,
-  });
-}
-
 type RenderBubblesOptions = {
   rows?: readonly VisibleRow[];
   collapsedBubbleIds?: ReadonlySet<string>;
-  extra?: ReactNode;
   uiScale?: number;
   bubblesHidden?: boolean;
   sticky?: StickyLayout;
@@ -201,7 +163,6 @@ function renderBubbles(
   const {
     rows: renderRows = rows,
     collapsedBubbleIds,
-    extra,
     uiScale = 1,
     bubblesHidden = false,
     sticky = { hiddenIndexes: [], draws: [], clipTop: 0 },
@@ -245,7 +206,6 @@ function renderBubbles(
         bubblesHidden={bubblesHidden}
         linkMode={linkMode}
       />
-      {extra}
     </>,
   );
 }
@@ -356,32 +316,6 @@ async function beginRetargetDrag(pointerId = 7) {
 }
 
 describe("SidebarBubbles chrome", () => {
-  // feature: EDIT-24, VIEW-16
-  // spec: EDIT-24-STYLE-CHROME
-  it("speechBubbleChrome_appliesFillAndTextColor", () => {
-    const geo = buildBubbleExplanationGeometry([styledBubble]);
-    renderBubbles([styledBubble], {
-      extra: (
-        <TimelineExplanationBalloons
-          balloons={geo.bodyBalloons}
-          bubbleFrames={geo.bodyBubbleFrames}
-        />
-      ),
-    });
-    const shell = document.querySelector(".sidebar-bubble") as HTMLElement;
-    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
-    const mark = document.querySelector(
-      "[data-explanation-bubble-mark]",
-    ) as HTMLElement;
-    expect(shell.style.color).toBe("rgb(17, 34, 51)");
-    expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
-    expect(body.style.backgroundColor).toBe("");
-    expect(screen.getByText("色付き")).toBeTruthy();
-    expect(mark).toBeTruthy();
-    expect(mark.style.outlineColor).toBe("var(--explanation-mark-change-ring)");
-    expect(mark.style.outlineColor).not.toBe(shell.style.backgroundColor);
-  });
-
   // feature: EDIT-24
   it("speechBubbleChrome_editTextareaKeepsFillAndTextColor", async () => {
     renderBubbles([styledBubble]);
@@ -532,34 +466,6 @@ describe("SidebarBubbles chrome", () => {
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
     expect(body.style.fontWeight).toBe("700");
     expect(body.style.fontSize).toBe("calc(16px)");
-  });
-
-  // feature: EDIT-24, VIEW-16
-  // spec: VIEW-16-STYLE-DURING-EXPLAIN
-  it("sidebarBubbleChrome_appliesBoldAndFontSizeDuringExplanation", () => {
-    const boldLarge: SpeechBubble = {
-      ...styledBubble,
-      bold: true,
-      fontSize: "lg",
-      text: "説明中も太字",
-    };
-    const geo = buildBubbleExplanationGeometry([boldLarge]);
-    renderBubbles([boldLarge], {
-      extra: (
-        <TimelineExplanationBalloons
-          balloons={geo.bodyBalloons}
-          bubbleFrames={geo.bodyBubbleFrames}
-        />
-      ),
-    });
-    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
-    const mark = document.querySelector(
-      "[data-explanation-bubble-mark]",
-    ) as HTMLElement;
-    expect(mark).toBeTruthy();
-    expect(body.style.fontWeight).toBe("700");
-    expect(body.style.fontSize).toBe("calc(16px)");
-    expect(screen.getByText("説明中も太字")).toBeTruthy();
   });
 
   // feature: EDIT-24, SET-01
