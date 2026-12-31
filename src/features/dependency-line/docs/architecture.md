@@ -21,7 +21,7 @@
 次は `src/features/dependency-line/` の外に残り、本機能から export されるモジュールをホストや書き出しが呼びます。
 
 - **タイムライン組み立て** — `Timeline.tsx` と `TimelineChartBodyStage.tsx` が座標列と `TimelinePredecessorLinks`・`TimelineConnectionArcs` を載せる
-- **書き出し** — `src/model/exportHtml.ts`、`src/model/exportExcel.ts`
+- **書き出し** — `src/features/export/model/exportHtml.ts`、`src/features/export/model/exportExcel.ts`
 - **系統** — `src/features/filter/model/dependencies.ts`
 - **listTasks** — `src/core/schedule/listTasks.ts`
 - **当たり判定とライブ端点** — `src/model/chartHitTest.ts`、`src/model/timelineLiveAnchors.ts`

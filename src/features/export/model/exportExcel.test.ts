@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
-import { collectTasksFromDocument } from "../core/schedule/hierarchy";
+import { loadRegressionSchedule } from "../../../test/searchErrorKeysFixtures";
+import { collectTasksFromDocument } from "../../../core/schedule/hierarchy";
 import {
   barPixelsInDateColumns,
   buildExcelExportPayload,
@@ -12,9 +12,9 @@ import {
   excelDateColumnWidthPx,
   type ScheduleExcelInput,
 } from "./exportExcel";
-import { dateAreaRightPx, mapChartDateXToExcelDateAreaX } from "../features/bar/model/excelBar";
-import { collectExportSpeechBubbleLayouts } from "../features/speech-bubble/model/exportSpeechBubble";
-import type { GridTier } from "./timeline";
+import { dateAreaRightPx, mapChartDateXToExcelDateAreaX } from "../../bar/model/excelBar";
+import { collectExportSpeechBubbleLayouts } from "../../speech-bubble/model/exportSpeechBubble";
+import type { GridTier } from "../../../model/timeline";
 import { exportLabelWidthForBubbles } from "./exportHtml";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import {
@@ -25,12 +25,12 @@ import type { ScheduleExportInput } from "./exportHtml";
 import {
   milestoneBandStageYFromAccumulated,
   milestoneGroupLocalYFromLane,
-} from "../features/milestone/model/milestoneBandY";
-import { assigneeExcelCellLabel, memberMapFromList } from "./assigneeDisplay";
-import { parseDate } from "../shared/date/dates";
-import { paletteFor } from "../shared/design/palette";
-import type { SpeechBubble } from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../milestone/model/milestoneBandY";
+import { assigneeExcelCellLabel, memberMapFromList } from "../../../model/assigneeDisplay";
+import { parseDate } from "../../../shared/date/dates";
+import { paletteFor } from "../../../shared/design/palette";
+import type { SpeechBubble } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 function baseInput(): ScheduleExcelInput {
   const timelineStart = parseDate("2026-01-06");

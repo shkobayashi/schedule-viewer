@@ -180,8 +180,8 @@ function withSpeechBubbleCopy(runCase) {
       cpSync(join(repo, rel), join(root, rel));
     }
     for (const rel of [
-      "src/model/exportHtml.test.ts",
-      "src/model/exportExcel.test.ts",
+      "src/features/export/model/exportHtml.test.ts",
+      "src/features/export/model/exportExcel.test.ts",
       "src/model/explainOverlayLayout.test.ts",
       "src/hooks/appKeyboard.test.ts",
       "src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts",

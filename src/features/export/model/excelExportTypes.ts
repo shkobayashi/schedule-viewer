@@ -1,3 +1,4 @@
+// 責務: Excel の図形と吹き出しの型を置く。
 export type ExcelExportShape = {
   row: number;
   anchorCol: number;

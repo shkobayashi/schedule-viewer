@@ -8,8 +8,8 @@ import { spanExclusiveEnd } from "./summary";
 import {
   barPixelsInDateColumns,
 } from "../../../features/bar/model/excelBar";
-import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
-import type { ExcelExportShape } from "../../../model/excelExportTypes";
+import type { ExcelTimeColumn } from "../../export/model/excelTimeColumns";
+import type { ExcelExportShape } from "../../export/model/excelExportTypes";
 
 export const EXCEL_SUMMARY_BAR_HEIGHT_PX = 5;
 

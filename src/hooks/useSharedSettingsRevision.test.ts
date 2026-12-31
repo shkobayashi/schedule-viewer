@@ -18,7 +18,7 @@ import { SIDEBAR_WIDTH_LS_KEY } from "../model/sidebarWidth";
 import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,
   EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY,
-} from "../model/excelExportColumns";
+} from "../features/export/model/excelExportColumns";
 import { SHARED_STORAGE_KEYS, useSharedSettingsRevision } from "./useSharedSettingsRevision";
 
 const { emitMock, setSharedSettingsListenHandler, getSharedSettingsListenHandler } = vi.hoisted(

@@ -1,17 +1,18 @@
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
-import { parseDate } from "../shared/date/dates";
-import { addDays, daysBetween } from "../shared/date/utcDays";
-import { activeFilterChips } from "../features/filter/model/filterChips";
+// 責務: 書き出しに載せるマイルストンと期間と絞り込みの文言を決める。
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
+import { parseDate } from "../../../shared/date/dates";
+import { addDays, daysBetween } from "../../../shared/date/utcDays";
+import { activeFilterChips } from "../../filter/model/filterChips";
 import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   type ScheduleFilters,
   type VisibleRow,
-} from "./types";
+} from "../../../model/types";
 
 /** 絞り込み後の行に合わせて、書き出しに載せるマイルストンを決める。 */
 export function milestonesForExport(

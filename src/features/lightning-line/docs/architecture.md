@@ -20,7 +20,7 @@
 次は `src/features/lightning-line/` の外に残り、本機能から export されるモジュールをホストや書き出しが呼びます。
 
 - **タイムライン組み立て** — `Timeline.tsx` と `TimelineChartBodyStage.tsx` が座標列と `TimelineLightningLine` を載せる
-- **書き出し** — `src/model/exportHtml.ts`、`src/model/exportExcel.ts`
+- **書き出し** — `src/features/export/model/exportHtml.ts`、`src/features/export/model/exportExcel.ts`
 - **折れ位置の参照** — `src/sample/anchorSample.test.ts`、`e2e/browser-regression/helpers/konvaUi.ts`
 - **設定と MCP** — `showLightningLine`
 

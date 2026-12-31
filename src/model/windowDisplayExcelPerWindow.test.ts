@@ -9,7 +9,7 @@ import {
   readExcelExportColumns,
   writeExcelExportColumns,
   DEFAULT_EXCEL_EXPORT_COLUMNS,
-} from "./excelExportColumns";
+} from "../features/export/model/excelExportColumns";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,

@@ -29,7 +29,7 @@ import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,
   DEFAULT_EXCEL_EXPORT_COLUMNS,
   writeExcelExportColumns,
-} from "../model/excelExportColumns";
+} from "../features/export/model/excelExportColumns";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 vi.mock("@tauri-apps/api/core", () => ({

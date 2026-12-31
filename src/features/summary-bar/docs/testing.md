@@ -13,8 +13,8 @@
 親バーだけを深く試すわけではないが、親バーを含む経路を確認する試験は、引き続きホスト側や書き出し側に置きます。
 
 - `src/components/timeline/timelineTaskBars.test.ts` — `TimelineSummaryBar` などの export
-- `src/model/exportHtml.test.ts` — HTML payload に親バー区間が載ること
-- `src/model/exportExcel.test.ts` — Excel payload に親バー形状が載ること
+- `src/features/export/model/exportHtml.test.ts` — HTML payload に親バー区間が載ること
+- `src/features/export/model/exportExcel.test.ts` — Excel payload に親バー形状が載ること
 - `src/features/row/model/rows.test.ts` — 可視行への summary 列の組み立て
 - ブラウザ回帰（`e2e/browser-regression/`）— チャート上の親バー表示
 

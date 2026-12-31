@@ -1,43 +1,44 @@
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
-import type { ColorItem } from "../core/catalog/colorCatalog";
-import { rowFillForColorId } from "../core/catalog/colorCatalog";
+// 責務: HTML と SVG の書き出しを組み立て、保存する。
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
+import type { ColorItem } from "../../../core/catalog/colorCatalog";
+import { rowFillForColorId } from "../../../core/catalog/colorCatalog";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
   scheduleHtmlFilename,
   scheduleSvgFilename,
   scheduleXlsxFilename,
 } from "./exportFilename";
-import { addUtcMonths, fmtShort, parseDate, utcMonthStart } from "../shared/date/dates";
-import { addDays } from "../shared/date/utcDays";
+import { addUtcMonths, fmtShort, parseDate, utcMonthStart } from "../../../shared/date/dates";
+import { addDays } from "../../../shared/date/utcDays";
 import {
   createChartSpace,
   dateToContentX,
   type ChartSpace,
-} from "../shared/chart-space/model/chartDateScale";
-import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
-import type { DependencyLink } from "../features/dependency-line/model/dependencyGraph";
+} from "../../../shared/chart-space/model/chartDateScale";
+import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
+import type { DependencyLink } from "../../dependency-line/model/dependencyGraph";
 import {
   renderHtmlDependencyLinks,
   renderHtmlDependencyMarkers,
-} from "../features/dependency-line/model/htmlDependencyLine";
+} from "../../dependency-line/model/htmlDependencyLine";
 import {
   MILESTONE_GUIDE_DASH,
   MILESTONE_LABEL_GAP,
   milestoneDiamondOutlineWidth,
   milestoneMarkGuideGeometry,
-} from "../features/milestone/model/milestoneBandLayout";
+} from "../../milestone/model/milestoneBandLayout";
 import {
   milestoneGroupLocalYFromLane,
   milestoneGroupLocalYToBandStageY,
-} from "../features/milestone/model/milestoneBandY";
-import { milestonesExceededBy } from "../features/milestone/model/milestones";
-import { renderSummaryBarSvg } from "../features/summary-bar/model/htmlSummaryBar";
-import type { SummarySpan } from "../features/summary-bar/model/summary";
-import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "./timeline";
-import { renderHtmlLightning } from "../features/lightning-line/model/htmlLightning";
-import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
-import { hasTaskNote, normalizeTaskNote } from "../core/schedule/taskNote";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
+} from "../../milestone/model/milestoneBandY";
+import { milestonesExceededBy } from "../../milestone/model/milestones";
+import { renderSummaryBarSvg } from "../../summary-bar/model/htmlSummaryBar";
+import type { SummarySpan } from "../../summary-bar/model/summary";
+import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "../../../model/timeline";
+import { renderHtmlLightning } from "../../lightning-line/model/htmlLightning";
+import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
+import { hasTaskNote, normalizeTaskNote } from "../../../core/schedule/taskNote";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import {
   HIERARCHY_GUIDE_RAIL_WIDTH_PX,
   exportLabelRowBorderStartPx,
@@ -45,28 +46,28 @@ import {
   hierarchyGuideSpecsForRows,
   renderHierarchyGuideSvg,
   type HierarchyGuideSpec,
-} from "./hierarchyGuide";
+} from "../../../model/hierarchyGuide";
 import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
   Task,
   TaskConnection,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import {
   renderExportSpeechBubblesHtml,
   renderExportSpeechBubblesSvg,
-} from "../features/speech-bubble/model/exportSpeechBubble";
-import type { CalendarDocument } from "../core/catalog/calendarTypes";
-import { hatchPatternId, hatchPatternMarkup } from "./hatch";
-import { nonWorkingDayClipRects } from "../core/catalog/nonWorkingDay";
+} from "../../speech-bubble/model/exportSpeechBubble";
+import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
+import { hatchPatternId, hatchPatternMarkup } from "../../../model/hatch";
+import { nonWorkingDayClipRects } from "../../../core/catalog/nonWorkingDay";
 import {
   formatYearMonth,
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
-} from "./monthHeader";
-import { paletteFor, type ResolvedColorScheme } from "../shared/design/palette";
+} from "../../../model/monthHeader";
+import { paletteFor, type ResolvedColorScheme } from "../../../shared/design/palette";
 
 export type ScheduleExportInput = {
   title: string;
@@ -74,7 +75,7 @@ export type ScheduleExportInput = {
   lineageName: string | null;
   visibleRows: VisibleRow[];
   milestones: Milestone[];
-  milestoneBandLayout: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
+  milestoneBandLayout: import("../../milestone/model/milestoneBandLayout").MilestoneBandLayout;
   links: DependencyLink[];
   connections?: readonly TaskConnection[];
   timelineStart: Date;
@@ -169,7 +170,7 @@ function assertExportFits(input: ScheduleExportInput): void {
     );
   }
 }
-import { CSS_FONT_FAMILY } from "../shared/design/fontStack";
+import { CSS_FONT_FAMILY } from "../../../shared/design/fontStack";
 
 const FONT = CSS_FONT_FAMILY;
 

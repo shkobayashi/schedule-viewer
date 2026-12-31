@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../shared/date/dates";
-import { paletteFor } from "../shared/design/palette";
+import { parseDate } from "../../../shared/date/dates";
+import { paletteFor } from "../../../shared/design/palette";
 import { buildExcelTimeColumns } from "./excelTimeColumns";
 import { excelDateColumnsWithBorders } from "./excelDateColumnBorder";
 import { EXCEL_SHEET_BORDER_RGB } from "./excelSheetColors";

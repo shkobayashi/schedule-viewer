@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildExcelTimeColumns } from "../../../model/excelTimeColumns";
+import { buildExcelTimeColumns } from "../../export/model/excelTimeColumns";
 import { parseDate } from "../../../shared/date/dates";
 import { excelTodayLineDescriptor } from "./excelLightning";
 

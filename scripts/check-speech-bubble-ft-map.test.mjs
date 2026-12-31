@@ -23,8 +23,8 @@ const regressionRel = `${featureTests}/regression`;
 const externalSpec = "docs/external-spec.md";
 
 const outsideFiles = [
-  "src/model/exportHtml.test.ts",
-  "src/model/exportExcel.test.ts",
+  "src/features/export/model/exportHtml.test.ts",
+  "src/features/export/model/exportExcel.test.ts",
   "src/model/explainOverlayLayout.test.ts",
   "src/hooks/appKeyboard.test.ts",
   "src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts",
@@ -366,10 +366,10 @@ test("docs missing an outside main FT path fails", () => {
     replace(
       root,
       "src/features/speech-bubble/docs/testing.md",
-      "src/model/exportHtml.test.ts",
+      "src/features/export/model/exportHtml.test.ts",
       "src/model/exportHtml.removed.test.ts",
     );
-    assert.failWith(run(root), "src/features/speech-bubble/docs/testing.md に機能外の主 FT が無い: src/model/exportHtml.test.ts");
+    assert.failWith(run(root), "src/features/speech-bubble/docs/testing.md に機能外の主 FT が無い: src/features/export/model/exportHtml.test.ts");
   });
 });
 

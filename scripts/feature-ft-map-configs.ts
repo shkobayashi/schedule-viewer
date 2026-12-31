@@ -4,8 +4,8 @@
 import type { FeatureFtMapConfig } from "./feature-ft-map.ts"; // type-only（循環回避）
 
 export const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_FILES = [
-  "src/model/exportHtml.test.ts",
-  "src/model/exportExcel.test.ts",
+  "src/features/export/model/exportHtml.test.ts",
+  "src/features/export/model/exportExcel.test.ts",
   "src/model/explainOverlayLayout.test.ts",
   "src/hooks/appKeyboard.test.ts",
   "src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts",
