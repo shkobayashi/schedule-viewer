@@ -1,4 +1,4 @@
-import { scheduleToJson } from "../model/serialize";
+import { scheduleToJson } from "../core/schedule/serialize";
 import type {
   Milestone,
   MilestoneGroup,

@@ -7,7 +7,7 @@ import {
   undoDocumentHistory,
   type DocumentHistory,
   type DocumentSnapshot,
-} from "../../../model/history";
+} from "../../../core/schedule/history";
 import type { SpeechBubble } from "../../../core/schedule/types";
 import {
   buildContextMenuItems,

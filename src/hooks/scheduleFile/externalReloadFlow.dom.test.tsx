@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { documentToJsonString } from "../../model/serialize";
+import { documentToJsonString } from "../../core/schedule/serialize";
 import type { RefObject } from "react";
 import {
   ScheduleFileFlowHarness,

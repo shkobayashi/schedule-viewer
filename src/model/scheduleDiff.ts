@@ -1,3 +1,4 @@
+import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
 import { assigneeIdsEqual, formatAssigneeIdsForDiff, taskAssigneeIds } from "../core/schedule/assigneeIds";
@@ -8,7 +9,6 @@ import {
 } from "../core/schedule/hierarchy";
 import {
   levelDefsEqual,
-  normalizeLevelDefinition,
 } from "./hierarchyLevelEdit";
 import {
   buildScheduleDiffEntryDisplay,

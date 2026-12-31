@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SCHEDULE_SAVE_ERROR_DIALOG_TITLE } from "./useScheduleSave";
-import { documentToJsonString } from "../../model/serialize";
+import { documentToJsonString } from "../../core/schedule/serialize";
 import { parseScheduleText } from "../../model/scheduleFile";
 import {
   FileSaveFlowHarness,

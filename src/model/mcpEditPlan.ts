@@ -36,7 +36,7 @@ import {
   removeOutlineBranch,
 } from "./outlineCrud";
 import { removeTaskFromOutline } from "./outlineTasks";
-import { cloneCategories } from "./tasks";
+import { cloneCategories } from "../core/schedule/cloneCategories";
 import {
   cloneBubbles,
   collectDisappearingRowIdsForCategory,

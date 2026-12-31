@@ -1,6 +1,6 @@
 import { lineageTaskIdsFromTasks } from "../../model/dependencies";
 import { collectTasksFromDocument } from "../../core/schedule/hierarchy";
-import type { DocumentSnapshot } from "../../model/history";
+import type { DocumentSnapshot } from "../../core/schedule/history";
 import {
   pruneTaskSelection,
   type TaskSelectionState,

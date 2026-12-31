@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { linkSpeechBubbleAddOffer } from "../model/chartLinkBubbleLayout";
 import { bubbleAttachPointOnBox } from "../model/bubbleLayout";
-import { documentToJsonString } from "../../../model/serialize";
+import { documentToJsonString } from "../../../core/schedule/serialize";
 import type {
   BubbleAttach,
   ScheduleDocument,

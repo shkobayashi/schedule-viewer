@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatScheduleDiff } from "./scheduleDiff";
-import { documentToJson } from "./serialize";
+import { documentToJson } from "../core/schedule/serialize";
 import {
   appendGroupToCategory,
   appendLegacyHeadingFromToolbar,

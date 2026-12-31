@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateSchedule } from "./validateSchedule";
 import validateSchema from "../core/validation/generated/scheduleValidator.js";
-import { documentToJsonString } from "./serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import { sampleScheduleDocument } from "../sample/schedule";
 import {
   applyTaskFieldValue,

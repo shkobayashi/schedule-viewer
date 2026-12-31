@@ -8,6 +8,7 @@ import { applyTaskColorId } from "../core/schedule/taskColorId";
 import { applyTaskNote } from "../core/schedule/taskNote";
 import { resolveTaskEditProgress } from "../core/schedule/taskTodos";
 import { applyTaskTags } from "../core/schedule/taskTags";
+import { cloneCategories } from "../core/schedule/cloneCategories";
 import { forEachTask, mapTasks } from "../core/schedule/taskTraversal";
 import {
   SCHEDULE_SCHEMA_VERSION,
@@ -464,21 +465,6 @@ export function categoriesAfterDuplicate(
     newId,
     patch,
   );
-}
-
-export function cloneCategories(categories: Category[]): Category[] {
-  return categories.map((category) => ({
-    id: category.id,
-    name: category.name,
-    groups: category.groups.map((group) => ({
-      id: group.id,
-      name: group.name,
-      tasks: group.tasks.map((task) => ({
-        ...task,
-        predecessors: [...task.predecessors],
-      })),
-    })),
-  }));
 }
 
 export type HierarchyRenameResult = {

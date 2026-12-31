@@ -4,7 +4,7 @@ import {
   lineageTaskIdsFromTasksWithConnections,
 } from "../../model/dependencies";
 import { collectTasksFromDocument, findTaskInDocument } from "../../core/schedule/hierarchy";
-import type { DocumentSnapshot } from "../../model/history";
+import type { DocumentSnapshot } from "../../core/schedule/history";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,

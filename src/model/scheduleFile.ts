@@ -12,7 +12,7 @@ import {
   validateSchedule,
 } from "./validateSchedule";
 import { scheduleJsonFilename as jsonFilenameFromTitle } from "./exportFilename";
-import { documentToJsonString, scheduleToJson } from "./serialize";
+import { documentToJsonString, scheduleToJson } from "../core/schedule/serialize";
 import type {
   OutlineRoot,
   ScheduleLevelDef,

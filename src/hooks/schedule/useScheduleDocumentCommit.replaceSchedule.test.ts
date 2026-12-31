@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { DocumentSnapshot } from "../../model/history";
+import type { DocumentSnapshot } from "../../core/schedule/history";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
 } from "../../model/replaceSchedule";

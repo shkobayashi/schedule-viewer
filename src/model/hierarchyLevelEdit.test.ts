@@ -10,15 +10,15 @@ import {
   isLevelDraftComplete,
   levelDefsForEditor,
   mcpLevelsFromDocument,
-  normalizeLevelDefinition,
   reorderLevelDraft,
   REPLACE_SCHEDULE_HIERARCHY_DEPTH_MISMATCH,
   REPLACE_SCHEDULE_HIERARCHY_MISMATCH,
   shouldSkipLevelEditorCommit,
 } from "./hierarchyLevelEdit";
+import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
 import { validateSchedule } from "./validateSchedule";
 import { isOutlineBranch } from "../core/schedule/hierarchy";
-import type { DocumentSnapshot } from "./history";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import type {
   Category,
   ScheduleDocument,

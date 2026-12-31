@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { DocumentSnapshot } from "../model/history";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import type {
   Category,
   Milestone,

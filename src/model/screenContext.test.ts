@@ -36,7 +36,7 @@ import {
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
 import { listTasksMatchingFilter } from "./taskFilters";
-import { documentToJsonString } from "./serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import { parseDate } from "../shared/date/dates";
 import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
 import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";

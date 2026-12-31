@@ -1,4 +1,4 @@
-import { HISTORY_MAX } from "./history";
+import { HISTORY_MAX } from "../core/schedule/history";
 import type { Member } from "../core/catalog/memberTypes";
 import { membersToJson } from "./memberEdit";
 

@@ -1,5 +1,5 @@
 import { collectTasksFromDocument } from "../core/schedule/hierarchy";
-import type { DocumentSnapshot } from "./history";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import { mapAllTasksInOutline } from "./outlineTasks";
 import {
   assessRequiredFieldValuesSave,

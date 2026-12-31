@@ -1,4 +1,4 @@
-import { HISTORY_MAX } from "./history";
+import { HISTORY_MAX } from "../core/schedule/history";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import { colorsToJson } from "./colorEdit";
 

@@ -1,11 +1,11 @@
 import type { DocumentSnapshot } from "./documentSnapshot";
-import { assigneeIdToJson, taskAssigneeIds } from "../core/schedule/assigneeIds";
-import { documentHasLevels } from "../core/schedule/hierarchy";
-import { normalizeLevelDefinition } from "./hierarchyLevelEdit";
-import { taskFieldValuesForSerialization } from "../core/schedule/taskFields";
-import { normalizeTaskNote } from "../core/schedule/taskNote";
-import { normalizeTaskTags } from "../core/schedule/taskTags";
-import { normalizeTaskTodos, progressFromTodoItems } from "../core/schedule/taskTodos";
+import { assigneeIdToJson, taskAssigneeIds } from "./assigneeIds";
+import { documentHasLevels } from "./hierarchy";
+import { normalizeLevelDefinition } from "./levelDefinition";
+import { taskFieldValuesForSerialization } from "./taskFields";
+import { normalizeTaskNote } from "./taskNote";
+import { normalizeTaskTags } from "./taskTags";
+import { normalizeTaskTodos, progressFromTodoItems } from "./taskTodos";
 import type {
   Category,
   Milestone,
@@ -16,9 +16,9 @@ import type {
   SpeechBubble,
   Task,
   TaskConnection,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type { ScheduleFieldDef } from "./types";
 
 function orderBubbleJsonFields(bubble: SpeechBubble): Record<string, unknown> {
   const target =

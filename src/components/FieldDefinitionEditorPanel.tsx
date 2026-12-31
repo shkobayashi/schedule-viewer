@@ -11,7 +11,7 @@ import {
   removeFieldDefinitionDraft,
   type FieldDefinitionDraft,
 } from "../model/fieldDefinitionEdit";
-import type { DocumentSnapshot } from "../model/history";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import { isValidPluginOrItemId } from "../core/catalog/fieldExtensionMerge";
 import { DateInput } from "../shared/ui/DateInput";
 import type { ScheduleFieldType } from "../core/schedule/types";

@@ -2,7 +2,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseScheduleText } from "../../model/scheduleFile";
-import { documentToJsonString } from "../../model/serialize";
+import { documentToJsonString } from "../../core/schedule/serialize";
 import {
   FileSaveFlowHarness,
   type FileSaveFlowHandle,

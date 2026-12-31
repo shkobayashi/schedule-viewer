@@ -6,7 +6,7 @@ import {
   isBaselineConflictLabel,
 } from "./baselineDiffs";
 import { formatValidationErrors, validateSchedule } from "./validateSchedule";
-import { documentToJson } from "./serialize";
+import { documentToJson } from "../core/schedule/serialize";
 import type { ScheduleDocument } from "../core/schedule/types";
 
 export const BASELINE_MERGE_LLM_PROMPT = `schedule-viewer の MCP または read-screen スキルを使って、baseline_diffs を読んでください。

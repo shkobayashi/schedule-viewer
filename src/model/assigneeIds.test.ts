@@ -9,7 +9,7 @@ import {
   validateAssigneeIdsSemantics,
 } from "../core/schedule/assigneeIds";
 import { validateSchedule } from "./validateSchedule";
-import { documentToJson, documentToJsonString } from "./serialize";
+import { documentToJson, documentToJsonString } from "../core/schedule/serialize";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

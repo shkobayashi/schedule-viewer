@@ -9,7 +9,7 @@ import {
   type HeadlessStep,
   type HeadlessStepResult,
 } from "./headlessScheduleSession";
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import type {
   ScheduleDocument,
   Task,
