@@ -16,7 +16,7 @@ import {
 } from "../../../core/catalog/statusCatalog";
 import type { WorkspaceMemberState } from "../../../core/catalog/workspaceTypes";
 import type { CalendarDocument, Weekday } from "../../../core/catalog/calendarTypes";
-import type { ColorSchemePreference } from "../../../model/colorScheme";
+import type { ColorSchemePreference } from "../../settings/model/colorScheme";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import {
   collectTasksFromDocument,

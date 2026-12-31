@@ -1,5 +1,5 @@
 // 責務: MCP の set_view の要求を検証し、見方の差分を返す。
-import type { ColorSchemePreference } from "../../../model/colorScheme";
+import type { ColorSchemePreference } from "../../settings/model/colorScheme";
 import { parseFieldFiltersFromPersistence } from "../../filter/model/fieldFilters";
 import type { SearchField } from "../../filter/model/scheduleFilterPersistence";
 import type { DisplayScalePreference } from "../../../model/uiScale";

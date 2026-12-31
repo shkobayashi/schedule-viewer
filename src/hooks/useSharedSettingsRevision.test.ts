@@ -2,7 +2,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTO_UPDATE_LS_KEY } from "../model/autoUpdate";
-import { COLOR_SCHEME_LS_KEY } from "../model/colorScheme";
+import { COLOR_SCHEME_LS_KEY } from "../features/settings/model/colorScheme";
 import {
   SETTINGS_REVISION_KEY,
   SHARED_SETTINGS_REVISION_EVENT,

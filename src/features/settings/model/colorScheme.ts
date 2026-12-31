@@ -1,8 +1,9 @@
+// 責務: 配色の好みの読み書きと、画面への適用を扱う。
 import {
   applyCssPalette,
   paletteFor,
   type ResolvedColorScheme,
-} from "../shared/design/palette";
+} from "../../../shared/design/palette";
 
 export type ColorSchemePreference = "system" | ResolvedColorScheme;
 

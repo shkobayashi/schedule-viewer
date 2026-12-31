@@ -39,7 +39,7 @@ import {
   applyResolvedColorScheme,
   resolveColorScheme,
   type ColorSchemePreference,
-} from "../model/colorScheme";
+} from "../features/settings/model/colorScheme";
 import { collectScheduleDiffEntries, formatScheduleDiff, NO_OPEN_SCHEDULE_FILE_MESSAGE } from "../features/diff/model/scheduleDiff";
 import { resolveStripAfterExplicitLoad } from "../features/diff/model/diffStripVisibility";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
