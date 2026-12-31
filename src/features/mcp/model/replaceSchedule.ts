@@ -1,16 +1,17 @@
-import type { DocumentSnapshot } from "../core/schedule/history";
+// 責務: MCP の replace_schedule の入力を検証し、置き換えの可否を返す。
+import type { DocumentSnapshot } from "../../../core/schedule/history";
 import {
   MCP_OPERATION_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_UI_BUSY,
 } from "./mcpOperationGate";
-import { MCP_SCREEN_CONTEXT_MAX_BYTES } from "../features/mcp/model/screenContext";
+import { MCP_SCREEN_CONTEXT_MAX_BYTES } from "./screenContext";
 import {
   MAX_SCHEDULE_BYTES,
   parseScheduleText,
-} from "./scheduleFile";
-import type { ScheduleDocument } from "../core/schedule/types";
+} from "../../../model/scheduleFile";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 
 export const REPLACE_SCHEDULE_APPLIED_TOAST =
   "画面に反映しました。内容を確認して、問題なければ保存してください。";

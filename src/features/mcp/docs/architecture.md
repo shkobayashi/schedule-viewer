@@ -4,7 +4,7 @@ MCP 機能は次の層に分かれます。変更は、その仕事を受け持�
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/screenContext.ts`、`model/mcpVisible.ts`、`model/mcpScreenBridgeSnap.ts`、`model/captureMainForMcp.ts` | 読み取り応答、見える行、画面橋の控え、読み取り用 PNG |
+| model | `model/screenContext.ts`、`model/mcpVisible.ts`、`model/mcpScreenBridgeSnap.ts`、`model/captureMainForMcp.ts`、`model/mcpEditPlan.ts`、`model/mcpSetView.ts`、`model/replaceSchedule.ts`、`model/mcpOperationGate.ts`、`model/mcpCalendarAction.ts`、`model/mcpCatalogAction.ts`、`model/mcpActionExecutor.ts` | 読み取り応答、見える行、画面橋の控え、読み取り用 PNG、編集計画、`set_view`、置き換え、操作の門と実行 |
 | io | `io/mcpRegistration.ts`、`io/readScreenSkill.ts` | 登録用 JSON と、画面の状態を読むスキルの配置 |
 
 ## 本機能の `model/` が import しないもの
@@ -17,9 +17,12 @@ MCP 機能は次の層に分かれます。変更は、その仕事を受け持�
 
 - **画面マウント** — `App.tsx`
 - **画面橋** — `src/hooks/useMcpScreenBridge.ts`
+- **操作のフック** — `src/hooks/useMcpActionExecutor.ts`
 - **設定** — `src/components/SettingsDialog.tsx`
-- **編集と操作** — `src/model/mcpEditPlan.ts`、`src/model/mcpSetView.ts`、`src/model/replaceSchedule.ts`、`src/hooks/mcpActionExecutor.ts`、`src/hooks/useMcpActionExecutor.ts`
+- **文書の確定** — `src/hooks/schedule/useScheduleDocumentCommit.ts`
 - **ツール名** — `src/model/mcpToolNames.ts`
+- **進行中の世代** — `src/model/mcpInProgressInvalidation.ts`
+- **新しいウィンドウの診断** — `src/model/mcpOpenNewWindowDiagnostic.ts`
 - **JSON スキル** — `src/model/jsonSkills.ts`
 - **MCP の注意** — `docs/feature-notes/mcp-and-skills.md`
 

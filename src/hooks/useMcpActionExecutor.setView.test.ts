@@ -1,13 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { executeMcpActionTool } from "./mcpActionExecutor";
+import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import {
   executeMcpCalendarAction,
   type McpCalendarActionDeps,
-} from "../model/mcpCalendarAction";
+} from "../features/mcp/model/mcpCalendarAction";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import {
   SCHEDULE_SCHEMA_VERSION,

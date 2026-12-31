@@ -10,7 +10,7 @@ import {
 import {
   tryMcpSetPredecessors,
   tryMcpSetTaskDates,
-} from "../../../model/mcpEditPlan";
+} from "../../mcp/model/mcpEditPlan";
 import { insertTaskAfterInOutline } from "../../../model/outlineTasks";
 import { insertTaskAfter } from "../../../model/tasks";
 import type { ScheduleDocument } from "../../../core/schedule/types";

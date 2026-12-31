@@ -1,9 +1,10 @@
-import type { McpActionEnvelope } from "../model/mcpOperationGate";
+// 責務: MCP の操作ツールを分け、対応する実行へ渡す。
+import type { McpActionEnvelope } from "./mcpOperationGate";
 import {
   applyMcpEditPlanOps,
   parseMcpEditPlanOps,
-} from "../model/mcpEditPlan";
-import { parseMcpSetViewPatch, type McpSetViewPatch } from "../model/mcpSetView";
+} from "./mcpEditPlan";
+import { parseMcpSetViewPatch, type McpSetViewPatch } from "./mcpSetView";
 import {
   MCP_TOOL_CATALOG_ACTION,
   MCP_TOOL_CLOSE_WINDOW,
@@ -18,20 +19,20 @@ import {
   MCP_TOOL_OPEN_NEW_WINDOW,
   MCP_TOOL_SET_PREFERENCES,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
+} from "../../../model/mcpToolNames";
 import {
   applyExplanationPatternToDocument,
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
   parseApplyExplanationPatternRequest,
-} from "../features/explain/model/explainOverlayPatterns";
-import { explanationOverlayActive } from "../features/explain/model/explainOverlay";
-import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
+} from "../../explain/model/explainOverlayPatterns";
+import { explanationOverlayActive } from "../../explain/model/explainOverlay";
+import type { ExplanationOverlayState } from "../../explain/model/explainOverlay";
 import type {
   ScheduleDocument,
   ScheduleLevelDef,
-} from "../core/schedule/types";
-import type { VisibleRow } from "../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type McpActionResult =
   | { ok: true; text: string }

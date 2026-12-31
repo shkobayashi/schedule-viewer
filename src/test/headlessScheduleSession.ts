@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { executeMcpActionTool } from "../hooks/mcpActionExecutor";
+import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
 import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import {
   explainOverlayHideSuccessText,
@@ -22,13 +22,13 @@ import {
   type DocumentSnapshot,
 } from "../core/schedule/history";
 import { appendMilestone, removeMilestone, validateNewMilestone } from "../features/milestone/model/milestones";
-import type { McpEditPlanOp } from "../model/mcpEditPlan";
+import type { McpEditPlanOp } from "../features/mcp/model/mcpEditPlan";
 import {
   assessMcpOperationGate,
   assessMcpUiBlocking,
   MCP_OPERATION_UI_BUSY,
   type McpUiBlockingInput,
-} from "../model/mcpOperationGate";
+} from "../features/mcp/model/mcpOperationGate";
 import {
   MCP_TOOL_APPLY_EXPLANATION_PATTERN,
   MCP_TOOL_EDIT_PLAN,

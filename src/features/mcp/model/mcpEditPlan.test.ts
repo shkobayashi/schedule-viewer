@@ -13,19 +13,19 @@ import {
   tryMcpSetTaskDates,
   type McpEditPlanOp,
 } from "./mcpEditPlan";
-import { computeVisibleRows } from "../features/row/model/rows";
+import { computeVisibleRows } from "../../row/model/rows";
 import type {
   Category,
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import type {
   ScheduleFilters,
   VisibleRow,
-} from "./types";
-import { cloneOutlineRoot, findTaskInDocument } from "../core/schedule/hierarchy";
-import { parseScheduleText } from "./scheduleFile";
-import { documentToJsonString } from "../core/schedule/serialize";
+} from "../../../model/types";
+import { cloneOutlineRoot, findTaskInDocument } from "../../../core/schedule/hierarchy";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../core/schedule/serialize";
 import {
   createDocumentHistory,
   pushDocumentHistory,
@@ -33,12 +33,12 @@ import {
   snapshotsEqual,
   undoDocumentHistory,
   type DocumentSnapshot,
-} from "../core/schedule/history";
-import * as tasksModule from "./tasks";
-import { cloneCategories } from "../core/schedule/cloneCategories";
-import { cloneConnections } from "../features/dependency-line/model/connectionGraph";
-import { cloneBubbles } from "../features/speech-bubble/model/bubbles";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/history";
+import * as tasksModule from "../../../model/tasks";
+import { cloneCategories } from "../../../core/schedule/cloneCategories";
+import { cloneConnections } from "../../dependency-line/model/connectionGraph";
+import { cloneBubbles } from "../../speech-bubble/model/bubbles";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 const CAT_A = "c1000001-0000-4000-8000-000000000001";
 const GRP_A = "d1000001-0000-4000-8000-000000000001";
@@ -96,7 +96,7 @@ function playgroundVisibleRows(doc: ScheduleDocument): VisibleRow[] {
 
 function loadPlaygroundDocument(): ScheduleDocument {
   const text = readFileSync(
-    join(import.meta.dirname, "../../examples/playground.schedule.json"),
+    join(import.meta.dirname, "../../../../examples/playground.schedule.json"),
     "utf8",
   );
   const parsed = parseScheduleText(text);
@@ -562,7 +562,7 @@ describe("applyMcpEditPlanOps", () => {
 
   it("moveTask reorders playground outline task to sibling index 0", () => {
     const text = readFileSync(
-      join(import.meta.dirname, "../../examples/playground.schedule.json"),
+      join(import.meta.dirname, "../../../../examples/playground.schedule.json"),
       "utf8",
     );
     const parsed = parseScheduleText(text);
@@ -616,7 +616,7 @@ describe("applyMcpEditPlanOps", () => {
 
   it("moveTask after setTaskDates on playground outline", () => {
     const text = readFileSync(
-      join(import.meta.dirname, "../../examples/playground.schedule.json"),
+      join(import.meta.dirname, "../../../../examples/playground.schedule.json"),
       "utf8",
     );
     const parsed = parseScheduleText(text);
@@ -790,7 +790,7 @@ describe("applyMcpEditPlanOps", () => {
   // feature: MCP-01
   it("deleteTask removes playground outline task when categories are empty", () => {
     const text = readFileSync(
-      join(import.meta.dirname, "../../examples/playground.schedule.json"),
+      join(import.meta.dirname, "../../../../examples/playground.schedule.json"),
       "utf8",
     );
     const parsed = parseScheduleText(text);

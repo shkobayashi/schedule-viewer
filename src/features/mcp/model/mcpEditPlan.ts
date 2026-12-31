@@ -1,22 +1,23 @@
-import { isIsoDateString } from "../shared/date/dates";
+// 責務: MCP の編集計画を検証し、文書へ適用する。
+import { isIsoDateString } from "../../../shared/date/dates";
 import {
   cloneOutlineRoot,
   findTaskInDocument,
   hierarchyLayoutContext,
   scheduleStoresTasksInOutline,
-} from "../core/schedule/hierarchy";
-import { parseScheduleText } from "./scheduleFile";
+} from "../../../core/schedule/hierarchy";
+import { parseScheduleText } from "../../../model/scheduleFile";
 import {
   findOutlineTaskOwner,
   mapAllTasksInOutline,
   moveTaskToOutlineParent,
   reorderTaskInOutlineParent,
   tasksInOutlineParent,
-} from "./outlineTasks";
+} from "../../../model/outlineTasks";
 import {
   canReorderTaskInGroup,
   visibleGroupForTaskDrop,
-} from "../features/row/model/taskOrder";
+} from "../../row/model/taskOrder";
 import {
   canDeleteCategory,
   canDeleteGroup,
@@ -30,13 +31,13 @@ import {
   reorderCategories,
   reorderGroups,
   reorderTaskInGroup,
-} from "./tasks";
+} from "../../../model/tasks";
 import {
   canDeleteOutlineBranch,
   removeOutlineBranch,
-} from "./outlineCrud";
-import { removeTaskFromOutline } from "./outlineTasks";
-import { cloneCategories } from "../core/schedule/cloneCategories";
+} from "../../../model/outlineCrud";
+import { removeTaskFromOutline } from "../../../model/outlineTasks";
+import { cloneCategories } from "../../../core/schedule/cloneCategories";
 import {
   cloneBubbles,
   collectDisappearingRowIdsForCategory,
@@ -63,13 +64,13 @@ import {
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
   speechBubblesOrEmpty,
-} from "../features/speech-bubble/model/bubbles";
+} from "../../speech-bubble/model/bubbles";
 import {
   connectionLinkExistsInDocument,
   predecessorLinkExistsInDocument,
-} from "../features/speech-bubble/model/bubbleLinkTarget";
-import { collectScheduleIds, uniqueScheduleId } from "./tasks";
-import { cloneConnections } from "../features/dependency-line/model/connectionGraph";
+} from "../../speech-bubble/model/bubbleLinkTarget";
+import { collectScheduleIds, uniqueScheduleId } from "../../../model/tasks";
+import { cloneConnections } from "../../dependency-line/model/connectionGraph";
 import type {
   BubbleAttach,
   Category,
@@ -78,8 +79,8 @@ import type {
   ScheduleId,
   SpeechBubble,
   Task,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 const MCP_BUBBLE_MIN_WIDTH = 72;
 
 function bubbleTextEmptyMessage(text: string): string | null {

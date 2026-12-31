@@ -12,11 +12,11 @@ import {
   messageForReplaceScheduleDocumentReject,
   parseReplaceScheduleArguments,
   type ReplaceScheduleDocumentResult,
-} from "../model/replaceSchedule";
+} from "../features/mcp/model/replaceSchedule";
 import {
   assessMcpOperationGate,
   parseMcpActionEnvelope,
-} from "../model/mcpOperationGate";
+} from "../features/mcp/model/mcpOperationGate";
 import {
   MCP_TOOL_CATALOG_ACTION,
   MCP_TOOL_CLOSE_WINDOW,
@@ -35,7 +35,7 @@ import {
 import {
   executeMcpActionTool,
   type McpActionExecutorContext,
-} from "./mcpActionExecutor";
+} from "../features/mcp/model/mcpActionExecutor";
 import { finishWindowDestroyAfterMcpReply } from "./useWindowSession";
 import {
   buildFilteredTasksPayload,

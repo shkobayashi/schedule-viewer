@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { executeMcpActionTool } from "./mcpActionExecutor";
+import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
 import {
   MCP_TOOL_CATALOG_ACTION,
@@ -10,9 +10,9 @@ import {
 import {
   catalogContentsFromEnvelope,
   validateMcpCatalogContents,
-} from "../model/mcpCatalogAction";
-import type { McpActionResult } from "./mcpActionExecutor";
-import type { McpActionEnvelope } from "../model/mcpOperationGate";
+} from "../features/mcp/model/mcpCatalogAction";
+import type { McpActionResult } from "../features/mcp/model/mcpActionExecutor";
+import type { McpActionEnvelope } from "../features/mcp/model/mcpOperationGate";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import {
   checkScheduleFileChangedViaTauri,

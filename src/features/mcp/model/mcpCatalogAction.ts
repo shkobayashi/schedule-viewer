@@ -1,20 +1,21 @@
+// 責務: MCP のカタログ操作の内容を検証する。
 import type { McpActionEnvelope } from "./mcpOperationGate";
-import { membersToJson } from "./memberEdit";
+import { membersToJson } from "../../../model/memberEdit";
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "../core/catalog/validateMembers";
+} from "../../../core/catalog/validateMembers";
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "../core/catalog/validateStatuses";
+} from "../../../core/catalog/validateStatuses";
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "../core/catalog/validateColors";
-import { parseFieldExtensionCatalogText } from "./fieldExtensionAppData";
-import type { ColorsDocument } from "../core/catalog/colorCatalog";
-import type { StatusesDocument } from "../core/catalog/statusCatalog";
+} from "../../../core/catalog/validateColors";
+import { parseFieldExtensionCatalogText } from "../../../model/fieldExtensionAppData";
+import type { ColorsDocument } from "../../../core/catalog/colorCatalog";
+import type { StatusesDocument } from "../../../core/catalog/statusCatalog";
 
 export type McpCatalogKind = "members" | "colors" | "statuses" | "fields";
 

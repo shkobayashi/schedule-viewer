@@ -1,3 +1,4 @@
+// 責務: MCP 操作の拒否条件と、画面が操作途中かを判定する。
 export const REPLACE_SCHEDULE_STARTUP_NOT_SETTLED =
   "起動復旧が終わっていないので、置き換えられません。起動復旧が終わるまで待ってから、もう一度お試しください。";
 

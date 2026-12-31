@@ -2,10 +2,10 @@ import { useMemo } from "react";
 import { flushSync } from "react-dom";
 import { errorMessage } from "../model/errors";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { McpActionExecutorContext, McpActionResult } from "./mcpActionExecutor";
-import type { McpActionEnvelope } from "../model/mcpOperationGate";
-import { MCP_OPERATION_UI_BUSY } from "../model/mcpOperationGate";
-import type { McpSetViewPatch } from "../model/mcpSetView";
+import type { McpActionExecutorContext, McpActionResult } from "../features/mcp/model/mcpActionExecutor";
+import type { McpActionEnvelope } from "../features/mcp/model/mcpOperationGate";
+import { MCP_OPERATION_UI_BUSY } from "../features/mcp/model/mcpOperationGate";
+import type { McpSetViewPatch } from "../features/mcp/model/mcpSetView";
 import {
   mergeMcpSetViewCollapsed,
   mcpSetViewTouchesFilterState,
@@ -14,7 +14,7 @@ import {
   validateMcpSetViewCollapsedBubblesForApply,
   validateMcpSetViewLineageForApply,
   type McpSetViewLineagePatch,
-} from "../model/mcpSetView";
+} from "../features/mcp/model/mcpSetView";
 import {
   createScheduleWindowViaTauri,
   focusScheduleWindowViaTauri,
@@ -53,10 +53,10 @@ import { writeAutoUpdateEnabled } from "../model/autoUpdate";
 import {
   editPlanDocumentRejectMessage,
   type ReplaceScheduleDocumentResult,
-} from "../model/replaceSchedule";
+} from "../features/mcp/model/replaceSchedule";
 import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
-import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
+import { capReplaceScheduleDiffText } from "../features/mcp/model/replaceSchedule";
 import type {
   ScheduleDocument,
   ScheduleId,

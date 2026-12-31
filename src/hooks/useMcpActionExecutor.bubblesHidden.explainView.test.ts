@@ -15,7 +15,7 @@ import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain
 import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
-import type { ReplaceScheduleDocumentResult } from "../model/replaceSchedule";
+import type { ReplaceScheduleDocumentResult } from "../features/mcp/model/replaceSchedule";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001" as ScheduleId;
