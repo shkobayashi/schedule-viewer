@@ -1,14 +1,15 @@
+// 責務: 見出し追加ダイアログの段と追加先と名前を扱う。
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   headingLevelIndices,
   outlineBranchSelectOptions,
-} from "../features/hierarchy-edit/model/outlineCrud";
+} from "../model/outlineCrud";
 import type {
   OutlineRoot,
   ScheduleId,
   ScheduleLevelDef,
-} from "../core/schedule/types";
-import { ModalDialog } from "../shared/ui/ModalDialog";
+} from "../../../core/schedule/types";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type ParentSelectOption = { id: ScheduleId; label: string };
 

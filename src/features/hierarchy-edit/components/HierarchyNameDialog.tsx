@@ -1,5 +1,6 @@
+// 責務: 見出しの名前を変えるダイアログを描く。
 import { useEffect, useRef, useState } from "react";
-import { ModalDialog } from "../shared/ui/ModalDialog";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type HierarchyNameDialogProps = {
   title: string;
