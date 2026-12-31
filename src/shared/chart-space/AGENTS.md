@@ -24,7 +24,7 @@
 
 縦の内容 y と表示 y、Stage y は [model/chartVerticalMap.ts](model/chartVerticalMap.ts)。行の高さ定数（`LAYOUT_ROW_HEIGHT` など）は chart-space では触っていない。縦スクロール `scrollY` は `chartVerticalMap` と `createChartSpace` で扱う。
 
-UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である。chart-space はこれを読み、`src/model/dates.ts` は読まない。
+UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である。chart-space の本番はこれを読み、[src/shared/date/dates.ts](../date/dates.ts) は読まない。
 
 横の日付変換は `pxPerDay` と `scrollX` だけを見る。`uiScale` は見ない。日・週・月の 40/22/8 は `timeline.ts` に残る。
 

@@ -1,11 +1,13 @@
 import {
-  addDays,
   addUtcMonths,
   fmtShort,
-  isoDate,
   parseDate,
   utcMonthStart,
-} from "./dates";
+} from "../shared/date/dates";
+import {
+  addDays,
+  isoDate,
+} from "../shared/date/utcDays";
 import { isNonWorkingDay } from "./nonWorkingDay";
 import { formatYearMonth } from "./monthHeader";
 import type { CalendarDocument } from "./calendarTypes";

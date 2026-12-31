@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 import { isNonWorkingDay, nonWorkingDayClipRects } from "./nonWorkingDay";
 import type { CalendarDocument } from "./calendarTypes";
 

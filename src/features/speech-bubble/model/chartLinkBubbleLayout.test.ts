@@ -10,7 +10,7 @@ import {
   CHART_LINK_TASK_A,
   CHART_LINK_TASK_B,
 } from "../test/chartLinkBubblesAppHarness";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import type { SpeechBubble } from "../../../model/types";
 import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
 

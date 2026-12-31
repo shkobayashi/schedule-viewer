@@ -12,7 +12,7 @@ import {
   layoutSidebarBubblePaint,
 } from "../features/speech-bubble/model/bubbleLayout";
 import { explanationMarkVisibleInViewport } from "./explainOverlayLayout";
-import { parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
 import type { Category, Milestone, VisibleRow } from "./types";
 
 const taskRow = (

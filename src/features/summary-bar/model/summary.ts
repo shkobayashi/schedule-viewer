@@ -1,6 +1,6 @@
 // 責務: 子の期間をつなぎ、親バーの開始・終了・塗り区間と、画面と HTML で使う配置寸法を返す。
 import { addDays } from "../../../shared/date/utcDays";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 
 export type DateSpan = {
   start: string;

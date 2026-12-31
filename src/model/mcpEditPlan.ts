@@ -1,4 +1,4 @@
-import { isIsoDateString } from "./dates";
+import { isIsoDateString } from "../shared/date/dates";
 import {
   cloneOutlineRoot,
   findTaskInDocument,

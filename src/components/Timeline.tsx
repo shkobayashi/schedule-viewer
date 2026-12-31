@@ -8,7 +8,7 @@ import {
   type MutableRefObject,
 } from "react";
 import type Konva from "konva";
-import { parseDate } from "../model/dates";
+import { parseDate } from "../shared/date/dates";
 import {
   hitTaskResizeEdge,
   type ChartPointer,

@@ -1,6 +1,7 @@
 // 責務: マイルストン帯の段、名前の幅、切り詰め、点線の幾何を扱う。
 
-import { daysBetween, parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
+import { daysBetween } from "../../../shared/date/utcDays";
 import {
   chartPxToDays,
   dateToContentX,

@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 import { renderHook, act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { clamp, daysBetween } from "../model/dates";
+import { clamp } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 import { DEFAULT_PX_PER_DAY } from "../model/timeline";
 import {
   dateToContentX,

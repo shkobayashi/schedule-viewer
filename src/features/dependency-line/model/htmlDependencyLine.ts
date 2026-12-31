@@ -1,6 +1,6 @@
 // 責務: HTML と SVG の書き出し用に前後の依存線と矢印 marker を組み立てる。
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import { taskBarExclusiveEnd } from "../../../model/timeline";
 import type { ScheduleId, VisibleRow } from "../../../model/types";
 import type { DependencyLink } from "./dependencyGraph";

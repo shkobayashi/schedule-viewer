@@ -1,7 +1,7 @@
 import type { MutableRefObject, ReactNode } from "react";
 import { Group, Layer, Line, Rect, Stage } from "react-konva";
 import type Konva from "konva";
-import { parseDate } from "../../model/dates";
+import { parseDate } from "../../shared/date/dates";
 import {
   hitTaskAnchor,
   hitTaskResizeEdge,

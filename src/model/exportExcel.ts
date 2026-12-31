@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { isoDate } from "./dates";
+import { isoDate } from "../shared/date/utcDays";
 import { assigneeExcelCellLabel } from "./assigneeDisplay";
 import {
   EXPORT_MAX_ROWS,

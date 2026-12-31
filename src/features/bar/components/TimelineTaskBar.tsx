@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Group, Rect, Text } from "react-konva";
 import type Konva from "konva";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import type { DragBarGeometry } from "../model/dragDates";
 import { hatchCanvas } from "../../../model/hatch";
 import { taskBarResizeEdgeAt } from "../../../model/chartHitTest";

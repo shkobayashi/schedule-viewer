@@ -1,5 +1,6 @@
 import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
-import { clamp, daysBetween, parseDate } from "./dates";
+import { clamp, parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 
 /** 今日の日付がチャートの左寄りに見える横スクロール位置。期間外は端で止める。 */
 export function scrollXForToday(

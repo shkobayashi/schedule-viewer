@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
 import { paletteFor } from "../shared/design/palette";
 import { buildExcelTimeColumns } from "./excelTimeColumns";
 import { excelDateColumnsWithBorders } from "./excelDateColumnBorder";

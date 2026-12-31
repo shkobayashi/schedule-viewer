@@ -4,10 +4,12 @@ import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../model
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
 import {
+  parseDate,
+} from "../shared/date/dates";
+import {
   addDays,
   isoDate,
-  parseDate,
-} from "../model/dates";
+} from "../shared/date/utcDays";
 import {
   brokenLinkTaskIds,
   brokenLinkTaskIdsFromTasks,

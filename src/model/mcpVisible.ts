@@ -1,5 +1,5 @@
-import { chartDayIndexAtViewportX } from "../shared/chart-space/model/chartScrollMap";
-import { addDays, isoDate, isoDateAtChartX } from "./dates";
+import { chartDayIndexAtViewportX, isoDateAtChartX } from "../shared/chart-space/model/chartScrollMap";
+import { addDays, isoDate } from "../shared/date/utcDays";
 import { isOutlineBranch, isTaskNode } from "./hierarchy";
 import { layoutStickyHeaders } from "../features/row/model/stickyRows";
 import { findTaskOwner } from "./tasks";

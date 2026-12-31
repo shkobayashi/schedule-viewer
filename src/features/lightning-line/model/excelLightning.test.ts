@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildExcelTimeColumns } from "../../../model/excelTimeColumns";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import { excelTodayLineDescriptor } from "./excelLightning";
 
 describe("excelLightning", () => {

@@ -1,4 +1,4 @@
-import { isoDate } from "../model/dates";
+import { isoDate } from "../shared/date/utcDays";
 import { menuShiftForRect } from "./anchoredMenu";
 
 export type MonthCell = { iso: string; day: number };

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { fmtShort } from "../../../model/dates";
+import { fmtShort } from "../../../shared/date/dates";
 import { isoDate } from "../../../shared/date/utcDays";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import * as fixture from "../../../shared/chart-space/chartSpaceFixture";

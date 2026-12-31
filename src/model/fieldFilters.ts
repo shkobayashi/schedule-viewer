@@ -1,4 +1,4 @@
-import { isIsoDateString } from "./dates";
+import { isIsoDateString } from "../shared/date/dates";
 import type { ScheduleFieldDef, ScheduleFilters, Task } from "./types";
 import {
   DEFAULT_FIELD_FILTER_EMPTY,

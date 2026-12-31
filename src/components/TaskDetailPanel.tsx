@@ -11,7 +11,8 @@ import {
 } from "react";
 import type { TaskRef } from "../model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
-import { daysBetween, parseDate } from "../model/dates";
+import { parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 import type { Member } from "../model/memberTypes";
 import { StatusOptions } from "./StatusOptions";
 import {

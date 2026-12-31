@@ -1,6 +1,7 @@
 // 責務: Excel 書き出し用にタスク棒の列位置・幅・色とハッチを組み立てる。
 import { chartPxToDays } from "../../../shared/chart-space/model/chartDateScale";
-import { addDays, isoDate, parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
+import { addDays, isoDate } from "../../../shared/date/utcDays";
 import { hatchStripeColor } from "../../../model/hatch";
 import { barColors } from "../../../model/timeline";
 import type { Task } from "../../../model/types";

@@ -1,6 +1,6 @@
 // 責務: Excel 書き出し用に親バーの区間、点線、角を組み立てる。
 import { addDays, isoDate } from "../../../shared/date/utcDays";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import { paletteFor } from "../../../shared/design/palette";
 import type { GridTier } from "../../../model/timeline";
 import type { SummarySpan } from "./summary";
