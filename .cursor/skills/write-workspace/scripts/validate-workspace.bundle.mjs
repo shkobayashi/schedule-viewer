@@ -3555,7 +3555,7 @@ function validate202(data2, { instancePath = "", parentData, parentDataProperty,
 }
 validate202.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
-// src/design/uiTokens.ts
+// src/shared/design/uiTokens.ts
 var LIGHT_CHROME = {
   radiusSm: "8px",
   radiusMd: "12px",

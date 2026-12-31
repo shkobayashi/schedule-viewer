@@ -6,7 +6,7 @@ import {
   explanationMarkHaloStroke,
   explanationMarkRingDashStyle,
 } from "../model/explanationMarkColor";
-import { EXPLANATION_TRIAL_STROKE_WIDTH } from "../design/uiTokens";
+import { EXPLANATION_TRIAL_STROKE_WIDTH } from "../shared/design/uiTokens";
 import { paletteFor, type ResolvedColorScheme } from "../model/palette";
 import type { ExplanationMarkHole } from "../model/explainOverlayLayout";
 

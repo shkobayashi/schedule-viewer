@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Layer, Line, RegularPolygon } from "react-konva";
 import type Konva from "konva";
 import { registerExplanationKonvaCapture } from "../../../model/explanationKonvaCapture";
-import { EXPLANATION_TRIAL_KONVA_DASH } from "../../../design/uiTokens";
+import { EXPLANATION_TRIAL_KONVA_DASH } from "../../../shared/design/uiTokens";
 import { milestoneDiamondOutlineWidth } from "../model/milestoneBandLayout";
 import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
 
