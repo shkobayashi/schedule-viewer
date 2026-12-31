@@ -1,15 +1,16 @@
+// 責務: 見出しの追加・削除・改名と兄弟挿入を扱う。
 import {
   cloneOutlineRoot,
   isOutlineBranch,
   tasksUnderOutlineBranch,
-} from "../core/schedule/hierarchy";
+} from "../../../core/schedule/hierarchy";
 import type {
   OutlineBranch,
   OutlineChild,
   OutlineRoot,
   ScheduleId,
   ScheduleLevelDef,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 export type OutlineCrudResult = {
   outline: OutlineRoot;

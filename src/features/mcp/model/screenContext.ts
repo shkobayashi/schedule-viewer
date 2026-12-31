@@ -55,7 +55,7 @@ import type { DisplayScalePreference } from "../../../model/uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "../../../model/viewPreferences";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../../../model/viewPreferences";
 import { fieldFilterChipLabel, isFieldFilterActive } from "../../filter/model/fieldFilters";
-import { mcpLevelsFromDocument, type McpLevelEntry } from "../../../model/hierarchyLevelEdit";
+import { mcpLevelsFromDocument, type McpLevelEntry } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   listTasksMatchingFilterInDocument,
   type FilteredTaskRef,

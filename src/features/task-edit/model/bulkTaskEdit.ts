@@ -6,7 +6,7 @@ import {
   findTaskInOutline,
   mapAllTasksInOutline,
   tryAddPredecessorLinkInOutline,
-} from "../../../model/outlineTasks";
+} from "../../hierarchy-edit/model/outlineTasks";
 import { findTaskById } from "./tasks";
 import {
   validateDependencyCycles,

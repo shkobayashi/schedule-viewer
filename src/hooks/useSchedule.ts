@@ -62,7 +62,7 @@ import {
   applyLevelEditorCommit,
   documentHasExplicitLevels,
   levelDefsForEditor,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import { defaultFieldValuesForNewTask } from "../model/fieldDefinitionEdit";
 import {
   findOutlineTaskOwner,
@@ -79,7 +79,7 @@ import {
   tasksInOutlineParent,
   collectOutlineIds,
   tryAddPredecessorLinkInOutline,
-} from "../model/outlineTasks";
+} from "../features/hierarchy-edit/model/outlineTasks";
 import {
   appendOutlineChildBranch,
   appendOutlineHeadingAtLevel,
@@ -89,7 +89,7 @@ import {
   insertOutlineSiblingAfter,
   removeOutlineBranch,
   renameOutlineBranch,
-} from "../model/outlineCrud";
+} from "../features/hierarchy-edit/model/outlineCrud";
 import {
   categoryCollapseKey,
   computeVisibleRows,

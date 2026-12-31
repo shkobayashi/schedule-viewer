@@ -9,7 +9,7 @@ import {
   saveScheduleViaTauri,
   suggestedJsonFilename,
 } from "../../model/scheduleFile";
-import { assessHierarchySave } from "../../model/hierarchyLevelEdit";
+import { assessHierarchySave } from "../../features/hierarchy-edit/model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,

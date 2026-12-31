@@ -41,7 +41,7 @@ import { lineageTaskIds } from "../features/filter/model/dependencies";
 import {
   documentHasExplicitLevels,
   levelDefsForEditor,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import type { Member } from "../core/catalog/memberTypes";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";

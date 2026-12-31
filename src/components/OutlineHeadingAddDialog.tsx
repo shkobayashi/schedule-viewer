@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   headingLevelIndices,
   outlineBranchSelectOptions,
-} from "../model/outlineCrud";
+} from "../features/hierarchy-edit/model/outlineCrud";
 import type {
   OutlineRoot,
   ScheduleId,

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
+import { isOutlineBranch, isTaskNode } from "../../../core/schedule/hierarchy";
 import type {
   Milestone,
   OutlineBranch,
   OutlineRoot,
   Task,
-} from "../core/schedule/types";
-import type { TaskEditPatch } from "../features/task-edit/model/tasks";
+} from "../../../core/schedule/types";
+import type { TaskEditPatch } from "../../task-edit/model/tasks";
 import {
   addTaskTagInOutline,
   applyTaskEditInOutline,

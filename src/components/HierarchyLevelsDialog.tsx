@@ -7,7 +7,7 @@ import {
   MIN_LEVEL_COUNT,
   normalizeLevelDraft,
   reorderLevelDraft,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import type { ScheduleLevelDef } from "../core/schedule/types";
 import type { DocumentSnapshot } from "../core/schedule/history";
 import { ModalDialog } from "../shared/ui/ModalDialog";

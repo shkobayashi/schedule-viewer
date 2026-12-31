@@ -1,13 +1,14 @@
-import { cloneOutlineRoot, isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
+// 責務: アウトライン上のタスクの検索・移動・編集を扱う。
+import { cloneOutlineRoot, isOutlineBranch, isTaskNode } from "../../../core/schedule/hierarchy";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "../core/schedule/scheduleSemantics";
-import { formatValidationErrors } from "./validateSchedule";
-import { applyTaskColorId } from "../core/schedule/taskColorId";
-import { applyTaskNote } from "../core/schedule/taskNote";
-import { resolveTaskEditProgress } from "../core/schedule/taskTodos";
-import { applyTaskTags } from "../core/schedule/taskTags";
+} from "../../../core/schedule/scheduleSemantics";
+import { formatValidationErrors } from "../../../model/validateSchedule";
+import { applyTaskColorId } from "../../../core/schedule/taskColorId";
+import { applyTaskNote } from "../../../core/schedule/taskNote";
+import { resolveTaskEditProgress } from "../../../core/schedule/taskTodos";
+import { applyTaskTags } from "../../../core/schedule/taskTags";
 import type {
   Milestone,
   OutlineBranch,
@@ -16,12 +17,12 @@ import type {
   ScheduleDocument,
   ScheduleId,
   Task,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import type { TaskEditPatch } from "../features/task-edit/model/tasks";
-import { mapAllTasksInOutline } from "../core/schedule/outlineTaskMap";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
+import type { TaskEditPatch } from "../../task-edit/model/tasks";
+import { mapAllTasksInOutline } from "../../../core/schedule/outlineTaskMap";
 
-export { mapAllTasksInOutline } from "../core/schedule/outlineTaskMap";
+export { mapAllTasksInOutline } from "../../../core/schedule/outlineTaskMap";
 
 export function collectOutlineIds(outline: OutlineRoot): Set<ScheduleId> {
   const ids = new Set<ScheduleId>();

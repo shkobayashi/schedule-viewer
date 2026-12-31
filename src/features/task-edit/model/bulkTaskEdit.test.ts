@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyBulkTaskEdit, applyBulkTaskEditOutline } from "./bulkTaskEdit";
 import { findTaskById } from "./tasks";
-import { findTaskInOutline } from "../../../model/outlineTasks";
+import { findTaskInOutline } from "../../hierarchy-edit/model/outlineTasks";
 import { primarySelectedTaskId } from "./taskSelection";
 import type {
   Category,
