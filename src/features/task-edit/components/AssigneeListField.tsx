@@ -1,3 +1,4 @@
+// 責務: 担当者の並びを足す、動かす、外す欄を描く。
 import { useMemo } from "react";
 import {
   duplicateMemberNames,
@@ -5,13 +6,13 @@ import {
   isUnknownAssigneeId,
   memberOptionLabel,
   segmentLabelForAssigneeId,
-} from "../features/catalogs/model/assigneeDisplay";
+} from "../../catalogs/model/assigneeDisplay";
 import {
   appendAssigneeId,
   moveAssigneeId,
   removeAssigneeAt,
-} from "../core/schedule/assigneeIds";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
+} from "../../../core/schedule/assigneeIds";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 
 type AssigneeListFieldProps = {
   idPrefix: string;

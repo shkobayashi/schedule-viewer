@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StatusOptions } from "./StatusOptions";
 import type { StatusItem } from "../core/catalog/statusCatalog";
 import type { TaskRef } from "../features/filter/model/dependencies";
-import { AssigneeListField } from "./AssigneeListField";
+import { AssigneeListField } from "../features/task-edit/components/AssigneeListField";
 import {
   BULK_COLOR_CLEAR,
   commonAssigneeIds,
@@ -13,11 +13,11 @@ import {
 } from "../features/task-edit/model/bulkTaskEdit";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
-import { ColorSelectField } from "./ColorSelectField";
+import { ColorSelectField } from "../features/task-edit/components/ColorSelectField";
 import {
   colorSelectOptionsForBulk,
   type ColorSelectOption,
-} from "./ColorOptions";
+} from "../features/task-edit/components/ColorOptions";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
 import { DateInput } from "../shared/ui/DateInput";

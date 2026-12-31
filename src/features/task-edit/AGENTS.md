@@ -1,26 +1,28 @@
 # タスク編集機能（`src/features/task-edit/`）
 
-タスクの追加・編集・削除、一括編集、選択、スケジュール名の確定、前後関係の候補表示に触れる純粋関数と、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`TaskDetailPanel.tsx`、`TaskEditDialog.tsx`）。
+タスクの追加・編集・削除、一括編集、選択、スケジュール名の確定、前後関係の候補表示に触れる純粋関数、追加・ノート・削除のダイアログ、担当と色の欄、ツールバーのスケジュール名、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`）。詳細パネルと編集ダイアログ、および `StatusOptions.tsx` は段階 6 まで `src/components/` に残る。
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`components/`・`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`components/` は本機能の `model/` と core、shared、および他機能の公開 model を読んでよい。`hooks/`・`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。タスク編集の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` と詳細パネル、編集ダイアログが本機能の model を呼ぶ
+- **画面マウント** — `App.tsx` が追加・ノート・削除のダイアログと、残る詳細パネル・編集ダイアログを載せる。`Toolbar.tsx` がスケジュール名を載せる
+- **残る詳細と編集** — `TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx` が本機能の担当欄と色の欄を読む
 - **文書確定** — `useSchedule.ts` が編集・選択・一括編集を呼ぶ
 - **他機能** — row、milestone、mcp、explain、filter、speech-bubble、dependency-line が公開 model を呼ぶ
+- **ステータス候補** — `src/components/StatusOptions.tsx` は詳細パネルと絞り込みパネルが読む
 
 ## import 境界
 
-機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/task-edit/index.ts` のようなバレルも作らない。
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/task-edit/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。画面の部品は `App.tsx` と、いま残っている組み立て側が読む。
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`taskRelationLabel.ts` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`taskRelationLabel.ts`、`TaskAddDialog.tsx`、`TaskNoteDialog.tsx`、`DeleteTaskDialog.tsx`、`AssigneeListField.tsx`、`ColorSelectField.tsx`、`ColorOptions.tsx` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -29,6 +31,13 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [components/AssigneeListField.tsx](components/AssigneeListField.tsx) | 担当者の並びを足す、動かす、外す欄を描く。 |
+| [components/ColorOptions.tsx](components/ColorOptions.tsx) | 色の選択肢と詳細・一括用の候補を組み立てる。 |
+| [components/ColorSelectField.tsx](components/ColorSelectField.tsx) | 色の選択欄と候補一覧を描く。 |
+| [components/DeleteTaskDialog.tsx](components/DeleteTaskDialog.tsx) | タスク削除の確認ダイアログを出す。 |
+| [components/ScheduleToolbarTitle.tsx](components/ScheduleToolbarTitle.tsx) | ツールバーのスケジュール名表示と編集を扱う。 |
+| [components/TaskAddDialog.tsx](components/TaskAddDialog.tsx) | タスク追加ダイアログの入力と保存を扱う。 |
+| [components/TaskNoteDialog.tsx](components/TaskNoteDialog.tsx) | タスクのノート編集ダイアログを描く。 |
 | [model/bulkTaskEdit.ts](model/bulkTaskEdit.ts) | 複数タスクの一括編集を文書へ適用する。 |
 | [model/scheduleTitleEdit.ts](model/scheduleTitleEdit.ts) | スケジュール名の確定時の空白と変更を分ける。 |
 | [model/taskRelationLabel.ts](model/taskRelationLabel.ts) | 前後関係の候補に出すタスク名と祖先の表示を返す。 |

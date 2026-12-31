@@ -9,7 +9,7 @@ import {
 import { flushSync } from "react-dom";
 import type Konva from "konva";
 import { DeleteMilestoneDialog } from "./features/milestone/components/DeleteMilestoneDialog";
-import { DeleteTaskDialog } from "./components/DeleteTaskDialog";
+import { DeleteTaskDialog } from "./features/task-edit/components/DeleteTaskDialog";
 import { DiscardChangesDialog } from "./components/DiscardChangesDialog";
 import { ExternalChangeDialog } from "./components/ExternalChangeDialog";
 import { ExternalReloadDialog } from "./components/ExternalReloadDialog";
@@ -24,7 +24,7 @@ import { DeleteHierarchyDialog } from "./components/DeleteHierarchyDialog";
 import { HierarchyNameDialog } from "./components/HierarchyNameDialog";
 import { OutlineHeadingAddDialog } from "./components/OutlineHeadingAddDialog";
 import { MilestoneEditDialog } from "./features/milestone/components/MilestoneEditDialog";
-import { TaskAddDialog } from "./components/TaskAddDialog";
+import { TaskAddDialog } from "./features/task-edit/components/TaskAddDialog";
 import { Sidebar } from "./features/sidebar/components/Sidebar";
 import { BulkTaskDetailPanel } from "./components/BulkTaskDetailPanel";
 import {
@@ -46,7 +46,7 @@ import {
 } from "./features/speech-bubble/model/speechBubbleVisibility";
 import { emptyTaskSelection, visibleTaskIds } from "./features/task-edit/model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
-import { TaskNoteDialog } from "./components/TaskNoteDialog";
+import { TaskNoteDialog } from "./features/task-edit/components/TaskNoteDialog";
 import { Timeline } from "./components/Timeline";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { ExportFormatDialog } from "./features/export/components/ExportFormatDialog";
@@ -60,7 +60,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import type { CommandPaletteRunTarget } from "./model/commandPalette";
 import { StatusBar } from "./components/StatusBar";
 import { Toolbar } from "./components/Toolbar";
-import type { ScheduleToolbarTitleHandle } from "./components/ScheduleToolbarTitle";
+import type { ScheduleToolbarTitleHandle } from "./features/task-edit/components/ScheduleToolbarTitle";
 import { ContextMenu } from "./components/ContextMenu";
 import { buildContextMenuItems } from "./operations/contextMenuItems";
 import {

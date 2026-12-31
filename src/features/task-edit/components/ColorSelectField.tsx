@@ -1,3 +1,4 @@
+// 責務: 色の選択欄と候補一覧を描く。
 import {
   useEffect,
   useId,
@@ -7,7 +8,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { anchorBelowRect, menuShiftForRect } from "../shared/ui/anchoredMenu";
+import { anchorBelowRect, menuShiftForRect } from "../../../shared/ui/anchoredMenu";
 import type { ColorSelectOption } from "./ColorOptions";
 
 function ColorSwatch({ bg }: { bg: string }) {
