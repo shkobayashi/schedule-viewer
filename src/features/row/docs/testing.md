@@ -29,4 +29,4 @@
 
 試験を足すときは、層の置き場は [architecture.md](architecture.md) に従います。[test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へは書かず、各試験の直前に `// feature: <機能ID>` を置きます（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../../docs/external-spec.md) の機能 ID）。Vitest では `it` / `test` / `it.each` / `test.each` の直前です。
 
-`src/features/row/` 配下の Node 試験（`*.test.ts`）も同じく一覧へ載せません。共有の `src/model/taskFilters.test.ts` は一覧の対象です。
+`src/features/row/` 配下の Node 試験（`*.test.ts`）も同じく一覧へ載せません。共有の `src/model/taskFilters.test.ts` も、試験名は一覧に載せず直前の `// feature: <機能ID>` で識別します。

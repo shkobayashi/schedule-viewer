@@ -1,10 +1,9 @@
 /**
- * `// feature:` 注釈と外部仕様・自動テスト一覧の機能 ID 整合を検査する。
+ * ソース上の試験名と `// feature:` 注釈、および external-spec の被覆を検査する。
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectAutoListMatchedRowAnnotationErrors } from "./feature-annotation-auto-list-match.ts";
 
 const defaultRepoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -33,11 +32,6 @@ export const NON_EXTERNAL_FEATURE_ID_EXCEPTIONS = {
   "VIEW-17": "自動テスト一覧にだけある旧 ID",
 };
 
-/** @type {Readonly<Record<string, string>>} */
-export const LEFTOVER_AUTO_LIST_ID_EXCEPTIONS = {
-  "FILE-11": "自動テスト一覧の要約行にしか無く、この PR では試験へ注釈を付けていない",
-};
-
 /**
  * @param {string} root
  * @returns {Set<string>}
@@ -48,52 +42,6 @@ export function parseExternalSpecFeatureIds(root) {
   const ids = new Set();
   for (const match of text.matchAll(/^### ([A-Z]+-\d+)\s/gm)) {
     ids.add(match[1]);
-  }
-  return ids;
-}
-
-/**
- * @param {string} cell
- * @returns {string[]}
- */
-export function parseFeatureIdsFromAutoListCell(cell) {
-  if (cell == null) return [];
-  const trimmed = cell.trim();
-  if (trimmed === "" || trimmed === "-" || trimmed.startsWith("—")) return [];
-  const withoutParens = trimmed.replace(/\s*\([^)]*\)/g, "").trim();
-  return withoutParens
-    .split(/[,、]/)
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0 && part !== "—" && part !== "-");
-}
-
-/**
- * @param {string} testSpecText
- * @returns {Set<string>}
- */
-export function parseAutoTestListIds(testSpecText) {
-  const start = testSpecText.indexOf("## 自動テスト一覧");
-  const end = testSpecText.indexOf("## 自動テストが無いところ");
-  if (start < 0 || end < 0 || end <= start) {
-    return new Set();
-  }
-  const section = testSpecText.slice(start, end);
-  /** @type {Set<string>} */
-  const ids = new Set();
-  for (const line of section.split("\n")) {
-    if (!line.startsWith("|")) continue;
-    if (/^\|\s*---/.test(line)) continue;
-    if (/^\|\s*ファイル\s*\|/.test(line)) continue;
-    if (/^\|\s*テスト\s*\|/.test(line)) continue;
-    const cells = line
-      .split("|")
-      .slice(1, -1)
-      .map((cell) => cell.trim());
-    if (cells.length < 2) continue;
-    const idCell = cells[cells.length - 1];
-    for (const id of parseFeatureIdsFromAutoListCell(idCell)) {
-      ids.add(id);
-    }
   }
   return ids;
 }
@@ -333,12 +281,7 @@ export function collectFeatureAnnotationErrors(root) {
     path.join(root, "docs/regression-tc.md"),
     "utf8",
   );
-  const testSpecText = fs.readFileSync(
-    path.join(root, "docs/test-spec.md"),
-    "utf8",
-  );
   const specUnitsFeatureIds = collectSpecUnitsFeatureIds(root);
-  const autoListIds = parseAutoTestListIds(testSpecText);
   const { annotatedIds, annotationSites } = collectFeatureAnnotationSites(root);
 
   for (const id of externalSpecIds) {
@@ -366,22 +309,6 @@ export function collectFeatureAnnotationErrors(root) {
       );
     }
   }
-
-  for (const id of autoListIds) {
-    if (annotatedIds.has(id)) continue;
-    if (Object.prototype.hasOwnProperty.call(LEFTOVER_AUTO_LIST_ID_EXCEPTIONS, id)) {
-      continue;
-    }
-    errors.push(
-      `自動テスト一覧の機能 ID ${id} が // feature: 注釈に無く、leftover 例外表にも無い`,
-    );
-  }
-
-  errors.push(
-    ...collectAutoListMatchedRowAnnotationErrors(root, {
-      leftoverListIds: new Set(Object.keys(LEFTOVER_AUTO_LIST_ID_EXCEPTIONS)),
-    }),
-  );
 
   return errors;
 }
