@@ -4,14 +4,14 @@ import {
   wereFieldExtensionSelectionsCleared,
 } from "../features/catalogs/model/catalogSelectionCleared";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
+import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
 import {
   deleteFieldExtensionCatalog,
   importFieldExtensionCatalog,
-  parseFieldExtensionCatalogText,
   loadAppFieldExtensionsSettings,
   readFieldExtensionCatalog,
   setSelectedFieldExtensionCatalogs,
-} from "../model/fieldExtensionAppData";
+} from "../features/catalogs/io/fieldExtensionAppData";
 import { mergeExtensionFieldDefs } from "../core/catalog/fieldExtensionMerge";
 
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";

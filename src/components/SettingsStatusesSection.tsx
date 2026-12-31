@@ -1,8 +1,8 @@
-import type { AppStatusesSettings } from "../model/statusAppData";
+import type { AppStatusesSettings } from "../features/catalogs/io/statusAppData";
 import {
   pickStatusesJsonFile,
   statusCatalogIdFromFilename,
-} from "../model/statusAppData";
+} from "../features/catalogs/io/statusAppData";
 import {
   formatStatusesValidationErrors,
   validateStatuses,

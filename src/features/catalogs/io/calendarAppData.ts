@@ -1,10 +1,12 @@
+// 責務: カレンダー一覧のアプリデータ読み書きとブラウザ移行を扱う。
 import { isTauri } from "@tauri-apps/api/core";
-import type { CalendarDocument } from "../core/catalog/calendarTypes";
+import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
 import {
   formatCalendarValidationErrors,
   validateCalendar,
-} from "../core/catalog/validateCalendar";
-import { stripUtf8Bom } from "./memberAppData";
+} from "../../../core/catalog/validateCalendar";
+import { calendarCatalogIdFromFilename } from "../model/calendarCatalogId";
+import { stripUtf8Bom } from "../model/stripUtf8Bom";
 import {
   createCatalogAppDataAccess,
   type AppCatalogSettings,
@@ -134,20 +136,4 @@ export function pickCalendarJsonFile(): Promise<{
   contents: string;
 } | null> {
   return calendarCatalogAccess.pickJsonFile();
-}
-
-/** 取り込みファイル名からライブラリ ID を得る（`jp-2026.calendar.json` → `jp-2026`）。 */
-export function calendarCatalogIdFromFilename(filename: string): string {
-  const base = filename.split(/[/\\]/).pop() ?? filename;
-  const trimmed = base.trim();
-  if (trimmed.toLowerCase().endsWith(".calendar.json")) {
-    const stem = trimmed.slice(0, -".calendar.json".length).trim();
-    return stem || calendarCatalogAccess.catalogIdFromFilename(filename);
-  }
-  return calendarCatalogAccess.catalogIdFromFilename(filename);
-}
-
-/** @deprecated 表示名互換。一覧 ID を返す。 */
-export function calendarLabelFromFilename(filename: string): string {
-  return calendarCatalogIdFromFilename(filename);
 }

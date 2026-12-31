@@ -3,9 +3,9 @@
  * 手動: TC-SET-02b（重複）、空 ID、読み取り時の不正 JSON（取り込み自体は生文字列を保存する）。
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { importColorCatalog, readColorCatalog } from "./colorAppData";
-import { importMemberCatalog, readMemberCatalog } from "./memberAppData";
-import { importStatusCatalog, readStatusCatalog } from "./statusAppData";
+import { importColorCatalog, readColorCatalog } from "../features/catalogs/io/colorAppData";
+import { importMemberCatalog, readMemberCatalog } from "../features/catalogs/io/memberAppData";
+import { importStatusCatalog, readStatusCatalog } from "../features/catalogs/io/statusAppData";
 
 const memory = new Map<string, string>();
 

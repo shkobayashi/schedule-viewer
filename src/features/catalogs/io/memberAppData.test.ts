@@ -6,7 +6,6 @@ import {
   importMemberCatalog,
   readMemberCatalog,
   seedSampleMemberCatalogOnce,
-  stripUtf8Bom,
 } from "./memberAppData";
 
 const memory = new Map<string, string>();
@@ -37,14 +36,6 @@ async function memberCatalogStartupLikeApp(
   await seedSampleMemberCatalogOnce(catalogId, sample);
   await adoptMemberCatalogIfPlainUnset(catalogId);
 }
-
-describe("stripUtf8Bom", () => {
-  // feature: SET-02
-  it("drops a leading BOM and leaves other text unchanged", () => {
-    expect(stripUtf8Bom("\uFEFF{\"a\":1}")).toBe('{"a":1}');
-    expect(stripUtf8Bom('{"a":1}')).toBe('{"a":1}');
-  });
-});
 
 describe("member catalog storage", () => {
   // feature: SET-02

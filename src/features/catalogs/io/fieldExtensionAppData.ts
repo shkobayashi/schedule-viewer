@@ -1,15 +1,13 @@
+// 責務: 拡張項目カタログのアプリデータ読み書きと Tauri 呼び出しを扱う。
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type {
   AppFieldExtensionsSettings,
   FieldExtensionCatalogInfo,
   FieldExtensionDocument,
-} from "../core/catalog/fieldExtensionTypes";
-import { stripUtf8Bom } from "./memberAppData";
-import {
-  formatFieldExtensionsValidationErrors,
-  validateFieldExtensions,
-} from "../core/catalog/validateFieldExtensions";
-import { bumpSharedSettingsRevision } from "./sharedSettingsRevision";
+} from "../../../core/catalog/fieldExtensionTypes";
+import { parseFieldExtensionCatalogText } from "../model/fieldExtensionCatalogText";
+import { stripUtf8Bom } from "../model/stripUtf8Bom";
+import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 const BROWSER_STORAGE_ERROR = "ブラウザの保存領域に書けませんでした。";
 const MAX_FIELD_EXTENSIONS_BYTES = 2 * 1024 * 1024;
@@ -121,22 +119,6 @@ export async function loadAppFieldExtensionsSettings(): Promise<AppFieldExtensio
   const selectedRaw = readBrowserSelected();
   const selectedCatalogIds = selectedRaw.filter((id) => stored[id] != null);
   return { selectedCatalogIds, catalogs };
-}
-
-export function parseFieldExtensionCatalogText(
-  text: string,
-): FieldExtensionDocument {
-  let data: unknown;
-  try {
-    data = JSON.parse(stripUtf8Bom(text));
-  } catch {
-    throw new Error("拡張項目 JSON の形式が正しくありません。");
-  }
-  const result = validateFieldExtensions(data);
-  if (!result.ok) {
-    throw new Error(formatFieldExtensionsValidationErrors(result.errors));
-  }
-  return result.document;
 }
 
 export async function readFieldExtensionCatalog(

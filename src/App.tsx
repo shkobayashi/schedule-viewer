@@ -113,7 +113,7 @@ import {
   createWorkspaceEditableFieldExtension,
   deleteWorkspaceEditableFieldExtension,
   saveFieldExtensionJson,
-} from "./model/fieldExtensionAppData";
+} from "./features/catalogs/io/fieldExtensionAppData";
 import {
   fieldExtensionDocumentToJson,
   newEmptyExtensionDocument,
@@ -122,7 +122,7 @@ import {
 import type { StatusCatalogEditorPanelHandle } from "./components/StatusCatalogEditorPanel";
 import type { ColorCatalogEditorPanelHandle } from "./components/ColorCatalogEditorPanel";
 import { starterColorCatalogDocument } from "./core/catalog/colorCatalog";
-import { createWorkspaceColorsCatalog } from "./model/colorAppData";
+import { createWorkspaceColorsCatalog } from "./features/catalogs/io/colorAppData";
 import { colorsToJson } from "./features/catalogs/model/colorEdit";
 import { useAppCalendar } from "./hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
@@ -177,10 +177,10 @@ import {
   validateMcpCatalogContents,
   type McpCatalogKind,
 } from "./features/mcp/model/mcpCatalogAction";
-import { writeMembersAtPath } from "./model/memberAppData";
-import { writeStatusesAtPath } from "./model/statusAppData";
-import { writeColorsAtPath } from "./model/colorAppData";
-import { writeFieldExtensionAtPath } from "./model/fieldExtensionAppData";
+import { writeMembersAtPath } from "./features/catalogs/io/memberAppData";
+import { writeStatusesAtPath } from "./features/catalogs/io/statusAppData";
+import { writeColorsAtPath } from "./features/catalogs/io/colorAppData";
+import { writeFieldExtensionAtPath } from "./features/catalogs/io/fieldExtensionAppData";
 import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor";
 import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
@@ -223,10 +223,8 @@ import {
   knownFieldKeysFromDefs,
   mergeExtensionFieldDefs,
 } from "./core/catalog/fieldExtensionMerge";
-import {
-  parseFieldExtensionCatalogText,
-  readFieldExtensionDocumentsForIds,
-} from "./model/fieldExtensionAppData";
+import { parseFieldExtensionCatalogText } from "./features/catalogs/model/fieldExtensionCatalogText";
+import { readFieldExtensionDocumentsForIds } from "./features/catalogs/io/fieldExtensionAppData";
 import {
   chartCalendarForDisplay,
   chartMembersForDisplay,
@@ -451,7 +449,7 @@ import { SETTINGS_REVISION_KEY } from "./model/sharedSettingsRevision";
 import {
   adoptMemberCatalogIfPlainUnset,
   seedSampleMemberCatalogOnce,
-} from "./model/memberAppData";
+} from "./features/catalogs/io/memberAppData";
 import {
   SAMPLE_MEMBERS_CATALOG_ID,
 } from "./sample/ids";

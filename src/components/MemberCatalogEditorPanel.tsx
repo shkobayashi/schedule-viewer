@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { exportMembersJson } from "../model/memberAppData";
+import { exportMembersJson } from "../features/catalogs/io/memberAppData";
 import type { Member } from "../core/catalog/memberTypes";
 import type { MemberEditorOverlayMode } from "../hooks/useMemberCatalogEditorOverlay";
 import {

@@ -2,7 +2,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogSelectionClearedMessage } from "../features/catalogs/model/catalogSelectionCleared";
-import * as colorAppData from "../model/colorAppData";
+import * as colorAppData from "../features/catalogs/io/colorAppData";
 import { useColorCatalog } from "./useColorCatalog";
 
 describe("useColorCatalog cleared notice", () => {

@@ -1,4 +1,6 @@
+// 責務: カタログ一覧のブラウザ保存と Tauri 読み書きを共通化する。
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { stripUtf8Bom } from "../model/stripUtf8Bom";
 
 export const BROWSER_STORAGE_ERROR = "ブラウザの保存領域に書けませんでした。";
 export const EMPTY_CATALOG_ID_ERROR = "カタログ名が空です。";
@@ -13,10 +15,6 @@ export function isDuplicateCatalogImportError(error: unknown): boolean {
   return trimmed === DUPLICATE_CATALOG_IMPORT_CORE;
 }
 export const DESKTOP_ONLY_ERROR = "この操作はデスクトップ版だけ使えます。";
-
-export function stripUtf8Bom(text: string): string {
-  return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-}
 
 export type CatalogAppDataBrowserKeys = {
   catalogs: string;

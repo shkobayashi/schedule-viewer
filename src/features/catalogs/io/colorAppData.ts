@@ -1,10 +1,11 @@
+// 責務: 色一覧のアプリデータ読み書きと Tauri 呼び出しを扱う。
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { ColorCatalogInfo, ColorsDocument } from "../core/catalog/colorCatalog";
+import type { ColorCatalogInfo, ColorsDocument } from "../../../core/catalog/colorCatalog";
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "../core/catalog/validateColors";
-import { stripUtf8Bom } from "./memberAppData";
+} from "../../../core/catalog/validateColors";
+import { stripUtf8Bom } from "../model/stripUtf8Bom";
 import {
   createCatalogAppDataAccess,
   DESKTOP_ONLY_ERROR,

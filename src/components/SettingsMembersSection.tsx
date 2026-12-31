@@ -1,8 +1,8 @@
-import type { AppMembersSettings } from "../model/memberAppData";
+import type { AppMembersSettings } from "../features/catalogs/io/memberAppData";
 import {
   pickMembersJsonFile,
   catalogIdFromFilename,
-} from "../model/memberAppData";
+} from "../features/catalogs/io/memberAppData";
 import {
   formatMembersValidationErrors,
   validateMembers,
