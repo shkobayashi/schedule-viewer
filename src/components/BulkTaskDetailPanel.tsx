@@ -20,8 +20,8 @@ import {
 } from "./ColorOptions";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import { DateInput } from "./DateInput";
-import { isDatePopoverTarget } from "./datePopover";
+import { DateInput } from "../shared/ui/DateInput";
+import { isDatePopoverTarget } from "../shared/ui/datePopover";
 import type { Member } from "../model/memberTypes";
 import type { MemberId } from "../model/memberTypes";
 import {

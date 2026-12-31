@@ -48,8 +48,8 @@ import {
   type TaskStatus,
   type TaskTodoItem,
 } from "../model/types";
-import { DateInput } from "./DateInput";
-import { isDatePopoverTarget } from "./datePopover";
+import { DateInput } from "../shared/ui/DateInput";
+import { isDatePopoverTarget } from "../shared/ui/datePopover";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
 import { TaskConnectionSection } from "../features/dependency-line/components/TaskConnectionSection";
