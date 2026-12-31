@@ -269,7 +269,7 @@ const explainCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい mcp モジュール（拡張子なし・パスは features/mcp/ 以降） */
 const mcpPublicImportPath =
-  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|io/mcpRegistration|io/readScreenSkill)";
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|hooks/useMcpScreenBridge|hooks/useMcpActionExecutor|io/mcpRegistration|io/readScreenSkill)";
 
 /** 他機能から import してよい mcp の公開 model のみ */
 const mcpPublicModelImportPath =

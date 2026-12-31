@@ -2,16 +2,20 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
-import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
-import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
-import { documentToJsonString } from "../core/schedule/serialize";
-import type { ScheduleDocument } from "../core/schedule/types";
+import { DEFAULT_FILTERS } from "../../filter/model/filterChips";
+import {
+  DEFAULT_EXCEL_EXPORT_COLUMNS,
+  defaultExcelExportFieldColumns,
+} from "../../export/model/excelExportColumns";
+import { loadRegressionSchedule } from "../../../test/searchErrorKeysFixtures";
+import { documentToJsonString } from "../../../core/schedule/serialize";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   finishWindowDestroyAfterMcpReply,
   resetMcpWindowCloseCoordinationForTest,
   resolveMcpWindowCloseUnregisterWait,
   setMcpWindowCloseFinishDestroy,
-} from "./useWindowSession";
+} from "../../../hooks/useWindowSession";
 
 const closeMock = vi.hoisted(() => vi.fn(async () => {}));
 const invokeMock = vi.hoisted(() =>
@@ -83,6 +87,9 @@ function baseInput(
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
     mcpUiBlocking: () => false,
+    readExcelExportColumns: () => ({ ...DEFAULT_EXCEL_EXPORT_COLUMNS }),
+    readExcelExportFieldColumns: (fieldDefs) =>
+      defaultExcelExportFieldColumns(fieldDefs.map((field) => field.key)),
     ...overrides,
   };
 }

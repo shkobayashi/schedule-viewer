@@ -182,7 +182,7 @@ import { writeStatusesAtPath } from "./model/statusAppData";
 import { writeColorsAtPath } from "./model/colorAppData";
 import { writeFieldExtensionAtPath } from "./model/fieldExtensionAppData";
 import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
-import { useMcpActionExecutor } from "./hooks/useMcpActionExecutor";
+import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor";
 import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
 import { errorMessage } from "./model/errors";
 import {
@@ -314,7 +314,7 @@ import {
   resolveStripAfterExplicitLoad,
   shouldDeferBodyUpdate,
 } from "./features/diff/model/diffStripVisibility";
-import { useMcpScreenBridge } from "./hooks/useMcpScreenBridge";
+import { useMcpScreenBridge } from "./features/mcp/hooks/useMcpScreenBridge";
 import {
   isTauri,
   serializeScheduleDocument,
@@ -4015,6 +4015,8 @@ function App() {
       return { ok: true, text: result.text ?? "" };
     },
     mcpUiBlocking,
+    readExcelExportColumns,
+    readExcelExportFieldColumns,
   });
 
   useMcpScreenBridge({

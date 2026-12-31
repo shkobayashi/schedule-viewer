@@ -21,6 +21,6 @@
 - **吹き出しの差分追記** — `src/features/speech-bubble/model/bubbleScheduleDiff.ts`、`src/features/speech-bubble/model/baselineDiffsBubbles.ts`
 - **依存線の差分追記** — `src/features/dependency-line/model/connectionScheduleDiff.ts`、`src/features/dependency-line/model/baselineDiffsConnections.ts`
 - **左一覧の印** — `src/features/sidebar/components/Sidebar.tsx`
-- **MCP** — `src/hooks/useMcpActionExecutor.ts`、`src/hooks/useMcpScreenBridge.ts`
+- **MCP** — `src/features/mcp/hooks/useMcpActionExecutor.ts`、`src/features/mcp/hooks/useMcpScreenBridge.ts`
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

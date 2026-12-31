@@ -1,10 +1,11 @@
 # MCP の置き場所
 
-MCP 機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。`hooks/`、`components/`、`operations/` ディレクトリは使いません。
+MCP 機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。`components/`、`operations/` ディレクトリは使いません。
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
 | model | `model/screenContext.ts`、`model/mcpVisible.ts`、`model/mcpScreenBridgeSnap.ts`、`model/captureMainForMcp.ts`、`model/mcpEditPlan.ts`、`model/mcpSetView.ts`、`model/replaceSchedule.ts`、`model/mcpOperationGate.ts`、`model/mcpCalendarAction.ts`、`model/mcpCatalogAction.ts`、`model/mcpActionExecutor.ts` | 読み取り応答、見える行、画面橋の控え、読み取り用 PNG、編集計画、`set_view`、置き換え、操作の門と実行 |
+| hooks | `hooks/useMcpScreenBridge.ts`、`hooks/useMcpActionExecutor.ts` | 画面橋の受け口と応答、画面の操作の実行 |
 | io | `io/mcpRegistration.ts`、`io/readScreenSkill.ts` | 登録用 JSON と、画面の状態を読むスキルの配置 |
 
 ## 本機能の `model/` が import しないもの
@@ -16,8 +17,6 @@ MCP 機能は次の層に分かれます。変更は、その仕事を受け持�
 次は `src/features/mcp/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **画面マウント** — `App.tsx`
-- **画面橋** — `src/hooks/useMcpScreenBridge.ts`
-- **操作のフック** — `src/hooks/useMcpActionExecutor.ts`
 - **設定** — `src/components/SettingsDialog.tsx`
 - **文書の確定** — `src/hooks/schedule/useScheduleDocumentCommit.ts`
 - **ツール名** — `src/model/mcpToolNames.ts`
@@ -25,5 +24,7 @@ MCP 機能は次の層に分かれます。変更は、その仕事を受け持�
 - **新しいウィンドウの診断** — `src/model/mcpOpenNewWindowDiagnostic.ts`
 - **JSON スキル** — `src/model/jsonSkills.ts`
 - **MCP の注意** — `docs/feature-notes/mcp-and-skills.md`
+
+画面橋のフックは `mcp_reply`、`mcp_screen_listener_ready`、`mcp_harness_gui_trace` を呼びます。操作のフックは、Excel の列の読みを画面の組み立てから受け取ります。
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

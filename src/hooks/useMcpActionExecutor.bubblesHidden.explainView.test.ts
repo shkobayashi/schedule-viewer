@@ -13,8 +13,12 @@ import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { snapshotFromDocument } from "./schedule/documentSnapshot";
 import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
 import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
-import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
+import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "../features/mcp/hooks/useMcpActionExecutor";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
+import {
+  readExcelExportColumns,
+  readExcelExportFieldColumns,
+} from "../features/export/io/excelExportColumnsStore";
 import type { ReplaceScheduleDocumentResult } from "../features/mcp/model/replaceSchedule";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
@@ -71,6 +75,8 @@ function baseMcpInput(
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
     mcpUiBlocking: () => false,
+    readExcelExportColumns,
+    readExcelExportFieldColumns,
     ...overrides,
   };
 }

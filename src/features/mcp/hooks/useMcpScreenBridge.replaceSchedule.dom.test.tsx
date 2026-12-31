@@ -1,25 +1,25 @@
 /** @vitest-environment jsdom */
 import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { McpActionExecutorContext } from "../features/mcp/model/mcpActionExecutor";
+import type { McpActionExecutorContext } from "../model/mcpActionExecutor";
 import {
   useMcpScreenBridge,
   type UseMcpScreenBridgeInput,
 } from "./useMcpScreenBridge";
-import { MCP_TOOL_EDIT_PLAN } from "../model/mcpToolNames";
+import { MCP_TOOL_EDIT_PLAN } from "../../../model/mcpToolNames";
 import {
   MCP_OPERATION_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_UI_BUSY,
-} from "../features/mcp/model/mcpOperationGate";
-import { MCP_TOOL_REPLACE_SCHEDULE } from "../features/mcp/model/screenContext";
+} from "../model/mcpOperationGate";
+import { MCP_TOOL_REPLACE_SCHEDULE } from "../model/screenContext";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
   type ReplaceScheduleDocumentResult,
-} from "../features/mcp/model/replaceSchedule";
-import type { McpScreenRequest } from "../features/mcp/model/mcpScreenBridgeSnap";
-import { sampleScheduleDocument } from "../sample/schedule";
+} from "../model/replaceSchedule";
+import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import { sampleScheduleDocument } from "../../../sample/schedule";
 
 const invoke = vi.hoisted(() => vi.fn(async () => undefined));
 
