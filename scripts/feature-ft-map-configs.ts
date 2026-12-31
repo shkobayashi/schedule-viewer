@@ -17,7 +17,6 @@ export const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_FILES = [
 
 const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
   { rel: "src/features/speech-bubble/docs/testing.md", needles: ["機能外でも主 FT として走査する試験"] },
-  { rel: "docs/architecture-principles.md", needles: ["機能外でも主 FT として走査する"] },
   {
     rel: "docs/development.md",
     needles: ["npm run generate:speech-bubble-ft-map", "npm run check:speech-bubble-ft-map"],
@@ -60,7 +59,6 @@ const MILESTONE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDoc
     rel: "src/features/milestone/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
   },
-  { rel: "docs/architecture-principles.md", needles: ["マイルストンでも **実装済み**"] },
   {
     rel: "docs/development.md",
     needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
@@ -109,7 +107,6 @@ const ROW_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks
     rel: "src/features/row/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
   },
-  { rel: "docs/architecture-principles.md", needles: ["行でも **実装済み**"] },
   {
     rel: "docs/development.md",
     needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
@@ -162,7 +159,6 @@ const BAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks
     rel: "src/features/bar/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
   },
-  { rel: "docs/architecture-principles.md", needles: ["タスク棒でも **実装済み**"] },
   {
     rel: "docs/development.md",
     needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
@@ -208,7 +204,6 @@ const SIDEBAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocCh
     rel: "src/features/sidebar/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
   },
-  { rel: "docs/architecture-principles.md", needles: ["左一覧でも **実装済み**"] },
   {
     rel: "docs/development.md",
     needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
@@ -252,7 +247,6 @@ const SUMMARY_BAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtD
     rel: "src/features/summary-bar/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
   },
-  { rel: "docs/architecture-principles.md", needles: ["親バーでも **実装済み**"] },
   {
     rel: "docs/development.md",
     needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
@@ -298,7 +292,6 @@ const LIGHTNING_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMain
       rel: "src/features/lightning-line/docs/testing.md",
       needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
     },
-    { rel: "docs/architecture-principles.md", needles: ["イナズマ線でも **実装済み**"] },
     {
       rel: "docs/development.md",
       needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
@@ -354,10 +347,6 @@ const DEPENDENCY_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMai
     {
       rel: "src/features/dependency-line/docs/testing.md",
       needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
-    },
-    {
-      rel: "docs/architecture-principles.md",
-      needles: ["前後（VIEW-08）と繋がり（VIEW-15）の依存線でも **実装済み**"],
     },
     {
       rel: "docs/development.md",

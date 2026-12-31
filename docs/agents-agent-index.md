@@ -15,8 +15,8 @@
 | JSON とアプリデータ | [data-format.md](data-format.md)、`docs/*.schema.json` |
 | 横断の仕組み（使う API の一覧） | [src/shared/AGENTS.md](../src/shared/AGENTS.md) |
 | チャートの座標系・レイヤー・寸法（UTC 暦日の葉は `src/shared/date/`） | [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) |
-| 構成、Tauri、描画、層と import | [internal-spec.md](internal-spec.md)「コードの境界」（**詳細の正本**） |
-| 機能の移行と新規設計の原則（機能の移行と新規設計のときだけ） | [architecture-principles.md](architecture-principles.md) |
+| 構成、Tauri、描画、層と import（いまのコードの詳細） | [internal-spec.md](internal-spec.md)「コードの境界」（**詳細の正本**） |
+| 機能の移行と新規設計の原則、最終形の置き場と import の向き（機能の移行と新規設計のときだけ） | [architecture-principles.md](architecture-principles.md)（**最終形の案内**） |
 | 循環 import と CI | [model-circular-import-plan.md](model-circular-import-plan.md) |
 | テスト | [test-spec.md](test-spec.md) |
 | 環境・CI・リリース | [development.md](development.md) |
