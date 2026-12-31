@@ -6,8 +6,8 @@ import {
 } from "./fieldExtensionEdit";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import { fieldDraftsFromFields } from "./fieldDefinitionEdit";
-import { scheduleDefsFromExtension } from "./fieldExtensionMerge";
-import { validateFieldExtensions } from "./validateFieldExtensions";
+import { scheduleDefsFromExtension } from "../core/catalog/fieldExtensionMerge";
+import { validateFieldExtensions } from "../core/catalog/validateFieldExtensions";
 
 describe("newEmptyExtensionDocument", () => {
   it("passes field extension validation", () => {

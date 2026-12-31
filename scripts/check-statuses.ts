@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "../src/model/validateStatuses";
+} from "../src/core/catalog/validateStatuses";
 
 const fileArg = process.argv[2];
 

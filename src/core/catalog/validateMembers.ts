@@ -1,14 +1,14 @@
-import validateSchema from "../core/validation/generated/membersValidator.js";
+import validateSchema from "../validation/generated/membersValidator.js";
 import {
   validateMembersSemantics,
   type ValidationIssue,
 } from "./membersSemantics";
-import type { MembersDocument } from "../core/catalog/memberTypes";
-import { MEMBERS_SCHEMA_VERSION } from "../core/catalog/memberTypes";
+import type { MembersDocument } from "./memberTypes";
+import { MEMBERS_SCHEMA_VERSION } from "./memberTypes";
 import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,
-} from "./validationMessages";
+} from "../validation/validationMessages";
 
 export type ValidateMembersResult =
   | { ok: true; document: MembersDocument }

@@ -9,7 +9,7 @@ import {
   statusesToJson,
   updateStatusItem,
 } from "./statusEdit";
-import { validateStatuses } from "./validateStatuses";
+import { validateStatuses } from "../core/catalog/validateStatuses";
 
 describe("statusEdit", () => {
   // feature: SET-08

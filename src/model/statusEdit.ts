@@ -7,7 +7,7 @@ import {
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "./validateStatuses";
+} from "../core/catalog/validateStatuses";
 
 /** 新しい項目。`id` は一覧の中で重複しない `status-N`。 */
 export function newStatusItem(items: readonly StatusItem[]): StatusItem {

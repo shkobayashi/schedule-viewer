@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
+import { parseDate } from "../../shared/date/dates";
+import { daysBetween } from "../../shared/date/utcDays";
 import { isNonWorkingDay, nonWorkingDayClipRects } from "./nonWorkingDay";
-import type { CalendarDocument } from "../core/catalog/calendarTypes";
+import type { CalendarDocument } from "./calendarTypes";
 
 const sample: CalendarDocument = {
   schemaVersion: 1,

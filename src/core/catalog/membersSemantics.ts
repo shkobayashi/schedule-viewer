@@ -1,4 +1,4 @@
-import type { MembersDocument } from "../core/catalog/memberTypes";
+import type { MembersDocument } from "./memberTypes";
 
 export type ValidationIssue = {
   path: string;

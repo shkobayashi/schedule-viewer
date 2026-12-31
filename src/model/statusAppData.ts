@@ -3,7 +3,7 @@ import type { StatusCatalogInfo, StatusesDocument } from "../core/catalog/status
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "./validateStatuses";
+} from "../core/catalog/validateStatuses";
 import { stripUtf8Bom } from "./memberAppData";
 import {
   createCatalogAppDataAccess,

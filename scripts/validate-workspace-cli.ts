@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   formatWorkspaceValidationErrors,
   validateWorkspace,
-} from "../src/model/validateWorkspace";
+} from "../src/core/catalog/validateWorkspace";
 
 const file = process.argv[2];
 if (!file) {

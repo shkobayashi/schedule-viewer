@@ -1,5 +1,5 @@
-import type { FieldExtensionDocument, FieldExtensionItemDef } from "../core/catalog/fieldExtensionTypes";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import type { FieldExtensionDocument, FieldExtensionItemDef } from "./fieldExtensionTypes";
+import type { ScheduleFieldDef } from "../schedule/types";
 
 const PLUGIN_OR_ITEM_ID_PATTERN = /^[^\s_]+$/;
 

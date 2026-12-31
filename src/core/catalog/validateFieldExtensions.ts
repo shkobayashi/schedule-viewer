@@ -3,9 +3,9 @@ import {
   isValidPluginOrItemId,
   compositeFieldKey,
 } from "./fieldExtensionMerge";
-import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
-import { formatAjvErrors } from "./validationMessages";
-import validateSchema from "../core/validation/generated/fieldExtensionsValidator.js";
+import type { FieldExtensionDocument } from "./fieldExtensionTypes";
+import { formatAjvErrors } from "../validation/validationMessages";
+import validateSchema from "../validation/generated/fieldExtensionsValidator.js";
 
 export type ValidateFieldExtensionsResult =
   | { ok: true; document: FieldExtensionDocument }

@@ -6,7 +6,7 @@ import {
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "../model/validateColors";
+} from "../core/catalog/validateColors";
 import { colorSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 

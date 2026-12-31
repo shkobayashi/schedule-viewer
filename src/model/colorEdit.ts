@@ -7,7 +7,7 @@ import {
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "./validateColors";
+} from "../core/catalog/validateColors";
 
 const MAX_COLOR_ITEMS = 8;
 

@@ -4,7 +4,7 @@ import type { MembersDocument } from "../core/catalog/memberTypes";
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "./validateMembers";
+} from "../core/catalog/validateMembers";
 import {
   createCatalogAppDataAccess,
   createCatalogSeedOnce,

@@ -444,7 +444,7 @@ validate20.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": f
 // src/core/catalog/colorCatalog.ts
 var COLORS_SCHEMA_VERSION = 1;
 
-// src/model/validationMessages.ts
+// src/core/validation/validationMessages.ts
 var AJV_JA = {
   "must be integer": "\u6574\u6570\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   "must be string": "\u6587\u5B57\u5217\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -579,7 +579,7 @@ function formatValidationErrors(errors) {
   return errors.map((issue) => `${issue.path}: ${issue.message}`).join("\n");
 }
 
-// src/model/validateColors.ts
+// src/core/catalog/validateColors.ts
 function validateColorsSemantics(doc) {
   const issues = [];
   const ids = /* @__PURE__ */ new Set();

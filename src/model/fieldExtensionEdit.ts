@@ -11,7 +11,7 @@ import {
   extensionItemToScheduleDef,
   isValidPluginOrItemId,
   scheduleDefsFromExtension,
-} from "./fieldExtensionMerge";
+} from "../core/catalog/fieldExtensionMerge";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 
 import { normalizeFieldDefinition } from "./taskFields";

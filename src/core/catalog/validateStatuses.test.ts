@@ -3,7 +3,7 @@ import {
   BUILTIN_STATUSES,
   BUILTIN_STATUS_ITEMS,
   type StatusItem,
-} from "../core/catalog/statusCatalog";
+} from "./statusCatalog";
 import { validateStatuses } from "./validateStatuses";
 
 const review: StatusItem = {

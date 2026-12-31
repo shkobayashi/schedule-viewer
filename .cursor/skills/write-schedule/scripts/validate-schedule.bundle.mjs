@@ -5121,7 +5121,7 @@ function normalizeScheduleDocument(doc) {
   };
 }
 
-// src/model/validationMessages.ts
+// src/core/validation/validationMessages.ts
 var AJV_JA = {
   "must be integer": "\u6574\u6570\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   "must be string": "\u6587\u5B57\u5217\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -5256,6 +5256,17 @@ function formatValidationErrors(errors) {
   return errors.map((issue) => `${issue.path}: ${issue.message}`).join("\n");
 }
 
+// src/model/validationMessages.ts
+function humanizeInstancePath2(data2, instancePath) {
+  return humanizeInstancePath(data2, instancePath);
+}
+function formatAjvErrors2(data2, errors) {
+  return formatAjvErrors(data2, errors);
+}
+function formatValidationErrors2(errors) {
+  return formatValidationErrors(errors);
+}
+
 // src/model/validateSchedule.ts
 function isRecord3(value) {
   return value != null && typeof value === "object" && !Array.isArray(value);
@@ -5307,7 +5318,7 @@ function validateSchedule(data2) {
       ok: false,
       errors: assigneeInputIssues.map((issue) => ({
         ...issue,
-        path: humanizeInstancePath(migrated, issue.path)
+        path: humanizeInstancePath2(migrated, issue.path)
       }))
     };
   }
@@ -5315,7 +5326,7 @@ function validateSchedule(data2) {
   if (!scheduleValidator_default(forSchemaAssignees)) {
     return {
       ok: false,
-      errors: formatAjvErrors(forSchemaAssignees, scheduleValidator_default.errors)
+      errors: formatAjvErrors2(forSchemaAssignees, scheduleValidator_default.errors)
     };
   }
   const raw = forSchemaAssignees;
@@ -5336,7 +5347,7 @@ function validateSchedule(data2) {
       ok: false,
       errors: errors.map((issue) => ({
         ...issue,
-        path: humanizeInstancePath(migrated, issue.path)
+        path: humanizeInstancePath2(migrated, issue.path)
       }))
     };
   }
@@ -5345,8 +5356,8 @@ function validateSchedule(data2) {
     document: normalizeSpeechBubblesInDocument(normalizeScheduleDocument(document2))
   };
 }
-function formatValidationErrors2(errors) {
-  return formatValidationErrors(errors);
+function formatValidationErrors3(errors) {
+  return formatValidationErrors2(errors);
 }
 
 // scripts/validate-schedule-cli.ts
@@ -5365,7 +5376,7 @@ try {
 }
 var result = validateSchedule(data);
 if (!result.ok) {
-  console.error(formatValidationErrors2(result.errors));
+  console.error(formatValidationErrors3(result.errors));
   process.exit(1);
 }
 console.log("OK");

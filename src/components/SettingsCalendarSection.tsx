@@ -13,7 +13,7 @@ import { isCalendarsCatalogSelectionClearedNotice } from "../model/catalogSelect
 import {
   formatCalendarValidationErrors,
   validateCalendar,
-} from "../model/validateCalendar";
+} from "../core/catalog/validateCalendar";
 import {
   CALENDAR_SETTINGS_CATALOG_UI,
   CALENDAR_SETTINGS_NOTE,

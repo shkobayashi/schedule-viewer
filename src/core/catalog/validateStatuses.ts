@@ -1,14 +1,14 @@
-import validateSchema from "../core/validation/generated/statusesValidator.js";
+import validateSchema from "../validation/generated/statusesValidator.js";
 import {
   STATUSES_SCHEMA_VERSION,
   normalizeStatusItem,
   type StatusesDocument,
-} from "../core/catalog/statusCatalog";
+} from "./statusCatalog";
 import { migrateStatusesV1ToV2 } from "./statusesMigrate";
 import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,
-} from "./validationMessages";
+} from "../validation/validationMessages";
 
 export type StatusesIssue = { path: string; message: string };
 
