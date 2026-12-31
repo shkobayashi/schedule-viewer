@@ -1,7 +1,8 @@
+// 責務: タスクのノート編集ダイアログを描く。
 import { useState } from "react";
-import { normalizeTaskNote } from "../core/schedule/taskNote";
-import { ModalDialog } from "../shared/ui/ModalDialog";
-import type { Task } from "../core/schedule/types";
+import { normalizeTaskNote } from "../../../core/schedule/taskNote";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
+import type { Task } from "../../../core/schedule/types";
 
 type TaskNoteDialogProps = {
   task: Task;

@@ -1,13 +1,14 @@
+// 責務: タスク追加ダイアログの入力と保存を扱う。
 import { useCallback, useEffect, useRef, useState } from "react";
-import { parseDate } from "../shared/date/dates";
-import { addDays, isoDate } from "../shared/date/utcDays";
-import { validateNewTask } from "../features/task-edit/model/tasks";
-import { ModalDialog } from "../shared/ui/ModalDialog";
-import { DateInput } from "../shared/ui/DateInput";
+import { parseDate } from "../../../shared/date/dates";
+import { addDays, isoDate } from "../../../shared/date/utcDays";
+import { validateNewTask } from "../model/tasks";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
+import { DateInput } from "../../../shared/ui/DateInput";
 import type {
   Category,
   ScheduleId,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 type TaskAddDialogProps = {
   categories: Category[];

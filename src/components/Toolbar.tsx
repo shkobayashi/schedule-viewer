@@ -32,7 +32,7 @@ import { FilterPanel } from "../features/filter/components/FilterPanel";
 import {
   ScheduleToolbarTitle,
   type ScheduleToolbarTitleHandle,
-} from "./ScheduleToolbarTitle";
+} from "../features/task-edit/components/ScheduleToolbarTitle";
 import { anchorBelowRect, menuViewportShift } from "../shared/ui/anchoredMenu";
 import { focusMenuEdge } from "../shared/ui/menuFocus";
 import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";

@@ -10,7 +10,7 @@ import {
 import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
 import { CommandPalette } from "../components/CommandPalette";
 import { ContextMenu } from "../components/ContextMenu";
-import { DeleteTaskDialog } from "../components/DeleteTaskDialog";
+import { DeleteTaskDialog } from "../features/task-edit/components/DeleteTaskDialog";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { GuideDialog } from "../features/onboarding/components/GuideDialog";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
@@ -19,9 +19,9 @@ import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAd
 import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
 import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
 import { StatusBar } from "../components/StatusBar";
-import { TaskAddDialog } from "../components/TaskAddDialog";
+import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
 import { TaskEditDialog } from "../components/TaskEditDialog";
-import { TaskNoteDialog } from "../components/TaskNoteDialog";
+import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
 import { Toolbar } from "../components/Toolbar";
 import { useAppKeyboard } from "../hooks/useAppKeyboard";
 import {

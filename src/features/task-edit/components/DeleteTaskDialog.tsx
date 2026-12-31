@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: タスク削除の確認ダイアログを出す。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type DeleteTaskDialogProps = {
   taskName?: string;
