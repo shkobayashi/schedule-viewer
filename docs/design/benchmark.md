@@ -6,7 +6,7 @@
 
 | 種類 | 正本 | 適用 |
 | --- | --- | --- |
-| UI 色（背景・文字・アクセント・行選択など） | `src/model/palette.ts` の `css`（Raycast B ライト／ダーク） | `applyCssPalette` → `:root` の CSS 変数 |
+| UI 色（背景・文字・アクセント・行選択など） | `src/shared/design/palette.ts` の `css`（Raycast B ライト／ダーク） | `applyCssPalette` → `:root` の CSS 変数 |
 | 半径・余白・タイポ・影・モーション・ツールバー／カードのクロム | `src/shared/design/uiTokens.ts` | 同上（`applyCssPalette` 内） |
 | 意味色・Konva・書き出し SVG | `palette.chart` | TypeScript から直接参照 |
 

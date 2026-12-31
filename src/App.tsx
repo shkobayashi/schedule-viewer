@@ -412,7 +412,7 @@ import {
   subscribeSystemColorScheme,
   type ColorSchemePreference,
 } from "./model/colorScheme";
-import type { ResolvedColorScheme } from "./model/palette";
+import type { ResolvedColorScheme } from "./shared/design/palette";
 import {
   readDisplayScalePreference,
   readUiScale,

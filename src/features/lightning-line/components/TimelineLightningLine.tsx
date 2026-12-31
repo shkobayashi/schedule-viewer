@@ -1,6 +1,6 @@
 // 責務: チャート上のイナズマ線を Konva で描く。
 import { Line } from "react-konva";
-import type { ChartPalette } from "../../../model/palette";
+import type { ChartPalette } from "../../../shared/design/palette";
 
 export function TimelineLightningLine({
   showLightningLine,

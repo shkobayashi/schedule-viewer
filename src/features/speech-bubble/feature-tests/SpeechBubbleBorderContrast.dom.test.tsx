@@ -8,9 +8,9 @@ import {
   applyResolvedColorScheme,
   COLOR_SCHEME_LS_KEY,
 } from "../../../model/colorScheme";
-import { contrastRatio } from "../../../model/contrast";
+import { contrastRatio } from "../../../shared/design/contrast";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
-import { paletteFor } from "../../../model/palette";
+import { paletteFor } from "../../../shared/design/palette";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import type { ScheduleDocument } from "../../../model/types";
 import {
@@ -43,7 +43,7 @@ import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
-import type { ResolvedColorScheme } from "../../../model/palette";
+import type { ResolvedColorScheme } from "../../../shared/design/palette";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 const mcpScreenRequestHandler = vi.hoisted(() => ({

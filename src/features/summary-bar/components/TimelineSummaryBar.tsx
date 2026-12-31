@@ -1,6 +1,6 @@
 // 責務: カテゴリ・グループ・見出し行の親バーを Konva で描く。
 import { Group, Line, Rect } from "react-konva";
-import type { ChartPalette } from "../../../model/palette";
+import type { ChartPalette } from "../../../shared/design/palette";
 import {
   layoutSummaryBar,
   type SummarySpan,

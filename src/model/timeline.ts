@@ -1,6 +1,6 @@
 import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
 import { addDays, clamp, daysBetween, parseDate, todayIso } from "./dates";
-import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "./palette";
+import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../shared/design/palette";
 import { collectTasksFromDocument } from "./hierarchy";
 import {
   BUILTIN_STATUS_ITEMS,

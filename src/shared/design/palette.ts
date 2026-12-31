@@ -1,4 +1,4 @@
-import { uiTokenCssProperties } from "../shared/design/uiTokens";
+import { uiTokenCssProperties } from "./uiTokens";
 import type { ResolvedColorScheme } from "./resolvedColorScheme";
 
 export type { ResolvedColorScheme } from "./resolvedColorScheme";

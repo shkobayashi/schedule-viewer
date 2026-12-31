@@ -15,8 +15,8 @@ import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFr
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { Member, MemberId } from "../../../model/memberTypes";
 import type { Milestone, ScheduleId, Task } from "../../../model/types";
-import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../../model/palette";
-import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
+import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../../shared/design/palette";
+import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
 import { taskBarRectInBody } from "../model/taskBarLayout";
 import {
   timelineBarHandleHeight,

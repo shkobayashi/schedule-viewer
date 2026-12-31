@@ -14,7 +14,7 @@ import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
 import type { Member, MemberId } from "../../../model/memberTypes";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { ColorItem } from "../../../model/colorCatalog";
-import type { ResolvedColorScheme } from "../../../model/palette";
+import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { useSidebarWheel } from "../hooks/useSidebarWheel";
 import {
@@ -44,7 +44,7 @@ import {
   type ExplanationOverlayState,
 } from "../../../model/explainOverlay";
 import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
-import { paletteFor } from "../../../model/palette";
+import { paletteFor } from "../../../shared/design/palette";
 import { NameLabel } from "./SidebarName";
 import { TaskSidebarRow } from "./SidebarTaskRow";
 import {

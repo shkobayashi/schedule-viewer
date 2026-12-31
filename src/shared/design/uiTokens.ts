@@ -1,4 +1,4 @@
-import type { ResolvedColorScheme } from "../../model/resolvedColorScheme";
+import type { ResolvedColorScheme } from "./resolvedColorScheme";
 
 /** Layout / motion / typography tokens (scheme-independent unless noted). */
 export type UiTokenSet = {

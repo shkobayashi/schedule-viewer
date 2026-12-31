@@ -1,6 +1,6 @@
 import type { ExplanationMarkHole } from "./explainOverlayLayout";
 import type { ExplanationTrialMilestoneLayout } from "./explainOverlayPatterns";
-import type { ResolvedColorScheme } from "./palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { ScheduleId } from "./types";
 
 export type TimelineMilestoneBandExplanationProps = {

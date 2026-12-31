@@ -6,7 +6,7 @@ import {
   LINK_STROKE_WIDTH,
 } from "../model/dependencyLineGeometry";
 import type { ChartHover } from "../../../model/chartHitTest";
-import type { ChartPalette } from "../../../model/palette";
+import type { ChartPalette } from "../../../shared/design/palette";
 import type { TimelineLinkPolyline } from "../model/timelineLinkPolylines";
 
 export function TimelinePredecessorLinks({

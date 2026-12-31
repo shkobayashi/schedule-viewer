@@ -8,6 +8,9 @@
 | --- | --- | --- | --- |
 | UTC 暦日の差・加算・ISO 整形 | UTC の暦日どうしの差と加算、ISO 日付文字列への整形を一か所で行う。 | `daysBetween`、`addDays`、`isoDate`、`DAY_MS` | `src/shared/date/utcDays.ts` |
 | UI トークン | 半径・余白・タイポ・影・モーションと、説明の試し行の Konva 定数を返す。 | `uiTokensFor`、`uiTokenCssProperties`、`EXPLANATION_TRIAL_STROKE_WIDTH`、`EXPLANATION_TRIAL_KONVA_DASH` | `src/shared/design/uiTokens.ts` |
+| 配色 | ライトとダークの色と、画面の CSS 変数への適用を一か所で持つ。 | `paletteFor`、`applyCssPalette`、`ResolvedColorScheme` | `src/shared/design/palette.ts`、`src/shared/design/resolvedColorScheme.ts` |
+| 字体 | DOM、Konva、書き出しで同じフォント指定を使う。 | `APP_FONT_STACK`、`KONVA_FONT_FAMILY`、`CSS_FONT_FAMILY` | `src/shared/design/fontStack.ts` |
+| コントラスト | 前景と背景のコントラスト比を計算する。 | `contrastRatio`、`relativeLuminance` | `src/shared/design/contrast.ts` |
 | チャートの座標の型 | 内容座標、表示座標、Stage 相対、Konva 絶対座標、クライアント座標を型で区別する。 | `ChartContentPoint`、`ChartViewportPoint`、`ChartStagePoint`、`KonvaAbsolutePoint`、`ClientPoint` | `src/shared/chart-space/model/chartCoordinates.ts` |
 | 日付と横位置 | 暦日とチャートの横位置、一日幅と px の換算を行う。 | `dateToContentX`、`dateToViewportX`、`viewportXToDate`、`chartPxToDays`、`chartDaysToPx` | `src/shared/chart-space/model/chartDateScale.ts` |
 | チャート空間をまとめて使う | いまの原点・一日幅・スクロール・倍率から、日付と座標の変換をまとめて持つ。 | `createChartSpace`、`ChartSpace`、`ChartStageRects` | `src/shared/chart-space/model/chartDateScale.ts` |
