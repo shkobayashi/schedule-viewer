@@ -6,7 +6,7 @@ import { applyResolvedColorScheme, readResolvedColorScheme } from "./model/color
 import { applyFreshStartForRuntime } from "./model/devFreshStart";
 import "./App.css";
 import "./shared/design/appChrome.css";
-import "./components/ui/primitives.css";
+import "./shared/ui/primitives.css";
 
 installBrowserFileDropGuard();
 

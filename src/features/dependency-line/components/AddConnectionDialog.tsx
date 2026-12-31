@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TaskRef } from "../../../model/dependencies";
 import type { ScheduleId } from "../../../model/types";
-import { ModalDialog } from "../../../components/ModalDialog";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 import { taskRelationLabel } from "../../../components/TaskEditDialog";
 
 const RELATION_CANDIDATE_LIMIT = 50;

@@ -1,6 +1,6 @@
 // 責務: マイルストン削除の確認ダイアログを出す。
 
-import { ModalDialog } from "../../../components/ModalDialog";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type DeleteMilestoneDialogProps = {
   milestoneName: string;

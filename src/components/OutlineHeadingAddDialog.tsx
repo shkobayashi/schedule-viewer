@@ -4,7 +4,7 @@ import {
   outlineBranchSelectOptions,
 } from "../model/outlineCrud";
 import type { OutlineRoot, ScheduleId, ScheduleLevelDef } from "../model/types";
-import { ModalDialog } from "./ModalDialog";
+import { ModalDialog } from "../shared/ui/ModalDialog";
 
 type ParentSelectOption = { id: ScheduleId; label: string };
 

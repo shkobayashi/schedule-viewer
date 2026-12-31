@@ -15,7 +15,7 @@
 ## シェルと部品
 
 - **アプリシェル** — `src/shared/design/appChrome.css`（浮きツールバー、カード型一覧／タイムライン、選択・ホバー、設定ダイアログ）
-- **共有プリミティブ** — `src/components/ui/primitives.css` と `UiButton`（新規ダイアログ向け）。既存ツールバーは `.toolbar-btn` 等をトークン参照に寄せ済み
+- **共有プリミティブ** — `src/shared/ui/primitives.css` と `UiButton`（新規ダイアログ向け）。既存ツールバーは `.toolbar-btn` 等をトークン参照に寄せ済み
 
 ## フェーズ 2 の比較資料（履歴）
 

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { acquireBackgroundInert } from "./backgroundInert";
-import { DialogCloseButton } from "./ui/DialogCloseButton";
+import { acquireBackgroundInert } from "../shared/ui/backgroundInert";
+import { DialogCloseButton } from "../shared/ui/DialogCloseButton";
 import {
   buildCommandPaletteItems,
   commandPaletteActiveIndex,
