@@ -26,13 +26,15 @@ import {
   beginApplicationUpdateInstallViaTauri,
   cancelApplicationUpdateViaTauri,
   type ApplicationUpdateUiBroadcast,
+  requestApplicationUpdateViaTauri,
+  showApplicationUpdateBackgroundNotificationViaTauri,
+  syncApplicationUpdateUiViaTauri,
+} from "../features/app-update/io/applicationUpdate";
+import {
   isAnyScheduleWindowFocusedViaTauri,
   listOpenWindowLabelsViaTauri,
   readFocusedWindowLabelViaTauri,
   reportStartupSettledViaTauri,
-  requestApplicationUpdateViaTauri,
-  showApplicationUpdateBackgroundNotificationViaTauri,
-  syncApplicationUpdateUiViaTauri,
 } from "../model/windowSession";
 
 function isWindowsDesktop(): boolean {

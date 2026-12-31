@@ -344,18 +344,18 @@ MCP の `--mcp` プロセスは標準入出力だけを話し、`tools/call` を
 | `cancel_application_quit` | 終了を取りやめる | — | 同上 | 同上 |
 | `report_startup_settled` | 起動復旧完了と起動時の自動更新オンオフを記録し、全ウィンドウが揃ったか返す | — | 同上 | `windowSession.ts` |
 | `report_external_schedule_drop_ready` | 復旧の確認ダイアログを閉じ、外部ドロップを受け付けられる状態を記録し、揃ったらキューを配る | — | 同上 | `windowSession.ts` |
-| `request_application_update` | 全ウィンドウへ更新前確認を送る。入れ直しを始めるウィンドウは呼び出し元 | — | 同上 | 同上 |
+| `request_application_update` | 全ウィンドウへ更新前確認を送る。入れ直しを始めるウィンドウは呼び出し元 | — | 同上 | `applicationUpdate.ts` |
 | `begin_application_update_install` | 指定したウィンドウを入れ直しの開始窓にして、全ウィンドウへ更新前確認を送る | 指定ラベルのウィンドウが無い | 同上 | 同上 |
 | `accept_application_update` | このウィンドウは更新してよい | — | 同上 | 同上 |
 | `complete_application_update_recovery` | 更新前の控えの書き込みが終わった | — | 同上 | 同上 |
 | `cancel_application_update` | 更新を取りやめる | — | 同上 | 同上 |
-| `sync_application_update_ui` | 更新 UI の状態 JSON を記録し、全ウィンドウへ同期イベントを送る | — | 同上 | `windowSession.ts` |
-| `read_focused_window_label` | `open-windows.json` の前面ラベル | — | 同上 | 同上 |
+| `sync_application_update_ui` | 更新 UI の状態 JSON を記録し、全ウィンドウへ同期イベントを送る | — | 同上 | `applicationUpdate.ts` |
+| `read_focused_window_label` | `open-windows.json` の前面ラベル | — | 同上 | `windowSession.ts` |
 | `is_any_schedule_window_focused` | いずれかのウィンドウが前面か | — | 同上 | 同上 |
-| `show_application_update_background_notification` | アプリが背面のとき、更新知らせ用の OS 通知を1回出す | — | 同上 | 同上 |
+| `show_application_update_background_notification` | アプリが背面のとき、更新知らせ用の OS 通知を1回出す | — | 同上 | `applicationUpdate.ts` |
 | `fetch_beta_release_tags` | 公開 GitHub Releases から Pre-release（`-alpha.N` / `-beta.N`）タグ一覧 | API 失敗 | 同上 | 同上 |
 | `save_beta_installer` | 版を指定してインストーラを別名保存。キャンセルは `null` | ダウンロード失敗 | 同上 | 同上 |
-| `recovery_live_action` | 前面なら書き込みか削除 | — | 同上 | 同上 |
+| `recovery_live_action` | 前面なら書き込みか削除 | — | 同上 | `windowSession.ts` |
 | `recovery_close_action` | 閉じるときと終了時の控えの扱い | — | 同上 | 同上 |
 | `release_schedule_recovery` | 別ファイルを開いたあとの、元パスの控え | — | 同上 | 同上 |
 | `json_skill_home_dirs` | 引数なし。`~/.cursor`、`~/.claude`、`~/.copilot` がディレクトリか | — | `json-skills.toml` | `jsonSkills.ts` |

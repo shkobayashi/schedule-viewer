@@ -265,7 +265,7 @@ import { normalizeVersionLabel } from "./model/releaseNotes";
 import {
   fetchBetaReleaseTagsViaTauri,
   saveBetaInstallerViaTauri,
-} from "./model/windowSession";
+} from "./features/app-update/io/applicationUpdate";
 import { useScheduleFile } from "./hooks/useScheduleFile";
 import {
   addTopLevelMenuLabel as addTopLevelMenuLabelFromLayout,
