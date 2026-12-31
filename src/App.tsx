@@ -421,11 +421,13 @@ import type { ResolvedColorScheme } from "./shared/design/palette";
 import {
   readDisplayScalePreference,
   readUiScale,
+  writeDisplayScalePreference,
+} from "./features/settings/io/uiScale";
+import {
   resolveUiScale,
   stepDisplayScale,
-  writeDisplayScalePreference,
   type DisplayScalePreference,
-} from "./model/uiScale";
+} from "./features/settings/model/uiScale";
 import {
   SIDEBAR_WIDTH_DEFAULT,
   SIDEBAR_WIDTH_MIN,

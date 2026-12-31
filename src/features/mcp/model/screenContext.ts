@@ -51,7 +51,7 @@ import {
   mcpTaskVisibility,
   mcpTaskVisibilityContext,
 } from "./mcpVisible";
-import type { DisplayScalePreference } from "../../../model/uiScale";
+import type { DisplayScalePreference } from "../../settings/model/uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "../../settings/model/viewPreferences";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../../settings/model/viewPreferences";
 import { fieldFilterChipLabel, isFieldFilterActive } from "../../filter/model/fieldFilters";

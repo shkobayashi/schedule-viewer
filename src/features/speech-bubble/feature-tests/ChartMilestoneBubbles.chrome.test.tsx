@@ -27,7 +27,7 @@ import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
 } from "../../../model/mcpToolNames";
-import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
+import { DISPLAY_SCALE_LS_KEY } from "../../settings/model/uiScale";
 import type {
   Category,
   Milestone,

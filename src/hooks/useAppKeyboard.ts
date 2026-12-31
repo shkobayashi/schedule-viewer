@@ -13,12 +13,12 @@ import type {
   ScheduleId,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../model/types";
+import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import {
   resolveUiScale,
   stepDisplayScale,
-  writeDisplayScalePreference,
   type DisplayScalePreference,
-} from "../model/uiScale";
+} from "../features/settings/model/uiScale";
 
 type UseAppKeyboardOptions = {
   rowHeight: number;

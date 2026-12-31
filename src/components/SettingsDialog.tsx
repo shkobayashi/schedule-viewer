@@ -33,9 +33,9 @@ import {
 import {
   DISPLAY_SCALE_OPTIONS,
   parseDisplayScalePreference,
-  writeDisplayScalePreference,
   type DisplayScalePreference,
-} from "../model/uiScale";
+} from "../features/settings/model/uiScale";
+import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import {
   SIDEBAR_COLUMN_LABELS,
   type BubbleBorderWidth,

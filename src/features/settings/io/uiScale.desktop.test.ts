@@ -1,11 +1,11 @@
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SETTINGS_REVISION_KEY } from "./sharedSettingsRevision";
+import { SETTINGS_REVISION_KEY } from "../../../model/sharedSettingsRevision";
 import {
   DEFAULT_WINDOW_DISPLAY_STATE,
   resetDesktopWindowDisplayCacheForTests,
   setDesktopWindowDisplayCache,
-} from "./windowDisplayState";
+} from "../../../model/windowDisplayState";
 import { writeDisplayScalePreference } from "./uiScale";
 
 vi.mock("@tauri-apps/api/core", () => ({

@@ -9,7 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DISPLAY_SCALE_LS_KEY } from "./model/uiScale";
+import { DISPLAY_SCALE_LS_KEY } from "./features/settings/model/uiScale";
 import {
   BUBBLE_BORDER_WIDTH_LS_KEY,
   ROW_DENSITY_LS_KEY,
