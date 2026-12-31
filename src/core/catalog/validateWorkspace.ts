@@ -1,8 +1,8 @@
-import validateSchema from "../core/validation/generated/workspaceValidator.js";
-import type { WorkspaceDocument } from "../core/catalog/workspaceTypes";
+import validateSchema from "../validation/generated/workspaceValidator.js";
+import type { WorkspaceDocument } from "./workspaceTypes";
 import type { ValidationIssue } from "./membersSemantics";
-import { isWorkspaceRelativePath } from "./workspacePath";
-import { formatAjvErrors } from "./validationMessages";
+import { isWorkspaceRelativePath } from "./workspaceRelativePath";
+import { formatAjvErrors } from "../validation/validationMessages";
 
 export type ValidateWorkspaceResult =
   | { ok: true; document: WorkspaceDocument }

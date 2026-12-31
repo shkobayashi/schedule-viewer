@@ -3,7 +3,7 @@ import type { ColorCatalogInfo, ColorsDocument } from "../core/catalog/colorCata
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "./validateColors";
+} from "../core/catalog/validateColors";
 import { stripUtf8Bom } from "./memberAppData";
 import {
   createCatalogAppDataAccess,

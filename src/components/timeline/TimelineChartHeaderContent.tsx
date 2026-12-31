@@ -17,7 +17,7 @@ import {
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
 } from "../../model/monthHeader";
-import { nonWorkingDayClipRects } from "../../model/nonWorkingDay";
+import { nonWorkingDayClipRects } from "../../core/catalog/nonWorkingDay";
 import type { ChartPalette } from "../../shared/design/palette";
 import { timelineHeaderScrollAnchorDay } from "../../model/timelineHeaderScrollAnchor";
 

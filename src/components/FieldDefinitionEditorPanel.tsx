@@ -12,7 +12,7 @@ import {
   type FieldDefinitionDraft,
 } from "../model/fieldDefinitionEdit";
 import type { DocumentSnapshot } from "../model/history";
-import { isValidPluginOrItemId } from "../model/fieldExtensionMerge";
+import { isValidPluginOrItemId } from "../core/catalog/fieldExtensionMerge";
 import { DateInput } from "../shared/ui/DateInput";
 import type { ScheduleFieldType } from "../core/schedule/types";
 

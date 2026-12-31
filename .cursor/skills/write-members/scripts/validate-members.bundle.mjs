@@ -284,7 +284,7 @@ function validate20(data2, { instancePath = "", parentData, parentDataProperty, 
 }
 validate20.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
-// src/model/membersSemantics.ts
+// src/core/catalog/membersSemantics.ts
 function nonEmptyName(value, label, path) {
   if (value.trim().length === 0) {
     return { path, message: `${label}\u306F\u7A7A\u767D\u306B\u3067\u304D\u307E\u305B\u3093` };
@@ -319,7 +319,7 @@ function validateMembersSemantics(doc) {
 // src/core/catalog/memberTypes.ts
 var MEMBERS_SCHEMA_VERSION = 1;
 
-// src/model/validationMessages.ts
+// src/core/validation/validationMessages.ts
 var AJV_JA = {
   "must be integer": "\u6574\u6570\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   "must be string": "\u6587\u5B57\u5217\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -454,7 +454,7 @@ function formatValidationErrors(errors) {
   return errors.map((issue) => `${issue.path}: ${issue.message}`).join("\n");
 }
 
-// src/model/validateMembers.ts
+// src/core/catalog/validateMembers.ts
 function validateMembers(data2) {
   if (!membersValidator_default(data2)) {
     return {

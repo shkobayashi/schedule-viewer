@@ -1,12 +1,12 @@
-import validateSchema from "../core/validation/generated/colorsValidator.js";
+import validateSchema from "../validation/generated/colorsValidator.js";
 import {
   COLORS_SCHEMA_VERSION,
   type ColorsDocument,
-} from "../core/catalog/colorCatalog";
+} from "./colorCatalog";
 import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,
-} from "./validationMessages";
+} from "../validation/validationMessages";
 
 export type ColorsIssue = { path: string; message: string };
 

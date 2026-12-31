@@ -28,7 +28,7 @@ import {
   DISK_HASH_MISMATCH,
   resolveScheduleComparisonPath,
 } from "../model/scheduleFile";
-import { isAbsoluteFilesystemPath } from "../model/workspacePath";
+import { isAbsoluteFilesystemPath } from "../core/catalog/workspaceRelativePath";
 import {
   assessWorkspaceSaveReady,
   WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,

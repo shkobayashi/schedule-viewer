@@ -1,7 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { stripUtf8Bom } from "./memberAppData";
-import { validateMembers, formatMembersValidationErrors } from "./validateMembers";
-import { validateCalendar, formatCalendarValidationErrors } from "./validateCalendar";
+import { validateMembers, formatMembersValidationErrors } from "../core/catalog/validateMembers";
+import { validateCalendar, formatCalendarValidationErrors } from "../core/catalog/validateCalendar";
 import type { Member } from "../core/catalog/memberTypes";
 import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import {
@@ -12,15 +12,15 @@ import {
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "./validateStatuses";
+} from "../core/catalog/validateStatuses";
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "./validateColors";
+} from "../core/catalog/validateColors";
 import {
   formatFieldExtensionsValidationErrors,
   validateFieldExtensions,
-} from "./validateFieldExtensions";
+} from "../core/catalog/validateFieldExtensions";
 import type {
   WorkspaceCalendarState,
   WorkspaceColorsState,

@@ -6,7 +6,7 @@ import {
   newMemberItem,
   nextMemberCatalogId,
 } from "./memberEdit";
-import { validateMembers } from "./validateMembers";
+import { validateMembers } from "../core/catalog/validateMembers";
 
 describe("memberEdit", () => {
   // feature: SET-02

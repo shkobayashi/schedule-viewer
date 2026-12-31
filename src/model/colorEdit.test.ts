@@ -11,7 +11,7 @@ import {
   updateColorItem,
   colorsToJson,
 } from "./colorEdit";
-import { validateColors } from "./validateColors";
+import { validateColors } from "../core/catalog/validateColors";
 
 const sample = starterColorCatalogDocument().colors;
 

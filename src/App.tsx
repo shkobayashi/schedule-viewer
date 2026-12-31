@@ -222,7 +222,7 @@ import {
   formatFieldKeyCollisionMessage,
   knownFieldKeysFromDefs,
   mergeExtensionFieldDefs,
-} from "./model/fieldExtensionMerge";
+} from "./core/catalog/fieldExtensionMerge";
 import {
   parseFieldExtensionCatalogText,
   readFieldExtensionDocumentsForIds,

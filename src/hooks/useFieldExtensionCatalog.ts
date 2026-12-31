@@ -12,7 +12,7 @@ import {
   readFieldExtensionCatalog,
   setSelectedFieldExtensionCatalogs,
 } from "../model/fieldExtensionAppData";
-import { mergeExtensionFieldDefs } from "../model/fieldExtensionMerge";
+import { mergeExtensionFieldDefs } from "../core/catalog/fieldExtensionMerge";
 
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 import type { ScheduleFieldDef } from "../core/schedule/types";

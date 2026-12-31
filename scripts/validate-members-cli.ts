@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "../src/model/validateMembers";
+} from "../src/core/catalog/validateMembers";
 
 const file = process.argv[2];
 if (!file) {

@@ -60,7 +60,7 @@ import {
 } from "../features/speech-bubble/model/exportSpeechBubble";
 import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import { hatchPatternId, hatchPatternMarkup } from "./hatch";
-import { nonWorkingDayClipRects } from "./nonWorkingDay";
+import { nonWorkingDayClipRects } from "../core/catalog/nonWorkingDay";
 import {
   formatYearMonth,
   MONTH_HEADER_LABEL_GAP_BASE_PX,

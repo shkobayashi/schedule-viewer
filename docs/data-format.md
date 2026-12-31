@@ -118,7 +118,7 @@
 
 ## 色の一覧 JSON（schemaVersion 1）
 
-正本は [colors.schema.json](colors.schema.json)。意味規則は [src/model/validateColors.ts](../src/model/validateColors.ts) にある。タスクの行とチャートの地を塗るための一覧である。スケジュール JSON には載せない。タスクが持つのは `colorId` だけで、色の値は書かない。
+正本は [colors.schema.json](colors.schema.json)。意味規則は [src/core/catalog/validateColors.ts](../src/core/catalog/validateColors.ts) にある。タスクの行とチャートの地を塗るための一覧である。スケジュール JSON には載せない。タスクが持つのは `colorId` だけで、色の値は書かない。
 
 ```json
 {
@@ -147,7 +147,7 @@
 
 ## 拡張項目 JSON（schemaVersion 1）
 
-正本は [field-extensions.schema.json](field-extensions.schema.json)。意味規則は [src/model/validateFieldExtensions.ts](../src/model/validateFieldExtensions.ts) にある。追加項目の定義はここに書き、スケジュール JSON には載せない。`id` がプラグイン ID である。空白と `_` はプラグイン ID と項目 ID に使えない。値のキーは `プラグインID_項目ID` である。
+正本は [field-extensions.schema.json](field-extensions.schema.json)。意味規則は [src/core/catalog/validateFieldExtensions.ts](../src/core/catalog/validateFieldExtensions.ts) にある。追加項目の定義はここに書き、スケジュール JSON には載せない。`id` がプラグイン ID である。空白と `_` はプラグイン ID と項目 ID に使えない。値のキーは `プラグインID_項目ID` である。
 
 ```json
 {
@@ -162,7 +162,7 @@
 
 ## メンバー JSON（schemaVersion 1）
 
-正本は [members.schema.json](members.schema.json)。意味規則は [src/model/membersSemantics.ts](../src/model/membersSemantics.ts) にある。
+正本は [members.schema.json](members.schema.json)。意味規則は [src/core/catalog/membersSemantics.ts](../src/core/catalog/membersSemantics.ts) にある。
 
 ```json
 {
@@ -182,7 +182,7 @@
 
 ## ステータス一覧 JSON（schemaVersion 2）
 
-正本は [statuses.schema.json](statuses.schema.json)。意味規則は [src/model/validateStatuses.ts](../src/model/validateStatuses.ts) にある。タスクの `status` が書く `id` の意味、色、扱いを、チームで共有する一覧に置く。スケジュール JSON には含めない。schemaVersion 1 は取り込み時に 2 へ移す。移し方は [src/model/statusesMigrate.ts](../src/model/statusesMigrate.ts) と同じである。
+正本は [statuses.schema.json](statuses.schema.json)。意味規則は [src/core/catalog/validateStatuses.ts](../src/core/catalog/validateStatuses.ts) にある。タスクの `status` が書く `id` の意味、色、扱いを、チームで共有する一覧に置く。スケジュール JSON には含めない。schemaVersion 1 は取り込み時に 2 へ移す。移し方は [src/core/catalog/statusesMigrate.ts](../src/core/catalog/statusesMigrate.ts) と同じである。
 
 ### schemaVersion 1 から 2 への移し方
 
@@ -228,7 +228,7 @@
 
 ## 稼働日カレンダー JSON（schemaVersion 1）
 
-正本は [calendar.schema.json](calendar.schema.json)。意味規則は [src/model/calendarSemantics.ts](../src/model/calendarSemantics.ts)、日の判定は [src/model/nonWorkingDay.ts](../src/model/nonWorkingDay.ts) にある。
+正本は [calendar.schema.json](calendar.schema.json)。意味規則は [src/core/catalog/calendarSemantics.ts](../src/core/catalog/calendarSemantics.ts)、日の判定は [src/core/catalog/nonWorkingDay.ts](../src/core/catalog/nonWorkingDay.ts) にある。
 
 ```json
 {
