@@ -1,3 +1,5 @@
+// 責務: 絞り込みパネルの候補一覧を重ねて出す。
+
 import {
   createContext,
   useCallback,

@@ -1,3 +1,5 @@
+// 責務: 絞り込みパネルをビューポート内に収める高さを返す。
+
 /** 絞り込みパネルをビューポート内に収める計算。 */
 
 export const FILTER_PANEL_VIEWPORT_MARGIN = 8;

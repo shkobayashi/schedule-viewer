@@ -1,3 +1,5 @@
+// 責務: 絞り込み条件と表示状態を保持し、変更を画面へ渡す。
+
 import {
   useCallback,
   useEffect,
@@ -7,38 +9,38 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { StatusItem } from "../../core/catalog/statusCatalog";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   applyFieldFilterPatch,
   pruneFieldFilters,
   type FieldFilterCondition,
-} from "../../features/filter/model/fieldFilters";
+} from "../model/fieldFilters";
 import {
   hiddenMilestoneGroupIdsForShowOnly,
   hiddenMilestoneIdsForShowOnly,
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
-} from "../../features/filter/model/filterChips";
+} from "../model/filterChips";
 import {
   collapsedIdsFromSet,
   defaultScheduleFilterViewState,
   type ScheduleFilterViewState,
   type SearchField,
-} from "../../features/filter/model/scheduleFilterPersistence";
+} from "../model/scheduleFilterPersistence";
 import {
   displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   resolveExplanationMilestoneBand,
-} from "../../model/explainView";
-import type { ExplanationViewState } from "../../model/explainView";
+} from "../../../model/explainView";
+import type { ExplanationViewState } from "../../../model/explainView";
 import {
   duplicateMemberNames,
   memberMapFromList,
   memberOptionLabel,
-} from "../../model/assigneeDisplay";
-import type { Member } from "../../core/catalog/memberTypes";
-import { collectTagsFromTasks, pruneSelectedTags } from "../../core/schedule/taskTags";
-import { collectTasksFromDocument } from "../../core/schedule/hierarchy";
+} from "../../../model/assigneeDisplay";
+import type { Member } from "../../../core/catalog/memberTypes";
+import { collectTagsFromTasks, pruneSelectedTags } from "../../../core/schedule/taskTags";
+import { collectTasksFromDocument } from "../../../core/schedule/hierarchy";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
@@ -47,15 +49,15 @@ import {
   type OutlineRoot,
   type ScheduleId,
   type ScheduleLevelDef,
-} from "../../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
   type ScheduleFilters,
-} from "../../model/types";
-import { emptyTaskSelection } from "../../model/taskSelection";
+} from "../../../model/types";
+import { emptyTaskSelection } from "../../../model/taskSelection";
 import { mergeFilterViewCollapsedSet } from "./scheduleFilterViewApply";
-import type { ScheduleFieldDef } from "../../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type UseScheduleFiltersParams = {
   title: string;
@@ -73,7 +75,7 @@ export type UseScheduleFiltersParams = {
   explanationView: ExplanationViewState | null;
   clearExplanationOnHumanViewChange: () => void;
   setTaskSelection: Dispatch<
-    SetStateAction<import("../../model/taskSelection").TaskSelectionState>
+    SetStateAction<import("../../../model/taskSelection").TaskSelectionState>
   >;
   clearSpeechBubbleSelection: () => void;
 };

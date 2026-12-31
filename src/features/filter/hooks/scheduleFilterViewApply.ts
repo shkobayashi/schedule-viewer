@@ -1,5 +1,7 @@
-import { collapsedSetFromIds } from "../../features/filter/model/scheduleFilterPersistence";
-import type { ScheduleId } from "../../core/schedule/types";
+// 責務: 絞り込み表示の折りたたみ集合へ、階層の折りたたみを残して重ねる。
+
+import { collapsedSetFromIds } from "../model/scheduleFilterPersistence";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export function mergeFilterViewCollapsedSet(
   prev: ReadonlySet<string>,

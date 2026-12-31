@@ -5,12 +5,12 @@ import {
   defaultScheduleFilterViewState,
   serializeScheduleFilterPersistence,
   type ScheduleFilterViewState,
-} from "../../features/filter/model/scheduleFilterPersistence";
+} from "../model/scheduleFilterPersistence";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type SpeechBubble,
-} from "../../core/schedule/types";
+} from "../../../core/schedule/types";
 import { useScheduleFilterPersistence } from "./useScheduleFilterPersistence";
 
 const invokeMock = vi.fn();
@@ -23,7 +23,7 @@ vi.mock("@tauri-apps/api/event", () => ({
   listen: async () => () => undefined,
 }));
 
-vi.mock("../../model/scheduleFile", () => ({
+vi.mock("../../../model/scheduleFile", () => ({
   isTauri: () => true,
 }));
 

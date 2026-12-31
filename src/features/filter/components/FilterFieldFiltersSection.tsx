@@ -1,3 +1,5 @@
+// 責務: 追加項目の絞り込み条件行と候補を描く。
+
 import {
   useEffect,
   useId,
@@ -7,21 +9,21 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import type { FieldFilterEmptyMode } from "../features/filter/model/fieldFilters";
+import type { FieldFilterEmptyMode } from "../model/fieldFilters";
 import {
   defaultFieldFilterCondition,
   filterFieldsByQuery,
   isFieldFilterActive,
   type FieldFilterCondition,
-} from "../features/filter/model/fieldFilters";
-import type { ScheduleFilters } from "../model/types";
+} from "../model/fieldFilters";
+import type { ScheduleFilters } from "../../../model/types";
 import { FilterComboDropdown } from "./filterComboDropdown";
 import {
   filterSearchListMaxHeightPx,
   readUiScale,
 } from "./filterListMetrics";
-import { DateInput } from "../shared/ui/DateInput";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import { DateInput } from "../../../shared/ui/DateInput";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 const FILTER_FIELD_LIST_MAX_ROWS = 6;
 

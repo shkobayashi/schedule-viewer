@@ -1,13 +1,13 @@
 /** @vitest-environment jsdom */
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { ExplanationViewState } from "../../model/explainView";
-import { BUILTIN_STATUS_ITEMS } from "../../core/catalog/statusCatalog";
-import { buildSelectedBubblesPayload } from "../../model/screenContext";
-import type { ScheduleId } from "../../core/schedule/types";
-import type { VisibleRow } from "../../model/types";
-import { emptyTaskSelection } from "../../model/taskSelection";
-import { dispatchPaletteCommandId } from "../../operations/dispatchPaletteCommand";
+import type { ExplanationViewState } from "../../../model/explainView";
+import { BUILTIN_STATUS_ITEMS } from "../../../core/catalog/statusCatalog";
+import { buildSelectedBubblesPayload } from "../../../model/screenContext";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
+import { emptyTaskSelection } from "../../../model/taskSelection";
+import { dispatchPaletteCommandId } from "../../../operations/dispatchPaletteCommand";
 import { useScheduleFilters, type UseScheduleFiltersParams } from "./useScheduleFilters";
 
 const BUBBLE_ID = "b1000001-0000-4000-8000-000000000001" as ScheduleId;

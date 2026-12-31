@@ -61,7 +61,7 @@
 
 ## 原則 6 — 幾何とトークン
 
-**サンプル:** `--s` / palette / fontStack（[screen.md](../.cursor/skills/implement-change/references/screen.md)）、`menuShiftForRect`（[dialogs-menus.md](feature-notes/dialogs-menus.md)）、layout 戻り値の二重記述禁止と `dateToX` と `scrollX`（[explain-overlay.md](feature-notes/explain-overlay.md)）、強調行を描画前に（[filters-candidates.md](feature-notes/filters-candidates.md)）。
+**サンプル:** `--s` / palette / fontStack（[screen.md](../.cursor/skills/implement-change/references/screen.md)）、`menuShiftForRect`（[dialogs-menus.md](feature-notes/dialogs-menus.md)）、layout 戻り値の二重記述禁止と `dateToX` と `scrollX`（[explain-overlay.md](feature-notes/explain-overlay.md)）、強調行を描画前に（[filters-candidates.md](../src/features/filter/docs/filters-candidates.md)）。
 
 **読む場所:** 上表の原則 6（[explain-overlay.md](feature-notes/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)）、implement-change [screen.md](../.cursor/skills/implement-change/references/screen.md) / [state.md](../.cursor/skills/implement-change/references/state.md)。
 

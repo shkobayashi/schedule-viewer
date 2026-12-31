@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { ActiveFilterBar } from "../components/ActiveFilterBar";
+import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
 import { CommandPalette } from "../components/CommandPalette";
 import { ContextMenu } from "../components/ContextMenu";
 import { DeleteTaskDialog } from "../components/DeleteTaskDialog";

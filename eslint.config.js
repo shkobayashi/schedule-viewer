@@ -189,7 +189,7 @@ const dependencyLineCrossFeatureImportPattern = featureCrossFeatureImportPattern
 
 /** 機能外から import してよい filter モジュール（拡張子なし・パスは features/filter/ 以降） */
 const filterPublicImportPath =
-  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|io/scheduleFilterFile)";
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|io/scheduleFilterFile|components/FilterPanel|components/ActiveFilterBar|components/assigneeFilterOption|hooks/useScheduleFilters|hooks/useScheduleLineage|hooks/useScheduleFilterPersistence)";
 
 /** 他機能から import してよい filter の公開 model のみ */
 const filterPublicModelImportPath =

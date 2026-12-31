@@ -1,5 +1,7 @@
-import { StatusOptions } from "./StatusOptions";
-import type { StatusItem } from "../core/catalog/statusCatalog";
+// 責務: 絞り込みパネルの条件欄と候補一覧を描く。
+
+import { StatusOptions } from "../../../components/StatusOptions";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   useCallback,
   useEffect,
@@ -22,13 +24,13 @@ import {
   stepMilestoneFieldActiveIndex,
   type MilestoneFilterListState,
   type MilestoneFilterOption,
-} from "../features/milestone/model/milestoneField";
-import { filterTagsByQuery } from "../core/schedule/taskTags";
+} from "../../milestone/model/milestoneField";
+import { filterTagsByQuery } from "../../../core/schedule/taskTags";
 import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   UNASSIGNED_FILTER,
   UNASSIGNED_LABEL,
@@ -37,8 +39,8 @@ import {
   type RelationFilter,
   type ScheduleFilters,
   type StatusFilter,
-} from "../model/types";
-import { anchorBelowRect, menuShiftForRect } from "../shared/ui/anchoredMenu";
+} from "../../../model/types";
+import { anchorBelowRect, menuShiftForRect } from "../../../shared/ui/anchoredMenu";
 import type { AssigneeFilterOption } from "./assigneeFilterOption";
 import {
   FilterComboDropdown,
@@ -55,8 +57,8 @@ import {
   filterPanelMaxOuterHeightPx,
 } from "./filterPanelLayout";
 import { FilterFieldFiltersSection } from "./FilterFieldFiltersSection";
-import type { FieldFilterCondition } from "../features/filter/model/fieldFilters";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import type { FieldFilterCondition } from "../model/fieldFilters";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 const FILTER_TAG_LIST_MAX_ROWS = 6;
 

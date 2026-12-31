@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   categoryCollapseKey,
   groupCollapseKey,
-} from "../../features/row/model/rows";
+} from "../../row/model/rows";
 import { mergeFilterViewCollapsedSet } from "./scheduleFilterViewApply";
 
 describe("mergeFilterViewCollapsedSet", () => {

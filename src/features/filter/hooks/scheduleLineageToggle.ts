@@ -1,4 +1,6 @@
-import type { ScheduleId } from "../../core/schedule/types";
+// 責務: 系統ボタンの次の起点と繋がり状態を返す。
+
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type LineageToggleState = {
   lineageTaskId: ScheduleId | null;
