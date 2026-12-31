@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { isTextEntryElement } from "../model/textSelectionLock";
+import { isTextEntryElement } from "./textSelectionLock";
 
 export function useTextSelectionLock() {
   useEffect(() => {

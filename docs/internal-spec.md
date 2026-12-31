@@ -30,7 +30,7 @@ flowchart TD
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
-| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め |
 | `src/sample/` | 起動時のサンプル。同梱テンプレートの日付を `SAMPLE_REFERENCE_TODAY` から開いた日までの暦日差だけずらす（`anchorSampleSchedule`）。`App.tsx` は起動時の `todayIso()` で一度だけ載せ、`useToday` が日付変更で更新してもサンプル JSON は作り直さない |
 | `src-tauri/src/lib.rs` | ダイアログ、一時ファイルを使った安全な置き換え、アプリデータ、内容ハッシュ、MCP 待ち受け |
 | `src-tauri/src/mcp_stdio.rs` | `--mcp` 起動の標準入出力 JSON-RPC（`initialize`、`tools/list`、`tools/call`） |
@@ -66,7 +66,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の純粋計算 | なし（同層のみ） |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS | 同層のみ |
-| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー | 同層、`src/shared/date`、React、react-dom、lucide-react。`model` / `hooks` / `components` / 機能は import しない |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め | 同層、`src/shared/date`、React、react-dom、lucide-react。`model` / `hooks` / `components` / 機能は import しない |
 | `src/shared/chart-space/model/` | チャート座標の型、レイヤー定数、寸法トークン、日付と横座標の変換、クライアント変換、縦変換、重ね配置計算 | `src/shared/date/`、同層と、必要なときだけ Konva の型。`src/model` は読まない。機能の hooks / components は import しない |
 | `src/shared/chart-space/components/` | Konva の絶対座標ヘルパ（横ドラッグの y 固定）、DOM 重ね部品と Provider | chart-space の model、Konva の型。React を使ってよい |
 | `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない |
@@ -96,7 +96,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
-| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め |
 | `src/sample/` | 起動時のサンプル。同梱テンプレートの日付を開いた日までの暦日差だけずらす |
 | `src-tauri/` | ダイアログ、一時ファイルを使った安全な置き換え、アプリデータ、内容ハッシュ、MCP 待ち受けなどデスクトップの Rust 側 |
 | `scripts/` | 検証器の生成、サンプル検査、バージョン同期、操作マニュアルの GitHub Pages 用サイトビルドなど |
