@@ -435,9 +435,11 @@ import {
   adjustSidebarWidth,
   appliedSidebarWidth,
   nudgeSidebarWidth,
+} from "./features/settings/model/sidebarWidth";
+import {
   readSidebarWidth,
   writeSidebarWidth,
-} from "./model/sidebarWidth";
+} from "./features/settings/io/sidebarWidth";
 import {
   readBubbleBorderWidth,
   readRowDensity,

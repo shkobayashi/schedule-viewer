@@ -47,7 +47,7 @@ import type { MilestoneBandLayout } from "../features/milestone/model/milestoneB
 import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
-import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
+import { SIDEBAR_WIDTH_KEY_STEP } from "../features/settings/model/sidebarWidth";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
