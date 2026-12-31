@@ -54,4 +54,27 @@ describe("buildTimelineMilestoneBandExplanationProps", () => {
     expect(props.explanationTrialMilestones).toBe(trial);
     expect(props.milestoneIdsWithTrialMove).toBe(moveIds);
   });
+
+  // feature: MCP-01
+  it("uses an empty hole list when active holes are omitted and keeps provided holes", () => {
+    const omitted = buildTimelineMilestoneBandExplanationProps({
+      active: true,
+      milestoneHoles: undefined,
+      colorScheme: scheme,
+      trialMilestones: [],
+      milestoneIdsWithTrialMove: new Set(),
+    });
+    expect(omitted.explanationVeilHoles).toEqual([]);
+    const holes = [
+      { x: 4, y: 5, width: 6, height: 7, kind: "ask" as const, markIndex: 2 },
+    ];
+    const provided = buildTimelineMilestoneBandExplanationProps({
+      active: true,
+      milestoneHoles: holes,
+      colorScheme: scheme,
+      trialMilestones: [],
+      milestoneIdsWithTrialMove: new Set(),
+    });
+    expect(provided.explanationVeilHoles).toEqual(holes);
+  });
 });

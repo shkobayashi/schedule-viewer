@@ -20,4 +20,20 @@ describe("hideExplanationKonvaLayersForCapture", () => {
     expect(second.show).toHaveBeenCalled();
     expect(third.show).not.toHaveBeenCalled();
   });
+
+  // feature: MCP-01
+  it("stops hiding a layer after unregister and still hides a registered layer", () => {
+    const kept = { hide: vi.fn(), show: vi.fn() };
+    const removed = { hide: vi.fn(), show: vi.fn() };
+    const unregisterKept = registerExplanationKonvaCapture(kept);
+    const unregisterRemoved = registerExplanationKonvaCapture(removed);
+    unregisterRemoved();
+    const restore = hideExplanationKonvaLayersForCapture();
+    expect(kept.hide).toHaveBeenCalledTimes(1);
+    expect(removed.hide).not.toHaveBeenCalled();
+    restore();
+    expect(kept.show).toHaveBeenCalledTimes(1);
+    expect(removed.show).not.toHaveBeenCalled();
+    unregisterKept();
+  });
 });
