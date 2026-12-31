@@ -8,7 +8,7 @@ import { brokenIdsForFilter, taskMatchesFilter } from "./taskFilters";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { findTaskInDocument, isOutlineBranch, isTaskNode } from "./hierarchy";
 import type { DiffNavTarget, ScheduleDiffEntry } from "./scheduleDiffEntry";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type {
   Category,
   Milestone,

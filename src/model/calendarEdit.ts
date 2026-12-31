@@ -1,7 +1,7 @@
 import {
   CALENDAR_SCHEMA_VERSION,
   type CalendarDocument,
-} from "./calendarTypes";
+} from "../core/catalog/calendarTypes";
 
 /** 既存の ID とぶつからないカレンダー一覧 ID。 */
 export function nextCalendarCatalogId(

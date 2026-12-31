@@ -3,8 +3,8 @@ import {
   chartCalendarForDisplay,
   chartMembersForDisplay,
 } from "./chartCatalogDisplay";
-import type { CalendarDocument } from "./calendarTypes";
-import type { WorkspaceWindowBinding } from "./workspaceTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 const workspaceCalendarDoc: CalendarDocument = {
   schemaVersion: 1,

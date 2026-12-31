@@ -10,8 +10,8 @@ import {
 } from "./exportHtml";
 import { scheduleXlsxFilename } from "./exportFilename";
 import { isOverdue, taskBarExclusiveEnd } from "./timeline";
-import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "./statusCatalog";
-import { excelRowFillForColorId } from "./colorCatalog";
+import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../core/catalog/statusCatalog";
+import { excelRowFillForColorId } from "../core/catalog/colorCatalog";
 import { excelConnectionCurvesForExport } from "../features/dependency-line/model/excelConnectionCurve";
 import type {
   Milestone,

@@ -1,10 +1,10 @@
-import type { CalendarDocument } from "./calendarTypes";
-import type { Member } from "./memberTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import {
   workspaceCalendarForDisplay,
   workspaceMembersForDisplay,
 } from "./workspaceLoad";
-import type { WorkspaceWindowBinding } from "./workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 /** Members shown on the chart: workspace file wins over the window entry's library id. */
 export function chartMembersForDisplay(

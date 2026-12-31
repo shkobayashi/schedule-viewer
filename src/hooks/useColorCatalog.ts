@@ -3,7 +3,7 @@ import {
   catalogSelectionClearedMessage,
   wasCatalogSelectionCleared,
 } from "../model/catalogSelectionCleared";
-import type { ColorItem } from "../model/colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import {
   deleteColorCatalog,
   importColorCatalog,

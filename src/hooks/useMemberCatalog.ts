@@ -4,7 +4,7 @@ import {
   MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   wasCatalogSelectionCleared,
 } from "../model/catalogSelectionCleared";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import {
   deleteMemberCatalog,
   importMemberCatalog,

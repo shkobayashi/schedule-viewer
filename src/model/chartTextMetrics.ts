@@ -3,7 +3,7 @@ import {
   assigneeSidebarLabel,
   resolveAssigneeRowDisplay,
 } from "./assigneeDisplay";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import { taskBarWidthPx } from "./timeline";
 import type { ScheduleId, Task, VisibleRow } from "./types";
 

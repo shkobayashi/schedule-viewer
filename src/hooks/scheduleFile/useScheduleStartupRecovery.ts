@@ -30,7 +30,7 @@ import {
   readJsonFileLimitedViaTauri,
   WORKSPACE_STARTUP_FAILED_MESSAGE,
 } from "../../model/workspaceLoad";
-import type { WorkspaceWindowBinding } from "../../model/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../../core/catalog/workspaceTypes";
 import { applyAfterAccept } from "./recoveryApply";
 
 type RecoveryConflictPayload = {

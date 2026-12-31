@@ -1,5 +1,5 @@
 import { StatusOptions } from "./StatusOptions";
-import type { StatusItem } from "../model/statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import {
   useCallback,
   useEffect,

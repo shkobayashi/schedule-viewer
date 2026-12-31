@@ -41,11 +41,11 @@ import {
   documentHasExplicitLevels,
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
 import { parseScheduleText } from "../model/scheduleFile";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { computeVisibleRows } from "../features/row/model/rows";

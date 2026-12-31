@@ -3618,7 +3618,7 @@ var LEGACY_THREE_LEVEL_DEFS = [
 ];
 var LEGACY_THREE_LEVEL_COUNT = LEGACY_THREE_LEVEL_DEFS.length;
 
-// src/model/statusCatalog.ts
+// src/core/catalog/statusCatalog.ts
 var STATUSES_SCHEMA_VERSION = 2;
 var BUILTIN_STATUS_ITEMS = [
   {

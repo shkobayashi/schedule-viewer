@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { StatusCatalogInfo, StatusesDocument } from "./statusCatalog";
+import type { StatusCatalogInfo, StatusesDocument } from "../core/catalog/statusCatalog";
 import {
   formatStatusesValidationErrors,
   validateStatuses,

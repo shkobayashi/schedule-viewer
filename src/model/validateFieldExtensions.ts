@@ -3,7 +3,7 @@ import {
   isValidPluginOrItemId,
   compositeFieldKey,
 } from "./fieldExtensionMerge";
-import type { FieldExtensionDocument } from "./fieldExtensionTypes";
+import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import { formatAjvErrors } from "./validationMessages";
 import validateSchema from "./generated/fieldExtensionsValidator.js";
 

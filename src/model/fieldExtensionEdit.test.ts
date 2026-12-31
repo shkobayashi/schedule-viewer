@@ -4,7 +4,7 @@ import {
   extensionDocumentFromDrafts,
   newEmptyExtensionDocument,
 } from "./fieldExtensionEdit";
-import type { FieldExtensionDocument } from "./fieldExtensionTypes";
+import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import { fieldDraftsFromFields } from "./fieldDefinitionEdit";
 import { scheduleDefsFromExtension } from "./fieldExtensionMerge";
 import { validateFieldExtensions } from "./validateFieldExtensions";

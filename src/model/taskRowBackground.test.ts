@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rowFillForColorId, type ColorItem } from "./colorCatalog";
+import { rowFillForColorId, type ColorItem } from "../core/catalog/colorCatalog";
 import { paletteFor } from "../shared/design/palette";
 import {
   hierarchyRowBackgroundFill,

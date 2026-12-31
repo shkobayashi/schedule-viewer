@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_STATUS_ITEMS } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { validateStatuses } from "./validateStatuses";
 import {
   migrateStatusRoleFromV1,

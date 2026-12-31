@@ -3,7 +3,7 @@ import {
   catalogSelectionClearedMessage,
   wereFieldExtensionSelectionsCleared,
 } from "../model/catalogSelectionCleared";
-import type { FieldExtensionDocument } from "../model/fieldExtensionTypes";
+import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import {
   deleteFieldExtensionCatalog,
   importFieldExtensionCatalog,
@@ -19,7 +19,7 @@ import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 export function useFieldExtensionCatalog() {
   const [settings, setSettings] = useState({
     selectedCatalogIds: [] as string[],
-    catalogs: [] as import("../model/fieldExtensionTypes").FieldExtensionCatalogInfo[],
+    catalogs: [] as import("../core/catalog/fieldExtensionTypes").FieldExtensionCatalogInfo[],
   });
   const [documents, setDocuments] = useState<FieldExtensionDocument[]>([]);
   const [loading, setLoading] = useState(true);

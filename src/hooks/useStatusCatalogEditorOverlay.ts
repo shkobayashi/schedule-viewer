@@ -6,7 +6,7 @@ import {
   releaseStatusCatalogEdit,
   writeStatusesAtPath,
 } from "../model/statusAppData";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
 import {
   overlayReactionToCatalogChange,
   shouldReloadEditingCatalogItems,

@@ -3,7 +3,7 @@ import {
   DEFAULT_NEW_COLOR_DARK_BG,
   DEFAULT_NEW_COLOR_LIGHT_BG,
   type ColorItem,
-} from "./colorCatalog";
+} from "../core/catalog/colorCatalog";
 import {
   formatColorsValidationErrors,
   validateColors,

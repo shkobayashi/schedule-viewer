@@ -40,9 +40,9 @@ import { documentToJsonString } from "./serialize";
 import { parseDate } from "../shared/date/dates";
 import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
 import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
-import type { ColorItem } from "./colorCatalog";
-import type { Member } from "./memberTypes";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import type { Member } from "../core/catalog/memberTypes";
 import { updateStatusItem } from "./statusEdit";
 import {
   SCHEDULE_SCHEMA_VERSION,
@@ -59,7 +59,7 @@ import { DEFAULT_FILTERS } from "./filterChips";
 import {
   CALENDAR_SCHEMA_VERSION,
   type CalendarDocument,
-} from "./calendarTypes";
+} from "../core/catalog/calendarTypes";
 
 const filters: ScheduleFilters = {
   assignee: "all",

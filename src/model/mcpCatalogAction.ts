@@ -13,8 +13,8 @@ import {
   validateColors,
 } from "./validateColors";
 import { parseFieldExtensionCatalogText } from "./fieldExtensionAppData";
-import type { ColorsDocument } from "./colorCatalog";
-import type { StatusesDocument } from "./statusCatalog";
+import type { ColorsDocument } from "../core/catalog/colorCatalog";
+import type { StatusesDocument } from "../core/catalog/statusCatalog";
 
 export type McpCatalogKind = "members" | "colors" | "statuses" | "fields";
 

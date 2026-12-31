@@ -1,6 +1,6 @@
 import { rowSpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleLayout";
 import type { SpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleSnapAnchor";
-import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../core/catalog/statusCatalog";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
 import {
@@ -191,7 +191,7 @@ import {
   taskIndexInGroup,
   visibleGroupTaskRows,
 } from "../features/row/model/taskOrder";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,

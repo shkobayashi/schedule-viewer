@@ -3,7 +3,7 @@ import {
   workspaceBindingSummary,
   workspaceMergedFieldExtensionsForDisplay,
 } from "./workspaceLoad";
-import type { WorkspaceWindowBinding } from "./workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 function binding(
   partial: Partial<WorkspaceWindowBinding>,

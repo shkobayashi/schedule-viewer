@@ -4,7 +4,7 @@ import {
   catalogMismatchFlags,
   catalogMismatchKind,
 } from "./catalogMismatch";
-import { BUILTIN_STATUS_ITEMS } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import type { Task } from "./types";
 
 const statuses = BUILTIN_STATUS_ITEMS;

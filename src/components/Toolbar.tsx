@@ -1,4 +1,4 @@
-import type { StatusItem } from "../model/statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import type {

@@ -1,4 +1,4 @@
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import { UNASSIGNED_LABEL } from "./types";
 
 export const UNKNOWN_MEMBER_LABEL = "メンバー不明";

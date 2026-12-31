@@ -4103,7 +4103,7 @@ function validateBubbles(doc) {
   return issues;
 }
 
-// src/model/statusCatalog.ts
+// src/core/catalog/statusCatalog.ts
 var STATUSES_SCHEMA_VERSION = 2;
 var BUILTIN_STATUS_ITEMS = [
   {

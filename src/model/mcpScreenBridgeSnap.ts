@@ -1,11 +1,11 @@
 import type { RefObject } from "react";
-import type { CalendarDocument } from "./calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import type { ColorSchemePreference } from "./colorScheme";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { DisplayScalePreference } from "./uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "./viewPreferences";
-import type { ColorItem } from "./colorCatalog";
-import type { StatusItem } from "./statusCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import type { TaskBarAnchor } from "./chartTextMetrics";
 import type {
   BuildMcpExplanationOverlayInput,
@@ -22,7 +22,7 @@ import {
   buildSelectedTasksPayload,
   buildSelectedBubblesPayload,
 } from "./screenContext";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type {
   Category,
   Milestone,

@@ -3,8 +3,8 @@ import {
   validateMembersSemantics,
   type ValidationIssue,
 } from "./membersSemantics";
-import type { MembersDocument } from "./memberTypes";
-import { MEMBERS_SCHEMA_VERSION } from "./memberTypes";
+import type { MembersDocument } from "../core/catalog/memberTypes";
+import { MEMBERS_SCHEMA_VERSION } from "../core/catalog/memberTypes";
 import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,

@@ -13,7 +13,7 @@ import type { TaskRef } from "../model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import { StatusOptions } from "./StatusOptions";
 import {
   COLOR_NONE_VALUE,
@@ -21,9 +21,9 @@ import {
 } from "./ColorOptions";
 import { ColorSelectField } from "./ColorSelectField";
 import type { ResolvedColorScheme } from "../shared/design/palette";
-import type { StatusItem } from "../model/statusCatalog";
-import type { ColorItem } from "../model/colorCatalog";
-import type { MemberId } from "../model/memberTypes";
+import type { StatusItem } from "../core/catalog/statusCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import type { MemberId } from "../core/catalog/memberTypes";
 import {
   captureMcpInProgressGeneration,
   isMcpInProgressCommitStale,

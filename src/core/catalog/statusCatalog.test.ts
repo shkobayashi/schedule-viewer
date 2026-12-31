@@ -10,13 +10,13 @@ import {
   statusLabel,
   type StatusItem,
 } from "./statusCatalog";
-import { validateStatuses } from "./validateStatuses";
-import { barColors, barLabelFill, isOverdue } from "./timeline";
-import { paletteFor } from "../shared/design/palette";
-import { computeVisibleRows } from "../features/row/model/rows";
-import { relaxFiltersForNewTask, taskMatchesFilter } from "./taskFilters";
-import { DEFAULT_FILTERS } from "./filterChips";
-import type { Task } from "./types";
+import { validateStatuses } from "../../model/validateStatuses";
+import { barColors, barLabelFill, isOverdue } from "../../model/timeline";
+import { paletteFor } from "../../shared/design/palette";
+import { computeVisibleRows } from "../../features/row/model/rows";
+import { relaxFiltersForNewTask, taskMatchesFilter } from "../../model/taskFilters";
+import { DEFAULT_FILTERS } from "../../model/filterChips";
+import type { Task } from "../../model/types";
 
 const review: StatusItem = {
   id: "review",

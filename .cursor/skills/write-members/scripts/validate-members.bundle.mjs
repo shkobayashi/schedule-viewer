@@ -316,7 +316,7 @@ function validateMembersSemantics(doc) {
   return issues;
 }
 
-// src/model/memberTypes.ts
+// src/core/catalog/memberTypes.ts
 var MEMBERS_SCHEMA_VERSION = 1;
 
 // src/model/validationMessages.ts

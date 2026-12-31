@@ -10,7 +10,7 @@ import {
   addDays,
   isoDate,
 } from "../../shared/date/utcDays";
-import type { CalendarDocument } from "../../model/calendarTypes";
+import type { CalendarDocument } from "../../core/catalog/calendarTypes";
 import { KONVA_FONT_FAMILY } from "../../shared/design/fontStack";
 import {
   formatYearMonth,

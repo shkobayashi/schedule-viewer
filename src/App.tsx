@@ -121,7 +121,7 @@ import {
 } from "./model/fieldExtensionEdit";
 import type { StatusCatalogEditorPanelHandle } from "./components/StatusCatalogEditorPanel";
 import type { ColorCatalogEditorPanelHandle } from "./components/ColorCatalogEditorPanel";
-import { starterColorCatalogDocument } from "./model/colorCatalog";
+import { starterColorCatalogDocument } from "./core/catalog/colorCatalog";
 import { createWorkspaceColorsCatalog } from "./model/colorAppData";
 import { colorsToJson } from "./model/colorEdit";
 import { useAppCalendar } from "./hooks/useAppCalendar";
@@ -231,7 +231,7 @@ import {
   chartCalendarForDisplay,
   chartMembersForDisplay,
 } from "./model/chartCatalogDisplay";
-import { BUILTIN_STATUS_ITEMS } from "./model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "./core/catalog/statusCatalog";
 import {
   fileBoundWindowUiRestores,
   scrollAfterWindowUiRestore,

@@ -3,7 +3,7 @@ import {
   overlayReactionToMemberCatalogChange,
   shouldReloadEditingMemberCatalogItems,
 } from "./memberCatalogEditSession";
-import type { Member } from "./memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 
 const sample: Member[] = [{ id: "a", name: "A" }];
 

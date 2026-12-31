@@ -10,7 +10,7 @@ import { executeMcpActionTool } from "../hooks/mcpActionExecutor";
 import { useMcpActionExecutor } from "../hooks/useMcpActionExecutor";
 import type { McpActionResult } from "../hooks/mcpActionExecutor";
 import { DEFAULT_FILTERS, pruneHiddenMilestoneIds } from "../model/filterChips";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { findTaskInDocument } from "../model/hierarchy";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
 import type { McpSetViewPatch } from "../model/mcpSetView";

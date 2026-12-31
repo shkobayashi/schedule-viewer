@@ -4,7 +4,7 @@ import {
   fieldFilterChipLabel,
   isFieldFilterActive,
 } from "./fieldFilters";
-import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../core/catalog/statusCatalog";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,

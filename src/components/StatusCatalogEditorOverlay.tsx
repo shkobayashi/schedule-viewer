@@ -1,4 +1,4 @@
-import type { StatusCatalogInfo, StatusItem } from "../model/statusCatalog";
+import type { StatusCatalogInfo, StatusItem } from "../core/catalog/statusCatalog";
 import { statusCatalogEditorCopy } from "../model/catalogEditorCopy";
 import type {
   DiscardPrompt,

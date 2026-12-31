@@ -6,7 +6,7 @@ import {
 } from "./workspaceJson";
 import { fieldExtensionExportFileName } from "./workspaceFieldExtensionExport";
 import { relativePathBetweenFiles } from "./workspacePath";
-import type { WorkspaceDocument } from "./workspaceTypes";
+import type { WorkspaceDocument } from "../core/catalog/workspaceTypes";
 import {
   formatWorkspaceValidationErrors,
   validateWorkspace,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BUILTIN_STATUS_ITEMS,
   type StatusItem,
-} from "../../../model/statusCatalog";
+} from "../../../core/catalog/statusCatalog";
 import type { Task } from "../../../model/types";
 import { lightningDate } from "./lightningDate";
 

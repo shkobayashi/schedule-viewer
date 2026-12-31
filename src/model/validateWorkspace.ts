@@ -1,5 +1,5 @@
 import validateSchema from "./generated/workspaceValidator.js";
-import type { WorkspaceDocument } from "./workspaceTypes";
+import type { WorkspaceDocument } from "../core/catalog/workspaceTypes";
 import type { ValidationIssue } from "./membersSemantics";
 import { isWorkspaceRelativePath } from "./workspacePath";
 import { formatAjvErrors } from "./validationMessages";

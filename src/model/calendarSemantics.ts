@@ -1,5 +1,5 @@
 import { isIsoDateString } from "../shared/date/dates";
-import type { CalendarDocument } from "./calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import type { ValidationIssue } from "./membersSemantics";
 
 const UTC_DOW_TO_WEEKDAY = [

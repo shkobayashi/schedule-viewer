@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { ColorCatalogInfo, ColorsDocument } from "./colorCatalog";
+import type { ColorCatalogInfo, ColorsDocument } from "../core/catalog/colorCatalog";
 import {
   formatColorsValidationErrors,
   validateColors,

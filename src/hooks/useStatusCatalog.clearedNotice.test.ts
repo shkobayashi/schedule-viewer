@@ -2,7 +2,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogSelectionClearedMessage } from "../model/catalogSelectionCleared";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import * as statusAppData from "../model/statusAppData";
 import { useStatusCatalog } from "./useStatusCatalog";
 

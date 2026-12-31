@@ -27,7 +27,7 @@ import { useColorCatalogEditorOverlay } from "../hooks/useColorCatalogEditorOver
 import { useFieldExtensionCatalog } from "../hooks/useFieldExtensionCatalog";
 import { useFieldExtensionEditorOverlay } from "../hooks/useFieldExtensionEditorOverlay";
 import { parseScheduleText } from "../model/scheduleFile";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { listTasks } from "../model/dependencies";
 import { findTaskInDocument } from "../model/hierarchy";
 import { documentToJsonString } from "../model/serialize";

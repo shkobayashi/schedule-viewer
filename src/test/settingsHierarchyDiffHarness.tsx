@@ -33,8 +33,8 @@ import {
   workspaceMemberError,
   workspaceMembersForDisplay,
 } from "../model/workspaceLoad";
-import type { ColorItem } from "../model/colorCatalog";
-import { rowFillForColorId } from "../model/colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import { rowFillForColorId } from "../core/catalog/colorCatalog";
 import {
   applyResolvedColorScheme,
   resolveColorScheme,
@@ -91,7 +91,7 @@ import {
   type ContextMenuItemHandlers,
 } from "../operations/contextMenuItems";
 import type { ContextMenuTarget } from "../operations/contextMenuTypes";
-import type { WorkspaceWindowBinding } from "../model/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 const SAME_ONLY: BaselineMergeAssessment = {
   kind: "sameOnly",

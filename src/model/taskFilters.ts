@@ -12,13 +12,13 @@ import {
   taskMatchesFieldFilters,
 } from "./fieldFilters";
 import { taskHasAnySelectedTag } from "./taskTags";
-import { BUILTIN_STATUS_ITEMS, isDoneStatus, type StatusItem } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS, isDoneStatus, type StatusItem } from "../core/catalog/statusCatalog";
 import { isOverdue } from "./timeline";
 import {
   matchesMemberAssigneeFilter,
   matchesUnassignedFilter,
 } from "./assigneeDisplay";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,

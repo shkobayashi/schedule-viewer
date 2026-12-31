@@ -1,7 +1,7 @@
 import { taskHasUnknownAssignee } from "./assigneeDisplay";
-import type { Member, MemberId } from "./memberTypes";
-import { findStatusItem, type StatusItem } from "./statusCatalog";
-import { findColorItem, type ColorItem } from "./colorCatalog";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
+import { findStatusItem, type StatusItem } from "../core/catalog/statusCatalog";
+import { findColorItem, type ColorItem } from "../core/catalog/colorCatalog";
 import type { Task } from "./types";
 
 export type CatalogMismatchFlags = {

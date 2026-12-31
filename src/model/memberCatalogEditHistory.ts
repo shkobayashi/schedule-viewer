@@ -1,5 +1,5 @@
 import { HISTORY_MAX } from "./history";
-import type { Member } from "./memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import { membersToJson } from "./memberEdit";
 
 export type MemberCatalogEditSnapshot = {

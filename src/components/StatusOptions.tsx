@@ -1,4 +1,4 @@
-import { statusLabel, type StatusItem } from "../model/statusCatalog";
+import { statusLabel, type StatusItem } from "../core/catalog/statusCatalog";
 
 /**
  * ステータスの選択肢。一覧に無い `id` を持つタスクでも、今の値を選択肢に残す。

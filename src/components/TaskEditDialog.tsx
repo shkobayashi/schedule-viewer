@@ -5,13 +5,13 @@ import {
 } from "./ColorOptions";
 import { ColorSelectField } from "./ColorSelectField";
 import type { ResolvedColorScheme } from "../shared/design/palette";
-import { defaultStatusId, type StatusItem } from "../model/statusCatalog";
-import type { ColorItem } from "../model/colorCatalog";
+import { defaultStatusId, type StatusItem } from "../core/catalog/statusCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TaskRef } from "../model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
-import type { Member } from "../model/memberTypes";
-import type { MemberId } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
+import type { MemberId } from "../core/catalog/memberTypes";
 import { validateTaskEdit } from "../model/tasks";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { DateInput } from "../shared/ui/DateInput";

@@ -1,4 +1,4 @@
-import type { StatusItem } from "../model/statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import {
   activeFilterChips,
   DEFAULT_FILTERS,
