@@ -3661,7 +3661,7 @@ function parseExplanationMarkColor(value) {
   return `#${body.toLowerCase()}`;
 }
 
-// src/design/uiTokens.ts
+// src/shared/design/uiTokens.ts
 var LIGHT_CHROME = {
   radiusSm: "8px",
   radiusMd: "12px",

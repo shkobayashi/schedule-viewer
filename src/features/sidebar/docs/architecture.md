@@ -25,6 +25,6 @@
 - **担当とステータスの文言** — `src/model/assigneeDisplay.ts`、`src/model/statusDisplay.ts`
 - **吹き出しの重ね** — `src/features/speech-bubble/`
 - **マイルストン帯の高さと超過判定** — `src/features/milestone/`
-- **見た目の CSS** — `src/App.css`、`src/design/appChrome.css`
+- **見た目の CSS** — `src/App.css`、`src/shared/design/appChrome.css`
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

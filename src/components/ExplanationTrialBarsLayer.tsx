@@ -4,7 +4,7 @@ import type Konva from "konva";
 import {
   EXPLANATION_TRIAL_KONVA_DASH,
   EXPLANATION_TRIAL_STROKE_WIDTH,
-} from "../design/uiTokens";
+} from "../shared/design/uiTokens";
 import {
   CONNECTION_HALO_STROKE_WIDTH,
   CONNECTION_STROKE_WIDTH,

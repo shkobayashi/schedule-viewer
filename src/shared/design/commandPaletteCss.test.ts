@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const appCssPath = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  "..",
+  "../..",
   "App.css",
 );
 

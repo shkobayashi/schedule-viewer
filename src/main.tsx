@@ -5,7 +5,7 @@ import { installBrowserFileDropGuard } from "./model/browserFileDropGuard";
 import { applyResolvedColorScheme, readResolvedColorScheme } from "./model/colorScheme";
 import { applyFreshStartForRuntime } from "./model/devFreshStart";
 import "./App.css";
-import "./design/appChrome.css";
+import "./shared/design/appChrome.css";
 import "./components/ui/primitives.css";
 
 installBrowserFileDropGuard();
