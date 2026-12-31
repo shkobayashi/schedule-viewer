@@ -1,4 +1,4 @@
-import validateSchema from "./generated/statusesValidator.js";
+import validateSchema from "../core/validation/generated/statusesValidator.js";
 import {
   STATUSES_SCHEMA_VERSION,
   normalizeStatusItem,

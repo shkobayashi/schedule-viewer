@@ -1,4 +1,4 @@
-import validateSchema from "./generated/scheduleValidator.js";
+import validateSchema from "../core/validation/generated/scheduleValidator.js";
 import {
   fillMissingMilestoneConfidence,
   migrateScheduleToV2,

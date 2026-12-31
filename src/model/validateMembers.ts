@@ -1,4 +1,4 @@
-import validateSchema from "./generated/membersValidator.js";
+import validateSchema from "../core/validation/generated/membersValidator.js";
 import {
   validateMembersSemantics,
   type ValidationIssue,

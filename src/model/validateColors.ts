@@ -1,4 +1,4 @@
-import validateSchema from "./generated/colorsValidator.js";
+import validateSchema from "../core/validation/generated/colorsValidator.js";
 import {
   COLORS_SCHEMA_VERSION,
   type ColorsDocument,

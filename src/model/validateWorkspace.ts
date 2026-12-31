@@ -1,4 +1,4 @@
-import validateSchema from "./generated/workspaceValidator.js";
+import validateSchema from "../core/validation/generated/workspaceValidator.js";
 import type { WorkspaceDocument } from "../core/catalog/workspaceTypes";
 import type { ValidationIssue } from "./membersSemantics";
 import { isWorkspaceRelativePath } from "./workspacePath";

@@ -308,7 +308,7 @@ var require_ucs2length = __commonJS({
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// src/model/generated/calendarValidator.js
+// src/core/validation/generated/calendarValidator.js
 var import_equal = __toESM(require_equal(), 1);
 var import_formats = __toESM(require_formats(), 1);
 var import_ucs2length = __toESM(require_ucs2length(), 1);

@@ -1,4 +1,4 @@
-import validateSchema from "./generated/calendarValidator.js";
+import validateSchema from "../core/validation/generated/calendarValidator.js";
 import { validateCalendarSemantics } from "./calendarSemantics";
 import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import { CALENDAR_SCHEMA_VERSION } from "../core/catalog/calendarTypes";

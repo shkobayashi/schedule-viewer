@@ -308,7 +308,7 @@ var require_equal = __commonJS({
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// src/model/generated/workspaceValidator.js
+// src/core/validation/generated/workspaceValidator.js
 var import_ucs2length = __toESM(require_ucs2length(), 1);
 function __standaloneValue(mod, path) {
   const read = (root) => path.reduce((current, key) => current?.[key], root);
@@ -692,7 +692,7 @@ var Resource = class {
   }
 };
 
-// src/model/generated/scheduleValidator.js
+// src/core/validation/generated/scheduleValidator.js
 var import_ucs2length2 = __toESM(require_ucs2length(), 1);
 var import_formats = __toESM(require_formats(), 1);
 var import_equal = __toESM(require_equal(), 1);
