@@ -56,10 +56,10 @@ import {
   applyLevelEditorCommit,
   documentHasExplicitLevels,
   levelDefsForEditor,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import type { BaselineMergeAssessment } from "../features/diff/model/baselineMerge";
-import { appendOutlineHeadingAtLevel, insertOutlineSiblingAfter } from "../model/outlineCrud";
-import { collectOutlineIds, outlineAfterTaskEdit } from "../model/outlineTasks";
+import { appendOutlineHeadingAtLevel, insertOutlineSiblingAfter } from "../features/hierarchy-edit/model/outlineCrud";
+import { collectOutlineIds, outlineAfterTaskEdit } from "../features/hierarchy-edit/model/outlineTasks";
 import {
   resolveStatusSidebarDisplay,
   statusSidebarColumnLabel,

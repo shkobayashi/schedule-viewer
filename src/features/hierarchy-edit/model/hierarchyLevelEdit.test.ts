@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import levels2Sample from "../../examples/hierarchy/levels-2.schedule.json";
-import levels3Sample from "../../examples/hierarchy/levels-3.schedule.json";
+import levels2Sample from "../../../../examples/hierarchy/levels-2.schedule.json";
+import levels3Sample from "../../../../examples/hierarchy/levels-3.schedule.json";
 import {
   applyLevelEditorCommit,
   assessHierarchySave,
@@ -15,22 +15,22 @@ import {
   REPLACE_SCHEDULE_HIERARCHY_MISMATCH,
   shouldSkipLevelEditorCommit,
 } from "./hierarchyLevelEdit";
-import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
-import { validateSchedule } from "./validateSchedule";
-import { isOutlineBranch } from "../core/schedule/hierarchy";
-import type { DocumentSnapshot } from "../core/schedule/history";
+import { normalizeLevelDefinition } from "../../../core/schedule/levelDefinition";
+import { validateSchedule } from "../../../model/validateSchedule";
+import { isOutlineBranch } from "../../../core/schedule/hierarchy";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
 import type {
   Category,
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
-import type { ScheduleFilters } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import {
   buildFilteredTasksPayload,
   buildSelectedTaskPayload,
   buildSelectedTasksPayload,
-} from "../features/mcp/model/screenContext";
+} from "../../mcp/model/screenContext";
 
 function task(id: string): Task {
   return {

@@ -4,7 +4,7 @@ import {
   findTaskInOutline,
   outlineAfterDuplicate,
   outlineAfterTaskEdit,
-} from "../../../model/outlineTasks";
+} from "../../hierarchy-edit/model/outlineTasks";
 import type {
   Category,
   Milestone,

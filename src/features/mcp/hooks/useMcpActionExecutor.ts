@@ -34,7 +34,7 @@ import {
   assessWorkspaceSaveReady,
   WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,
 } from "../../../model/workspaceSave";
-import { assessHierarchySave } from "../../../model/hierarchyLevelEdit";
+import { assessHierarchySave } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,

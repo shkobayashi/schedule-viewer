@@ -6,7 +6,7 @@ import {
 import {
   findOutlineBranchLevelIndex,
   taskParentLevelIndex,
-} from "../model/outlineCrud";
+} from "../features/hierarchy-edit/model/outlineCrud";
 import {
   confidenceToggleShortcutHint,
   deleteShortcutHint,

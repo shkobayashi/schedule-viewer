@@ -28,7 +28,7 @@ import { findTaskInDocument, levelBannerText } from "../core/schedule/hierarchy"
 import {
   documentHasExplicitLevels,
   levelDefsForEditor,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
 import {
   resolveStripAfterAutoLoad,

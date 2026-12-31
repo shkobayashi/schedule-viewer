@@ -13,7 +13,7 @@ import {
   moveTaskToOutlineParent,
   reorderTaskInOutlineParent,
   tasksInOutlineParent,
-} from "../../../model/outlineTasks";
+} from "../../hierarchy-edit/model/outlineTasks";
 import {
   canReorderTaskInGroup,
   visibleGroupForTaskDrop,
@@ -35,8 +35,8 @@ import {
 import {
   canDeleteOutlineBranch,
   removeOutlineBranch,
-} from "../../../model/outlineCrud";
-import { removeTaskFromOutline } from "../../../model/outlineTasks";
+} from "../../hierarchy-edit/model/outlineCrud";
+import { removeTaskFromOutline } from "../../hierarchy-edit/model/outlineTasks";
 import { cloneCategories } from "../../../core/schedule/cloneCategories";
 import {
   cloneBubbles,

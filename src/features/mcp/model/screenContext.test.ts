@@ -6,7 +6,7 @@ import {
   isTaskNode,
   type OutlineRoot,
 } from "../../../core/schedule/hierarchy";
-import { mcpLevelsFromDocument } from "../../../model/hierarchyLevelEdit";
+import { mcpLevelsFromDocument } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   buildActiveFilterConditions,
   buildFilteredTasksPayload,

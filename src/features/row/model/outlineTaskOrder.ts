@@ -1,6 +1,6 @@
 // 責務: アウトライン上のタスク並べ替え可否とドロップ先を扱う。
 
-import { findOutlineTaskOwner, tasksInOutlineParent } from "../../../model/outlineTasks";
+import { findOutlineTaskOwner, tasksInOutlineParent } from "../../hierarchy-edit/model/outlineTasks";
 import { findTaskOwner } from "../../task-edit/model/tasks";
 import type {
   Category,

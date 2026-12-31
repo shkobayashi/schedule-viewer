@@ -1,16 +1,17 @@
+// 責務: 階層の段定義の編集と保存可否を判定する。
 import {
   assessHierarchyAlignment,
   LEGACY_THREE_LEVEL_COUNT,
-} from "../core/schedule/hierarchy";
-import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
-import type { DocumentSnapshot } from "../core/schedule/documentSnapshot";
+} from "../../../core/schedule/hierarchy";
+import { normalizeLevelDefinition } from "../../../core/schedule/levelDefinition";
+import type { DocumentSnapshot } from "../../../core/schedule/documentSnapshot";
 import type {
   Category,
   OutlineRoot,
   ScheduleDocument,
   ScheduleLevelDef,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 /** 定義が無いファイルを階層ダイアログで開いたときの初期値。 */
 export const EDITOR_LEGACY_THREE_LEVEL_DEFS: ScheduleLevelDef[] = [

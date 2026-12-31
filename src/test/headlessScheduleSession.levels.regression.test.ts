@@ -7,7 +7,7 @@ import {
   HIERARCHY_SAVE_MISMATCH_MESSAGE,
   isLevelDraftComplete,
   levelDefsForEditor,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import type { ScheduleDocument } from "../core/schedule/types";
 import { openHeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";
