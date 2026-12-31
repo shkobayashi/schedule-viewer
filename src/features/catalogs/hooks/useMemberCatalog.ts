@@ -1,10 +1,11 @@
+// 責務: メンバー一覧の読み込みと選択状態を保持する。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   catalogSelectionClearedMessage,
   MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   wasCatalogSelectionCleared,
-} from "../features/catalogs/model/catalogSelectionCleared";
-import type { Member } from "../core/catalog/memberTypes";
+} from "../model/catalogSelectionCleared";
+import type { Member } from "../../../core/catalog/memberTypes";
 import {
   deleteMemberCatalog,
   importMemberCatalog,
@@ -12,9 +13,9 @@ import {
   readMemberCatalog,
   setSelectedMemberCatalog,
   type AppMembersSettings,
-} from "../features/catalogs/io/memberAppData";
-import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
-import { memberMapFromList } from "../features/catalogs/model/assigneeDisplay";
+} from "../io/memberAppData";
+import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
+import { memberMapFromList } from "../model/assigneeDisplay";
 
 export function useMemberCatalog() {
   const [settings, setSettings] = useState<AppMembersSettings>({

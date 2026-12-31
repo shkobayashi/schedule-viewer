@@ -6,7 +6,7 @@ import {
   memberCatalogEditorCopy,
   statusCatalogEditorCopy,
   type CatalogEditorCopy,
-} from "../features/catalogs/model/catalogEditorCopy";
+} from "../model/catalogEditorCopy";
 import { CatalogEditorOverlay } from "./CatalogEditorOverlay";
 
 const noop = () => {};

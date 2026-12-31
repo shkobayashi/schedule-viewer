@@ -1,3 +1,4 @@
+// 責務: ステータス一覧の項目編集パネルを描く。
 import {
   forwardRef,
   useCallback,
@@ -8,42 +9,46 @@ import {
   useRef,
   useState,
 } from "react";
-import { exportColorsJson } from "../features/catalogs/io/colorAppData";
+import { exportStatusesJson } from "../io/statusAppData";
 import {
   catalogExportErrorMessage,
   catalogExportResultMessage,
   catalogSaveErrorMessage,
   catalogSavedMessage,
-  colorCatalogEditorCopy,
-} from "../features/catalogs/model/catalogEditorCopy";
+  statusCatalogEditorCopy,
+} from "../model/catalogEditorCopy";
 import {
   canEditCatalogItems,
   catalogExportSuggestedName,
-} from "../features/catalogs/model/catalogEditorUi";
+} from "../model/catalogEditorUi";
 import { CatalogEditorPanelFooter } from "./CatalogEditorPanelFooter";
-import type { ColorItem } from "../core/catalog/colorCatalog";
-import type { ColorEditorOverlayMode } from "../hooks/useColorCatalogEditorOverlay";
 import {
-  createColorCatalogEditHistory,
-  pushColorCatalogEditHistory,
-  redoColorCatalogEditHistory,
-  selectedIndexForColorSnapshot,
-  type ColorCatalogEditSnapshot,
-  undoColorCatalogEditHistory,
-} from "../features/catalogs/model/colorCatalogEditHistory";
+  STATUS_ROLE_HINTS,
+  STATUS_ROLE_LABELS,
+  type StatusItem,
+  type StatusRole,
+} from "../../../core/catalog/statusCatalog";
+import type { StatusEditorOverlayMode } from "../hooks/useStatusCatalogEditorOverlay";
 import {
-  canAddColorItem,
-  moveColorItem,
-  newColorItem,
-  removeColorItem,
-  sameColorItems,
-  colorDescriptionErrorAt,
-  colorDraftError,
-  colorsToJson,
-  updateColorItem,
-} from "../features/catalogs/model/colorEdit";
+  createStatusCatalogEditHistory,
+  pushStatusCatalogEditHistory,
+  redoStatusCatalogEditHistory,
+  selectedIndexForSnapshot,
+  type StatusCatalogEditSnapshot,
+  undoStatusCatalogEditHistory,
+} from "../model/statusCatalogEditHistory";
+import {
+  moveStatusItem,
+  newStatusItem,
+  removeStatusItem,
+  sameStatusItems,
+  statusDescriptionErrorAt,
+  statusDraftError,
+  statusesToJson,
+  updateStatusItem,
+} from "../model/statusEdit";
 
-export type ColorCatalogEditorPanelHandle = {
+export type StatusCatalogEditorPanelHandle = {
   draftJson: () => { contents: string; error: string | null };
   undo: () => boolean;
   redo: () => boolean;
@@ -51,10 +56,10 @@ export type ColorCatalogEditorPanelHandle = {
   canRedo: () => boolean;
 };
 
-export type ColorCatalogEditorPanelProps = {
-  mode: ColorEditorOverlayMode;
+export type StatusCatalogEditorPanelProps = {
+  mode: StatusEditorOverlayMode;
   editingCatalogId: string | null;
-  items: readonly ColorItem[];
+  items: readonly StatusItem[];
   busy: boolean;
   onSaveApp: (catalogId: string, contents: string) => Promise<void>;
   onSaveWorkspace: (contents: string) => Promise<void>;
@@ -62,15 +67,25 @@ export type ColorCatalogEditorPanelProps = {
   onDirtyChange?: (dirty: boolean) => void;
 };
 
+const STATUS_ROLES: readonly StatusRole[] = [
+  "not-started",
+  "started",
+  "done",
+  "unmanaged",
+];
+
 const COLOR_FIELDS = [
   { scheme: "light", key: "bg", label: "ライト 地" },
+  { scheme: "light", key: "border", label: "ライト 枠" },
   { scheme: "dark", key: "bg", label: "ダーク 地" },
+  { scheme: "dark", key: "border", label: "ダーク 枠" },
 ] as const;
 
-const DESCRIPTION_HINT = colorCatalogEditorCopy.descriptionHint;
+const DESCRIPTION_HINT = statusCatalogEditorCopy.descriptionHint;
+const INSTRUCTION_HINT = statusCatalogEditorCopy.instructionHint ?? "";
 
-type ColorCatalogEditorItemRowProps = {
-  item: ColorItem;
+type StatusCatalogEditorItemRowProps = {
+  item: StatusItem;
   index: number;
   itemKey: string;
   savedIds: Set<string>;
@@ -79,11 +94,11 @@ type ColorCatalogEditorItemRowProps = {
   draftLength: number;
   selected: boolean;
   onSelectRow: (index: number, focusDescription: boolean) => void;
-  onChange: (next: ColorItem[]) => void;
-  onLiveChange: (next: ColorItem[]) => void;
+  onChange: (next: StatusItem[]) => void;
+  onLiveChange: (next: StatusItem[]) => void;
   onColorEditStart: () => void;
   onColorEditCommit: () => void;
-  draft: readonly ColorItem[];
+  draft: readonly StatusItem[];
 };
 
 function isRowControlTarget(target: HTMLElement): boolean {
@@ -94,9 +109,10 @@ function isRowControlTarget(target: HTMLElement): boolean {
   );
 }
 
-function ColorCatalogEditorItemRow({
+function StatusCatalogEditorItemRow({
   item,
   index,
+  itemKey,
   savedIds,
   canEditItems,
   busy,
@@ -108,9 +124,13 @@ function ColorCatalogEditorItemRow({
   onColorEditStart,
   onColorEditCommit,
   draft,
-}: ColorCatalogEditorItemRowProps) {
-  const changeItem = (patch: Partial<ColorItem>) => {
-    onChange(updateColorItem(draft, index, patch));
+}: StatusCatalogEditorItemRowProps) {
+  const [previewRole, setPreviewRole] = useState<StatusRole | null>(null);
+  const roleGroupLabelId = `status-role-label-${itemKey}`;
+  const hintRole = previewRole ?? item.role;
+
+  const changeItem = (patch: Partial<StatusItem>) => {
+    onChange(updateStatusItem(draft, index, patch));
   };
 
   const descriptionPreview = item.description.trim();
@@ -149,6 +169,48 @@ function ColorCatalogEditorItemRow({
             onChange={(e) => changeItem({ name: e.target.value })}
           />
         </label>
+        <div className="status-catalog-editor-field status-catalog-editor-field-role">
+          <span className="status-catalog-editor-field-label" id={roleGroupLabelId}>
+            扱い
+          </span>
+          <div
+            className="status-catalog-editor-role-options"
+            role="radiogroup"
+            aria-labelledby={roleGroupLabelId}
+            onMouseLeave={() => setPreviewRole(null)}
+          >
+            {STATUS_ROLES.map((role) => (
+              <label
+                key={role}
+                className="status-catalog-editor-role-option"
+                onMouseEnter={() => setPreviewRole(role)}
+              >
+                <input
+                  type="radio"
+                  name={`status-role-${itemKey}`}
+                  checked={item.role === role}
+                  disabled={!canEditItems || busy}
+                  aria-label={`${STATUS_ROLE_LABELS[role]}。${STATUS_ROLE_HINTS[role]}`}
+                  onChange={() => changeItem({ role })}
+                  onFocus={() => setPreviewRole(role)}
+                  onBlur={(e) => {
+                    const group = e.currentTarget.closest('[role="radiogroup"]');
+                    if (group?.contains(e.relatedTarget)) return;
+                    setPreviewRole(null);
+                  }}
+                />
+                {STATUS_ROLE_LABELS[role]}
+              </label>
+            ))}
+          </div>
+          <p
+            className="status-catalog-editor-role-hint"
+            aria-live="polite"
+            title={STATUS_ROLE_HINTS[hintRole]}
+          >
+            {STATUS_ROLE_HINTS[hintRole]}
+          </p>
+        </div>
         <div className="status-catalog-editor-colors">
           {COLOR_FIELDS.map(({ scheme, key, label }) => (
             <label key={`${scheme}-${key}`} className="status-catalog-editor-color">
@@ -162,7 +224,7 @@ function ColorCatalogEditorItemRow({
                 onBlur={() => onColorEditCommit()}
                 onChange={(e) =>
                   onLiveChange(
-                    updateColorItem(draft, index, {
+                    updateStatusItem(draft, index, {
                       color: { [scheme]: { [key]: e.target.value } },
                     }),
                   )
@@ -177,7 +239,7 @@ function ColorCatalogEditorItemRow({
             className="toolbar-btn"
             aria-label={`${item.name}を上へ`}
             disabled={!canEditItems || busy || index === 0}
-            onClick={() => onChange(moveColorItem(draft, index, -1))}
+            onClick={() => onChange(moveStatusItem(draft, index, -1))}
           >
             上へ
           </button>
@@ -186,7 +248,7 @@ function ColorCatalogEditorItemRow({
             className="toolbar-btn"
             aria-label={`${item.name}を下へ`}
             disabled={!canEditItems || busy || index === draftLength - 1}
-            onClick={() => onChange(moveColorItem(draft, index, 1))}
+            onClick={() => onChange(moveStatusItem(draft, index, 1))}
           >
             下へ
           </button>
@@ -195,7 +257,7 @@ function ColorCatalogEditorItemRow({
             className="toolbar-btn"
             aria-label={`${item.name}を削除`}
             disabled={!canEditItems || busy || draftLength <= 1}
-            onClick={() => onChange(removeColorItem(draft, index))}
+            onClick={() => onChange(removeStatusItem(draft, index))}
           >
             削除
           </button>
@@ -210,21 +272,22 @@ function ColorCatalogEditorItemRow({
   );
 }
 
-type ColorCatalogEditorDetailProps = {
-  item: ColorItem;
+type StatusCatalogEditorDetailProps = {
+  item: StatusItem;
   index: number;
-  draft: readonly ColorItem[];
+  draft: readonly StatusItem[];
   canEditItems: boolean;
   busy: boolean;
   descriptionError: string | null;
   selectionLiveId: string;
   descriptionHintId: string;
+  instructionHintId: string;
   descriptionErrorId: string;
   descriptionRef: React.RefObject<HTMLTextAreaElement | null>;
-  onChange: (next: ColorItem[]) => void;
+  onChange: (next: StatusItem[]) => void;
 };
 
-function ColorCatalogEditorDetail({
+function StatusCatalogEditorDetail({
   item,
   index,
   draft,
@@ -233,16 +296,17 @@ function ColorCatalogEditorDetail({
   descriptionError,
   selectionLiveId,
   descriptionHintId,
+  instructionHintId,
   descriptionErrorId,
   descriptionRef,
   onChange,
-}: ColorCatalogEditorDetailProps) {
-  const changeItem = (patch: Partial<ColorItem>) => {
-    onChange(updateColorItem(draft, index, patch));
+}: StatusCatalogEditorDetailProps) {
+  const changeItem = (patch: Partial<StatusItem>) => {
+    onChange(updateStatusItem(draft, index, patch));
   };
 
   return (
-    <aside className="status-catalog-editor-detail" aria-label="説明">
+    <aside className="status-catalog-editor-detail" aria-label="説明と指示">
       <p className="status-catalog-editor-detail-title">{item.name}</p>
       <p
         className="status-catalog-editor-selection-live visually-hidden"
@@ -273,14 +337,28 @@ function ColorCatalogEditorDetail({
           </span>
         ) : null}
       </label>
+      <label className="status-catalog-editor-detail-field">
+        指示
+        <span className="status-catalog-editor-field-hint" id={instructionHintId}>
+          {INSTRUCTION_HINT}
+        </span>
+        <textarea
+          className="status-catalog-editor-textarea status-catalog-editor-textarea-instruction"
+          rows={2}
+          value={item.instruction ?? ""}
+          disabled={!canEditItems || busy}
+          aria-describedby={instructionHintId}
+          onChange={(e) => changeItem({ instruction: e.target.value })}
+        />
+      </label>
     </aside>
   );
 }
 
-export const ColorCatalogEditorPanel = forwardRef<
-  ColorCatalogEditorPanelHandle,
-  ColorCatalogEditorPanelProps
->(function ColorCatalogEditorPanel(
+export const StatusCatalogEditorPanel = forwardRef<
+  StatusCatalogEditorPanelHandle,
+  StatusCatalogEditorPanelProps
+>(function StatusCatalogEditorPanel(
   {
     mode,
     editingCatalogId,
@@ -293,22 +371,23 @@ export const ColorCatalogEditorPanel = forwardRef<
   },
   ref,
 ) {
-  const [draft, setDraft] = useState<readonly ColorItem[]>(items);
+  const [draft, setDraft] = useState<readonly StatusItem[]>(items);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const savedIds = useMemo(() => new Set(items.map((item) => item.id)), [items]);
-  const dirty = !sameColorItems(draft, items);
-  const error = colorDraftError(draft);
+  const dirty = !sameStatusItems(draft, items);
+  const error = statusDraftError(draft);
   const canEditItems = canEditCatalogItems(mode, editingCatalogId);
 
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const listScrollRef = useRef<HTMLDivElement>(null);
-  const historyRef = useRef(createColorCatalogEditHistory());
-  const colorDragSnapshotRef = useRef<ColorCatalogEditSnapshot | null>(null);
+  const historyRef = useRef(createStatusCatalogEditHistory());
+  const colorDragSnapshotRef = useRef<StatusCatalogEditSnapshot | null>(null);
   const itemsPropRef = useRef(items);
   const draftRef = useRef(draft);
   const selectedIndexRef = useRef(selectedIndex);
   const selectionLiveId = useId();
   const descriptionHintId = useId();
+  const instructionHintId = useId();
   const descriptionErrorId = useId();
 
   draftRef.current = draft;
@@ -318,13 +397,13 @@ export const ColorCatalogEditorPanel = forwardRef<
     draft.length === 0 ? 0 : Math.min(selectedIndex, draft.length - 1);
   const selectedItem = draft[safeSelectedIndex];
   const descriptionError = selectedItem
-    ? colorDescriptionErrorAt(draft, safeSelectedIndex)
+    ? statusDescriptionErrorAt(draft, safeSelectedIndex)
     : null;
 
   const snapshotFromState = (
-    source: readonly ColorItem[],
+    source: readonly StatusItem[],
     index: number,
-  ): ColorCatalogEditSnapshot => ({
+  ): StatusCatalogEditSnapshot => ({
     items: source.map((item) => ({
       ...item,
       color: {
@@ -335,9 +414,9 @@ export const ColorCatalogEditorPanel = forwardRef<
     selectedId: source[index]?.id ?? null,
   });
 
-  const applySnapshot = (snapshot: ColorCatalogEditSnapshot) => {
+  const applySnapshot = (snapshot: StatusCatalogEditSnapshot) => {
     setDraft(snapshot.items);
-    setSelectedIndex(selectedIndexForColorSnapshot(snapshot));
+    setSelectedIndex(selectedIndexForSnapshot(snapshot));
   };
 
   const commitColorEditHistory = () => {
@@ -345,7 +424,7 @@ export const ColorCatalogEditorPanel = forwardRef<
     if (!baseline) return;
     colorDragSnapshotRef.current = null;
     const current = snapshotFromState(draftRef.current, selectedIndexRef.current);
-    const pushed = pushColorCatalogEditHistory(
+    const pushed = pushStatusCatalogEditHistory(
       historyRef.current,
       baseline,
       current,
@@ -355,12 +434,12 @@ export const ColorCatalogEditorPanel = forwardRef<
     }
   };
 
-  const commitItems = (nextItems: ColorItem[], selectedId: string | null) => {
+  const commitItems = (nextItems: StatusItem[], selectedId: string | null) => {
     commitColorEditHistory();
     onMessage(null);
     const current = snapshotFromState(draftRef.current, selectedIndexRef.current);
-    const next: ColorCatalogEditSnapshot = { items: nextItems, selectedId };
-    const pushed = pushColorCatalogEditHistory(historyRef.current, current, next);
+    const next: StatusCatalogEditSnapshot = { items: nextItems, selectedId };
+    const pushed = pushStatusCatalogEditHistory(historyRef.current, current, next);
     if (pushed) {
       historyRef.current = pushed.history;
       if (pushed.applied) {
@@ -382,9 +461,9 @@ export const ColorCatalogEditorPanel = forwardRef<
     const prev = itemsPropRef.current;
     itemsPropRef.current = items;
     const currentDraft = draftRef.current;
-    if (sameColorItems(items, currentDraft)) return;
-    if (sameColorItems(items, prev)) return;
-    historyRef.current = createColorCatalogEditHistory();
+    if (sameStatusItems(items, currentDraft)) return;
+    if (sameStatusItems(items, prev)) return;
+    historyRef.current = createStatusCatalogEditHistory();
     const prevId = currentDraft[selectedIndexRef.current]?.id;
     const nextDraft = [...items];
     setDraft(nextDraft);
@@ -402,7 +481,7 @@ export const ColorCatalogEditorPanel = forwardRef<
 
   const undo = useCallback(() => {
     const current = snapshotFromState(draftRef.current, selectedIndexRef.current);
-    const result = undoColorCatalogEditHistory(historyRef.current, current);
+    const result = undoStatusCatalogEditHistory(historyRef.current, current);
     if (!result) return false;
     historyRef.current = result.history;
     applySnapshot(result.snapshot);
@@ -412,7 +491,7 @@ export const ColorCatalogEditorPanel = forwardRef<
 
   const redo = useCallback(() => {
     const current = snapshotFromState(draftRef.current, selectedIndexRef.current);
-    const result = redoColorCatalogEditHistory(historyRef.current, current);
+    const result = redoStatusCatalogEditHistory(historyRef.current, current);
     if (!result) return false;
     historyRef.current = result.history;
     applySnapshot(result.snapshot);
@@ -424,7 +503,7 @@ export const ColorCatalogEditorPanel = forwardRef<
     ref,
     () => ({
       draftJson: () => ({
-        contents: colorsToJson(draft),
+        contents: statusesToJson(draft),
         error,
       }),
       undo,
@@ -465,11 +544,11 @@ export const ColorCatalogEditorPanel = forwardRef<
     if (error) return;
     try {
       if (mode === "workspace") {
-        await onSaveWorkspace(colorsToJson(draft));
+        await onSaveWorkspace(statusesToJson(draft));
         return;
       }
       if (!editingCatalogId || editingCatalogId === "__workspace__") return;
-      await onSaveApp(editingCatalogId, colorsToJson(draft));
+      await onSaveApp(editingCatalogId, statusesToJson(draft));
       onMessage(catalogSavedMessage(editingCatalogId));
     } catch (e) {
       onMessage(catalogSaveErrorMessage(e));
@@ -479,9 +558,9 @@ export const ColorCatalogEditorPanel = forwardRef<
   const exportJson = async () => {
     if (error) return;
     try {
-      const path = await exportColorsJson(
-        colorsToJson(draft),
-        catalogExportSuggestedName(editingCatalogId, "colors"),
+      const path = await exportStatusesJson(
+        statusesToJson(draft),
+        catalogExportSuggestedName(editingCatalogId, "statuses"),
       );
       onMessage(catalogExportResultMessage(path));
     } catch (e) {
@@ -489,13 +568,13 @@ export const ColorCatalogEditorPanel = forwardRef<
     }
   };
 
-  const change = (next: ColorItem[]) => {
+  const change = (next: StatusItem[]) => {
     const selectedId =
       next[safeSelectedIndex]?.id ?? next[0]?.id ?? null;
     commitItems(next, selectedId);
   };
 
-  const applyLiveDraft = (next: ColorItem[]) => {
+  const applyLiveDraft = (next: StatusItem[]) => {
     setDraft(next);
     onMessage(null);
   };
@@ -509,7 +588,7 @@ export const ColorCatalogEditorPanel = forwardRef<
   };
 
   const addItem = () => {
-    const next = [...draft, newColorItem(draft)];
+    const next = [...draft, newStatusItem(draft)];
     const index = next.length - 1;
     const selectedId = next[index]?.id ?? null;
     commitItems(next, selectedId);
@@ -523,7 +602,7 @@ export const ColorCatalogEditorPanel = forwardRef<
     commitItems([...items], items[0]?.id ?? null);
   };
 
-  const changeKeepingSelection = (next: ColorItem[], rowIndex: number) => {
+  const changeKeepingSelection = (next: StatusItem[], rowIndex: number) => {
     const trackedId = draft[rowIndex]?.id;
     let selectedId = trackedId ?? draft[safeSelectedIndex]?.id ?? null;
     if (next.length < draft.length) {
@@ -573,14 +652,14 @@ export const ColorCatalogEditorPanel = forwardRef<
             }}
           >
             <p className="settings-note status-catalog-editor-hint">
-              並びは、詳細パネルと複製と一括の「色」の順です。<code>id</code> は項目を足すときだけ決められます。項目を外しても、その
-              <code>colorId</code> を持つタスクは変わりません。行を選んで、右の説明を書きます。
+              並びは、詳細パネルと絞り込みの選択肢の順です。<code>id</code> は項目を足すときだけ決められます。項目を外しても、その
+              <code>id</code> を持つタスクは変わりません。行を選んで、右の説明と指示を書きます。
             </p>
             <ul className="status-catalog-editor-items">
               {draft.map((item, index) => {
                 const itemKey = savedIds.has(item.id) ? item.id : `new-${index}`;
                 return (
-                  <ColorCatalogEditorItemRow
+                  <StatusCatalogEditorItemRow
                     key={itemKey}
                     item={item}
                     index={index}
@@ -609,7 +688,7 @@ export const ColorCatalogEditorPanel = forwardRef<
         </div>
         <div className="status-catalog-editor-detail-slot">
           {selectedItem ? (
-            <ColorCatalogEditorDetail
+            <StatusCatalogEditorDetail
               item={selectedItem}
               index={safeSelectedIndex}
               draft={draft}
@@ -618,6 +697,7 @@ export const ColorCatalogEditorPanel = forwardRef<
               descriptionError={descriptionError}
               selectionLiveId={selectionLiveId}
               descriptionHintId={descriptionHintId}
+              instructionHintId={instructionHintId}
               descriptionErrorId={descriptionErrorId}
               descriptionRef={descriptionRef}
               onChange={change}
@@ -626,12 +706,11 @@ export const ColorCatalogEditorPanel = forwardRef<
         </div>
       </div>
       <CatalogEditorPanelFooter
-        addLabel={colorCatalogEditorCopy.addItemButton}
+        addLabel={statusCatalogEditorCopy.addItemButton}
         canEditItems={canEditItems}
         busy={busy}
         dirty={dirty}
         draftError={error}
-        addDisabled={!canAddColorItem(draft)}
         onAdd={addItem}
         onSave={() => void save()}
         onResetDraft={resetDraft}

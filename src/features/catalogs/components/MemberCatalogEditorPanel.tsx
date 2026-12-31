@@ -1,3 +1,4 @@
+// 責務: メンバー一覧の項目編集パネルを描く。
 import {
   forwardRef,
   useCallback,
@@ -8,8 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { exportMembersJson } from "../features/catalogs/io/memberAppData";
-import type { Member } from "../core/catalog/memberTypes";
+import { exportMembersJson } from "../io/memberAppData";
+import type { Member } from "../../../core/catalog/memberTypes";
 import type { MemberEditorOverlayMode } from "../hooks/useMemberCatalogEditorOverlay";
 import {
   createMemberCatalogEditHistory,
@@ -18,15 +19,15 @@ import {
   selectedIndexForMemberSnapshot,
   type MemberCatalogEditSnapshot,
   undoMemberCatalogEditHistory,
-} from "../features/catalogs/model/memberCatalogEditHistory";
+} from "../model/memberCatalogEditHistory";
 import {
   catalogExportErrorMessage,
   catalogExportResultMessage,
   catalogSaveErrorMessage,
   catalogSavedMessage,
   memberCatalogEditorCopy,
-} from "../features/catalogs/model/catalogEditorCopy";
-import { canEditCatalogItems, catalogExportSuggestedName } from "../features/catalogs/model/catalogEditorUi";
+} from "../model/catalogEditorCopy";
+import { canEditCatalogItems, catalogExportSuggestedName } from "../model/catalogEditorUi";
 import { CatalogEditorPanelFooter } from "./CatalogEditorPanelFooter";
 import {
   memberDescriptionErrorAt,
@@ -37,7 +38,7 @@ import {
   removeMemberItem,
   sameMemberItems,
   updateMemberItem,
-} from "../features/catalogs/model/memberEdit";
+} from "../model/memberEdit";
 
 export type MemberCatalogEditorPanelHandle = {
   draftJson: () => { contents: string; error: string | null };

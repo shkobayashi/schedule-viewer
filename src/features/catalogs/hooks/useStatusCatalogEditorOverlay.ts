@@ -1,17 +1,18 @@
+// 責務: ステータス一覧編集覆いの保存と切り替えを扱う。
 import { useCallback, useMemo } from "react";
-import type { AppStatusesSettings } from "../features/catalogs/io/statusAppData";
+import type { AppStatusesSettings } from "../io/statusAppData";
 import {
   claimStatusCatalogEdit,
   readStatusCatalog,
   releaseStatusCatalogEdit,
   writeStatusesAtPath,
-} from "../features/catalogs/io/statusAppData";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
+} from "../io/statusAppData";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   overlayReactionToCatalogChange,
   shouldReloadEditingCatalogItems,
-} from "../features/catalogs/model/statusCatalogEditSession";
-import { nextStatusCatalogId, statusesToJson } from "../features/catalogs/model/statusEdit";
+} from "../model/statusCatalogEditSession";
+import { nextStatusCatalogId, statusesToJson } from "../model/statusEdit";
 import {
   useCatalogEditorOverlayCore,
   type CatalogDiscardPrompt,

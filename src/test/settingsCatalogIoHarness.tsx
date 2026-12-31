@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { SettingsMembersSection } from "../components/SettingsMembersSection";
-import { useMemberCatalog } from "../hooks/useMemberCatalog";
+import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
 import {
   assigneeSidebarLabel,
   duplicateMemberNamesFromCatalog,

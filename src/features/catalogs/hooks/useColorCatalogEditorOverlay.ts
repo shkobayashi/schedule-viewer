@@ -1,17 +1,18 @@
+// 責務: 色一覧編集覆いの保存と切り替えを扱う。
 import { useCallback, useMemo } from "react";
-import type { AppColorsSettings } from "../features/catalogs/io/colorAppData";
+import type { AppColorsSettings } from "../io/colorAppData";
 import {
   claimColorCatalogEdit,
   readColorCatalog,
   releaseColorCatalogEdit,
   writeColorsAtPath,
-} from "../features/catalogs/io/colorAppData";
-import { starterColorCatalogDocument, type ColorItem } from "../core/catalog/colorCatalog";
+} from "../io/colorAppData";
+import { starterColorCatalogDocument, type ColorItem } from "../../../core/catalog/colorCatalog";
 import {
   overlayReactionToColorCatalogChange,
   shouldReloadEditingColorCatalogItems,
-} from "../features/catalogs/model/colorCatalogEditSession";
-import { colorsToJson, nextColorCatalogId } from "../features/catalogs/model/colorEdit";
+} from "../model/colorCatalogEditSession";
+import { colorsToJson, nextColorCatalogId } from "../model/colorEdit";
 import {
   useCatalogEditorOverlayCore,
   type CatalogDiscardPrompt,

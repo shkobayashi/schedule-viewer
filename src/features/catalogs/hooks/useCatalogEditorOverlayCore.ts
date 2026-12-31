@@ -1,6 +1,7 @@
+// 責務: カタログ編集覆いの開閉、同時編集、外部同期を扱う。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { focusScheduleWindowViaTauri } from "../model/windowSession";
+import { focusScheduleWindowViaTauri } from "../../../model/windowSession";
 
 export type CatalogEditorOverlayMode = "app" | "workspace";
 

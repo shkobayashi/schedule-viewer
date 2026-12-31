@@ -1,26 +1,27 @@
+// 責務: 拡張項目カタログの読み込みと選択状態を保持する。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   catalogSelectionClearedMessage,
   wereFieldExtensionSelectionsCleared,
-} from "../features/catalogs/model/catalogSelectionCleared";
-import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
-import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
+} from "../model/catalogSelectionCleared";
+import type { FieldExtensionDocument } from "../../../core/catalog/fieldExtensionTypes";
+import { parseFieldExtensionCatalogText } from "../model/fieldExtensionCatalogText";
 import {
   deleteFieldExtensionCatalog,
   importFieldExtensionCatalog,
   loadAppFieldExtensionsSettings,
   readFieldExtensionCatalog,
   setSelectedFieldExtensionCatalogs,
-} from "../features/catalogs/io/fieldExtensionAppData";
-import { mergeExtensionFieldDefs } from "../core/catalog/fieldExtensionMerge";
+} from "../io/fieldExtensionAppData";
+import { mergeExtensionFieldDefs } from "../../../core/catalog/fieldExtensionMerge";
 
-import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export function useFieldExtensionCatalog() {
   const [settings, setSettings] = useState({
     selectedCatalogIds: [] as string[],
-    catalogs: [] as import("../core/catalog/fieldExtensionTypes").FieldExtensionCatalogInfo[],
+    catalogs: [] as import("../../../core/catalog/fieldExtensionTypes").FieldExtensionCatalogInfo[],
   });
   const [documents, setDocuments] = useState<FieldExtensionDocument[]>([]);
   const [loading, setLoading] = useState(true);

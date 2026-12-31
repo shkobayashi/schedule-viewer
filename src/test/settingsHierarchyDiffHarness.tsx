@@ -1,27 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppToast } from "../shared/ui/AppToast";
-import { ColorCatalogEditorOverlay } from "../components/ColorCatalogEditorOverlay";
+import { ColorCatalogEditorOverlay } from "../features/catalogs/components/ColorCatalogEditorOverlay";
 import { ContextMenu } from "../components/ContextMenu";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { ExternalReloadDialog } from "../components/ExternalReloadDialog";
-import { FieldExtensionEditorOverlay } from "../components/FieldExtensionEditorOverlay";
+import { FieldExtensionEditorOverlay } from "../features/catalogs/components/FieldExtensionEditorOverlay";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
 import { HierarchyNameDialog } from "../components/HierarchyNameDialog";
-import { MemberCatalogEditorOverlay } from "../components/MemberCatalogEditorOverlay";
+import { MemberCatalogEditorOverlay } from "../features/catalogs/components/MemberCatalogEditorOverlay";
 import { OutlineHeadingAddDialog } from "../components/OutlineHeadingAddDialog";
 import { SettingsDialog } from "../components/SettingsDialog";
 import { StatusBar } from "../components/StatusBar";
-import { StatusCatalogEditorOverlay } from "../components/StatusCatalogEditorOverlay";
+import { StatusCatalogEditorOverlay } from "../features/catalogs/components/StatusCatalogEditorOverlay";
 import { TaskDetailPanel } from "../components/TaskDetailPanel";
 import { Toolbar } from "../components/Toolbar";
-import { useColorCatalog } from "../hooks/useColorCatalog";
-import { useColorCatalogEditorOverlay } from "../hooks/useColorCatalogEditorOverlay";
-import { useFieldExtensionCatalog } from "../hooks/useFieldExtensionCatalog";
-import { useFieldExtensionEditorOverlay } from "../hooks/useFieldExtensionEditorOverlay";
-import { useMemberCatalog } from "../hooks/useMemberCatalog";
-import { useMemberCatalogEditorOverlay } from "../hooks/useMemberCatalogEditorOverlay";
-import { useStatusCatalog } from "../hooks/useStatusCatalog";
-import { useStatusCatalogEditorOverlay } from "../hooks/useStatusCatalogEditorOverlay";
+import { useColorCatalog } from "../features/catalogs/hooks/useColorCatalog";
+import { useColorCatalogEditorOverlay } from "../features/catalogs/hooks/useColorCatalogEditorOverlay";
+import { useFieldExtensionCatalog } from "../features/catalogs/hooks/useFieldExtensionCatalog";
+import { useFieldExtensionEditorOverlay } from "../features/catalogs/hooks/useFieldExtensionEditorOverlay";
+import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
+import { useMemberCatalogEditorOverlay } from "../features/catalogs/hooks/useMemberCatalogEditorOverlay";
+import { useStatusCatalog } from "../features/catalogs/hooks/useStatusCatalog";
+import { useStatusCatalogEditorOverlay } from "../features/catalogs/hooks/useStatusCatalogEditorOverlay";
 import {
   assigneeSidebarLabel,
   duplicateMemberNames,

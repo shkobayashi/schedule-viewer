@@ -1,3 +1,4 @@
+// 責務: メンバー一覧編集覆いの保存と切り替えを扱う。
 import { useCallback, useMemo } from "react";
 import {
   claimMemberCatalogEdit,
@@ -5,13 +6,13 @@ import {
   releaseMemberCatalogEdit,
   writeMembersAtPath,
   type AppMembersSettings,
-} from "../features/catalogs/io/memberAppData";
-import type { Member } from "../core/catalog/memberTypes";
+} from "../io/memberAppData";
+import type { Member } from "../../../core/catalog/memberTypes";
 import {
   overlayReactionToMemberCatalogChange,
   shouldReloadEditingMemberCatalogItems,
-} from "../features/catalogs/model/memberCatalogEditSession";
-import { emptyMembersDocumentJson, nextMemberCatalogId } from "../features/catalogs/model/memberEdit";
+} from "../model/memberCatalogEditSession";
+import { emptyMembersDocumentJson, nextMemberCatalogId } from "../model/memberEdit";
 import {
   useCatalogEditorOverlayCore,
   type CatalogDiscardPrompt,
