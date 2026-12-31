@@ -1,6 +1,6 @@
 // 責務: マイルストン帯のひし形、名前、点線、試しの星を描く。
 
-import { useEffect, useRef, type Ref } from "react";
+import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { Group, Layer, Line, RegularPolygon, Shape, Stage, Text } from "react-konva";
 import type Konva from "konva";
 import { milestoneMarkHit } from "../../../model/chartHitTest";
@@ -12,7 +12,7 @@ import {
   milestoneMarkGuideGeometry,
   type MilestoneBandLayout,
 } from "../model/milestoneBandLayout";
-import type { ChartPalette, ResolvedColorScheme } from "../../../shared/design/palette";
+import type { ChartPalette } from "../../../shared/design/palette";
 import type {
   Milestone,
   ScheduleId,
@@ -23,9 +23,7 @@ import {
   type MilestoneBandStageY,
   type MilestoneGroupLocalY,
 } from "../model/milestoneBandY";
-import type { ExplanationMarkHole } from "../../explain/model/explainOverlayLayout";
 import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
-import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaVeil";
 import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLayer";
 import type { ExplanationTrialMilestoneLayout } from "../../explain/model/explainOverlayPatterns";
 import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKonvaDragAxis";
@@ -70,8 +68,7 @@ type MilestoneBandProps = {
   milestoneGuideLineIds: ReadonlySet<ScheduleId>;
   diffMarkedMilestoneId?: ScheduleId | null;
   diffMarkStrokeWidth?: number;
-  explanationVeilHoles?: readonly ExplanationMarkHole[];
-  explanationColorScheme?: ResolvedColorScheme;
+  explanationVeil?: ReactNode;
   explanationTrialMilestones?: readonly ExplanationTrialMilestoneLayout[];
   milestoneIdsWithTrialMove?: ReadonlySet<ScheduleId>;
 };
@@ -97,8 +94,7 @@ export function MilestoneBand({
   milestoneGuideLineIds,
   diffMarkedMilestoneId = null,
   diffMarkStrokeWidth = 3,
-  explanationVeilHoles,
-  explanationColorScheme,
+  explanationVeil,
   explanationTrialMilestones = [],
   milestoneIdsWithTrialMove,
 }: MilestoneBandProps) {
@@ -191,14 +187,7 @@ export function MilestoneBand({
             </Group>
           ))}
         </Layer>
-        {explanationColorScheme != null ? (
-          <ExplanationKonvaVeilLayer
-            width={width}
-            height={height}
-            holes={explanationVeilHoles ?? []}
-            colorScheme={explanationColorScheme}
-          />
-        ) : null}
+        {explanationVeil}
         {explanationTrialMilestones.length > 0 ? (
           <ExplanationTrialMilestonesLayer
             width={width}

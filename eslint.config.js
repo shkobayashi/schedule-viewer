@@ -249,7 +249,7 @@ const exportCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい explain モジュール（拡張子なし・パスは features/explain/ 以降） */
 const explainPublicImportPath =
-  "(?:model/explainOverlay|model/explainView|model/explainOverlayLayout|model/explainOverlayPatterns|model/explainOverlayTrialVisible|model/explanationMarkColor|model/explanationKonvaCapture|model/timelineExplainLiveAnchorsRef|model/timelineExplanationBandProps|model/timelineExplanationTrialIds)";
+  "(?:model/explainOverlay|model/explainView|model/explainOverlayLayout|model/explainOverlayPatterns|model/explainOverlayTrialVisible|model/explanationMarkColor|model/explanationKonvaCapture|model/timelineExplainLiveAnchorsRef|model/timelineExplanationBandProps|model/timelineExplanationTrialIds|hooks/useScheduleExplain|hooks/useTimelineExplanationLayers|components/ExplanationKonvaVeil|components/TimelineExplanationBalloons|components/TimelineBodyExplanationLayers|components/TimelineMilestoneExplanationBalloons)";
 
 /** 他機能から import してよい explain の公開 model のみ */
 const explainPublicModelImportPath =

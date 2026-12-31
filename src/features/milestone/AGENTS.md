@@ -15,7 +15,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 - **チャート横断の菱形幾何** — `src/model/taskBarLayout.ts` の菱形サイズ・位置。帯上の当たりは `src/model/chartHitTest.ts`（例: `milestoneMarkHit`）
 - **HTML・Excel 書き出しのオーケストレーション** — 期間や帯の有無を決めてから、本機能の `model/excelMilestone.ts` などを呼ぶ側
 - **絞り込みチップと行の絞り込み** — FILTER-07 の条件 UI とタスク行への適用（帯の線・印 FILTER-11 / FILTER-13 とは別）
-- **説明オーバーレイ** — `TimelineMilestoneExplanationBalloons.tsx` は本機能の外に残る
+- **説明オーバーレイ** — 帯の説明吹き出しは説明機能にあり、帯のベールは差し込みで受け取る
 - **吹き出しホスト** — `ChartMilestoneBubbles` と `chartMilestoneBubbleLayout` は [speech-bubble](../speech-bubble/) にあり、本機能の公開 `model/` のみ import してよい（eslint の一覧に従う）
 
 ## import 境界

@@ -1,19 +1,21 @@
+// 責務: 試しの計画の棒と先行の弧を Konva で描く。
+
 import { useEffect, useRef } from "react";
 import { Group, Layer, Line, Rect } from "react-konva";
 import type Konva from "konva";
 import {
   EXPLANATION_TRIAL_KONVA_DASH,
   EXPLANATION_TRIAL_STROKE_WIDTH,
-} from "../shared/design/uiTokens";
+} from "../../../shared/design/uiTokens";
 import {
   CONNECTION_HALO_STROKE_WIDTH,
   CONNECTION_STROKE_WIDTH,
-} from "../features/dependency-line/model/connectionArcGeometry";
-import { registerExplanationKonvaCapture } from "../features/explain/model/explanationKonvaCapture";
+} from "../../dependency-line/model/connectionArcGeometry";
+import { registerExplanationKonvaCapture } from "../model/explanationKonvaCapture";
 import type {
   ExplanationTrialBarLayout,
   ExplanationTrialPredecessorArc,
-} from "../features/explain/model/explainOverlayPatterns";
+} from "../model/explainOverlayPatterns";
 
 type ExplanationTrialBarsLayerProps = {
   width: number;

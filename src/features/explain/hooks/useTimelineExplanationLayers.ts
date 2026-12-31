@@ -1,13 +1,15 @@
+// 責務: 説明の重ね合わせの配置と試しの棒と星を組み立てる。
+
 import { useMemo, type MutableRefObject } from "react";
-import { duplicateMemberNamesFromCatalog } from "../model/assigneeDisplay";
+import { duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
 import {
   explanationOverlayActive,
   type ExplanationOverlayState,
-} from "../features/explain/model/explainOverlay";
+} from "../model/explainOverlay";
 import {
   buildExplanationOverlayGeometry,
   type ExplanationOverlayGeometry,
-} from "../features/explain/model/explainOverlayLayout";
+} from "../model/explainOverlayLayout";
 import {
   buildExplanationTrialBarLayouts,
   buildExplanationTrialMilestoneLayouts,
@@ -15,28 +17,28 @@ import {
   type ExplanationTrialBarLayout,
   type ExplanationTrialMilestoneLayout,
   type ExplanationTrialPredecessorArc,
-} from "../features/explain/model/explainOverlayPatterns";
-import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
-import { assignExplainOverlayLiveAnchorsRef } from "../features/explain/model/timelineExplainLiveAnchorsRef";
-import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
-import { milestoneIdsWithTrialMoveFromLayouts } from "../features/explain/model/timelineExplanationTrialIds";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
-import type { StickyLayout } from "../features/row/model/stickyRows";
+} from "../model/explainOverlayPatterns";
+import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
+import { assignExplainOverlayLiveAnchorsRef } from "../model/timelineExplainLiveAnchorsRef";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import { milestoneIdsWithTrialMoveFromLayouts } from "../model/timelineExplanationTrialIds";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import type { StickyLayout } from "../../row/model/stickyRows";
 import type {
   Category,
   Milestone,
   OutlineRoot,
   ScheduleId,
   SpeechBubble,
-} from "../core/schedule/types";
-import type { VisibleRow } from "../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 type UseTimelineExplanationLayersOptions = {
   explanationOverlay?: ExplanationOverlayState | null;
   explainOverlayCategories?: Category[];
   explainOverlayOutline?: OutlineRoot;
   explainOverlayLiveAnchorsRef?: MutableRefObject<
-    Map<ScheduleId, import("../model/chartTextMetrics").TaskBarAnchor>
+    Map<ScheduleId, import("../../../model/chartTextMetrics").TaskBarAnchor>
   > | null;
   visibleRows: readonly VisibleRow[];
   dateToX: (d: Date) => number;

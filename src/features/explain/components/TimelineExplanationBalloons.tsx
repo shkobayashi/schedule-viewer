@@ -1,11 +1,13 @@
+// 責務: 説明の吹き出しと吹き出し枠を描く。
+
 import type {
   ExplanationBalloonLayout,
   ExplanationBubbleFrameLayout,
-} from "../features/explain/model/explainOverlayLayout";
+} from "../model/explainOverlayLayout";
 import {
   explanationMarkHaloStroke,
   explanationMarkRingDashStyle,
-} from "../features/explain/model/explanationMarkColor";
+} from "../model/explanationMarkColor";
 
 type TimelineExplanationBalloonsProps = {
   balloons: readonly ExplanationBalloonLayout[];

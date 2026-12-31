@@ -1,14 +1,16 @@
+// 責務: 説明の半透明ベールと印の枠を Konva で描く。
+
 import { useEffect, useRef } from "react";
 import { Group, Layer, Rect } from "react-konva";
 import type Konva from "konva";
-import { registerExplanationKonvaCapture } from "../features/explain/model/explanationKonvaCapture";
+import { registerExplanationKonvaCapture } from "../model/explanationKonvaCapture";
 import {
   explanationMarkHaloStroke,
   explanationMarkRingDashStyle,
-} from "../features/explain/model/explanationMarkColor";
-import { EXPLANATION_TRIAL_STROKE_WIDTH } from "../shared/design/uiTokens";
-import { paletteFor, type ResolvedColorScheme } from "../shared/design/palette";
-import type { ExplanationMarkHole } from "../features/explain/model/explainOverlayLayout";
+} from "../model/explanationMarkColor";
+import { EXPLANATION_TRIAL_STROKE_WIDTH } from "../../../shared/design/uiTokens";
+import { paletteFor, type ResolvedColorScheme } from "../../../shared/design/palette";
+import type { ExplanationMarkHole } from "../model/explainOverlayLayout";
 
 type ExplanationKonvaVeilLayerProps = {
   width: number;

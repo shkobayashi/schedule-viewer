@@ -1,12 +1,14 @@
-import type { ExplanationOverlayGeometry } from "../../features/explain/model/explainOverlayLayout";
+// 責務: チャート本体の説明ベールと試しの棒と吹き出しを載せる。
+
+import type { ExplanationOverlayGeometry } from "../model/explainOverlayLayout";
 import type {
   ExplanationTrialBarLayout,
   ExplanationTrialPredecessorArc,
-} from "../../features/explain/model/explainOverlayPatterns";
-import type { ResolvedColorScheme } from "../../shared/design/palette";
-import { ExplanationKonvaVeilLayer } from "../ExplanationKonvaVeil";
-import { ExplanationTrialBarsLayer } from "../ExplanationTrialBarsLayer";
-import { TimelineExplanationBalloons } from "../TimelineExplanationBalloons";
+} from "../model/explainOverlayPatterns";
+import type { ResolvedColorScheme } from "../../../shared/design/palette";
+import { ExplanationKonvaVeilLayer } from "./ExplanationKonvaVeil";
+import { ExplanationTrialBarsLayer } from "./ExplanationTrialBarsLayer";
+import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
 
 export function TimelineStageExplanationLayers({
   active,

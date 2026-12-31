@@ -11,7 +11,7 @@ import type {
 import type { VisibleRow } from "../model/types";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { snapshotFromDocument } from "./schedule/documentSnapshot";
-import { useScheduleExplain } from "./schedule/useScheduleExplain";
+import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
 import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
