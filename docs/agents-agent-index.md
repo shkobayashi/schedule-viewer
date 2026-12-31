@@ -15,20 +15,16 @@
 | JSON とアプリデータ | [data-format.md](data-format.md)、`docs/*.schema.json` |
 | 横断の仕組み（使う API の一覧） | [src/shared/AGENTS.md](../src/shared/AGENTS.md) |
 | チャートの座標系・レイヤー・寸法（UTC 暦日の葉は `src/shared/date/`） | [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) |
-| 構成、Tauri、描画、層と import | [internal-spec.md](internal-spec.md)「コードの境界」（**詳細の正本**） |
-| 機能の移行と新規設計の原則（機能の移行と新規設計のときだけ） | [architecture-principles.md](architecture-principles.md) |
+| 構成、Tauri、描画、層と import（いまのコードの詳細） | [internal-spec.md](internal-spec.md)「コードの境界」（**詳細の正本**） |
+| 機能の移行と新規設計の原則、最終形の置き場と import の向き（機能の移行と新規設計のときだけ） | [architecture-principles.md](architecture-principles.md)（**最終形の案内**） |
 | 循環 import と CI | [model-circular-import-plan.md](model-circular-import-plan.md) |
 | テスト | [test-spec.md](test-spec.md) |
 | 環境・CI・リリース | [development.md](development.md) |
 | ブランチとリリース | [development.md](development.md)（ブランチと CI、リリース） |
-| 方針・ロードマップ | [PLANNING.md](PLANNING.md) |
 | 残している作業上の決定（#541、#436、PR599 の教訓） | [standing-decisions.md](standing-decisions.md) |
 | UI デザイン #449 | [design/benchmark.md](design/benchmark.md)、[inventory.md](design/inventory.md) |
 | 同じ変更で揃える文書 | [agents-doc-update-map.md](agents-doc-update-map.md) |
-| 段階の手順と実測記録 | [work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md)、[agents-phase-log.md](agents-phase-log.md) |
 | 事故例 | [agents-pitfall-examples.md](agents-pitfall-examples.md) |
-| Issue #490 作業記録（分析・D0–D2 対応表） | [agents-d0-inventory.md](agents-d0-inventory.md) |
-| Issue #490 本文更新案（人手） | [agents-d1-issue-490-proposal.md](agents-d1-issue-490-proposal.md) |
 | 概要 | [README.md](../README.md) |
 
 ## 機能フォルダへ移す前の領域メモ
@@ -54,7 +50,6 @@
 - 依存: `App` / `components` → `operations`（操作 ID と入口定義）・`hooks`（実行と状態）→ `model`（純粋関数）。`model` は `hooks` / `components` / `operations` を import しない
 - 循環 import: `npm run check:madge-circular-baseline`（CI **エラー**、現状 0 件）
 - jscpd は警告のまま（`check:architecture-warn`。上限は [check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold`）。coverage は CI の `test:ci` の中のカバレッジが [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds` を下回ると失敗する（上げ方は [development.md](development.md)）
-- Issue #490 の段 8 作業指示（C/T/M 順、#491 を混ぜない、D0–D2）: [PLANNING.md](PLANNING.md) / Issue #490 / [model-circular-import-plan.md](model-circular-import-plan.md) — **恒久原則ではない**
 
 ## スキルとルール
 
@@ -102,5 +97,4 @@
 - 個人の好みとマシン固有の事実は `.cursor/rules/personal.local.mdc`（Git 外）。`AGENTS.md` に Learned User Preferences / Workspace Facts を足さない。実行状態は `.cursor/hooks/state/`
 - デスクトップ: `npm run tauri dev`（[development.md](development.md)）。`src-tauri/target/debug/schedule-viewer` を直接開かない。UI は `http://localhost:1420/`。`schedule-viewer --mcp` は画面プロセスと別
 - Cloud Agent: **マージ済み PR の head ブランチへ push しない**（続きは新ブランチ・新 PR）。amend / force-push / rebase 禁止 — [development.md](development.md)「Cursor Cloud Agent」（P-AG-03）。リポジトリの [`.cursor/hooks.json`](../.cursor/hooks.json) が履歴書き換え系 git を `beforeShellExecution` で拒否する（#553 項目 6。手順は development の同節）
-- 計画・実装・レビューを分けるとき: [work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md)。マージ可能になったら [agents-phase-log.md](agents-phase-log.md) に `verified_head_sha` と **phase-history**（フェンス内 YAML）のエントリを足す
-- 文書を短くするとき: [agents-d0-inventory.md](agents-d0-inventory.md)（§1・§6–§7）。Issue #490 D0–D2 は同ファイル §4。届け方: `develop` 向けの feature ブランチ（歴史的経路は節内の記述を参照）
+- 計画・実装・レビューを分けるとき: [work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md)
