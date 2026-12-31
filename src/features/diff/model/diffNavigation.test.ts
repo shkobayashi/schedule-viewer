@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { collectScheduleDiffEntries } from "./scheduleDiff";
 import { resolveDiffNavigation, type DiffNavigationContext } from "./diffNavigation";
-import { computeVisibleRows } from "../features/row/model/rows";
+import { computeVisibleRows } from "../../row/model/rows";
 import type {
   Category,
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import { defaultScheduleFilterViewState } from "../features/filter/model/scheduleFilterPersistence";
-import { collapsedSetFromIds } from "../features/filter/model/scheduleFilterPersistence";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
+import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilterPersistence";
+import { collapsedSetFromIds } from "../../filter/model/scheduleFilterPersistence";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";

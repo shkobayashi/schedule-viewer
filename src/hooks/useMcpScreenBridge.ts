@@ -3,8 +3,8 @@ import { flushSync } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { loadBaselineDiffsText } from "../model/baselineDiffsLoad";
-import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
+import { loadBaselineDiffsText } from "../features/diff/model/baselineDiffsLoad";
+import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
 import { assessReplaceScheduleLevelCount } from "../model/hierarchyLevelEdit";
 import {
   assessReplaceScheduleGate,

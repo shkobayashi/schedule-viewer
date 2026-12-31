@@ -1,4 +1,6 @@
-import type { ScheduleId } from "../core/schedule/types";
+// 責務: 差分ブロックの札と名前と場所と寄せ先を組み立てる。
+
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type DiffNavTarget =
   | { kind: "none" }

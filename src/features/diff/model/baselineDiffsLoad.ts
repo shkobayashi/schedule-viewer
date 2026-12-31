@@ -1,13 +1,15 @@
+// 責務: 開いているファイルを読み、起点・画面・ファイルの分類を返す。
+
 import { formatBaselineDiffsText } from "./baselineDiffs";
-import { errorMessage } from "./errors";
+import { errorMessage } from "../../../model/errors";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./scheduleDiff";
 import {
   isTauri,
   parseScheduleText,
   readOpenScheduleFileViaTauri,
   safeScheduleJsonFilename,
-} from "./scheduleFile";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../model/scheduleFile";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type BaselineDiffsLoadResult =
   | { ok: true; text: string }
@@ -51,7 +53,7 @@ export async function loadBaselineDiffsText(
   try {
     const contents =
       import.meta.env.MODE === "manual-screenshot"
-        ? ((await import("../../scripts/manual-screenshot/tauri-invoke")).manualScreenshotInvoke(
+        ? ((await import("../../../../scripts/manual-screenshot/tauri-invoke")).manualScreenshotInvoke(
             "read_open_schedule_file",
           ) as Promise<string>)
         : readOpenScheduleFileViaTauri();

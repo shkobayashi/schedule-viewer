@@ -1,8 +1,10 @@
+// 責務: 外部更新の保留ディスク内容を戻すか消すかを判定する。
+
 import {
   cloneSnapshot,
   snapshotsEqual,
   type DocumentSnapshot,
-} from "../core/schedule/history";
+} from "../../../core/schedule/history";
 
 export type BaselineMergeDeferredTracking = {
   diskContents: string;

@@ -287,15 +287,15 @@ import {
   type WindowDisplayState,
 } from "./model/windowDisplayState";
 import { useTimelineView } from "./hooks/useTimelineView";
-import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./model/scheduleDiff";
-import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./model/scheduleDiffLoad";
+import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./features/diff/model/scheduleDiff";
+import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./features/diff/model/scheduleDiffLoad";
 import {
   emptyDiffNavigationMark,
   resolveDiffNavigation,
   type DiffNavigationMark,
   type DiffRevealPlan,
-} from "./model/diffNavigation";
-import type { ScheduleDiffEntry } from "./model/scheduleDiffEntry";
+} from "./features/diff/model/diffNavigation";
+import type { ScheduleDiffEntry } from "./features/diff/model/scheduleDiffEntry";
 import {
   collapsedSetFromIds,
   defaultScheduleFilterViewState,
@@ -313,7 +313,7 @@ import {
   resolveStripAfterAutoLoad,
   resolveStripAfterExplicitLoad,
   shouldDeferBodyUpdate,
-} from "./model/diffStripVisibility";
+} from "./features/diff/model/diffStripVisibility";
 import { useMcpScreenBridge } from "./hooks/useMcpScreenBridge";
 import {
   isTauri,

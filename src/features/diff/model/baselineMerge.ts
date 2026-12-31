@@ -1,3 +1,5 @@
+// 責務: 未保存と外部更新の衝突を判定し、非衝突なら合成する。
+
 import {
   type BaselineClassificationLine,
   type BaselineDiffClassification,
@@ -5,9 +7,9 @@ import {
   collectBaselineClassificationLines,
   isBaselineConflictLabel,
 } from "./baselineDiffs";
-import { formatValidationErrors, validateSchedule } from "./validateSchedule";
-import { documentToJson } from "../core/schedule/serialize";
-import type { ScheduleDocument } from "../core/schedule/types";
+import { formatValidationErrors, validateSchedule } from "../../../model/validateSchedule";
+import { documentToJson } from "../../../core/schedule/serialize";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 
 export const BASELINE_MERGE_LLM_PROMPT = `schedule-viewer の MCP または read-screen スキルを使って、baseline_diffs を読んでください。
 分類が画面のみ、ファイルのみ、同じの箇所は、起点からその結果を書いてください。

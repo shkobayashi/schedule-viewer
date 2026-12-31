@@ -207,6 +207,27 @@ const filterCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "他機能から filter/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
+/** 機能外から import してよい diff モジュール（拡張子なし・パスは features/diff/ 以降） */
+const diffPublicImportPath =
+  "(?:model/scheduleDiff|model/scheduleDiffEntry|model/scheduleDiffLoad|model/baselineDiffs|model/baselineDiffsLoad|model/baselineDiffsClassification|model/baselineMerge|model/baselineMergeDeferred|model/baselineMergeReview|model/diffNavigation|model/diffStripVisibility)";
+
+/** 他機能から import してよい diff の公開 model のみ */
+const diffPublicModelImportPath =
+  "(?:model/scheduleDiff|model/scheduleDiffEntry|model/scheduleDiffLoad|model/baselineDiffs|model/baselineDiffsLoad|model/baselineDiffsClassification|model/baselineMerge|model/baselineMergeDeferred|model/baselineMergeReview|model/diffNavigation|model/diffStripVisibility)";
+
+const diffExternalImportPattern = featureExternalImportPattern(
+  "diff",
+  diffPublicImportPath,
+  "features/diff の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const diffCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "diff",
+  diffPublicModelImportPath,
+  "他機能から diff/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
+
 /** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
 const sharedOutsideImportMessage =
   "src/shared は src/shared 以外を import しない（internal-spec「コードの境界」）";
@@ -356,6 +377,7 @@ export default tseslint.config(
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
             filterExternalImportPattern,
+            diffExternalImportPattern,
           ],
         },
       ],
@@ -535,6 +557,7 @@ export default tseslint.config(
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
             filterExternalImportPattern,
+            diffExternalImportPattern,
           ],
         },
       ],
@@ -578,6 +601,7 @@ export default tseslint.config(
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
             filterExternalImportPattern,
+            diffExternalImportPattern,
           ],
         },
       ],
@@ -605,6 +629,7 @@ export default tseslint.config(
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
             filterExternalImportPattern,
+            diffExternalImportPattern,
           ],
         },
       ],
@@ -625,6 +650,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -645,6 +671,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -665,6 +692,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -685,6 +713,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -705,6 +734,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -725,6 +755,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -745,6 +776,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -765,6 +797,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -785,6 +818,28 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/diff/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -924,6 +979,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -957,6 +1013,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],
@@ -996,6 +1053,7 @@ export default tseslint.config(
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
             filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
           ],
         },
       ],

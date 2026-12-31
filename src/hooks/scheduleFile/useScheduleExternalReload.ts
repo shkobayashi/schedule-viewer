@@ -4,17 +4,17 @@ import {
   shouldClearExternalReloadBanner,
   shouldRestoreExternalReloadBanner,
   type BaselineMergeDeferredTracking,
-} from "../../model/baselineMergeDeferred";
+} from "../../features/diff/model/baselineMergeDeferred";
 import type { DocumentSnapshot } from "../../core/schedule/history";
 import type { ScheduleDocument } from "../../core/schedule/types";
-import type { BaselineMergeAssessment } from "../../model/baselineMerge";
-import { assessBaselineMerge } from "../../model/baselineMerge";
+import type { BaselineMergeAssessment } from "../../features/diff/model/baselineMerge";
+import { assessBaselineMerge } from "../../features/diff/model/baselineMerge";
 import {
   buildBaselineMergeConflictReview,
   buildBaselineMergeReview,
   type BaselineMergeConflictItem,
   type BaselineMergeReviewView,
-} from "../../model/baselineMergeReview";
+} from "../../features/diff/model/baselineMergeReview";
 import {
   decideExternalReload,
   shouldKeepExternalReloadConfirmation,

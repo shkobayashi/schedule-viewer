@@ -53,7 +53,7 @@ import {
   type ReplaceScheduleDocumentResult,
 } from "../model/replaceSchedule";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
-import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
+import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
 import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
 import type {
   ScheduleDocument,

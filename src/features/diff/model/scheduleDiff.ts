@@ -1,15 +1,17 @@
-import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
-import { parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
-import { assigneeIdsEqual, formatAssigneeIdsForDiff, taskAssigneeIds } from "../core/schedule/assigneeIds";
+// 責務: 画面と開いているファイルの差分本文と一覧を作る。
+
+import { normalizeLevelDefinition } from "../../../core/schedule/levelDefinition";
+import { parseDate } from "../../../shared/date/dates";
+import { daysBetween } from "../../../shared/date/utcDays";
+import { assigneeIdsEqual, formatAssigneeIdsForDiff, taskAssigneeIds } from "../../../core/schedule/assigneeIds";
 import {
   documentUsesOutlineStorage,
   isOutlineBranch,
   isTaskNode,
-} from "../core/schedule/hierarchy";
+} from "../../../core/schedule/hierarchy";
 import {
   levelDefsEqual,
-} from "./hierarchyLevelEdit";
+} from "../../../model/hierarchyLevelEdit";
 import {
   buildScheduleDiffEntryDisplay,
   type DiffNavTarget,
@@ -18,21 +20,21 @@ import {
 import {
   appendBubbleScheduleDiff,
   deletedRowIdsFromTaskDiff,
-} from "../features/speech-bubble/model/bubbleScheduleDiff";
+} from "../../speech-bubble/model/bubbleScheduleDiff";
 import {
   appendConnectionScheduleDiff,
   deletedTaskIdsFromDiff,
-} from "../features/dependency-line/model/connectionScheduleDiff";
+} from "../../dependency-line/model/connectionScheduleDiff";
 import {
   fieldValueChangeLinesForDiff,
   fieldValueSnapshotLinesForDiff,
 } from "./fieldValuesDiff";
-import { normalizeTaskNote } from "../core/schedule/taskNote";
-import { formatTaskTagsForDiff, taskTagsEqualForDiff } from "../core/schedule/taskTags";
+import { normalizeTaskNote } from "../../../core/schedule/taskNote";
+import { formatTaskTagsForDiff, taskTagsEqualForDiff } from "../../../core/schedule/taskTags";
 import {
   formatTaskTodosForDiff,
   taskTodosEqualForDiff,
-} from "../core/schedule/taskTodos";
+} from "../../../core/schedule/taskTodos";
 import type {
   Category,
   Milestone,
@@ -43,8 +45,8 @@ import type {
   ScheduleLevelDef,
   Task,
   TaskGroup,
-} from "../core/schedule/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export const NO_OPEN_SCHEDULE_FILE_MESSAGE = "比べるファイルがありません";
 
@@ -980,7 +982,7 @@ function indexTasks(doc: ScheduleDocument): Map<ScheduleId, TaskPlace> {
   const map = new Map<ScheduleId, TaskPlace>();
   if (doc.outline != null && doc.outline.length > 0) {
     const walk = (
-      nodes: import("../core/schedule/types").OutlineChild[],
+      nodes: import("../../../core/schedule/types").OutlineChild[],
       ancestors: { category: string; group: string; categoryId: ScheduleId; groupId: ScheduleId }[],
     ) => {
       for (const node of nodes) {

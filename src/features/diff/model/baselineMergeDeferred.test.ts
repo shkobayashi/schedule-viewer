@@ -4,7 +4,7 @@ import {
   shouldClearExternalReloadBanner,
   shouldRestoreExternalReloadBanner,
 } from "./baselineMergeDeferred";
-import type { DocumentSnapshot } from "../core/schedule/history";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
 
 function snapshot(name: string): DocumentSnapshot {
   const task = {

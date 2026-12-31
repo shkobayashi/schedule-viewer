@@ -29,17 +29,17 @@ import {
   documentHasExplicitLevels,
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
-import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
+import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
 import {
   resolveStripAfterAutoLoad,
   resolveStripAfterExplicitLoad,
   type DiffStripView,
-} from "../model/diffStripVisibility";
+} from "../features/diff/model/diffStripVisibility";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
-import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
+import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
 import type {
   ScheduleDocument,
   ScheduleId,

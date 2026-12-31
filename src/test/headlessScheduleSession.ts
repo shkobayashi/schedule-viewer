@@ -40,7 +40,7 @@ import { removeBubblesForDeletedRows } from "../features/speech-bubble/model/bub
 import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
-import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../model/scheduleDiff";
+import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../features/diff/model/scheduleDiff";
 import { resolveScheduleTitleCommit } from "../model/scheduleTitleEdit";
 import { documentToJsonString } from "../core/schedule/serialize";
 import {

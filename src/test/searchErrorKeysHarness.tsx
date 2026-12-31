@@ -51,7 +51,7 @@ import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
-import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
+import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
 import { pruneSelectedTags, collectTagsFromTasks } from "../core/schedule/taskTags";
 import {
   emptyTaskSelection,
