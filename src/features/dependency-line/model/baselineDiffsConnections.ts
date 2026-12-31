@@ -1,6 +1,6 @@
 // 責務: ベースライン差分の繋がりを突き合わせる。
 import { connectionPairKey } from "./connectionGraph";
-import type { BaselineDiffClassification } from "../../../model/baselineDiffsClassification";
+import type { BaselineDiffClassification } from "../../diff/model/baselineDiffsClassification";
 import type {
   ScheduleDocument,
   ScheduleId,

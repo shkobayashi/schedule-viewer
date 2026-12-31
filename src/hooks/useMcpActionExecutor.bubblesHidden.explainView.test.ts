@@ -11,11 +11,15 @@ import type {
 import type { VisibleRow } from "../model/types";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { snapshotFromDocument } from "./schedule/documentSnapshot";
-import { useScheduleExplain } from "./schedule/useScheduleExplain";
-import { useScheduleFilters } from "./schedule/useScheduleFilters";
-import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
-import { DEFAULT_FILTERS } from "../model/filterChips";
-import type { ReplaceScheduleDocumentResult } from "../model/replaceSchedule";
+import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
+import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
+import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "../features/mcp/hooks/useMcpActionExecutor";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
+import {
+  readExcelExportColumns,
+  readExcelExportFieldColumns,
+} from "../features/export/io/excelExportColumnsStore";
+import type { ReplaceScheduleDocumentResult } from "../features/mcp/model/replaceSchedule";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001" as ScheduleId;
@@ -71,6 +75,8 @@ function baseMcpInput(
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
     mcpUiBlocking: () => false,
+    readExcelExportColumns,
+    readExcelExportFieldColumns,
     ...overrides,
   };
 }

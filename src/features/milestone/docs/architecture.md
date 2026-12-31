@@ -22,7 +22,7 @@
 - **書き出しの入口** — HTML / Excel のオーケストレータが期間と可視性を決めたあと、`model/excelMilestone.ts` などを呼ぶ
 - **絞り込み UI** — チップとタスク行 FILTER-07 はフィルタパネルと schedule フック側。帯の線・印（FILTER-11 / FILTER-13）は表示フラグと連動するが、本機能の `model/milestoneField.ts` などが文言と候補を支える
 - **説明試行の菱形** — `ExplanationTrialMilestonesLayer.tsx` は説明オーバーレイ用に帯へ載せる部品
-- **説明バルーン** — `TimelineMilestoneExplanationBalloons.tsx` は milestone 機能の外
+- **説明バルーン** — 帯の説明吹き出しは説明機能にあり、帯のベールは差し込みで受け取る
 - **吹き出し** — `speech-bubble` の `ChartMilestoneBubbles` / `chartMilestoneBubbleLayout` は、公開 `model/` のみ参照可能
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

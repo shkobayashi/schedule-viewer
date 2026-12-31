@@ -3,7 +3,7 @@ import { excelMilestoneExport } from "./excelMilestone";
 import {
   buildExcelTimeColumns,
   columnIndexForDate,
-} from "../../../model/excelTimeColumns";
+} from "../../export/model/excelTimeColumns";
 import { parseDate } from "../../../shared/date/dates";
 
 describe("excelMilestone", () => {

@@ -47,10 +47,10 @@ import { buildTimelineBodyBackgroundContent } from "./timeline/TimelineBodyBackg
 import { buildTimelineStickyParentRowContent } from "../features/row/components/TimelineStickyParentRows";
 import { TimelineSummaryBar } from "../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineChartBodyStage } from "./timeline/TimelineChartBodyStage";
-import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLayers";
-import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
-import { isExplanationTrialVisibleRow } from "../model/explainOverlayPatterns";
+import { useTimelineExplanationLayers } from "../features/explain/hooks/useTimelineExplanationLayers";
+import { buildTimelineMilestoneBandExplanationProps } from "../features/explain/model/timelineExplanationBandProps";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
+import { isExplanationTrialVisibleRow } from "../features/explain/model/explainOverlayPatterns";
 import { visibleRowRetargetCandidates } from "../features/speech-bubble/model/bubbleLayout";
 import {
   buildChartBubbleRetargetContext,
@@ -59,8 +59,9 @@ import {
 } from "../features/speech-bubble/model/chartBubbleRetarget";
 import { chartBarBubbleLayoutEnvFromTimeline } from "../features/speech-bubble/model/chartBarBubbleLayout";
 import { SidebarChartBarRetargetOverlay } from "../features/speech-bubble/components/SidebarChartBarRetargetOverlay";
-import { TimelineBodyExplanationBalloons } from "./timeline/TimelineBodyExplanationLayers";
-import { TimelineMilestoneExplanationBalloons } from "./timeline/TimelineMilestoneExplanationBalloons";
+import { TimelineBodyExplanationBalloons } from "../features/explain/components/TimelineBodyExplanationLayers";
+import { TimelineMilestoneExplanationBalloons } from "../features/explain/components/TimelineMilestoneExplanationBalloons";
+import { ExplanationKonvaVeilLayer } from "../features/explain/components/ExplanationKonvaVeil";
 import {
   applyDragPreviewsToTimelineAnchors,
   buildTimelineTaskAnchors,
@@ -1003,6 +1004,16 @@ export function Timeline({
               trialMilestones: explanationTrialMilestones,
               milestoneIdsWithTrialMove,
             })}
+            explanationVeil={
+              explanationActive ? (
+                <ExplanationKonvaVeilLayer
+                  width={width}
+                  height={milestoneBandHeight}
+                  holes={explanationOverlayGeometry?.milestoneHoles ?? []}
+                  colorScheme={colorScheme}
+                />
+              ) : null
+            }
           />
           <ChartMilestoneBubbles
             bubbles={bubbles}

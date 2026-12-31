@@ -2,7 +2,7 @@
 
 import { bubblesEqual, rowNameMap } from "./bubbles";
 import { isOutlineBranch } from "../../../core/schedule/hierarchy";
-import type { DiffNavTarget } from "../../../model/scheduleDiffEntry";
+import type { DiffNavTarget } from "../../diff/model/scheduleDiffEntry";
 import type {
   OutlineChild,
   ScheduleDocument,

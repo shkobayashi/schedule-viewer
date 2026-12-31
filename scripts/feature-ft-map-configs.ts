@@ -4,15 +4,16 @@
 import type { FeatureFtMapConfig } from "./feature-ft-map.ts"; // type-only（循環回避）
 
 export const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_FILES = [
-  "src/model/exportHtml.test.ts",
-  "src/model/exportExcel.test.ts",
-  "src/model/explainOverlayLayout.test.ts",
+  "src/features/export/model/exportHtml.test.ts",
+  "src/features/export/model/exportExcel.test.ts",
+  "src/features/explain/model/explainOverlayLayout.test.ts",
   "src/hooks/appKeyboard.test.ts",
-  "src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts",
+  "src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts",
   "src/features/speech-bubble/model/chartBubbleRetarget.test.ts",
   "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",
   "src/features/speech-bubble/model/speechBubbleContextMenu.test.ts",
   "src/features/speech-bubble/model/speechBubbleVisibility.test.ts",
+  "src/test/sidebarBubbleExplanationChrome.dom.test.tsx",
 ] as const;
 
 const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [

@@ -5,7 +5,7 @@ import { expect } from "vitest";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";
-import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 import type {
   ScheduleDocument,
   SpeechBubble,

@@ -473,7 +473,7 @@ node:test と Vitest の試験名の表は置かない（識別はソースの `
 | `dependencies.ts` | 系統は未テスト。破綻の境界、線の追加、除去、当たり、見えている行のリンクは `src/features/dependency-line/` の試験が見る。循環の検出は、`taskEditCycles.test.ts` が `scheduleSemantics.ts` 側でもテストしている |
 | `timeline.ts` | ズーム段階は未テスト。期限超過は `timeline.test.ts` が `isOverdue` をテストしている。イナズマ線の折れ位置は `src/features/lightning-line/model/lightningDate.test.ts` が見る |
 | `src/features/milestone/model/milestones.ts` | マイルストン超過は未テスト。追加・編集・削除とグループ生成はテストしている |
-| `src/model/taskFilters.ts` | 担当、ステータス、期限、破綻の組み合わせは未テスト。ノート、マイルストン、確度、タグと、追加と複製で外す絞り込みはテストしている |
+| `src/features/filter/model/taskFilters.ts` | 担当、ステータス、期限、破綻の組み合わせは未テスト。ノート、マイルストン、確度、タグと、追加と複製で外す絞り込みはテストしている |
 | `exportFilename.ts` | 未テスト。Rust 側が似たファイル名処理をテストしている |
 | `scheduleFile.ts` | Tauri とブラウザの I/O は未テスト |
 | `tasks.ts` | 末尾への追加と削除は未テスト。複製の直後挿入と先行の写しはテストしている |
@@ -487,7 +487,7 @@ node:test と Vitest の試験名の表は置かない（識別はソースの `
 
 1. `dependencies.ts`。系統
 2. `timeline.ts`。ズーム段階（期限超過は `timeline.test.ts` で一部あり。イナズマ線の折れ位置は `lightningDate.test.ts`）
-3. `src/model/taskFilters.ts`。担当、ステータス、期限、破綻の組み合わせ
+3. `src/features/filter/model/taskFilters.ts`。担当、ステータス、期限、破綻の組み合わせ
 4. `tasks.ts`。追加時に外す絞り込みと、削除時の先行の除去
 
 ## テスト環境とデータ

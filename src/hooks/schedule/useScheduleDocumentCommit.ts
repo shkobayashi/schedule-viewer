@@ -16,13 +16,13 @@ import {
   type DocumentSnapshot,
 } from "../../core/schedule/history";
 import { speechBubblesOrEmpty } from "../../features/speech-bubble/model/bubbles";
-import { coerceOutlineStorageDocument } from "../../model/mcpEditPlan";
+import { coerceOutlineStorageDocument } from "../../features/mcp/model/mcpEditPlan";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
   type ReplaceScheduleDocumentResult,
-} from "../../model/replaceSchedule";
+} from "../../features/mcp/model/replaceSchedule";
 import { serializeScheduleDocument } from "../../model/scheduleFile";
-import { defaultScheduleFilterViewState } from "../../model/scheduleFilterPersistence";
+import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
 import {
   emptyTaskSelection,
   pruneTaskSelection,
@@ -36,16 +36,16 @@ import type {
   ScheduleId,
 } from "../../core/schedule/types";
 import type { ScheduleFilters } from "../../model/types";
-import type { SearchField } from "../../model/scheduleFilterPersistence";
-import type { ExplanationOverlayState } from "../../model/explainOverlay";
-import type { ExplanationViewState } from "../../model/explainView";
+import type { SearchField } from "../../features/filter/model/scheduleFilterPersistence";
+import type { ExplanationOverlayState } from "../../features/explain/model/explainOverlay";
+import type { ExplanationViewState } from "../../features/explain/model/explainView";
 import {
   snapshotFromDocument,
 } from "./documentSnapshot";
 import {
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
-} from "../../model/filterChips";
+} from "../../features/filter/model/filterChips";
 import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 export type ScheduleDocumentCommitBridge = {

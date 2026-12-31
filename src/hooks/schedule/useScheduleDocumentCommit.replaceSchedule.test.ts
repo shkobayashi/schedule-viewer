@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { DocumentSnapshot } from "../../core/schedule/history";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
-} from "../../model/replaceSchedule";
+} from "../../features/mcp/model/replaceSchedule";
 import { sampleScheduleDocument } from "../../sample/schedule";
 import {
   useScheduleDocumentCommit,

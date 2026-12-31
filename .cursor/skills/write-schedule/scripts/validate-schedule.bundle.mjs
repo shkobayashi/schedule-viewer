@@ -3647,7 +3647,7 @@ function normalizeSpeechBubblesAttachInDocument(doc) {
   return anyChanged ? { ...doc, bubbles } : doc;
 }
 
-// src/model/explanationMarkColor.ts
+// src/features/explain/model/explanationMarkColor.ts
 var HEX_MARK_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 function parseExplanationMarkColor(value) {
   if (value === void 0) return null;

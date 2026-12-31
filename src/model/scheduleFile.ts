@@ -11,7 +11,7 @@ import {
   formatValidationErrors,
   validateSchedule,
 } from "./validateSchedule";
-import { scheduleJsonFilename as jsonFilenameFromTitle } from "./exportFilename";
+import { scheduleJsonFilename as jsonFilenameFromTitle } from "../features/export/model/exportFilename";
 import { documentToJsonString, scheduleToJson } from "../core/schedule/serialize";
 import type {
   OutlineRoot,

@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { executeMcpActionTool } from "./mcpActionExecutor";
-import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
+import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
+import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "../features/mcp/hooks/useMcpActionExecutor";
 import {
   MCP_TOOL_CATALOG_ACTION,
   MCP_TOOL_FILE_ACTION,
@@ -10,10 +10,10 @@ import {
 import {
   catalogContentsFromEnvelope,
   validateMcpCatalogContents,
-} from "../model/mcpCatalogAction";
-import type { McpActionResult } from "./mcpActionExecutor";
-import type { McpActionEnvelope } from "../model/mcpOperationGate";
-import { DEFAULT_FILTERS } from "../model/filterChips";
+} from "../features/mcp/model/mcpCatalogAction";
+import type { McpActionResult } from "../features/mcp/model/mcpActionExecutor";
+import type { McpActionEnvelope } from "../features/mcp/model/mcpOperationGate";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import {
   checkScheduleFileChangedViaTauri,
   DISK_HASH_MISMATCH,
@@ -28,8 +28,12 @@ import type { ScheduleDocument } from "../core/schedule/types";
 import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,
   DEFAULT_EXCEL_EXPORT_COLUMNS,
+} from "../features/export/model/excelExportColumns";
+import {
+  readExcelExportColumns,
+  readExcelExportFieldColumns,
   writeExcelExportColumns,
-} from "../model/excelExportColumns";
+} from "../features/export/io/excelExportColumnsStore";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 vi.mock("@tauri-apps/api/core", () => ({
@@ -116,6 +120,8 @@ function baseInput(
     statusCatalogSave: async () => ({ ok: true, text: "" }),
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
+    readExcelExportColumns,
+    readExcelExportFieldColumns,
     saveWorkspaceAtPath: async () => {
       const dirty =
         overrides.getIsDirty?.() ??

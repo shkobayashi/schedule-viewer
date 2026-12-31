@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { Layer, Stage } from "react-konva";
 import type Konva from "konva";
-import { ExplanationKonvaVeilLayer } from "../ExplanationKonvaVeil";
-import { TimelineExplanationBalloons } from "../TimelineExplanationBalloons";
+import { ExplanationKonvaVeilLayer } from "../../features/explain/components/ExplanationKonvaVeil";
+import { TimelineExplanationBalloons } from "../../features/explain/components/TimelineExplanationBalloons";
 import type { ResolvedColorScheme } from "../../shared/design/palette";
 import type {
   ExplanationBalloonLayout,
   ExplanationMarkHole,
-} from "../../model/explainOverlayLayout";
+} from "../../features/explain/model/explainOverlayLayout";
 
 export type TimelineHeaderPanelProps = {
   width: number;

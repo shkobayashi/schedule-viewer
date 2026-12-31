@@ -14,15 +14,16 @@
 
 ## 座標
 
-画面の折れ線は、本機能の linkPoints と linkRight を使います。HTML の縦は、縦スクロールが無いので `contentYToViewportY(row.y, 0)` です。線の太さは `LINK_STROKE_WIDTH` と `LINK_BROKEN_STROKE_WIDTH` です。系統と listTasks は、src/model/dependencies.ts に残っています。src/features/dependency-line/ には、イナズマ線と同様に chart-space のフォルダ全体ガードを掛けます。
+画面の折れ線は、本機能の linkPoints と linkRight を使います。HTML の縦は、縦スクロールが無いので `contentYToViewportY(row.y, 0)` です。線の太さは `LINK_STROKE_WIDTH` と `LINK_BROKEN_STROKE_WIDTH` です。系統は `src/features/filter/model/dependencies.ts` にあり、`listTasks` は `src/core/schedule/listTasks.ts` にあります。src/features/dependency-line/ には、イナズマ線と同様に chart-space のフォルダ全体ガードを掛けます。
 
 ## 共有に残すもの
 
 次は `src/features/dependency-line/` の外に残り、本機能から export されるモジュールをホストや書き出しが呼びます。
 
 - **タイムライン組み立て** — `Timeline.tsx` と `TimelineChartBodyStage.tsx` が座標列と `TimelinePredecessorLinks`・`TimelineConnectionArcs` を載せる
-- **書き出し** — `src/model/exportHtml.ts`、`src/model/exportExcel.ts`
-- **系統と listTasks** — `src/model/dependencies.ts`
+- **書き出し** — `src/features/export/model/exportHtml.ts`、`src/features/export/model/exportExcel.ts`
+- **系統** — `src/features/filter/model/dependencies.ts`
+- **listTasks** — `src/core/schedule/listTasks.ts`
 - **当たり判定とライブ端点** — `src/model/chartHitTest.ts`、`src/model/timelineLiveAnchors.ts`
 - **混合試験** — `src/test/chartConnectionFromChart.test.ts`、`src/test/chartLinkSelectionDrift.dom.test.tsx`、残した `src/model/connections.test.ts`
 

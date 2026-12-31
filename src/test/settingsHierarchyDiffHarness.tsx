@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AppToast } from "../shared/ui/AppToast";
 import { ColorCatalogEditorOverlay } from "../components/ColorCatalogEditorOverlay";
 import { ContextMenu } from "../components/ContextMenu";
-import { DiffStrip } from "../components/DiffStrip";
+import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { ExternalReloadDialog } from "../components/ExternalReloadDialog";
 import { FieldExtensionEditorOverlay } from "../components/FieldExtensionEditorOverlay";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
@@ -40,9 +40,9 @@ import {
   resolveColorScheme,
   type ColorSchemePreference,
 } from "../model/colorScheme";
-import { collectScheduleDiffEntries, formatScheduleDiff, NO_OPEN_SCHEDULE_FILE_MESSAGE } from "../model/scheduleDiff";
-import { resolveStripAfterExplicitLoad } from "../model/diffStripVisibility";
-import { DEFAULT_FILTERS } from "../model/filterChips";
+import { collectScheduleDiffEntries, formatScheduleDiff, NO_OPEN_SCHEDULE_FILE_MESSAGE } from "../features/diff/model/scheduleDiff";
+import { resolveStripAfterExplicitLoad } from "../features/diff/model/diffStripVisibility";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import {
   addTopLevelMenuLabel,
   collectTasksFromDocument,
@@ -57,7 +57,7 @@ import {
   documentHasExplicitLevels,
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
-import type { BaselineMergeAssessment } from "../model/baselineMerge";
+import type { BaselineMergeAssessment } from "../features/diff/model/baselineMerge";
 import { appendOutlineHeadingAtLevel, insertOutlineSiblingAfter } from "../model/outlineCrud";
 import { collectOutlineIds, outlineAfterTaskEdit } from "../model/outlineTasks";
 import {

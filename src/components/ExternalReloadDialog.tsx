@@ -9,13 +9,13 @@ import {
   BASELINE_MERGE_LLM_PROMPT,
   type BaselineMergeAssessment,
   headlineForDisplay,
-} from "../model/baselineMerge";
+} from "../features/diff/model/baselineMerge";
 import type {
   BaselineMergeConflictItem,
   BaselineMergeReviewBlock,
   BaselineMergeReviewSection,
   BaselineMergeReviewView,
-} from "../model/baselineMergeReview";
+} from "../features/diff/model/baselineMergeReview";
 import { ModalDialog } from "../shared/ui/ModalDialog";
 
 export type ExternalReloadDialogProps = {

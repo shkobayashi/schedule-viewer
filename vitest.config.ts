@@ -97,6 +97,36 @@ export default defineConfig({
           branches: 65,
           statements: 72,
         },
+        "src/features/filter/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/diff/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/export/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/explain/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/mcp/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
       },
     },
     projects: [
@@ -107,7 +137,7 @@ export default defineConfig({
           include: ["src/**/*.test.ts"],
           exclude: [
             "src/hooks/mcpActionExecutor.file.test.ts",
-            "src/hooks/useMcpActionExecutor.setView.test.ts",
+            "src/features/mcp/hooks/useMcpActionExecutor.setView.test.ts",
           ],
           environment: "node",
         },
@@ -119,7 +149,7 @@ export default defineConfig({
           include: [
             "src/**/*.test.tsx",
             "src/hooks/mcpActionExecutor.file.test.ts",
-            "src/hooks/useMcpActionExecutor.setView.test.ts",
+            "src/features/mcp/hooks/useMcpActionExecutor.setView.test.ts",
           ],
           environment: "jsdom",
           setupFiles: ["src/test/setupDomTests.ts"],

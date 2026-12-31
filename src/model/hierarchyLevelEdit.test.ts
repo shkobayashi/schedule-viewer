@@ -30,7 +30,7 @@ import {
   buildFilteredTasksPayload,
   buildSelectedTaskPayload,
   buildSelectedTasksPayload,
-} from "./screenContext";
+} from "../features/mcp/model/screenContext";
 
 function task(id: string): Task {
   return {

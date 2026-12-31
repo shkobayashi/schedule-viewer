@@ -5,15 +5,19 @@ import {
   useMemo,
   useState,
 } from "react";
-import { ActiveFilterBar } from "../components/ActiveFilterBar";
-import { executeMcpActionTool } from "../hooks/mcpActionExecutor";
-import { useMcpActionExecutor } from "../hooks/useMcpActionExecutor";
-import type { McpActionResult } from "../hooks/mcpActionExecutor";
-import { DEFAULT_FILTERS, pruneHiddenMilestoneIds } from "../model/filterChips";
+import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
+import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
+import { useMcpActionExecutor } from "../features/mcp/hooks/useMcpActionExecutor";
+import {
+  readExcelExportColumns,
+  readExcelExportFieldColumns,
+} from "../features/export/io/excelExportColumnsStore";
+import type { McpActionResult } from "../features/mcp/model/mcpActionExecutor";
+import { DEFAULT_FILTERS, pruneHiddenMilestoneIds } from "../features/filter/model/filterChips";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { findTaskInDocument } from "../core/schedule/hierarchy";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
-import type { McpSetViewPatch } from "../model/mcpSetView";
+import type { McpSetViewPatch } from "../features/mcp/model/mcpSetView";
 import {
   emptyTaskSelection,
   type TaskSelectionState,
@@ -156,6 +160,8 @@ export const McpSetViewIntegrationHarness = forwardRef<
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
     mcpUiBlocking: () => false,
+    readExcelExportColumns,
+    readExcelExportFieldColumns,
   });
 
   useImperativeHandle(

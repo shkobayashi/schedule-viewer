@@ -60,7 +60,7 @@ Issue #490 では M3 を最後にまとめる。**変更量に応じて PR を�
 
 | 塊 | 環数 | 内容 | 状態 |
 | --- | ---: | --- | --- |
-| **UI** | 1 → 0 | `components/Toolbar.tsx` ↔ `components/FilterPanel.tsx`。`AssigneeFilterOption` を [assigneeFilterOption.ts](../src/components/assigneeFilterOption.ts) へ | **完了** |
+| **UI** | 1 → 0 | `components/Toolbar.tsx` ↔ `components/FilterPanel.tsx`。`AssigneeFilterOption` を [assigneeFilterOption.ts](../src/features/filter/components/assigneeFilterOption.ts) へ | **完了** |
 | **hooks** | 1 → 0 | `hooks/useScheduleFile.ts` ↔ `hooks/scheduleFile/useScheduleStartupRecovery.ts`。`ApplyOpenedFileOptions` を [applyOpenedFileOptions.ts](../src/hooks/scheduleFile/applyOpenedFileOptions.ts) へ | **完了** |
 
 解消 PR ごとに madge を確認する。ベースライン JSON は、該当環が消えた PR でまとめて更新する。

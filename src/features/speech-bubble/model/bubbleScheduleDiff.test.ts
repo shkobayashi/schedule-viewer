@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appendBubbleScheduleDiff } from "./bubbleScheduleDiff";
-import type { DiffNavTarget } from "../../../model/scheduleDiffEntry";
+import type { DiffNavTarget } from "../../diff/model/scheduleDiffEntry";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

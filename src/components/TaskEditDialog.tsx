@@ -8,7 +8,7 @@ import type { ResolvedColorScheme } from "../shared/design/palette";
 import { defaultStatusId, type StatusItem } from "../core/catalog/statusCatalog";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { TaskRef } from "../model/dependencies";
+import type { TaskRef } from "../features/filter/model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
 import type { Member } from "../core/catalog/memberTypes";
 import type { MemberId } from "../core/catalog/memberTypes";

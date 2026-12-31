@@ -25,7 +25,7 @@ import {
 import { seedRegressionCatalogs } from "../../../../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../../../../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../../../../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../../../../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../../../mcp/model/mcpScreenBridgeSnap";
 
 const CONN_BUBBLE = CHART_LINK_CONN_BUBBLE;
 

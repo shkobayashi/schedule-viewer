@@ -1,6 +1,6 @@
 // 責務: スケジュール差分の繋がり行を追加する。
 import { connectionPairKey } from "./connectionGraph";
-import type { DiffNavTarget } from "../../../model/scheduleDiffEntry";
+import type { DiffNavTarget } from "../../diff/model/scheduleDiffEntry";
 import type {
   ScheduleDocument,
   ScheduleId,

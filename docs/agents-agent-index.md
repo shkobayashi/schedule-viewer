@@ -29,7 +29,7 @@
 
 ## 機能フォルダへ移す前の領域メモ
 
-触る機能に `src/features/<feature>/AGENTS.md` があるときは、その機能の AGENTS.md から始める。横断の仕組みを使う計算・変換は [src/shared/AGENTS.md](../src/shared/AGENTS.md) の表から入口を見る。チャートの座標系・レイヤー・寸法・画面矩形の詳しい説明が要るときは [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) を読む。それ以外の領域を実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。タイムラインチャート全体や説明オーバーレイなど横断的な話題は [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) と [feature-notes/explain-overlay.md](feature-notes/explain-overlay.md) を読む。のちに feature-notes の文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
+触る機能に `src/features/<feature>/AGENTS.md` があるときは、その機能の AGENTS.md から始める。横断の仕組みを使う計算・変換は [src/shared/AGENTS.md](../src/shared/AGENTS.md) の表から入口を見る。チャートの座標系・レイヤー・寸法・画面矩形の詳しい説明が要るときは [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) を読む。それ以外の領域を実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。タイムラインチャート全体は [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) を読む。説明オーバーレイは [src/features/explain/docs/explain-overlay.md](../src/features/explain/docs/explain-overlay.md) を読む。のちに feature-notes の文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
 
 | 領域 | 文書 | いつ読むか |
 | --- | --- | --- |
@@ -37,8 +37,8 @@
 | 左サイドバー | [src/features/sidebar/AGENTS.md](../src/features/sidebar/AGENTS.md) | 並べ替え、札、選択、行の寄せ |
 | 詳細パネル | [feature-notes/detail-panel.md](feature-notes/detail-panel.md) | 詳細の保存、一括編集、件数切替 |
 | ダイアログとメニュー | [feature-notes/dialogs-menus.md](feature-notes/dialogs-menus.md) | メニュー位置、ダイアログの焦点とスクロール |
-| 絞り込みと候補 | [feature-notes/filters-candidates.md](feature-notes/filters-candidates.md) | 候補一覧、強調行、空表示 |
-| 説明半透明 | [feature-notes/explain-overlay.md](feature-notes/explain-overlay.md) | 説明の印、試しの計画、読み取り |
+| 絞り込みと候補 | [src/features/filter/docs/filters-candidates.md](../src/features/filter/docs/filters-candidates.md) | 候補一覧、強調行、空表示 |
+| 説明半透明 | [src/features/explain/docs/explain-overlay.md](../src/features/explain/docs/explain-overlay.md) | 説明の印、試しの計画、読み取り |
 | Tauri とファイル | [feature-notes/tauri-and-files.md](feature-notes/tauri-and-files.md) | 起動、ファイル、複数ウィンドウ、更新 |
 | MCP とスキル | [feature-notes/mcp-and-skills.md](feature-notes/mcp-and-skills.md) | MCP 応答、read-screen、同梱スキル |
 | 文書とテスト | [feature-notes/docs-and-tests.md](feature-notes/docs-and-tests.md) | 文書の書き方、計画条件の試験、回帰文書 |
@@ -76,6 +76,11 @@
 | イナズマ線機能 | 機能 [AGENTS.md](../src/features/lightning-line/AGENTS.md)（[ファイル索引](../src/features/lightning-line/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/lightning-line/docs/testing.md)） |
 | 前後（VIEW-08）と繋がり（VIEW-15）の依存線機能 | 機能 [AGENTS.md](../src/features/dependency-line/AGENTS.md)（[ファイル索引](../src/features/dependency-line/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/dependency-line/docs/testing.md)） |
 | 左一覧機能 | 機能 [AGENTS.md](../src/features/sidebar/AGENTS.md)（[ファイル索引](../src/features/sidebar/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/sidebar/docs/testing.md)） |
+| 絞り込み機能 | 機能 [AGENTS.md](../src/features/filter/AGENTS.md)（[ファイル索引](../src/features/filter/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/filter/docs/testing.md)） |
+| 差分機能 | 機能 [AGENTS.md](../src/features/diff/AGENTS.md)（[ファイル索引](../src/features/diff/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/diff/docs/testing.md)） |
+| 書き出し機能 | 機能 [AGENTS.md](../src/features/export/AGENTS.md)（[ファイル索引](../src/features/export/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/export/docs/testing.md)） |
+| 説明機能 | 機能 [AGENTS.md](../src/features/explain/AGENTS.md)（[ファイル索引](../src/features/explain/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/explain/docs/testing.md)） |
+| MCP 機能 | 機能 [AGENTS.md](../src/features/mcp/AGENTS.md)（[ファイル索引](../src/features/mcp/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/mcp/docs/testing.md)） |
 | 横断の仕組み | [src/shared/AGENTS.md](../src/shared/AGENTS.md)（やりたいことと入口の一覧） |
 | チャート座標系（chart-space） | [AGENTS.md](../src/shared/chart-space/AGENTS.md)（[ファイル索引](../src/shared/chart-space/AGENTS.md#ファイル索引) と各節） |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |

@@ -42,7 +42,7 @@ import {
 import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());

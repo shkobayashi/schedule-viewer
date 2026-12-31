@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
-import { SCHEDULE_DIFF_NO_CHANGES } from "../../../src/model/scheduleDiff.ts";
+import { SCHEDULE_DIFF_NO_CHANGES } from "../../../src/features/diff/model/scheduleDiff.ts";
 import {
   collapseDiffToHandle,
   diffListScrollTop,

@@ -23,7 +23,7 @@
 
 `feature-tests/` の外でも主 FT として走査する試験は次の 6 ファイルです。`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`。これらの `// spec:` も対応の正本に含みます。
 
-帯上のポインタ操作（点線の切り替えなど）は、新しい DOM 主 FT を置かず、カタログの `noMainFtReason` が既存の試験や手動確認を指します。VIEW-06 のタスク超過も DOM 主 FT は置かず、カタログの `noMainFtReason` が `src/model/exportHtml.test.ts`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts`、手動 TC-VIEW-06 を指します（マイルストン `model/*.test.ts` ではない）。
+帯上のポインタ操作（点線の切り替えなど）は、新しい DOM 主 FT を置かず、カタログの `noMainFtReason` が既存の試験や手動確認を指します。VIEW-06 のタスク超過も DOM 主 FT は置かず、カタログの `noMainFtReason` が `src/features/export/model/exportHtml.test.ts`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts`、手動 TC-VIEW-06 を指します（マイルストン `model/*.test.ts` ではない）。
 
 ### 回帰ピン
 

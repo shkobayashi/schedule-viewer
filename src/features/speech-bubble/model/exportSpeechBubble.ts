@@ -31,8 +31,8 @@ import { estimateChartTextWidth } from "../../../model/chartTextMetrics";
 import type {
   ExcelExportSpeechBubbleLeader,
   ExcelExportSpeechBubbleShape,
-} from "../../../model/excelExportTypes";
-import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
+} from "../../export/model/excelExportTypes";
+import type { ExcelTimeColumn } from "../../export/model/excelTimeColumns";
 import { mapChartDateXToExcelDateAreaX } from "../../bar/model/excelBar";
 import type { GridTier } from "../../../model/timeline";
 import { paletteFor, type ResolvedColorScheme } from "../../../shared/design/palette";

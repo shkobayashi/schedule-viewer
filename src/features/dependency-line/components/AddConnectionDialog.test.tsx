@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AddConnectionDialog } from "./AddConnectionDialog";
-import type { TaskRef } from "../../../model/dependencies";
+import type { TaskRef } from "../../filter/model/dependencies";
 
 const TASK_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
