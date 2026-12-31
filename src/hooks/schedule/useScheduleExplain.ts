@@ -13,18 +13,18 @@ import {
   parseExplainViewRequest,
   type ExplainViewDocumentContext,
   type ExplanationViewState,
-} from "../../model/explainView";
+} from "../../features/explain/model/explainView";
 import {
   explainOverlayHideSuccessText,
   explainOverlayShowSuccessText,
   parseExplainOverlayRequest,
   type ExplanationOverlayState,
-} from "../../model/explainOverlay";
+} from "../../features/explain/model/explainOverlay";
 import {
   planExplanationOverlayScroll,
   type PlanExplanationScrollInput,
   type ExplanationScrollPlan,
-} from "../../model/explainOverlayLayout";
+} from "../../features/explain/model/explainOverlayLayout";
 import { emptyTaskSelection } from "../../model/taskSelection";
 import type { DocumentSnapshot } from "../../core/schedule/history";
 import type { ScheduleId } from "../../core/schedule/types";

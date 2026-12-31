@@ -37,8 +37,8 @@ import type {
 } from "../../core/schedule/types";
 import type { ScheduleFilters } from "../../model/types";
 import type { SearchField } from "../../features/filter/model/scheduleFilterPersistence";
-import type { ExplanationOverlayState } from "../../model/explainOverlay";
-import type { ExplanationViewState } from "../../model/explainView";
+import type { ExplanationOverlayState } from "../../features/explain/model/explainOverlay";
+import type { ExplanationViewState } from "../../features/explain/model/explainView";
 import {
   snapshotFromDocument,
 } from "./documentSnapshot";

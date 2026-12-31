@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { displayedCollapsedBubbleSet } from "../model/explainView";
+import { displayedCollapsedBubbleSet } from "../features/explain/model/explainView";
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
   EXPLAIN_OVERLAY_PATTERNS_REJECT,
-} from "../model/explainOverlayPatterns";
+} from "../features/explain/model/explainOverlayPatterns";
 import type { ScheduleId } from "../core/schedule/types";
 import { openHeadlessSchedule, type HeadlessSchedule, type HeadlessStep } from "./headlessScheduleSession";
 import { readRegressionText } from "./searchErrorKeysFixtures";

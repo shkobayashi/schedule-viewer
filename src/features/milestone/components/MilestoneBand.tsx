@@ -23,11 +23,11 @@ import {
   type MilestoneBandStageY,
   type MilestoneGroupLocalY,
 } from "../model/milestoneBandY";
-import type { ExplanationMarkHole } from "../../../model/explainOverlayLayout";
+import type { ExplanationMarkHole } from "../../explain/model/explainOverlayLayout";
 import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
 import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaVeil";
 import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLayer";
-import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
+import type { ExplanationTrialMilestoneLayout } from "../../explain/model/explainOverlayPatterns";
 import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKonvaDragAxis";
 import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
 import { clientToStage } from "../../../shared/chart-space/model/chartClientMap";

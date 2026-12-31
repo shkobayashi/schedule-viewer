@@ -1,44 +1,45 @@
-import { isIsoDateString, parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
+// 責務: 試しの計画の検証と配置と文書への適用を扱う。
+import { isIsoDateString, parseDate } from "../../../shared/date/dates";
+import { daysBetween } from "../../../shared/date/utcDays";
 import {
   findTaskInDocument,
   hierarchyLayoutContext,
   isTaskNode,
   scheduleStoresTasksInOutline,
-} from "../core/schedule/hierarchy";
+} from "../../../core/schedule/hierarchy";
 import {
   tryMcpSetPredecessors,
   tryMcpSetTaskDates,
-} from "./mcpEditPlan";
-import { insertTaskAfterInOutline } from "./outlineTasks";
-import { insertTaskAfter } from "./tasks";
-import type { ScheduleDocument } from "../core/schedule/types";
+} from "../../../model/mcpEditPlan";
+import { insertTaskAfterInOutline } from "../../../model/outlineTasks";
+import { insertTaskAfter } from "../../../model/tasks";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   findTaskRowInVisible,
   taskHiddenByCollapsedAncestors,
-} from "./mcpVisible";
+} from "../../../model/mcpVisible";
 import { parseExplanationMarkColor } from "./explanationMarkColor";
-import { computeTimelineRange } from "./timeline";
-import { connectionArcGeometry } from "../features/dependency-line/model/connectionArcGeometry";
-import type { TaskBarAnchor } from "./chartTextMetrics";
+import { computeTimelineRange } from "../../../model/timeline";
+import { connectionArcGeometry } from "../../dependency-line/model/connectionArcGeometry";
+import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,
   taskBarRectInBody,
-} from "../features/bar/model/taskBarLayout";
+} from "../../bar/model/taskBarLayout";
 import {
   milestoneDiamondRectInBand,
   type TaskBarBodyRect,
-} from "./taskBarLayout";
-import { applyMilestoneEdit } from "../features/milestone/model/milestones";
+} from "../../../model/taskBarLayout";
+import { applyMilestoneEdit } from "../../milestone/model/milestones";
 import type {
   Category,
   Milestone,
   OutlineRoot,
   ScheduleId,
   Task,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import type { ExplainOverlayValidationContext } from "./explainOverlayTypes";
 export {
   isExplanationTrialVisibleRow,

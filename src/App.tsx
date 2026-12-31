@@ -1094,9 +1094,9 @@ function App() {
     (landed: import("./core/schedule/history").DocumentSnapshot) => void
   >(() => {});
   const explainOverlayRuntimeRef = useRef<{
-    getPlanInput: () => import("./model/explainOverlayLayout").PlanExplanationScrollInput | null;
+    getPlanInput: () => import("./features/explain/model/explainOverlayLayout").PlanExplanationScrollInput | null;
     applyScroll: (
-      plan: import("./model/explainOverlayLayout").ExplanationScrollPlan,
+      plan: import("./features/explain/model/explainOverlayLayout").ExplanationScrollPlan,
     ) => void;
   } | null>(null);
   const explainOverlayLiveAnchorsRef = useRef<

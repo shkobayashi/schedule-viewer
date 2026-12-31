@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { ExplanationViewState } from "../../../model/explainView";
+import type { ExplanationViewState } from "../../explain/model/explainView";
 import { BUILTIN_STATUS_ITEMS } from "../../../core/catalog/statusCatalog";
 import type { ScheduleId } from "../../../core/schedule/types";
 import { useScheduleFilters, type UseScheduleFiltersParams } from "./useScheduleFilters";

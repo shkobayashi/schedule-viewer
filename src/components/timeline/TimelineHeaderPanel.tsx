@@ -7,7 +7,7 @@ import type { ResolvedColorScheme } from "../../shared/design/palette";
 import type {
   ExplanationBalloonLayout,
   ExplanationMarkHole,
-} from "../../model/explainOverlayLayout";
+} from "../../features/explain/model/explainOverlayLayout";
 
 export type TimelineHeaderPanelProps = {
   width: number;

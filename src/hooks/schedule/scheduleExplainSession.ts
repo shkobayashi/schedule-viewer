@@ -1,5 +1,5 @@
-import type { ExplanationOverlayState } from "../../model/explainOverlay";
-import type { ExplanationViewState } from "../../model/explainView";
+import type { ExplanationOverlayState } from "../../features/explain/model/explainOverlay";
+import type { ExplanationViewState } from "../../features/explain/model/explainView";
 
 export function shouldClearExplanationOnHumanViewChange(
   explanationView: ExplanationViewState | null,

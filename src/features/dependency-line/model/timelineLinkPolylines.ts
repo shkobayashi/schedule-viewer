@@ -2,7 +2,7 @@
 import type { DependencyLink } from "./dependencyGraph";
 import { linkPoints, type LinkPolyline } from "./dependencyLineGeometry";
 import { previewLinkBrokenWithOverrides } from "../../bar/model/dragDates";
-import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
+import { isExplanationTrialVisibleRow } from "../../explain/model/explainOverlayPatterns";
 import type { PreparedTimelineConnectionArc } from "./timelinePreparedConnectionArcs";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { ScheduleId } from "../../../core/schedule/types";

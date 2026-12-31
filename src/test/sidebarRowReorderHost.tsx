@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Sidebar } from "../features/sidebar/components/Sidebar";
 import { useSidebarRowReorder } from "../features/row/hooks/useSidebarRowReorder";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { StatusItem } from "../core/catalog/statusCatalog";

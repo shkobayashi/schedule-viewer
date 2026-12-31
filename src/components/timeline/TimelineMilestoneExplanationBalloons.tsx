@@ -1,7 +1,7 @@
 import {
   milestoneExplanationBalloonOverlayHeight,
   type ExplanationOverlayGeometry,
-} from "../../model/explainOverlayLayout";
+} from "../../features/explain/model/explainOverlayLayout";
 import { TimelineExplanationBalloons } from "../TimelineExplanationBalloons";
 
 export function TimelineMilestoneExplanationBalloons({

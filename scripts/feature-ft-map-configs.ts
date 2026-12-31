@@ -6,7 +6,7 @@ import type { FeatureFtMapConfig } from "./feature-ft-map.ts"; // type-onlyï¼ˆå¾
 export const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_FILES = [
   "src/features/export/model/exportHtml.test.ts",
   "src/features/export/model/exportExcel.test.ts",
-  "src/model/explainOverlayLayout.test.ts",
+  "src/features/explain/model/explainOverlayLayout.test.ts",
   "src/hooks/appKeyboard.test.ts",
   "src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts",
   "src/features/speech-bubble/model/chartBubbleRetarget.test.ts",

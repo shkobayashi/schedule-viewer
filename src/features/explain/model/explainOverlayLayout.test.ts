@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   layoutSidebarBubblePaint,
   sidebarBubbleDisplayBox,
-} from "../features/speech-bubble/model/bubbleLayout";
-import { parseDate } from "../shared/date/dates";
-import type { VisibleRow } from "./types";
+} from "../../speech-bubble/model/bubbleLayout";
+import { parseDate } from "../../../shared/date/dates";
+import type { VisibleRow } from "../../../model/types";
 import {
   buildExplanationOverlayGeometry,
   buildTaskBarAnchorsForOverlay,
@@ -16,10 +16,10 @@ import {
   milestoneExplanationBalloonScreenRect,
   planExplanationOverlayScroll,
 } from "./explainOverlayLayout";
-import { taskBarRectInBody } from "../features/bar/model/taskBarLayout";
-import { collectTaskBarLabelObstacles } from "./chartTextMetrics";
+import { taskBarRectInBody } from "../../bar/model/taskBarLayout";
+import { collectTaskBarLabelObstacles } from "../../../model/chartTextMetrics";
 import type { ExplanationMark } from "./explainOverlay";
-import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
+import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
 
 const timelineStart = parseDate("2026-01-01");
 const pxPerDay = 20;

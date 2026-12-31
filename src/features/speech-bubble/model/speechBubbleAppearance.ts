@@ -1,6 +1,6 @@
 // 責務: 吹き出しの文字サイズ、色、枠の見た目の値を返す。
 
-import { parseExplanationMarkColor } from "../../../model/explanationMarkColor";
+import { parseExplanationMarkColor } from "../../explain/model/explanationMarkColor";
 import { paletteFor } from "../../../shared/design/palette";
 import type { ResolvedColorScheme } from "../../../shared/design/resolvedColorScheme";
 import type {

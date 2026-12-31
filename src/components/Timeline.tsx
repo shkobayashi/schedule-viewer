@@ -48,9 +48,9 @@ import { buildTimelineStickyParentRowContent } from "../features/row/components/
 import { TimelineSummaryBar } from "../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineChartBodyStage } from "./timeline/TimelineChartBodyStage";
 import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLayers";
-import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
-import { isExplanationTrialVisibleRow } from "../model/explainOverlayPatterns";
+import { buildTimelineMilestoneBandExplanationProps } from "../features/explain/model/timelineExplanationBandProps";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
+import { isExplanationTrialVisibleRow } from "../features/explain/model/explainOverlayPatterns";
 import { visibleRowRetargetCandidates } from "../features/speech-bubble/model/bubbleLayout";
 import {
   buildChartBubbleRetargetContext,

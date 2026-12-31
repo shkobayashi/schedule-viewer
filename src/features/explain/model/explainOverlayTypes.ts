@@ -1,3 +1,4 @@
+// 責務: 説明の印と重ね合わせの型を置く。
 import type { ExplanationViewState } from "./explainView";
 import type {
   Category,
@@ -6,8 +7,8 @@ import type {
   OutlineRoot,
   ScheduleId,
   SpeechBubble,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type ExplanationMarkKind = "change" | "ask";
 

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "../components/SidebarBubbles";
 import { TimelineExplanationBalloons } from "../../../components/TimelineExplanationBalloons";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
-import { buildExplanationOverlayGeometry } from "../../../model/explainOverlayLayout";
+import { buildExplanationOverlayGeometry } from "../../explain/model/explainOverlayLayout";
 import { parseDate } from "../../../shared/date/dates";
 import {
   bubbleRetargetSnapRadius,

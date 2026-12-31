@@ -2,18 +2,18 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { executeMcpActionTool } from "../hooks/mcpActionExecutor";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import {
   explainOverlayHideSuccessText,
   explainOverlayShowSuccessText,
   parseExplainOverlayRequest,
-} from "../model/explainOverlay";
+} from "../features/explain/model/explainOverlay";
 import {
   explainViewApplySuccessText,
   explainViewClearSuccessText,
   parseExplainViewRequest,
   type ExplanationViewState,
-} from "../model/explainView";
+} from "../features/explain/model/explainView";
 import {
   createDocumentHistory,
   pushDocumentHistory,

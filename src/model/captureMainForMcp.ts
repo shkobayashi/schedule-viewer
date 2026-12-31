@@ -29,7 +29,7 @@ export function shouldCaptureNodeForMcp(node: unknown): boolean {
   return true;
 }
 
-import { hideExplanationKonvaLayersForCapture } from "./explanationKonvaCapture";
+import { hideExplanationKonvaLayersForCapture } from "../features/explain/model/explanationKonvaCapture";
 
 export async function captureMainElementForMcp(
   element: HTMLElement | null,

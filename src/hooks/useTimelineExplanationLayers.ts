@@ -3,11 +3,11 @@ import { duplicateMemberNamesFromCatalog } from "../model/assigneeDisplay";
 import {
   explanationOverlayActive,
   type ExplanationOverlayState,
-} from "../model/explainOverlay";
+} from "../features/explain/model/explainOverlay";
 import {
   buildExplanationOverlayGeometry,
   type ExplanationOverlayGeometry,
-} from "../model/explainOverlayLayout";
+} from "../features/explain/model/explainOverlayLayout";
 import {
   buildExplanationTrialBarLayouts,
   buildExplanationTrialMilestoneLayouts,
@@ -15,11 +15,11 @@ import {
   type ExplanationTrialBarLayout,
   type ExplanationTrialMilestoneLayout,
   type ExplanationTrialPredecessorArc,
-} from "../model/explainOverlayPatterns";
+} from "../features/explain/model/explainOverlayPatterns";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
-import { assignExplainOverlayLiveAnchorsRef } from "../model/timelineExplainLiveAnchorsRef";
+import { assignExplainOverlayLiveAnchorsRef } from "../features/explain/model/timelineExplainLiveAnchorsRef";
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
-import { milestoneIdsWithTrialMoveFromLayouts } from "../model/timelineExplanationTrialIds";
+import { milestoneIdsWithTrialMoveFromLayouts } from "../features/explain/model/timelineExplanationTrialIds";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type { StickyLayout } from "../features/row/model/stickyRows";
 import type {

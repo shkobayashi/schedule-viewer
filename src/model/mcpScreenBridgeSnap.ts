@@ -10,9 +10,9 @@ import type { TaskBarAnchor } from "./chartTextMetrics";
 import type {
   BuildMcpExplanationOverlayInput,
   ExplanationOverlayState,
-} from "./explainOverlay";
-import type { ExplanationViewState } from "./explainView";
-import { buildTaskBarAnchorsForOverlay } from "./explainOverlayLayout";
+} from "../features/explain/model/explainOverlay";
+import type { ExplanationViewState } from "../features/explain/model/explainView";
+import { buildTaskBarAnchorsForOverlay } from "../features/explain/model/explainOverlayLayout";
 import type { StickyDraw } from "../features/row/model/stickyRows";
 import type { McpViewportForReadTools } from "./mcpVisible";
 import type { McpViewForReadToolsInput } from "./screenContext";

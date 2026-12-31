@@ -9,11 +9,11 @@ import {
   CONNECTION_HALO_STROKE_WIDTH,
   CONNECTION_STROKE_WIDTH,
 } from "../features/dependency-line/model/connectionArcGeometry";
-import { registerExplanationKonvaCapture } from "../model/explanationKonvaCapture";
+import { registerExplanationKonvaCapture } from "../features/explain/model/explanationKonvaCapture";
 import type {
   ExplanationTrialBarLayout,
   ExplanationTrialPredecessorArc,
-} from "../model/explainOverlayPatterns";
+} from "../features/explain/model/explainOverlayPatterns";
 
 type ExplanationTrialBarsLayerProps = {
   width: number;

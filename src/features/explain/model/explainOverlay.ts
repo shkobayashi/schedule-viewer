@@ -1,12 +1,13 @@
-import { parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
-import { findTaskInDocument } from "../core/schedule/hierarchy";
-import { rowIndexForBubbleTarget } from "../features/speech-bubble/model/bubbleLayout";
+// 責務: 説明の半透明と印の要求を検証し、読み取り用の重ね合わせを組み立てる。
+import { parseDate } from "../../../shared/date/dates";
+import { daysBetween } from "../../../shared/date/utcDays";
+import { findTaskInDocument } from "../../../core/schedule/hierarchy";
+import { rowIndexForBubbleTarget } from "../../speech-bubble/model/bubbleLayout";
 import {
   findTaskRowInVisible,
   taskHiddenByCollapsedAncestors,
-} from "./mcpVisible";
-import { computeTimelineRange } from "./timeline";
+} from "../../../model/mcpVisible";
+import { computeTimelineRange } from "../../../model/timeline";
 import {
   explanationMarkVisibleInViewport,
   type PlanExplanationScrollInput,
@@ -23,13 +24,13 @@ import {
 import {
   resolveExplanationMilestoneBand,
 } from "./explainView";
-import type { StickyDraw } from "../features/row/model/stickyRows";
+import type { StickyDraw } from "../../row/model/stickyRows";
 import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 import type {
   ExplanationMark,

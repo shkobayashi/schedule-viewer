@@ -1,14 +1,15 @@
+// 責務: 説明のための見え方の要求を検証し、表示する行と帯を決める。
 import {
   collectTasksFromDocument,
   findTaskInDocument,
   isOutlineBranch,
-} from "../core/schedule/hierarchy";
+} from "../../../core/schedule/hierarchy";
 import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "../features/row/model/rows";
-import { speechBubblesOrEmpty } from "../features/speech-bubble/model/bubbles";
+} from "../../row/model/rows";
+import { speechBubblesOrEmpty } from "../../speech-bubble/model/bubbles";
 import type {
   Category,
   Milestone,
@@ -17,8 +18,8 @@ import type {
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 export type ExplanationViewState = {
   taskIds: ReadonlySet<ScheduleId> | null;

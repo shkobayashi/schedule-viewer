@@ -1,3 +1,4 @@
+// 責務: PNG 取得のあいだ説明用 Konva を隠す登録を持つ。
 type CaptureHandle = {
   hide: () => void;
   show: () => void;

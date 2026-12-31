@@ -54,7 +54,7 @@ import {
   editPlanDocumentRejectMessage,
   type ReplaceScheduleDocumentResult,
 } from "../model/replaceSchedule";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
 import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
 import type {

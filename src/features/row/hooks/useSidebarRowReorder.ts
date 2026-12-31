@@ -29,7 +29,7 @@ import {
   classifyHandleDrag,
   resolveTaskDropTarget,
 } from "../model/taskOrder";
-import { reorderPointerContentYForDocumentRows } from "../../../model/explainOverlayPatterns";
+import { reorderPointerContentYForDocumentRows } from "../../explain/model/explainOverlayPatterns";
 import { viewportYToContentY } from "../../../shared/chart-space/model/chartVerticalMap";
 import type {
   Category,

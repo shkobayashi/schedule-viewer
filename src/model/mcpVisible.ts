@@ -8,7 +8,7 @@ import {
   groupCollapseKey,
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
-import { isExplanationTrialVisibleRow } from "./explainOverlayTrialVisible";
+import { isExplanationTrialVisibleRow } from "../features/explain/model/explainOverlayTrialVisible";
 import type {
   Category,
   OutlineRoot,
