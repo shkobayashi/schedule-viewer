@@ -45,10 +45,10 @@ import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
-  VisibleRow,
   Category,
   OutlineRoot,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 export function buildTaskBarAnchorsForOverlay(input: {
   visibleRows: readonly VisibleRow[];

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { computeVisibleRows } from "./rows";
 import { reorderDragBlockRows } from "./reorderDragBlock";
-import { type ScheduleFilters, type Task } from "../../../model/types";
+import type { Task } from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
 
 const baseTask: Task = {
   id: "00000000-0000-4000-8000-000000000001",

@@ -15,7 +15,7 @@ description: >-
 | 役割 | パス |
 |------|------|
 | スキーマ正本 | [docs/schedule.schema.json](../../../docs/schedule.schema.json) |
-| 型 | [src/model/types.ts](../../../src/model/types.ts) |
+| 型 | [src/core/schedule/types.ts](../../../src/core/schedule/types.ts) |
 | 意味規則（アプリ） | [src/model/scheduleSemantics.ts](../../../src/model/scheduleSemantics.ts) |
 | Ajv 検証 | [src/model/validateSchedule.ts](../../../src/model/validateSchedule.ts) |
 | サンプル | [src/sample/schedule.ts](../../../src/sample/schedule.ts), [src/sample/ids.ts](../../../src/sample/ids.ts) |

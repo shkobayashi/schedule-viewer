@@ -35,7 +35,7 @@ import type {
   ScheduleLevelDef,
   SpeechBubble,
   Task,
-} from "../model/types";
+} from "../core/schedule/types";
 import {
   contextMenuLabel,
 } from "./operationLabelLink";

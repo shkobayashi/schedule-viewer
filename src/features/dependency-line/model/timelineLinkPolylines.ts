@@ -5,7 +5,8 @@ import { previewLinkBrokenWithOverrides } from "../../bar/model/dragDates";
 import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
 import type { PreparedTimelineConnectionArc } from "./timelinePreparedConnectionArcs";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
-import type { ScheduleId, VisibleRow } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type TimelineLinkPolyline = LinkPolyline & { broken: boolean };
 

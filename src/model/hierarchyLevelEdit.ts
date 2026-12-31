@@ -3,8 +3,13 @@ import {
   LEGACY_THREE_LEVEL_COUNT,
 } from "./hierarchy";
 import type { DocumentSnapshot } from "./documentSnapshot";
-import type { Category, OutlineRoot, ScheduleDocument, ScheduleLevelDef } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  Category,
+  OutlineRoot,
+  ScheduleDocument,
+  ScheduleLevelDef,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 /** 定義が無いファイルを階層ダイアログで開いたときの初期値。 */
 export const EDITOR_LEGACY_THREE_LEVEL_DEFS: ScheduleLevelDef[] = [

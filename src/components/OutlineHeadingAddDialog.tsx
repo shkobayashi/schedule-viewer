@@ -3,7 +3,11 @@ import {
   headingLevelIndices,
   outlineBranchSelectOptions,
 } from "../model/outlineCrud";
-import type { OutlineRoot, ScheduleId, ScheduleLevelDef } from "../model/types";
+import type {
+  OutlineRoot,
+  ScheduleId,
+  ScheduleLevelDef,
+} from "../core/schedule/types";
 import { ModalDialog } from "../shared/ui/ModalDialog";
 
 type ParentSelectOption = { id: ScheduleId; label: string };

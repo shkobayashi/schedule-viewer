@@ -13,7 +13,7 @@ import {
   stepMilestoneFieldActiveIndex,
 } from "./milestoneField";
 import { NO_MILESTONE_FILTER } from "../../../model/types";
-import type { Milestone } from "../../../model/types";
+import type { Milestone } from "../../../core/schedule/types";
 
 function milestone(
   id: string,

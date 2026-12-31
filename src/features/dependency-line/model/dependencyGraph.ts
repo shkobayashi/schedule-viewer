@@ -10,7 +10,7 @@ import {
   type Category,
   type ScheduleId,
   type Task,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import { formatValidationErrors } from "../../../model/validateSchedule";
 
 export type DependencyLink = {

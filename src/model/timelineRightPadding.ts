@@ -8,7 +8,11 @@ import {
   type MilestoneLayoutMode,
 } from "../features/milestone/model/milestoneBandLayout";
 import type { GridTier } from "./timeline";
-import type { Milestone, MilestoneGroup, ScheduleId } from "./types";
+import type {
+  Milestone,
+  MilestoneGroup,
+  ScheduleId,
+} from "../core/schedule/types";
 
 const MONTH_LABEL_OFFSET_X = 6;
 const MAX_PADDING_ITERATIONS = 24;

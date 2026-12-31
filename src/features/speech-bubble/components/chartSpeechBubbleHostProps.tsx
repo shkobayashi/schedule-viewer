@@ -9,7 +9,11 @@ import {
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 import type { BubbleBorderWidth } from "../../../model/viewPreferences";
-import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  BubbleAttach,
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 /** 棒・菱形・繋がりのチャートホストが共通で受け取る操作系 props。 */
 export type ChartSpeechBubbleHostInteractionProps = {

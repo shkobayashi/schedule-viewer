@@ -5,7 +5,10 @@ import {
   pruneTaskSelection,
   type TaskSelectionState,
 } from "../../model/taskSelection";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleId } from "../../model/types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleId,
+} from "../../core/schedule/types";
 
 export type PruneSelectionLineageResult = {
   taskSelection: TaskSelectionState;

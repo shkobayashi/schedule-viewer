@@ -5,7 +5,15 @@ import { SidebarBubbles } from "../../components/SidebarBubbles";
 import { visibleRowRetargetCandidates } from "../../model/bubbleLayout";
 import { categoryCollapseKey, computeVisibleRows } from "../../../row/model/rows";
 import type { StickyLayout } from "../../../row/model/stickyRows";
-import type { Category, ScheduleFilters, SpeechBubble, Task, VisibleRow } from "../../../../model/types";
+import type {
+  Category,
+  SpeechBubble,
+  Task,
+} from "../../../../core/schedule/types";
+import type {
+  ScheduleFilters,
+  VisibleRow,
+} from "../../../../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const TASK_B = "e1000001-0000-4000-8000-000000000002";

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApplyOpenedFileOptions } from "./applyOpenedFileOptions";
-import type { ScheduleDocument } from "../../model/types";
+import type { ScheduleDocument } from "../../core/schedule/types";
 import { errorMessage } from "../../model/errors";
 import {
   actionIgnoresDraft,

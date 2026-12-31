@@ -10,7 +10,7 @@ import {
   MAX_SCHEDULE_BYTES,
   parseScheduleText,
 } from "./scheduleFile";
-import type { ScheduleDocument } from "./types";
+import type { ScheduleDocument } from "../core/schedule/types";
 
 export const REPLACE_SCHEDULE_APPLIED_TOAST =
   "画面に反映しました。内容を確認して、問題なければ保存してください。";

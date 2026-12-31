@@ -400,7 +400,7 @@ import {
   type ScheduleDocument,
   type ScheduleId,
   type Task,
-} from "./model/types";
+} from "./core/schedule/types";
 import {
   AUTO_UPDATE_LS_KEY,
   readAutoUpdateEnabled,

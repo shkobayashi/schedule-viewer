@@ -9,9 +9,9 @@ import { removeSelectedTag } from "../model/taskTags";
 import type {
   Milestone,
   MilestoneGroup,
-  ScheduleFilters,
   ScheduleId,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 type ActiveFilterBarProps = {

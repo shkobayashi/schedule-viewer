@@ -83,7 +83,10 @@ import {
   selectTaskClick,
   type TaskSelectionState,
 } from "../model/taskSelection";
-import type { ScheduleDocument, ScheduleId } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
 import { resolveUiScale, type DisplayScalePreference } from "../model/uiScale";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../model/viewPreferences";
 import {

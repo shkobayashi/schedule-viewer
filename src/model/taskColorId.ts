@@ -1,4 +1,4 @@
-import type { Task } from "./types";
+import type { Task } from "../core/schedule/types";
 
 /** パッチに `colorId` が無いときは残す。`null` はキーを外す。 */
 export function applyTaskColorId(

@@ -22,8 +22,14 @@ import { taskBarAnchorInBody, taskBarRectInBody } from "../features/bar/model/ta
 import { milestoneDiamondRectInBand } from "./taskBarLayout";
 import { serializeScheduleDocument } from "./scheduleFile";
 import type { TaskBarAnchor } from "./chartTextMetrics";
-import type { Category, Milestone, ScheduleDocument, Task, VisibleRow } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  Category,
+  Milestone,
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 
 function patternStub(

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { appendConnectionScheduleDiff } from "./connectionScheduleDiff";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument } from "../../../model/types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+} from "../../../core/schedule/types";
 
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

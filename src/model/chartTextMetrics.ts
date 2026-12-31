@@ -5,7 +5,11 @@ import {
 } from "./assigneeDisplay";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
 import { taskBarWidthPx } from "./timeline";
-import type { ScheduleId, Task, VisibleRow } from "./types";
+import type {
+  ScheduleId,
+  Task,
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 export type TextObstacleRect = {
   left: number;

@@ -1,4 +1,7 @@
-import type { Category, Task } from "./types";
+import type {
+  Category,
+  Task,
+} from "../core/schedule/types";
 
 export function forEachTask(
   categories: Category[],

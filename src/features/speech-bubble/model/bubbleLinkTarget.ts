@@ -2,7 +2,11 @@
 
 import { connectionPairKey } from "../../dependency-line/model/connectionGraph";
 import { findTaskInDocument } from "../../../model/hierarchy";
-import type { ScheduleDocument, ScheduleId, SpeechBubbleTarget } from "../../../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+  SpeechBubbleTarget,
+} from "../../../core/schedule/types";
 
 export function predecessorLinkExistsInDocument(
   doc: ScheduleDocument,

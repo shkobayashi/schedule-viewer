@@ -8,7 +8,7 @@ import {
 } from "../model/outlineCrud";
 import { parseScheduleText } from "../model/scheduleFile";
 import { validateSchedule } from "../model/validateSchedule";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import { openHeadlessSchedule, type HeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";
 

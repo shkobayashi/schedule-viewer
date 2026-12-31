@@ -11,7 +11,7 @@ import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import {
   milestoneBandStageYAfterBlock,
   milestoneBandStageYFromAccumulated,

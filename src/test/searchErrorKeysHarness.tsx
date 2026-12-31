@@ -63,10 +63,10 @@ import type {
   Category,
   MilestoneGroup,
   ScheduleDocument,
-  ScheduleFilters,
   ScheduleId,
   Task,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,

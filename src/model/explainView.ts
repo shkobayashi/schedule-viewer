@@ -17,8 +17,8 @@ import type {
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
-} from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 export type ExplanationViewState = {
   taskIds: ReadonlySet<ScheduleId> | null;

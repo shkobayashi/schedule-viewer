@@ -5,7 +5,7 @@ import {
   speechBubbleChromeStyle,
   speechBubbleFontSizePx,
 } from "./speechBubbleAppearance";
-import type { SpeechBubble } from "../../../model/types";
+import type { SpeechBubble } from "../../../core/schedule/types";
 
 const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 

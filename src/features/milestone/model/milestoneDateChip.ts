@@ -2,7 +2,7 @@
 
 import { dragDateChipSize } from "../../../model/dragDateChipSize";
 import { fmtShort, parseDate } from "../../../shared/date/dates";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 import { addDays } from "../../../shared/date/utcDays";
 import type { MilestoneBandLayout } from "./milestoneBandLayout";
 import {

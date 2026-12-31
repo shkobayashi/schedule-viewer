@@ -5,7 +5,10 @@ import {
   validateDependencyCycles,
   validatePredecessorRefs,
 } from "./scheduleSemantics";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument } from "./types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+} from "../core/schedule/types";
 
 function docWithCategories(categories: ScheduleDocument["categories"]): ScheduleDocument {
   return {

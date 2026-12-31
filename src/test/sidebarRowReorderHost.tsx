@@ -15,8 +15,8 @@ import type {
   Milestone,
   OutlineRoot,
   ScheduleId,
-  VisibleRow,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "../model/types";
 
 export type SidebarRowReorderHostProps = {
   categories: Category[];

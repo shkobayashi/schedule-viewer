@@ -57,9 +57,9 @@ import {
   SCHEDULE_SCHEMA_VERSION,
   type Milestone,
   type ScheduleDocument,
-  type ScheduleFilters,
   type Task,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 
 const OPEN_FILTERS: ScheduleFilters = {
   assignee: "all",

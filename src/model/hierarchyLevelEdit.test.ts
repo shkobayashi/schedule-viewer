@@ -19,9 +19,13 @@ import {
 import { validateSchedule } from "./validateSchedule";
 import { isOutlineBranch } from "./hierarchy";
 import type { DocumentSnapshot } from "./history";
-import type { Category, ScheduleDocument, Task } from "./types";
+import type {
+  Category,
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
 import type { ScheduleFilters } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import {
   buildFilteredTasksPayload,
   buildSelectedTaskPayload,

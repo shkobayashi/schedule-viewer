@@ -1,6 +1,9 @@
 // 責務: チャート本体に縦ガイドを描くマイルストンを選ぶ。
 
-import type { Milestone, ScheduleId } from "../../../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+} from "../../../core/schedule/types";
 
 /** チャート本体に縦ガイドを描くマイルストン一覧。 */
 export function filterTimelineBodyGuideLineMilestones(input: {

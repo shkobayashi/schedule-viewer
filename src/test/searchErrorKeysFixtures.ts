@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Member } from "../core/catalog/memberTypes";
 import { parseScheduleText } from "../model/scheduleFile";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import { validateMembers } from "../core/catalog/validateMembers";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");

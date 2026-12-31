@@ -37,7 +37,10 @@ import {
   visibleTaskIds,
   type TaskSelectionState,
 } from "../model/taskSelection";
-import type { ScheduleDocument, ScheduleId } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
 import { loadRegressionMembers } from "./searchErrorKeysFixtures";
 
 export type ScheduleFileFlowHandle = {

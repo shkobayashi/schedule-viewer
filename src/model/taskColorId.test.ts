@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyTaskColorId } from "./taskColorId";
-import type { Task } from "./types";
+import type { Task } from "../core/schedule/types";
 
 const base: Task = {
   id: "t1",

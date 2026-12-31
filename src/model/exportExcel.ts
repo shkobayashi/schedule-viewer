@@ -19,7 +19,7 @@ import type {
   ScheduleId,
   Task,
   TaskConnection,
-} from "./types";
+} from "../core/schedule/types";
 import type { GridTier } from "./timeline";
 import { paletteFor } from "../shared/design/palette";
 import { normalizeTaskNote } from "./taskNote";

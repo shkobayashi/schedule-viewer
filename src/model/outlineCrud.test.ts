@@ -14,8 +14,12 @@ import {
   renameOutlineBranch,
 } from "./outlineCrud";
 import { validateScheduleSemantics } from "./scheduleSemantics";
-import type { OutlineRoot, ScheduleDocument, ScheduleLevelDef } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  OutlineRoot,
+  ScheduleDocument,
+  ScheduleLevelDef,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const levels2: ScheduleLevelDef[] = [
   { name: "まとまり", meaning: "m" },

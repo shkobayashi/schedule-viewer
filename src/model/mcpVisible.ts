@@ -9,7 +9,12 @@ import {
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
 import { isExplanationTrialVisibleRow } from "./explainOverlayTrialVisible";
-import type { Category, OutlineRoot, ScheduleId, VisibleRow } from "./types";
+import type {
+  Category,
+  OutlineRoot,
+  ScheduleId,
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 export type McpVisibleDates = {
   start: string;

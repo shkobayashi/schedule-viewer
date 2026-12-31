@@ -5,7 +5,7 @@ import type {
   WindowStartupRead,
 } from "../model/windowSession";
 import type { PollScheduleFileUpdateResult } from "../model/scheduleFile";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 
 export const FLOW_SCHEDULE_PATH = "/tmp/regression/plan.json";
 export const FLOW_WINDOW_LABEL = "main";

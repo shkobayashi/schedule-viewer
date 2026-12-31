@@ -19,15 +19,17 @@ import {
   matchesUnassignedFilter,
 } from "./assigneeDisplay";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
+import type {
+  Category,
+  OutlineRoot,
+  ScheduleDocument,
+  ScheduleId,
+  Task,
+} from "../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
-  type Category,
-  type OutlineRoot,
-  type ScheduleDocument,
   type ScheduleFilters,
-  type ScheduleId,
-  type Task,
 } from "./types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 

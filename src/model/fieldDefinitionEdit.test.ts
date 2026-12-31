@@ -17,8 +17,11 @@ import {
   countTasksWithFieldValue,
 } from "./fieldDefinitionEdit";
 import { collectTasksFromDocument } from "./hierarchy";
-import type { ScheduleDocument, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fieldDefs: ScheduleFieldDef[] = [

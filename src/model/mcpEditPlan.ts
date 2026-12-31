@@ -78,8 +78,8 @@ import type {
   ScheduleId,
   SpeechBubble,
   Task,
-  VisibleRow,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 const MCP_BUBBLE_MIN_WIDTH = 72;
 
 function bubbleTextEmptyMessage(text: string): string | null {

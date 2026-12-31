@@ -5,7 +5,15 @@ import {
   exportTimelineRange,
   milestonesForExport,
 } from "./exportView";
-import { NO_MILESTONE_FILTER, type Milestone, type ScheduleFilters, type Task, type VisibleRow } from "./types";
+import type {
+  Milestone,
+  Task,
+} from "../core/schedule/types";
+import {
+  NO_MILESTONE_FILTER,
+  type ScheduleFilters,
+  type VisibleRow,
+} from "./types";
 
 const filters: ScheduleFilters = {
   assignee: "all",

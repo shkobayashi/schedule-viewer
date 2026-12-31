@@ -29,7 +29,8 @@ import {
 import { assigneeExcelCellLabel, memberMapFromList } from "./assigneeDisplay";
 import { parseDate } from "../shared/date/dates";
 import { paletteFor } from "../shared/design/palette";
-import type { SpeechBubble, VisibleRow } from "./types";
+import type { SpeechBubble } from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 function baseInput(): ScheduleExcelInput {
   const timelineStart = parseDate("2026-01-06");

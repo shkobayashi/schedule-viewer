@@ -5,7 +5,12 @@ import {
   outlineAfterDuplicate,
   outlineAfterTaskEdit,
 } from "./outlineTasks";
-import type { Category, Milestone, OutlineRoot, Task } from "./types";
+import type {
+  Category,
+  Milestone,
+  OutlineRoot,
+  Task,
+} from "../core/schedule/types";
 
 const OTHER = "00000000-0000-4000-8000-00000000000a";
 const SOURCE = "00000000-0000-4000-8000-00000000000b";

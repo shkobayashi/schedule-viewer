@@ -24,7 +24,7 @@ import { AUTO_UPDATE_LS_KEY, readAutoUpdateEnabled } from "../model/autoUpdate";
 import { importMemberCatalog, readMemberCatalog } from "../model/memberAppData";
 import { documentToJsonString } from "../model/serialize";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,
   DEFAULT_EXCEL_EXPORT_COLUMNS,

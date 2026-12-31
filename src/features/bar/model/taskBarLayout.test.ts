@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../shared/date/dates";
-import type { Task } from "../../../model/types";
+import type { Task } from "../../../core/schedule/types";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,

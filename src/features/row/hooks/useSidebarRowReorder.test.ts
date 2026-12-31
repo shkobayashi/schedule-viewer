@@ -8,7 +8,11 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computeVisibleRows } from "../model/rows";
 import { useSidebarRowReorder } from "./useSidebarRowReorder";
-import type { Category, ScheduleFilters, Task } from "../../../model/types";
+import type {
+  Category,
+  Task,
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
 
 const ROW_HEIGHT = 32;
 const SCROLL_Y = 64;

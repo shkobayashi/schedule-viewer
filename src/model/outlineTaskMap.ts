@@ -1,5 +1,9 @@
 import { isTaskNode } from "./hierarchy";
-import type { OutlineChild, OutlineRoot, Task } from "./types";
+import type {
+  OutlineChild,
+  OutlineRoot,
+  Task,
+} from "../core/schedule/types";
 
 function mapOutlineChildForAll(
   node: OutlineChild,

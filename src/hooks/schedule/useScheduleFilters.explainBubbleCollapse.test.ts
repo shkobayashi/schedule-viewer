@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ExplanationViewState } from "../../model/explainView";
 import { BUILTIN_STATUS_ITEMS } from "../../core/catalog/statusCatalog";
-import type { ScheduleId } from "../../model/types";
+import type { ScheduleId } from "../../core/schedule/types";
 import { useScheduleFilters, type UseScheduleFiltersParams } from "./useScheduleFilters";
 
 const BUBBLE_ID = "b1000001-0000-4000-8000-000000000001" as ScheduleId;

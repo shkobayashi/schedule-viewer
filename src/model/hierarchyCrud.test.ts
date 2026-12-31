@@ -12,8 +12,12 @@ import {
   removeCategory,
   removeGroup,
 } from "./tasks";
-import type { Category, ScheduleDocument, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  Category,
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const CAT_A = "c1000001-0000-4000-8000-000000000001";
 const CAT_B = "c1000001-0000-4000-8000-000000000002";

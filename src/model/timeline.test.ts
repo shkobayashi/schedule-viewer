@@ -10,7 +10,11 @@ import {
   isOverdue,
   resolveTimelineOrigin,
 } from "./timeline";
-import type { Milestone, OutlineRoot, Task } from "./types";
+import type {
+  Milestone,
+  OutlineRoot,
+  Task,
+} from "../core/schedule/types";
 import {
   BUILTIN_STATUS_ITEMS,
   type StatusItem,

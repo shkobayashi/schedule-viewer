@@ -38,15 +38,15 @@ import {
   fieldValueDisplayString,
   normalizeStoredFieldValue,
 } from "../model/taskFields";
-import {
-  type Milestone,
-  type ScheduleId,
-  type Task,
-  type TaskConfidence,
-  type TaskConnection,
-  type TaskStatus,
-  type TaskTodoItem,
-} from "../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+  Task,
+  TaskConfidence,
+  TaskConnection,
+  TaskStatus,
+  TaskTodoItem,
+} from "../core/schedule/types";
 import { DateInput } from "../shared/ui/DateInput";
 import { isDatePopoverTarget } from "../shared/ui/datePopover";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";

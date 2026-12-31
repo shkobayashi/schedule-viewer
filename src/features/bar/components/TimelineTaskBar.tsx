@@ -14,7 +14,11 @@ import {
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
-import type { Milestone, ScheduleId, Task } from "../../../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+  Task,
+} from "../../../core/schedule/types";
 import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../../shared/design/palette";
 import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
 import { taskBarRectInBody } from "../model/taskBarLayout";

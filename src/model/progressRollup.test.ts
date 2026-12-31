@@ -5,7 +5,11 @@ import {
   groupRollupPercent,
   taskProgressForRollup,
 } from "./progressRollup";
-import type { Category, Task, TaskGroup } from "./types";
+import type {
+  Category,
+  Task,
+  TaskGroup,
+} from "../core/schedule/types";
 
 const baseTask: Task = {
   id: "00000000-0000-4000-8000-000000000001",

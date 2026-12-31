@@ -5,7 +5,7 @@ import {
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
   EXPLAIN_OVERLAY_PATTERNS_REJECT,
 } from "../model/explainOverlayPatterns";
-import type { ScheduleId } from "../model/types";
+import type { ScheduleId } from "../core/schedule/types";
 import { openHeadlessSchedule, type HeadlessSchedule, type HeadlessStep } from "./headlessScheduleSession";
 import { readRegressionText } from "./searchErrorKeysFixtures";
 

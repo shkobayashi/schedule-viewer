@@ -1,6 +1,11 @@
 import { forEachTask } from "./taskTraversal";
 import { type TaskRef } from "./taskRef";
-import { type Category, type ScheduleId, type Task, type TaskConnection } from "./types";
+import type {
+  Category,
+  ScheduleId,
+  Task,
+  TaskConnection,
+} from "../core/schedule/types";
 
 export type { TaskRef } from "./taskRef";
 

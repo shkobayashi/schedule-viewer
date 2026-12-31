@@ -2,7 +2,8 @@
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import type { Rect } from "./dragDates";
 import { summaryBarWidthPx } from "../../../features/summary-bar/model/summary";
-import type { ScheduleId, VisibleRow } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import { taskBarRectInBody } from "./taskBarLayout";
 
 /** ドラッグ中日付チップの障害物になる、見えているバーの矩形。 */

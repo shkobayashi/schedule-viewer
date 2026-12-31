@@ -1,7 +1,11 @@
 // 責務: ベースライン差分の繋がりを突き合わせる。
 import { connectionPairKey } from "./connectionGraph";
 import type { BaselineDiffClassification } from "../../../model/baselineDiffsClassification";
-import type { ScheduleDocument, ScheduleId, TaskConnection } from "../../../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+  TaskConnection,
+} from "../../../core/schedule/types";
 
 function indexConnections(
   list: readonly TaskConnection[] | undefined,
@@ -17,7 +21,7 @@ function indexConnections(
 function taskIdsInDoc(doc: ScheduleDocument): Set<ScheduleId> {
   const ids = new Set<ScheduleId>();
   if (doc.outline != null && doc.outline.length > 0) {
-    const walk = (nodes: import("../../../model/types").OutlineChild[]) => {
+    const walk = (nodes: import("../../../core/schedule/types").OutlineChild[]) => {
       for (const node of nodes) {
         if ("start" in node && "end" in node) ids.add(node.id);
         else walk(node.children);
@@ -55,7 +59,7 @@ function pairHeadline(
 function nameMap(doc: ScheduleDocument): Map<ScheduleId, string> {
   const map = new Map<ScheduleId, string>();
   if (doc.outline != null && doc.outline.length > 0) {
-    const walk = (nodes: import("../../../model/types").OutlineChild[]) => {
+    const walk = (nodes: import("../../../core/schedule/types").OutlineChild[]) => {
       for (const node of nodes) {
         if ("start" in node && "end" in node) map.set(node.id, node.name);
         else walk(node.children);

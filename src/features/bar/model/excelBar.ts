@@ -4,7 +4,7 @@ import { parseDate } from "../../../shared/date/dates";
 import { addDays, isoDate } from "../../../shared/date/utcDays";
 import { hatchStripeColor } from "../../../model/hatch";
 import { barColors } from "../../../model/timeline";
-import type { Task } from "../../../model/types";
+import type { Task } from "../../../core/schedule/types";
 import type { GridTier } from "../../../model/timeline";
 import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
 import { columnIndexForDate } from "../../../model/excelTimeColumns";

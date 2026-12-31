@@ -9,7 +9,11 @@ import {
   taskHiddenByCollapsedAncestors,
 } from "./mcpVisible";
 import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "../features/row/model/rows";
-import type { OutlineRoot, Task, VisibleRow } from "./types";
+import type {
+  OutlineRoot,
+  Task,
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 const timelineStart = parseDate("2026-01-01");
 

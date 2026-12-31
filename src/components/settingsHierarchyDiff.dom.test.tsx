@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import type { WorkspaceMemberState, WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import {
   loadExampleSchedule,

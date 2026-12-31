@@ -46,12 +46,14 @@ import type { Member } from "../core/catalog/memberTypes";
 import { updateStatusItem } from "./statusEdit";
 import {
   SCHEDULE_SCHEMA_VERSION,
-  UNASSIGNED_FILTER,
   type Category,
   type ScheduleDocument,
-  type ScheduleFilters,
   type SpeechBubble,
   type Task,
+} from "../core/schedule/types";
+import {
+  UNASSIGNED_FILTER,
+  type ScheduleFilters,
   type VisibleRow,
 } from "./types";
 import { DEFAULT_FILTERS } from "./filterChips";

@@ -14,7 +14,11 @@ import {
   HierarchySidebarRow,
   OutlineHierarchySidebarRow,
 } from "./SidebarHeadingRow";
-import type { Milestone, ScheduleId, VisibleRow } from "../../../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export function SidebarDragGhost({
   ghost,

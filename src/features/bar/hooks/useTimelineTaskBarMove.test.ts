@@ -4,7 +4,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import type Konva from "konva";
 import { setMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
 import type { DragBarGeometry } from "../model/dragDates";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 import { useTimelineTaskBarMove } from "./useTimelineTaskBarMove";
 
 const TASK_A = "00000000-0000-4000-8000-000000000001" as ScheduleId;

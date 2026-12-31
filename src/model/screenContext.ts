@@ -95,26 +95,28 @@ import {
 import { visibleSpeechBubbleIdSet } from "../features/speech-bubble/model/speechBubbleVisibility";
 import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import {
-  NO_MILESTONE_FILTER,
-  UNASSIGNED_FILTER,
-  UNASSIGNED_LABEL,
   SCHEDULE_SCHEMA_VERSION,
   type Category,
-  type ConfidenceFilter,
   type Milestone,
   type MilestoneGroup,
   type OutlineRoot,
-  type OverdueFilter,
-  type RelationFilter,
   type ScheduleDocument,
-  type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
   type SpeechBubble,
-  type StatusFilter,
   type Task,
   type TaskFieldValues,
   type TaskTodoItem,
+} from "../core/schedule/types";
+import {
+  NO_MILESTONE_FILTER,
+  UNASSIGNED_FILTER,
+  UNASSIGNED_LABEL,
+  type ConfidenceFilter,
+  type OverdueFilter,
+  type RelationFilter,
+  type ScheduleFilters,
+  type StatusFilter,
   type VisibleRow,
 } from "./types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
@@ -1261,7 +1263,7 @@ export type SelectedBubblesMcpPayload = {
 
 export type ChartMilestoneBubbleVisibilityInput = {
   milestoneBandLayout: MilestoneBandLayout;
-  milestones: readonly import("./types").Milestone[];
+  milestones: readonly import("../core/schedule/types").Milestone[];
   milestoneBandHeight: number;
   scrollX: number;
   viewportWidth: number;

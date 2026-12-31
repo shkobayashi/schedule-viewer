@@ -1,7 +1,10 @@
 import { createRef, type ComponentProps, type RefObject } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ScheduleDocument, Task } from "../model/types";
+import type {
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
 import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
 import {

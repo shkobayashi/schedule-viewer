@@ -2,12 +2,14 @@ import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCat
 import { parseDate } from "../shared/date/dates";
 import { addDays, daysBetween } from "../shared/date/utcDays";
 import { activeFilterChips } from "./filterChips";
+import type {
+  Milestone,
+  MilestoneGroup,
+  ScheduleId,
+} from "../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
-  type Milestone,
-  type MilestoneGroup,
   type ScheduleFilters,
-  type ScheduleId,
   type VisibleRow,
 } from "./types";
 

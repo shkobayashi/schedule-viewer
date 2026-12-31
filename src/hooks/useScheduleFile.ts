@@ -10,7 +10,7 @@ import type {
   ScheduleLevelDef,
   SpeechBubble,
   TaskConnection,
-} from "../model/types";
+} from "../core/schedule/types";
 import { errorMessage } from "../model/errors";
 import {
   acceptOpenedScheduleViaTauri,

@@ -16,13 +16,13 @@ import { validateTaskEdit } from "../model/tasks";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { DateInput } from "../shared/ui/DateInput";
 import { ModalDialog } from "../shared/ui/ModalDialog";
-import {
-  type Milestone,
-  type ScheduleId,
-  type Task,
-  type TaskConfidence,
-  type TaskStatus,
-} from "../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+  Task,
+  TaskConfidence,
+  TaskStatus,
+} from "../core/schedule/types";
 
 type TaskEditDialogProps = {
   mode?: "edit" | "duplicate";

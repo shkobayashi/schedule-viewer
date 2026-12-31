@@ -1,7 +1,10 @@
 // 責務: 行・棒・吹き出しの削除に合わせて、対象とその子孫の吹き出しを外す。
 
 import { connectionPairKey } from "../../dependency-line/model/connectionGraph";
-import type { ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 import {
   collectDescendantBubbleIds,
   resolveBubbleAnchorRowId,

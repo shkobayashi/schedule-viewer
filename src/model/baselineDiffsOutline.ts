@@ -26,7 +26,7 @@ import type {
   ScheduleId,
   ScheduleLevelDef,
   Task,
-} from "./types";
+} from "../core/schedule/types";
 
 type BranchMeta = {
   name: string;

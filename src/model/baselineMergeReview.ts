@@ -8,7 +8,7 @@ import {
   type ScheduleDocument,
   type ScheduleId,
   type Task,
-} from "./types";
+} from "../core/schedule/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type BaselineMergeReviewField = {

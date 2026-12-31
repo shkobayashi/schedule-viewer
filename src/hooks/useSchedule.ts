@@ -48,7 +48,7 @@ import {
   visibleSpeechBubbleOrder,
 } from "../features/speech-bubble/model/bubbles";
 import { soleSelectedBubbleId } from "../features/speech-bubble/model/speechBubbleSelection";
-import type { BubbleAttach } from "../model/types";
+import type { BubbleAttach } from "../core/schedule/types";
 import { type DocumentSnapshot } from "../model/history";
 import {
   collectTasksFromDocument,
@@ -204,8 +204,8 @@ import {
   type Task,
   type TaskConnection,
   type TaskTodoItem,
-  type VisibleRow,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "../model/types";
 import {
   applyBulkTaskEdit,
   applyBulkTaskEditOutline,

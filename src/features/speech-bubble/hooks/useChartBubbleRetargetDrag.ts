@@ -27,7 +27,11 @@ import {
 } from "../model/chartBubbleRetarget";
 import { pointerEventLacksPrimaryButton } from "../model/speechBubbleGesture";
 import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
-import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  BubbleAttach,
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 import {
   captureSpeechBubbleSelectionAtPress,
   restoreSpeechBubbleSelectionOnDragEscape,

@@ -8,7 +8,7 @@ import {
   type DocumentHistory,
   type DocumentSnapshot,
 } from "../../../model/history";
-import type { SpeechBubble } from "../../../model/types";
+import type { SpeechBubble } from "../../../core/schedule/types";
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,

@@ -1,7 +1,11 @@
 // 責務: タスク間繋がりの組・検証・一覧・追加・更新・削除を扱う。
 import { collectTasksFromDocument } from "../../../model/hierarchy";
 import type { ValidationIssue } from "../../../model/scheduleSemantics";
-import type { ScheduleDocument, ScheduleId, TaskConnection } from "../../../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+  TaskConnection,
+} from "../../../core/schedule/types";
 
 export function connectionPairKey(a: ScheduleId, b: ScheduleId): string {
   return a < b ? `${a}\0${b}` : `${b}\0${a}`;

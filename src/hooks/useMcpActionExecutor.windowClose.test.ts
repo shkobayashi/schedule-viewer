@@ -5,7 +5,7 @@ import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpAc
 import { DEFAULT_FILTERS } from "../model/filterChips";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   finishWindowDestroyAfterMcpReply,
   resetMcpWindowCloseCoordinationForTest,

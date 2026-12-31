@@ -4,7 +4,11 @@ import {
   appendConnectionBaselineClassification,
   mergeBaselineConnections,
 } from "./baselineDiffsConnections";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type Task } from "../../../model/types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+  type Task,
+} from "../../../core/schedule/types";
 
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

@@ -5,7 +5,10 @@ import {
   connectionsForTask,
   normalizeConnectionLabel,
 } from "../model/connectionGraph";
-import type { ScheduleId, TaskConnection } from "../../../model/types";
+import type {
+  ScheduleId,
+  TaskConnection,
+} from "../../../core/schedule/types";
 import { AddConnectionDialog } from "./AddConnectionDialog";
 import { taskRelationLabel } from "../../../components/TaskEditDialog";
 

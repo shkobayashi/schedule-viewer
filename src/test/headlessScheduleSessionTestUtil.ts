@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { parseScheduleText } from "../model/scheduleFile";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import type { HeadlessSchedule } from "./headlessScheduleSession";
 
 export async function commitDocument(

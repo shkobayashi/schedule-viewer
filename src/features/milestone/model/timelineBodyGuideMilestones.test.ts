@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
-import type { Milestone, ScheduleId } from "../../../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+} from "../../../core/schedule/types";
 
 describe("filterTimelineBodyGuideLineMilestones", () => {
   // feature: VIEW-04

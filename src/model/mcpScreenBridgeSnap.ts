@@ -28,10 +28,12 @@ import type {
   Milestone,
   MilestoneGroup,
   OutlineRoot,
-  ScheduleFilters,
   ScheduleId,
   ScheduleLevelDef,
   SpeechBubble,
+} from "../core/schedule/types";
+import type {
+  ScheduleFilters,
   VisibleRow,
 } from "./types";
 import type { ScheduleFieldDef } from "../core/schedule/types";

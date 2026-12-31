@@ -5,8 +5,8 @@ import type {
   ScheduleDocument,
   Task,
   TaskFieldValues,
-} from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function fieldDefinitionKeys(
@@ -324,11 +324,11 @@ export function applyTaskFieldValue(
 }
 
 export function setTaskFieldValueOnCategories(
-  categories: import("./types").Category[],
+  categories: import("../core/schedule/types").Category[],
   taskId: string,
   def: ScheduleFieldDef,
   value: string | number | undefined,
-): import("./types").Category[] {
+): import("../core/schedule/types").Category[] {
   return categories.map((category) => ({
     ...category,
     groups: category.groups.map((group) => ({

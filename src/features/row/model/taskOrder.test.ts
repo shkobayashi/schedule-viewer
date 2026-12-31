@@ -13,7 +13,11 @@ import {
   visibleGroupTaskRows,
 } from "./taskOrder";
 import { reorderTaskInGroup } from "../../../model/tasks";
-import type { Category, ScheduleFilters, Task } from "../../../model/types";
+import type {
+  Category,
+  Task,
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
 
 const CAT = "00000000-0000-4000-8000-000000000001";
 const GRP = "00000000-0000-4000-8000-000000000002";

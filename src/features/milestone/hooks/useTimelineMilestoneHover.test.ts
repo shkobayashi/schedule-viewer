@@ -6,7 +6,7 @@ import { isoDate } from "../../../shared/date/utcDays";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import * as fixture from "../../../shared/chart-space/chartSpaceFixture";
 import { layoutMilestoneBand } from "../model/milestoneBandLayout";
-import type { Milestone } from "../../../model/types";
+import type { Milestone } from "../../../core/schedule/types";
 import { useTimelineMilestoneHover } from "./useTimelineMilestoneHover";
 
 const MS_SHORT = "00000000-0000-4000-8000-0000000000b1";

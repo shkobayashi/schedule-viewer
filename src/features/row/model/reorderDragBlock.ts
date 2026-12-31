@@ -1,6 +1,7 @@
 // 責務: 並べ替えドラッグの半透明塊に含める可視行を返す。
 
-import type { ScheduleId, VisibleRow } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type ReorderDragKind = "category" | "group" | "task";
 

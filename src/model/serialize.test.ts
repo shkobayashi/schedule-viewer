@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { documentToJsonString, scheduleToJson } from "./serialize";
 import { sampleScheduleDocument } from "../sample/schedule";
-import type { Category } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type { Category } from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fieldDefs: ScheduleFieldDef[] = [

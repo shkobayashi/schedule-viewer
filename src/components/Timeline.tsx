@@ -36,8 +36,8 @@ import type {
   ScheduleId,
   Task,
   TaskConnection,
-  VisibleRow,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "../model/types";
 import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import { paletteFor, type ResolvedColorScheme } from "../shared/design/palette";
 import { MilestoneBand } from "../features/milestone/components/MilestoneBand";
@@ -81,7 +81,7 @@ import { ChartLinkBubbles } from "../features/speech-bubble/components/ChartLink
 import { ChartMilestoneBubbles } from "../features/speech-bubble/components/ChartMilestoneBubbles";
 import { SidebarBubbles } from "../features/speech-bubble/components/SidebarBubbles";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
-import type { SpeechBubble } from "../model/types";
+import type { SpeechBubble } from "../core/schedule/types";
 import {
   createChartSpace,
   type ChartStageRects,
@@ -184,7 +184,7 @@ type TimelineProps = {
   onCommitSpeechBubbleRetarget: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
-    attach: import("../model/types").BubbleAttach,
+    attach: import("../core/schedule/types").BubbleAttach,
     dx: number,
     dy: number,
   ) => void;

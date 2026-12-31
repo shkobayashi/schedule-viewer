@@ -5,7 +5,11 @@ import {
   hasTaskNote,
   normalizeTaskNote,
 } from "./taskNote";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type Task } from "./types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+  type Task,
+} from "../core/schedule/types";
 
 function task(note?: string): Task {
   return {

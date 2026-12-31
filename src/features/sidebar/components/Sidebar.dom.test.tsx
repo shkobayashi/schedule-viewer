@@ -2,7 +2,8 @@
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ExplanationOverlayState } from "../../../model/explainOverlay";
-import type { ScheduleId, VisibleRow } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import {
   CAT_ID,
   defaultRows,
