@@ -14,8 +14,10 @@ import type {
   Milestone,
   OutlineChild,
   OutlineRoot,
-  ScheduleFilters,
   ScheduleId,
+} from "../core/schedule/types";
+import type {
+  ScheduleFilters,
   VisibleRow,
 } from "./types";
 

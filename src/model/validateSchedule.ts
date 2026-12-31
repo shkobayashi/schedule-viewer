@@ -20,7 +20,7 @@ import { validateConnections } from "../features/dependency-line/model/connectio
 import { normalizeScheduleFieldsForValidation } from "./taskFields";
 import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "./assigneeIds";
 import { normalizeScheduleDocument } from "./taskTodos";
-import type { ScheduleDocument } from "./types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,

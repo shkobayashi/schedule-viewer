@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import { EXTERNAL_RELOAD_POLL_MS } from "../hooks/scheduleFile/constants";
 import {
   createScheduleFileFlowInvoke,

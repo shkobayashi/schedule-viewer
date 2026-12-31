@@ -33,7 +33,7 @@ import type {
   Milestone,
   MilestoneGroup,
   SpeechBubble,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

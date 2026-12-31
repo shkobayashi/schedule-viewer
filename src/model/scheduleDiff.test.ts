@@ -7,8 +7,8 @@ import type {
   MilestoneGroup,
   ScheduleDocument,
   Task,
-} from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";

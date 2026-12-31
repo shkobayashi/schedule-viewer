@@ -1,7 +1,7 @@
 import type { ExplanationMarkHole } from "./explainOverlayLayout";
 import type { ExplanationTrialMilestoneLayout } from "./explainOverlayPatterns";
 import type { ResolvedColorScheme } from "../shared/design/palette";
-import type { ScheduleId } from "./types";
+import type { ScheduleId } from "../core/schedule/types";
 
 export type TimelineMilestoneBandExplanationProps = {
   explanationVeilHoles: readonly ExplanationMarkHole[] | undefined;

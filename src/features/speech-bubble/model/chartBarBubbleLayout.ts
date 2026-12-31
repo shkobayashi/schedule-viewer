@@ -28,7 +28,12 @@ import {
   chartBubbleSpanVisibleInViewport,
   chartBubbleViewportX,
 } from "./chartBubbleViewport";
-import type { BubbleAttach, ScheduleId, SpeechBubble, VisibleRow } from "../../../model/types";
+import type {
+  BubbleAttach,
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type ChartBarBubbleLayoutEnv = {
   rows: readonly VisibleRow[];

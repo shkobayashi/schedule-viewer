@@ -14,8 +14,11 @@ import {
   validateTaskFieldValuesSemantics,
 } from "./taskFields";
 import { defaultFieldValuesForNewTask } from "./fieldDefinitionEdit";
-import type { ScheduleDocument, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import { categoriesAfterDuplicate, insertTask } from "./tasks";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 

@@ -17,7 +17,11 @@ import {
   layoutVisibleChartLinkBubblePaints,
   type ChartLinkBubbleLayoutEnv,
 } from "./chartLinkBubbleLayout";
-import type { ScheduleId, SpeechBubble, VisibleRow } from "../../../model/types";
+import type {
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export function visibleSpeechBubbleIdSet(
   bubbles: readonly SpeechBubble[] | undefined,

@@ -21,14 +21,16 @@ import {
   taskMatchesFilter,
 } from "../../../model/taskFilters";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
-import {
-  type Category,
-  type OutlineRoot,
-  type ScheduleFilters,
-  type ScheduleId,
-  type ScheduleLevelDef,
-  type Task,
-  type VisibleRow,
+import type {
+  Category,
+  OutlineRoot,
+  ScheduleId,
+  ScheduleLevelDef,
+  Task,
+} from "../../../core/schedule/types";
+import type {
+  ScheduleFilters,
+  VisibleRow,
 } from "../../../model/types";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 

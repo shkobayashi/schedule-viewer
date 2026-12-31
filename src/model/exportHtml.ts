@@ -52,8 +52,8 @@ import type {
   SpeechBubble,
   Task,
   TaskConnection,
-  VisibleRow,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 import {
   renderExportSpeechBubblesHtml,
   renderExportSpeechBubblesSvg,

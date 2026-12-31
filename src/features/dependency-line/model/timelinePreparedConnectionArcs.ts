@@ -5,7 +5,11 @@ import {
 } from "./connectionArcGeometry";
 import { timelineVisibleBarObstacles } from "../../bar/model/timelineVisibleBarObstacles";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
-import type { ScheduleId, TaskConnection, VisibleRow } from "../../../model/types";
+import type {
+  ScheduleId,
+  TaskConnection,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type PreparedTimelineConnectionArc = {
   connection: TaskConnection;

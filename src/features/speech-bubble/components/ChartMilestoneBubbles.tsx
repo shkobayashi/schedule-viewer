@@ -13,7 +13,7 @@ import {
   layoutVisibleChartMilestoneBubblePaints,
 } from "../model/chartMilestoneBubbleLayout";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
-import type { Milestone } from "../../../model/types";
+import type { Milestone } from "../../../core/schedule/types";
 
 const CHART_MILESTONE_BUBBLE_HOST = {
   overlayClassName: "chart-milestone-bubbles-overlay",

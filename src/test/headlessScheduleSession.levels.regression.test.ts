@@ -8,7 +8,7 @@ import {
   isLevelDraftComplete,
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import { openHeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";
 

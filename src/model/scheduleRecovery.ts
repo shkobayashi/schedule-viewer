@@ -1,4 +1,4 @@
-import type { ScheduleDocument } from "./types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   parseScheduleText,
   SCHEDULE_FILE_NOT_FOUND,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildTimelineLinkPreviewPoints } from "./timelineLinkPreviewPoints";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 describe("buildTimelineLinkPreviewPoints", () => {
   // feature: EDIT-12

@@ -8,7 +8,11 @@ import {
   validateConnections,
   visibleConnectionsFromTasks,
 } from "./connectionGraph";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type TaskConnection } from "../../../model/types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+  type TaskConnection,
+} from "../../../core/schedule/types";
 
 const TASK_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

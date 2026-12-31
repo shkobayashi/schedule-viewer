@@ -3,7 +3,11 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { parseDate } from "../../../shared/date/dates";
 import { addDays, daysBetween } from "../../../shared/date/utcDays";
-import type { ScheduleId, Task, VisibleRow } from "../../../model/types";
+import type {
+  ScheduleId,
+  Task,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import type { DragBarGeometry } from "../model/dragDates";
 import { useTimelineDragDates } from "./useTimelineDragDates";
 

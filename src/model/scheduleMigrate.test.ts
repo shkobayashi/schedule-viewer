@@ -3,7 +3,7 @@ import { migrateScheduleV7ToV8, migrateScheduleV8ToV9 } from "./scheduleMigrate"
 import { parseScheduleText } from "./scheduleFile";
 import { validateSchedule } from "./validateSchedule";
 import { HIERARCHY_ID_NAMESPACE, uuidV5 } from "./uuidV5";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 describe("migrateScheduleToV2", () => {
   // feature: FILE-01

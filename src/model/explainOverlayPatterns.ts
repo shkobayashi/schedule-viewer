@@ -12,7 +12,7 @@ import {
 } from "./mcpEditPlan";
 import { insertTaskAfterInOutline } from "./outlineTasks";
 import { insertTaskAfter } from "./tasks";
-import type { ScheduleDocument } from "./types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   findTaskRowInVisible,
   taskHiddenByCollapsedAncestors,
@@ -37,8 +37,8 @@ import type {
   OutlineRoot,
   ScheduleId,
   Task,
-  VisibleRow,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 import type { ExplainOverlayValidationContext } from "./explainOverlayTypes";
 export {
   isExplanationTrialVisibleRow,

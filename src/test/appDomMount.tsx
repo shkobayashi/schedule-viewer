@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { expect } from "vitest";
 import App from "../App";
 import { parseScheduleText } from "../model/scheduleFile";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import { EXTERNAL_RELOAD_POLL_MS } from "../hooks/scheduleFile/constants";
 import { createAppDomInvoke, type AppDomInvoke } from "./appDomInvoke";
 import { pollJson } from "./scheduleFileFlowTestEnv";

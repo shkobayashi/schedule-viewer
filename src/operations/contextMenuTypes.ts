@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ScheduleId } from "../model/types";
+import type { ScheduleId } from "../core/schedule/types";
 
 export type ContextMenuItem =
   | {

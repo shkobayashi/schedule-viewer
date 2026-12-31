@@ -1,6 +1,6 @@
 // 責務: 吹き出しの尾の線を描く。
 
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type SpeechBubbleTailPaint = {
   bubble: { id: ScheduleId };

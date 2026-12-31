@@ -8,7 +8,11 @@ import {
 } from "../features/milestone/model/milestoneBandLayout";
 import { computeTimelineRange } from "./timeline";
 import { extraTimelineDaysForRightEdge } from "./timelineRightPadding";
-import type { Category, Milestone, MilestoneGroup } from "./types";
+import type {
+  Category,
+  Milestone,
+  MilestoneGroup,
+} from "../core/schedule/types";
 
 const GRP = "e1000001-0000-4000-8000-000000000001";
 const MS = "00000000-0000-4000-8000-0000000000a1";

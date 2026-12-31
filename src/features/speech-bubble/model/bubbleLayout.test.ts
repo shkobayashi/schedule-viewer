@@ -20,7 +20,14 @@ import {
   visibleRowRetargetCandidates,
 } from "./bubbleLayout";
 import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
-import type { Category, ScheduleFilters, SpeechBubble, VisibleRow } from "../../../model/types";
+import type {
+  Category,
+  SpeechBubble,
+} from "../../../core/schedule/types";
+import type {
+  ScheduleFilters,
+  VisibleRow,
+} from "../../../model/types";
 
 const taskRow = (id: string, y: number): VisibleRow => ({
   type: "task",

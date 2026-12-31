@@ -6,7 +6,11 @@ import { removeConnectionsForDeletedTasks } from "../features/dependency-line/mo
 import { validateSchedule } from "./validateSchedule";
 import { removeTask } from "./tasks";
 import { removeTaskFromOutline } from "./outlineTasks";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type TaskConnection } from "./types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+  type TaskConnection,
+} from "../core/schedule/types";
 import { sampleScheduleDocument } from "../sample/schedule";
 import connectionsExample from "../../examples/connections/schedule.json";
 

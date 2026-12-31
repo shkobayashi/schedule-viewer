@@ -20,7 +20,7 @@ import {
   type ChartTaskAnchor,
 } from "../model/chartHitTest";
 import type { LinkPolyline } from "../features/dependency-line/model/dependencyLineGeometry";
-import type { ScheduleId } from "../model/types";
+import type { ScheduleId } from "../core/schedule/types";
 
 const EMPTY_HOVER: ChartHover = {
   overTask: false,

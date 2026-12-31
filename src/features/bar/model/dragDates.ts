@@ -4,7 +4,7 @@ import { contentYToViewportY } from "../../../shared/chart-space/model/chartVert
 import { parseDate, roundToDay } from "../../../shared/date/dates";
 import { addDays, isoDate } from "../../../shared/date/utcDays";
 import { isBrokenLink } from "../../dependency-line/model/dependencyGraph";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type Rect = {
   x: number;

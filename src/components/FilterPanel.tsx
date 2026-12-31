@@ -24,13 +24,15 @@ import {
   type MilestoneFilterOption,
 } from "../features/milestone/model/milestoneField";
 import { filterTagsByQuery } from "../model/taskTags";
+import type {
+  Milestone,
+  MilestoneGroup,
+  ScheduleId,
+} from "../core/schedule/types";
 import {
   UNASSIGNED_FILTER,
   UNASSIGNED_LABEL,
   type ConfidenceFilter,
-  type Milestone,
-  type MilestoneGroup,
-  type ScheduleId,
   type OverdueFilter,
   type RelationFilter,
   type ScheduleFilters,

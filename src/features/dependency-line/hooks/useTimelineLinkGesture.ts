@@ -13,7 +13,7 @@ import {
   shouldFireTimelineLinkPointerClick,
   TIMELINE_LINK_DOUBLE_CLICK_MS,
 } from "../model/timelineLinkPointerClick";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 const LINK_DOUBLE_CLICK_MS = TIMELINE_LINK_DOUBLE_CLICK_MS;
 

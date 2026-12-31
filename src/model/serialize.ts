@@ -16,8 +16,8 @@ import type {
   SpeechBubble,
   Task,
   TaskConnection,
-} from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 function orderBubbleJsonFields(bubble: SpeechBubble): Record<string, unknown> {

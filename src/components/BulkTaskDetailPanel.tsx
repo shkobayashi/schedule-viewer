@@ -24,13 +24,13 @@ import { DateInput } from "../shared/ui/DateInput";
 import { isDatePopoverTarget } from "../shared/ui/datePopover";
 import type { Member } from "../core/catalog/memberTypes";
 import type { MemberId } from "../core/catalog/memberTypes";
-import {
-  type Milestone,
-  type ScheduleId,
-  type Task,
-  type TaskConfidence,
-  type TaskStatus,
-} from "../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+  Task,
+  TaskConfidence,
+  TaskStatus,
+} from "../core/schedule/types";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
 

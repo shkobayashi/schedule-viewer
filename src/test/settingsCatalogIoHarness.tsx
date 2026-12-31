@@ -9,7 +9,7 @@ import {
 } from "../model/assigneeDisplay";
 import { parseScheduleText } from "../model/scheduleFile";
 import type { MemberId } from "../core/catalog/memberTypes";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 
 export type SettingsCatalogIoHarnessProps = {
   scheduleText: string;

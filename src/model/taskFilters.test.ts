@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { relaxFiltersForNewTask, taskMatchesFilter } from "./taskFilters";
+import type { Task } from "../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
   type ScheduleFilters,
-  type Task,
 } from "./types";
 import {
   BUILTIN_STATUS_ITEMS,

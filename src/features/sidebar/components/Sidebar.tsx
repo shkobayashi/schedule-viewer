@@ -59,8 +59,8 @@ import type { DiffSidebarMark } from "../../../model/diffNavigation";
 import type {
   Milestone,
   ScheduleId,
-  VisibleRow,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 type SidebarProps = {
   viewportRef: RefObject<HTMLDivElement | null>;
   beginRowDrag: (

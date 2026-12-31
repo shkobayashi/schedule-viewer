@@ -7,7 +7,10 @@ import {
   validateMcpSetViewLineageForApply,
 } from "./mcpSetView";
 import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "../features/row/model/rows";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument } from "./types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+} from "../core/schedule/types";
 
 describe("parseMcpSetViewPatch", () => {
   it("accepts fitToWidth alone", () => {

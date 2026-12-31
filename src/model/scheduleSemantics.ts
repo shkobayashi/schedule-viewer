@@ -7,7 +7,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
   Task,
-} from "./types";
+} from "../core/schedule/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ValidationIssue = {

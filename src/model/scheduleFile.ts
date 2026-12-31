@@ -6,14 +6,17 @@ import type {
   ScheduleDocument,
   SpeechBubble,
   TaskConnection,
-} from "./types";
+} from "../core/schedule/types";
 import {
   formatValidationErrors,
   validateSchedule,
 } from "./validateSchedule";
 import { scheduleJsonFilename as jsonFilenameFromTitle } from "./exportFilename";
 import { documentToJsonString, scheduleToJson } from "./serialize";
-import type { OutlineRoot, ScheduleLevelDef } from "./types";
+import type {
+  OutlineRoot,
+  ScheduleLevelDef,
+} from "../core/schedule/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ScheduleFilePick = {

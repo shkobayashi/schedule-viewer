@@ -8,7 +8,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 
 function outlineRowNavKind(
   nodes: OutlineChild[],

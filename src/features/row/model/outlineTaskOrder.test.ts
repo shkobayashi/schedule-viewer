@@ -9,9 +9,11 @@ import { resolveTaskDropTarget } from "./taskOrder";
 import type {
   Category,
   OutlineRoot,
-  ScheduleFilters,
   ScheduleLevelDef,
   Task,
+} from "../../../core/schedule/types";
+import type {
+  ScheduleFilters,
   VisibleRow,
 } from "../../../model/types";
 

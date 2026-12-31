@@ -3,7 +3,7 @@ import {
   BUILTIN_STATUS_ITEMS,
   type StatusItem,
 } from "../../../core/catalog/statusCatalog";
-import type { Task } from "../../../model/types";
+import type { Task } from "../../../core/schedule/types";
 import { lightningDate } from "./lightningDate";
 
 const review: StatusItem = {

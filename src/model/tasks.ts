@@ -19,7 +19,7 @@ import {
   type Task,
   type TaskConfidence,
   type TaskStatus,
-} from "./types";
+} from "../core/schedule/types";
 import { formatValidationErrors } from "./validationMessages";
 
 export { forEachTask, mapTasks } from "./taskTraversal";

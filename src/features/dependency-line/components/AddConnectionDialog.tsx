@@ -1,7 +1,7 @@
 // 責務: 繋がり追加用のモーダルダイアログを表示する。
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TaskRef } from "../../../model/dependencies";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 import { ModalDialog } from "../../../shared/ui/ModalDialog";
 import { taskRelationLabel } from "../../../components/TaskEditDialog";
 

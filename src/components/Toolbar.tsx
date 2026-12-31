@@ -4,9 +4,9 @@ import { ChevronDown, Plus } from "lucide-react";
 import type {
   Milestone,
   MilestoneGroup,
-  ScheduleFilters,
   ScheduleId,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 import { activeFilterCount } from "../model/filterChips";
 import {
   addMilestoneShortcutHint,

@@ -20,9 +20,9 @@ import {
 } from "../model/taskSelection";
 import type {
   ScheduleDocument,
-  ScheduleFilters,
   ScheduleId,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type McpSetViewIntegrationHandle = {

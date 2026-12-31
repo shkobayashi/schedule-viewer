@@ -9,7 +9,7 @@ import {
   type SpeechBubbleSelectionAction,
 } from "../model/speechBubbleSelection";
 import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type SpeechBubbleSelectionGestureRegion =
   | "edge"

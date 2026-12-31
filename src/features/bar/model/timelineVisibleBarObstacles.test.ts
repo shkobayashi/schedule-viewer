@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../shared/date/dates";
 import { timelineVisibleBarObstacles } from "./timelineVisibleBarObstacles";
-import type { Task, VisibleRow } from "../../../model/types";
+import type { Task } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 const taskA: Task = {
   id: "00000000-0000-4000-8000-000000000001",

@@ -28,8 +28,8 @@ import type {
   OutlineRoot,
   ScheduleId,
   SpeechBubble,
-  VisibleRow,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "../model/types";
 
 type UseTimelineExplanationLayersOptions = {
   explanationOverlay?: ExplanationOverlayState | null;

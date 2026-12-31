@@ -6,7 +6,7 @@ import type {
   ScheduleLevelDef,
   Task,
   TaskGroup,
-} from "../model/types";
+} from "../core/schedule/types";
 import {
   buildContextMenuItems,
   type BuildContextMenuItemsParams,

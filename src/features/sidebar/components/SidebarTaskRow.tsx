@@ -27,7 +27,10 @@ import { RowGrip } from "./RowGrip";
 import { TaskNameWithTodoCount } from "./SidebarName";
 import { TaskNoteButton } from "./TaskNoteButton";
 import { StatusSidebarCell } from "./StatusSidebarCell";
-import type { Milestone, Task } from "../../../model/types";
+import type {
+  Milestone,
+  Task,
+} from "../../../core/schedule/types";
 
 export function TaskSidebarRow({
   task,

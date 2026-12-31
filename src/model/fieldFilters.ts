@@ -1,5 +1,6 @@
 import { isIsoDateString } from "../shared/date/dates";
-import type { ScheduleFilters, Task } from "./types";
+import type { Task } from "../core/schedule/types";
+import type { ScheduleFilters } from "./types";
 import {
   DEFAULT_FIELD_FILTER_EMPTY,
   type FieldFilterCondition,

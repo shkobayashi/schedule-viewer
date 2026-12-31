@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assignExplainOverlayLiveAnchorsRef } from "./timelineExplainLiveAnchorsRef";
-import type { ScheduleId } from "./types";
+import type { ScheduleId } from "../core/schedule/types";
 
 describe("assignExplainOverlayLiveAnchorsRef", () => {
   // feature: MCP-01

@@ -9,7 +9,7 @@ import type {
   OutlineRoot,
   ScheduleId,
   ScheduleLevelDef,
-} from "./types";
+} from "../core/schedule/types";
 
 export type OutlineCrudResult = {
   outline: OutlineRoot;

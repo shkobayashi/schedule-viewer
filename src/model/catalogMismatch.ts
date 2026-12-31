@@ -2,7 +2,7 @@ import { taskHasUnknownAssignee } from "./assigneeDisplay";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
 import { findStatusItem, type StatusItem } from "../core/catalog/statusCatalog";
 import { findColorItem, type ColorItem } from "../core/catalog/colorCatalog";
-import type { Task } from "./types";
+import type { Task } from "../core/schedule/types";
 
 export type CatalogMismatchFlags = {
   status: boolean;

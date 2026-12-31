@@ -1,7 +1,11 @@
 // 責務: スケジュール差分の繋がり行を追加する。
 import { connectionPairKey } from "./connectionGraph";
 import type { DiffNavTarget } from "../../../model/scheduleDiffEntry";
-import type { ScheduleDocument, ScheduleId, TaskConnection } from "../../../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+  TaskConnection,
+} from "../../../core/schedule/types";
 
 function connectionPairLine(
   a: ScheduleId,
@@ -96,7 +100,7 @@ export function deletedTaskIdsFromDiff(
 function collectTaskIdsFromDoc(doc: ScheduleDocument): ScheduleId[] {
   const ids: ScheduleId[] = [];
   if (doc.outline != null && doc.outline.length > 0) {
-    const walk = (nodes: import("../../../model/types").OutlineChild[]) => {
+    const walk = (nodes: import("../../../core/schedule/types").OutlineChild[]) => {
       for (const node of nodes) {
         if ("start" in node && "end" in node) ids.push(node.id);
         else walk(node.children);

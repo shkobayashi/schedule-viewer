@@ -6,7 +6,8 @@ import {
   type DragDatePreview,
 } from "./dragDates";
 import { taskBarWidthPx } from "../../../model/timeline";
-import type { ScheduleId, VisibleRow } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 /** TaskBar / ResizeHandles のドラッジ幾何から、表示する日付チップ用プレビュー列。 */
 export function buildTimelineDragDatePreviews(input: {

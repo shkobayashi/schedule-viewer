@@ -40,7 +40,10 @@ import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { documentToJsonString } from "../model/serialize";
 import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
 import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
-import type { ScheduleDocument, ScheduleId } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
 import { loadRegressionMembers } from "./searchErrorKeysFixtures";
 
 export type FileSaveFlowHandle = {

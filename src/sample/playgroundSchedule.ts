@@ -1,5 +1,9 @@
 import { scheduleToJson } from "../model/serialize";
-import type { Milestone, MilestoneGroup, ScheduleDocument } from "../model/types";
+import type {
+  Milestone,
+  MilestoneGroup,
+  ScheduleDocument,
+} from "../core/schedule/types";
 import { sampleCategories } from "./schedule";
 import { SAMPLE_MILESTONE_IDS } from "./ids";
 

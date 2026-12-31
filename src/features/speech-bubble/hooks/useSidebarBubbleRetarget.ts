@@ -33,7 +33,11 @@ import {
 } from "./useSpeechBubbleDragEscape";
 import { refreshSpeechBubbleDragInteractionLock } from "./useSpeechBubbleDragInteractionLock";
 import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
-import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  BubbleAttach,
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 type RetargetDrag = {
   kind: "retarget";

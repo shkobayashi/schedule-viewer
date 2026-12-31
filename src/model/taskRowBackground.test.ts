@@ -6,7 +6,8 @@ import {
   taskRowBackgroundFill,
   visibleRowBackgroundFill,
 } from "./taskRowBackground";
-import type { Task, VisibleRow } from "./types";
+import type { Task } from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 const colors: ColorItem[] = [
   {

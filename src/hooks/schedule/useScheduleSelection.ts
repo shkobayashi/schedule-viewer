@@ -10,7 +10,8 @@ import {
   type TaskClickModifiers,
   type TaskSelectionState,
 } from "../../model/taskSelection";
-import type { ScheduleId, VisibleRow } from "../../model/types";
+import type { ScheduleId } from "../../core/schedule/types";
+import type { VisibleRow } from "../../model/types";
 
 export function useScheduleSelection() {
   const [taskSelection, setTaskSelection] = useState<TaskSelectionState>(

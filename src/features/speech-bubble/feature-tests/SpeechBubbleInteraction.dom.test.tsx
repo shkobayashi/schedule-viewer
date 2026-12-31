@@ -11,8 +11,8 @@ import {
 } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import { documentToJsonString } from "../../../model/serialize";
-import type { ScheduleDocument } from "../../../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
+import type { ScheduleDocument } from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_CHILD,

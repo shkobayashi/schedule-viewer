@@ -16,7 +16,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import {
   parseSpeechBubbleColor,
   SPEECH_BUBBLE_FONT_SIZES,

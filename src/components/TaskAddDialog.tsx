@@ -4,7 +4,10 @@ import { addDays, isoDate } from "../shared/date/utcDays";
 import { validateNewTask } from "../model/tasks";
 import { ModalDialog } from "../shared/ui/ModalDialog";
 import { DateInput } from "../shared/ui/DateInput";
-import type { Category, ScheduleId } from "../model/types";
+import type {
+  Category,
+  ScheduleId,
+} from "../core/schedule/types";
 
 type TaskAddDialogProps = {
   categories: Category[];

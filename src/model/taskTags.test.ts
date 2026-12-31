@@ -8,7 +8,12 @@ import {
   normalizeTaskTags,
   pruneSelectedTags,
 } from "./taskTags";
-import { SCHEDULE_SCHEMA_VERSION, type Category, type ScheduleDocument, type Task } from "./types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type Category,
+  type ScheduleDocument,
+  type Task,
+} from "../core/schedule/types";
 
 function task(tags?: string[]): Task {
   return {

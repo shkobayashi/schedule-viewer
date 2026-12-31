@@ -5,7 +5,7 @@ import type {
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
-} from "../model/types";
+} from "../core/schedule/types";
 import { anchorSampleSchedule } from "./anchorSample";
 import {
   SAMPLE_CATEGORY_IDS,

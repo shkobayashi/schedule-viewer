@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import { collectScheduleDiffEntries } from "./scheduleDiff";
 import { resolveDiffNavigation, type DiffNavigationContext } from "./diffNavigation";
 import { computeVisibleRows } from "../features/row/model/rows";
-import type { Category, ScheduleDocument, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  Category,
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
 import { collapsedSetFromIds } from "./scheduleFilterPersistence";
 

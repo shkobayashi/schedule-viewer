@@ -6,7 +6,7 @@ import {
   type BaselineMergeDeferredTracking,
 } from "../../model/baselineMergeDeferred";
 import type { DocumentSnapshot } from "../../model/history";
-import type { ScheduleDocument } from "../../model/types";
+import type { ScheduleDocument } from "../../core/schedule/types";
 import type { BaselineMergeAssessment } from "../../model/baselineMerge";
 import { assessBaselineMerge } from "../../model/baselineMerge";
 import {

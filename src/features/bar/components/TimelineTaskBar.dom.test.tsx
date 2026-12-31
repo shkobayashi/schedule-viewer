@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { parseDate } from "../../../shared/date/dates";
 import { paletteFor } from "../../../shared/design/palette";
 import { BUILTIN_STATUS_ITEMS } from "../../../core/catalog/statusCatalog";
-import type { Milestone, ScheduleId, Task } from "../../../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+  Task,
+} from "../../../core/schedule/types";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
 import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
 import { TimelineTaskBar } from "./TimelineTaskBar";

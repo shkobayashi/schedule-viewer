@@ -10,7 +10,7 @@ import type {
   ScheduleLevelDef,
   SpeechBubble,
   TaskConnection,
-} from "./types";
+} from "../core/schedule/types";
 
 export type DocumentSnapshot = {
   title: string;

@@ -11,8 +11,8 @@ import type {
   ScheduleDocument,
   Task,
   TaskFieldValues,
-} from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { ScheduleFieldDef, ScheduleFieldType } from "../core/schedule/types";
 
 function documentForTaskWalk(doc: DocumentSnapshot): ScheduleDocument {

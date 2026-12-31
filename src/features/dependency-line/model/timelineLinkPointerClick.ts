@@ -1,5 +1,5 @@
 // 責務: 線を引くモードの pointerup をリンク先クリックとして扱えるか判定する。
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 /** 線を引くモードで、同じバーへの二重クリックを線追加とみなさない窓。 */
 export const TIMELINE_LINK_DOUBLE_CLICK_MS = 500;

@@ -12,7 +12,7 @@ import { contrastRatio } from "../../../shared/design/contrast";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { paletteFor } from "../../../shared/design/palette";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import type { ScheduleDocument } from "../../../model/types";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   CHART_BAR_BUBBLE,
   runMcpTool,

@@ -10,8 +10,12 @@ import {
   statusRoleFor,
   type StatusItem,
 } from "../core/catalog/statusCatalog";
-import type { Category, Milestone, OutlineRoot } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  Category,
+  Milestone,
+  OutlineRoot,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 export {
   LAYOUT_BAR_HEIGHT,

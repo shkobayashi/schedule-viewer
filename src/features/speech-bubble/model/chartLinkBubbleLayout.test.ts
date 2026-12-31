@@ -11,7 +11,7 @@ import {
   CHART_LINK_TASK_B,
 } from "../test/chartLinkBubblesAppHarness";
 import { parseDate } from "../../../shared/date/dates";
-import type { SpeechBubble } from "../../../model/types";
+import type { SpeechBubble } from "../../../core/schedule/types";
 import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
 
 const FROM = "00000000-0000-4000-8000-000000000001";

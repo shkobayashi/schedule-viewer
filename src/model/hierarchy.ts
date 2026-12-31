@@ -2,7 +2,6 @@ import type { TaskRef } from "./taskRef";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
-  type HierarchyRowKind,
   type OutlineBranch,
   type OutlineChild,
   type OutlineRoot,
@@ -11,7 +10,8 @@ import {
   type ScheduleLevelDef,
   type Task,
   type TaskGroup,
-} from "./types";
+} from "../core/schedule/types";
+import type { HierarchyRowKind } from "./types";
 
 export type { HierarchyRowKind, OutlineBranch, OutlineChild, OutlineRoot, ScheduleLevelDef };
 

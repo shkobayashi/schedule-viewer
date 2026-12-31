@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { parseScheduleText } from "./scheduleFile";
 import { scheduleToJson } from "./serialize";
-import type { Category, ScheduleDocument, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  Category,
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import {
   applyTaskTodosToTask,
   progressFromTodoItems,

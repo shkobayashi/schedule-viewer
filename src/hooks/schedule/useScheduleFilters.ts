@@ -40,16 +40,18 @@ import type { Member } from "../../core/catalog/memberTypes";
 import { collectTagsFromTasks, pruneSelectedTags } from "../../model/taskTags";
 import { collectTasksFromDocument } from "../../model/hierarchy";
 import {
-  NO_MILESTONE_FILTER,
   SCHEDULE_SCHEMA_VERSION,
-  UNASSIGNED_FILTER,
   type Category,
   type Milestone,
   type MilestoneGroup,
   type OutlineRoot,
-  type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
+} from "../../core/schedule/types";
+import {
+  NO_MILESTONE_FILTER,
+  UNASSIGNED_FILTER,
+  type ScheduleFilters,
 } from "../../model/types";
 import { emptyTaskSelection } from "../../model/taskSelection";
 import { mergeFilterViewCollapsedSet } from "./scheduleFilterViewApply";

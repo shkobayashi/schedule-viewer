@@ -12,7 +12,10 @@ import {
 import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
 import { singleBubbleActionAllowed } from "../model/speechBubbleSelection";
 import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
-import type { ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 export type UseSpeechBubbleTextEditOptions = {
   canEditDocument: boolean;

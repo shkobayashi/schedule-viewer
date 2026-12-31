@@ -4,7 +4,7 @@
 
 ## 全体構成
 
-画面は React で、時間軸は react-konva で描く。ファイルの読み書きは Tauri の Rust 側が行う。Rust は JSON の意味を解釈しない。行の計算、取り消し履歴、書き出すファイルの生成は、フロントの `src/model/` にある。カタログの型と検証は `src/core/catalog/` にある。拡張項目の定義の型は `src/core/schedule/` にある。スキーマから作る検証コードは `src/core/validation/generated/` にある。検証の文言組み立ては `src/core/validation/validationMessages.ts` にある。スケジュール検証向けの `src/model/validationMessages.ts` は、同じ組み立てを呼ぶ。
+画面は React で、時間軸は react-konva で描く。ファイルの読み書きは Tauri の Rust 側が行う。Rust は JSON の意味を解釈しない。行の計算、取り消し履歴、書き出すファイルの生成は、フロントの `src/model/` にある。カタログの型と検証は `src/core/catalog/` にある。スケジュール文書の型と拡張項目の定義の型は `src/core/schedule/` にある。スキーマから作る検証コードは `src/core/validation/generated/` にある。検証の文言組み立ては `src/core/validation/validationMessages.ts` にある。スケジュール検証向けの `src/model/validationMessages.ts` は、同じ組み立てを呼ぶ。
 
 ```mermaid
 flowchart TD
@@ -26,9 +26,9 @@ flowchart TD
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/` |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーの状態 |
-| `src/model/` | 型、検証、行、座標、履歴、書き出し。I/O を持つのは一部だけ |
+| `src/model/` | 表示用の型、検証、行、座標、履歴、書き出し。I/O を持つのは一部だけ |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
-| `src/core/schedule/` | 拡張項目の定義の型 |
+| `src/core/schedule/` | スケジュール文書の型と拡張項目の定義の型 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
@@ -66,9 +66,9 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/operations/` | 操作 ID（`operationIds.ts`）、入口定義とラベル（`operationLabelLink.ts`）、パレット／☰／macOS ファイルメニューの dispatch（`dispatchPaletteCommand.ts`）。右クリックは `contextMenuItems.tsx` | `model`（ラベル・ショートカット定数など）、`src/shared/design`。hooks / components は import しない |
 | `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/chart-space/components`、`src/shared/date`、`src/shared/design`、`src/shared/ui` |
 | `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
-| `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model、`src/core/catalog`、`src/core/schedule`、`src/core/validation`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
+| `src/model/` | 純粋関数、表示用の型、検証、座標、書き出し生成 | 同層の model、`src/core/catalog`、`src/core/schedule`、`src/core/validation`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
 | `src/core/catalog/` | カタログの型と検証、ステータス・色の参照、稼働日の判定 | 同層、`src/core/schedule`、`src/core/validation`、`src/shared/date`、`src/shared/design`。`hooks` / `components` / `operations` と機能は import しない |
-| `src/core/schedule/` | 拡張項目の定義の型 | なし（同層のみ） |
+| `src/core/schedule/` | スケジュール文書の型と拡張項目の定義の型 | 同層、`src/core/catalog`。`hooks` / `components` / `operations` と機能は import しない |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て | 生成コードはパッケージのみ。文言組み立ては同層のみ。アプリの他モジュールは import しない |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の純粋計算 | なし（同層のみ） |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS | 同層のみ |
@@ -98,9 +98,9 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用 |
-| `src/model/` | 型、検証、行、座標、履歴、書き出しなど、未移行の純粋関数と一部 I/O |
+| `src/model/` | 表示用の型、検証、行、座標、履歴、書き出しなど、未移行の純粋関数と一部 I/O |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
-| `src/core/schedule/` | 拡張項目の定義の型 |
+| `src/core/schedule/` | スケジュール文書の型と拡張項目の定義の型 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
 | `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
 | `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations` |

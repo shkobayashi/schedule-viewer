@@ -46,8 +46,8 @@ import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
-  VisibleRow,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
 

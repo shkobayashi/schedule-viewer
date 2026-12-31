@@ -11,7 +11,7 @@ import {
   validateDependencyCycles,
   validatePredecessorRefs,
 } from "./scheduleSemantics";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import { formatValidationErrors } from "./validateSchedule";
 import type { MemberId } from "../core/catalog/memberTypes";
 import { applyTaskTags } from "./taskTags";
@@ -25,7 +25,7 @@ import type {
   Task,
   TaskConfidence,
   TaskStatus,
-} from "./types";
+} from "../core/schedule/types";
 
 export type BulkFieldAssignee = readonly MemberId[] | "unchanged";
 export type BulkFieldMilestone = ScheduleId | null | "unchanged";

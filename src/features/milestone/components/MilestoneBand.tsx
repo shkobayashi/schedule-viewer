@@ -13,7 +13,10 @@ import {
   type MilestoneBandLayout,
 } from "../model/milestoneBandLayout";
 import type { ChartPalette, ResolvedColorScheme } from "../../../shared/design/palette";
-import type { Milestone, ScheduleId } from "../../../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+} from "../../../core/schedule/types";
 import { milestoneMarkGroupX } from "../../../model/taskBarLayout";
 import {
   milestoneGroupLocalYFromLane,

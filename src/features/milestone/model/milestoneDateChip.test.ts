@@ -8,7 +8,7 @@ import {
   dateToViewportX,
 } from "../../../shared/chart-space/model/chartDateScale";
 import { layoutMilestoneBand } from "./milestoneBandLayout";
-import type { Milestone } from "../../../model/types";
+import type { Milestone } from "../../../core/schedule/types";
 import {
   milestoneDateChipSize,
   resolveMilestoneDateChipDrag,

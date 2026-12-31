@@ -8,7 +8,7 @@ import {
   toggleMilestoneGuideLinesForGroup,
   truncateMilestoneLabel,
 } from "./milestoneBandLayout";
-import type { Milestone } from "../../../model/types";
+import type { Milestone } from "../../../core/schedule/types";
 import { pxPerDay as fixturePxPerDay } from "../../../shared/chart-space/chartSpaceFixture";
 import {
   milestoneBandStageYFromAccumulated,

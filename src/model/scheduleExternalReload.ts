@@ -1,5 +1,5 @@
 import { parseScheduleText } from "./scheduleFile";
-import type { ScheduleDocument } from "./types";
+import type { ScheduleDocument } from "../core/schedule/types";
 
 export type ExternalReloadAction =
   | { kind: "noop" }

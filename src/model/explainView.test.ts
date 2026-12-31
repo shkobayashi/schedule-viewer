@@ -12,7 +12,10 @@ import {
   type ExplanationViewState,
 } from "./explainView";
 import { categoryCollapseKey } from "../features/row/model/rows";
-import type { Category, ScheduleId } from "./types";
+import type {
+  Category,
+  ScheduleId,
+} from "../core/schedule/types";
 
 const categories: Category[] = [
   {

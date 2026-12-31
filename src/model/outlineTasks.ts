@@ -16,8 +16,8 @@ import type {
   ScheduleDocument,
   ScheduleId,
   Task,
-} from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { TaskEditPatch } from "./tasks";
 import { mapAllTasksInOutline } from "./outlineTaskMap";
 

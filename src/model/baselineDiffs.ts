@@ -33,7 +33,7 @@ import type {
   ScheduleId,
   Task,
   TaskGroup,
-} from "./types";
+} from "../core/schedule/types";
 
 export type {
   BaselineClassificationLine,

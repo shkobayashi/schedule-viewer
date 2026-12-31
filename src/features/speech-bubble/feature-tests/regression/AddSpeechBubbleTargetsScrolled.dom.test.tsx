@@ -12,8 +12,8 @@ import type {
   SpeechBubbleTarget,
   Task,
   TaskConnection,
-} from "../../../../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../../../../model/types";
+} from "../../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../../core/schedule/types";
 import {
   hitTaskAnchor,
   hitTaskResizeEdge,

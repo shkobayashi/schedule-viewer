@@ -6,7 +6,7 @@ import {
   speechBubbleDragLockFromSnapshot,
   type SpeechBubbleDragLockSnapshot,
 } from "../model/speechBubbleGesture";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 let lockActive = false;
 let draggingBubbleId: ScheduleId | null = null;

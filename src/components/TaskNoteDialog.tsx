@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { normalizeTaskNote } from "../model/taskNote";
 import { ModalDialog } from "../shared/ui/ModalDialog";
-import type { Task } from "../model/types";
+import type { Task } from "../core/schedule/types";
 
 type TaskNoteDialogProps = {
   task: Task;

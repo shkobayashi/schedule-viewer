@@ -7,8 +7,11 @@ import {
   formatBaselineDiffsText,
 } from "./baselineDiffs";
 import { formatScheduleDocumentDiffBody } from "./scheduleDiff";
-import type { ScheduleDocument, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const TASK_A = "e2000001-0000-4000-8000-000000000001";
 

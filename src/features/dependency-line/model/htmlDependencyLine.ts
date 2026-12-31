@@ -2,7 +2,8 @@
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { parseDate } from "../../../shared/date/dates";
 import { taskBarExclusiveEnd } from "../../../model/timeline";
-import type { ScheduleId, VisibleRow } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import type { DependencyLink } from "./dependencyGraph";
 import {
   LINK_BROKEN_STROKE_WIDTH,

@@ -12,7 +12,7 @@ import { documentToJsonString } from "../../../model/serialize";
 import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import type { ScheduleDocument } from "../../../model/types";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   expandSidebarUntilTask,
   flushMicrotasks,

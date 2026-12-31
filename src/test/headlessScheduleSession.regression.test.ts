@@ -36,7 +36,12 @@ import {
 } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";
 import type { SearchField } from "../model/scheduleFilterPersistence";
-import type { ScheduleDocument, ScheduleFilters, ScheduleId, Task } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+  Task,
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const TASK_B = "e1000001-0000-4000-8000-000000000002";
