@@ -1,26 +1,38 @@
+// 責務: ステータス一覧の読み込みと選択状態を保持する。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   catalogSelectionClearedMessage,
   wasCatalogSelectionCleared,
-} from "../features/catalogs/model/catalogSelectionCleared";
-import type { ColorItem } from "../core/catalog/colorCatalog";
+} from "../model/catalogSelectionCleared";
 import {
-  deleteColorCatalog,
-  importColorCatalog,
-  loadAppColorsSettings,
-  readColorCatalog,
-  setSelectedColorCatalog,
-  type AppColorsSettings,
-} from "../features/catalogs/io/colorAppData";
-import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
+  BUILTIN_STATUS_ITEMS,
+  BUILTIN_STATUSES,
+  type StatusItem,
+} from "../../../core/catalog/statusCatalog";
+import {
+  deleteStatusCatalog,
+  importStatusCatalog,
+  loadAppStatusesSettings,
+  readStatusCatalog,
+  seedBuiltinStatusCatalogOnce,
+  setSelectedStatusCatalog,
+  type AppStatusesSettings,
+} from "../io/statusAppData";
+import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
-/** 選んだ一覧の項目。未選択のときは null。 */
-export function useColorCatalog() {
-  const [settings, setSettings] = useState<AppColorsSettings>({
+export const BUILTIN_STATUS_CATALOG_ID = "standard";
+
+export function builtinStatusesJson(): string {
+  return `${JSON.stringify(BUILTIN_STATUSES, null, 2)}\n`;
+}
+
+/** 選んだ一覧の項目。選んでいないときと読めないときは、組み込みの三件。 */
+export function useStatusCatalog() {
+  const [settings, setSettings] = useState<AppStatusesSettings>({
     selectedCatalogId: null,
     catalogs: [],
   });
-  const [items, setItems] = useState<readonly ColorItem[] | null>(null);
+  const [items, setItems] = useState<readonly StatusItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const priorSelectedRef = useRef<string | null>(null);
@@ -29,7 +41,7 @@ export function useColorCatalog() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const next = await loadAppColorsSettings();
+      const next = await loadAppStatusesSettings();
       const catalogIds = next.catalogs.map((c) => c.id);
       if (
         wasCatalogSelectionCleared(
@@ -38,13 +50,13 @@ export function useColorCatalog() {
           catalogIds,
         )
       ) {
-        clearedNoticeRef.current = catalogSelectionClearedMessage("colors");
+        clearedNoticeRef.current = catalogSelectionClearedMessage("statuses");
       }
       priorSelectedRef.current = next.selectedCatalogId;
       setSettings(next);
       if (next.selectedCatalogId) {
-        const doc = await readColorCatalog(next.selectedCatalogId);
-        setItems(doc?.colors ?? null);
+        const doc = await readStatusCatalog(next.selectedCatalogId);
+        setItems(doc?.statuses ?? null);
       } else {
         setItems(null);
       }
@@ -52,7 +64,7 @@ export function useColorCatalog() {
     } catch (err) {
       clearedNoticeRef.current = null;
       setError(
-        err instanceof Error ? err.message : "色の一覧を読み込めませんでした。",
+        err instanceof Error ? err.message : "ステータスの一覧を読み込めませんでした。",
       );
       setItems(null);
     } finally {
@@ -61,13 +73,23 @@ export function useColorCatalog() {
   }, []);
 
   useEffect(() => {
-    void refresh();
+    void (async () => {
+      try {
+        await seedBuiltinStatusCatalogOnce(
+          BUILTIN_STATUS_CATALOG_ID,
+          builtinStatusesJson(),
+        );
+      } catch {
+        // 初回の書き込みに失敗しても、組み込みの三件で動く。
+      }
+      await refresh();
+    })();
   }, [refresh]);
 
   const selectCatalog = useCallback(
     async (catalogId: string | null) => {
       clearedNoticeRef.current = null;
-      await setSelectedColorCatalog(catalogId);
+      await setSelectedStatusCatalog(catalogId);
       await refresh();
     },
     [refresh],
@@ -75,8 +97,8 @@ export function useColorCatalog() {
 
   const importCatalog = useCallback(
     async (catalogId: string, contents: string, overwrite: boolean) => {
-      await importColorCatalog(catalogId, contents, overwrite);
-      await setSelectedColorCatalog(catalogId);
+      await importStatusCatalog(catalogId, contents, overwrite);
+      await setSelectedStatusCatalog(catalogId);
       await refresh();
       bumpSharedSettingsRevision();
     },
@@ -85,7 +107,7 @@ export function useColorCatalog() {
 
   const saveCatalog = useCallback(
     async (catalogId: string, contents: string, overwrite: boolean) => {
-      await importColorCatalog(catalogId, contents, overwrite);
+      await importStatusCatalog(catalogId, contents, overwrite);
       await refresh();
       bumpSharedSettingsRevision();
     },
@@ -94,11 +116,16 @@ export function useColorCatalog() {
 
   const removeCatalog = useCallback(
     async (catalogId: string) => {
-      await deleteColorCatalog(catalogId);
+      await deleteStatusCatalog(catalogId);
       await refresh();
       bumpSharedSettingsRevision();
     },
     [refresh],
+  );
+
+  const statuses = useMemo<readonly StatusItem[]>(
+    () => items ?? BUILTIN_STATUS_ITEMS,
+    [items],
   );
 
   const selectedCatalogLabel = useMemo(() => {
@@ -111,7 +138,7 @@ export function useColorCatalog() {
 
   return {
     settings,
-    items,
+    statuses,
     selectedCatalogLabel,
     loading,
     error,

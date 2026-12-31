@@ -1,3 +1,4 @@
+// 責務: 拡張項目編集覆いを組み立てる。
 import {
   forwardRef,
   useCallback,
@@ -15,15 +16,15 @@ import {
 import {
   cloneFieldDefinitionDrafts,
   type FieldDefinitionDraft,
-} from "../features/catalogs/model/fieldDefinitionEdit";
-import { extensionDocumentFromDrafts } from "../features/catalogs/model/fieldExtensionEdit";
+} from "../model/fieldDefinitionEdit";
+import { extensionDocumentFromDrafts } from "../model/fieldExtensionEdit";
 import {
   createFieldDefinitionEditHistory,
   pushFieldDefinitionEditHistory,
   redoFieldDefinitionEditHistory,
   type FieldDefinitionEditSnapshot,
   undoFieldDefinitionEditHistory,
-} from "../features/catalogs/model/fieldDefinitionEditHistory";
+} from "../model/fieldDefinitionEditHistory";
 
 type OverlayState = ReturnType<typeof useFieldExtensionEditorOverlay>;
 

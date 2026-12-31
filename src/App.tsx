@@ -93,21 +93,21 @@ import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/ho
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
 import { useWindowTitle } from "./hooks/useWindowTitle";
-import { useMemberCatalog } from "./hooks/useMemberCatalog";
-import { useStatusCatalog } from "./hooks/useStatusCatalog";
-import { useStatusCatalogEditorOverlay } from "./hooks/useStatusCatalogEditorOverlay";
-import { StatusCatalogEditorOverlay } from "./components/StatusCatalogEditorOverlay";
-import { useColorCatalog } from "./hooks/useColorCatalog";
-import { useColorCatalogEditorOverlay } from "./hooks/useColorCatalogEditorOverlay";
-import { useMemberCatalogEditorOverlay } from "./hooks/useMemberCatalogEditorOverlay";
-import { MemberCatalogEditorOverlay } from "./components/MemberCatalogEditorOverlay";
-import type { MemberCatalogEditorPanelHandle } from "./components/MemberCatalogEditorPanel";
-import { ColorCatalogEditorOverlay } from "./components/ColorCatalogEditorOverlay";
+import { useMemberCatalog } from "./features/catalogs/hooks/useMemberCatalog";
+import { useStatusCatalog } from "./features/catalogs/hooks/useStatusCatalog";
+import { useStatusCatalogEditorOverlay } from "./features/catalogs/hooks/useStatusCatalogEditorOverlay";
+import { StatusCatalogEditorOverlay } from "./features/catalogs/components/StatusCatalogEditorOverlay";
+import { useColorCatalog } from "./features/catalogs/hooks/useColorCatalog";
+import { useColorCatalogEditorOverlay } from "./features/catalogs/hooks/useColorCatalogEditorOverlay";
+import { useMemberCatalogEditorOverlay } from "./features/catalogs/hooks/useMemberCatalogEditorOverlay";
+import { MemberCatalogEditorOverlay } from "./features/catalogs/components/MemberCatalogEditorOverlay";
+import type { MemberCatalogEditorPanelHandle } from "./features/catalogs/components/MemberCatalogEditorPanel";
+import { ColorCatalogEditorOverlay } from "./features/catalogs/components/ColorCatalogEditorOverlay";
 import {
   FieldExtensionEditorOverlay,
   type FieldExtensionEditorOverlayHandle,
-} from "./components/FieldExtensionEditorOverlay";
-import { useFieldExtensionEditorOverlay } from "./hooks/useFieldExtensionEditorOverlay";
+} from "./features/catalogs/components/FieldExtensionEditorOverlay";
+import { useFieldExtensionEditorOverlay } from "./features/catalogs/hooks/useFieldExtensionEditorOverlay";
 import {
   clearWorkspaceEditableFieldExtension,
   createWorkspaceEditableFieldExtension,
@@ -119,12 +119,12 @@ import {
   newEmptyExtensionDocument,
   nextFieldExtensionCatalogId,
 } from "./features/catalogs/model/fieldExtensionEdit";
-import type { StatusCatalogEditorPanelHandle } from "./components/StatusCatalogEditorPanel";
-import type { ColorCatalogEditorPanelHandle } from "./components/ColorCatalogEditorPanel";
+import type { StatusCatalogEditorPanelHandle } from "./features/catalogs/components/StatusCatalogEditorPanel";
+import type { ColorCatalogEditorPanelHandle } from "./features/catalogs/components/ColorCatalogEditorPanel";
 import { starterColorCatalogDocument } from "./core/catalog/colorCatalog";
 import { createWorkspaceColorsCatalog } from "./features/catalogs/io/colorAppData";
 import { colorsToJson } from "./features/catalogs/model/colorEdit";
-import { useAppCalendar } from "./hooks/useAppCalendar";
+import { useAppCalendar } from "./features/catalogs/hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -216,7 +216,7 @@ import {
   CATALOG_MISMATCH_CLEARED_ANNOUNCEMENT,
   type CatalogMismatchFlags,
 } from "./features/catalogs/model/catalogMismatch";
-import { useFieldExtensionCatalog } from "./hooks/useFieldExtensionCatalog";
+import { useFieldExtensionCatalog } from "./features/catalogs/hooks/useFieldExtensionCatalog";
 import {
   firstFieldKeyCollision,
   formatFieldKeyCollisionMessage,

@@ -1,16 +1,17 @@
+// 責務: カタログ編集覆いの共通枠と破棄確認を描く。
 import { useEffect, useId, useRef, type ReactNode, type Ref } from "react";
-import type { CatalogEditorCopy } from "../features/catalogs/model/catalogEditorCopy";
+import type { CatalogEditorCopy } from "../model/catalogEditorCopy";
 import {
   CATALOG_EDITOR_SHARED_COPY,
   catalogAppliedNote,
   catalogRemoveConfirmLines,
   catalogSubtitle,
-} from "../features/catalogs/model/catalogEditorCopy";
-import type { CatalogEditorOverlayMode } from "../features/catalogs/model/catalogEditorUi";
+} from "../model/catalogEditorCopy";
+import type { CatalogEditorOverlayMode } from "../model/catalogEditorUi";
 import {
   catalogEditorKeyAction,
   type CatalogEditorKeySnapshot,
-} from "../features/catalogs/model/catalogEditorUi";
+} from "../model/catalogEditorUi";
 
 export type CatalogEditorPanelHandle = {
   draftJson: () => { contents: string; error: string | null };

@@ -1,10 +1,11 @@
+// 責務: 稼働日カレンダーの読み込みと選択状態を保持する。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   catalogSelectionClearedMessage,
   CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   wasCatalogSelectionCleared,
-} from "../features/catalogs/model/catalogSelectionCleared";
-import type { CalendarDocument } from "../core/catalog/calendarTypes";
+} from "../model/catalogSelectionCleared";
+import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
 import {
   deleteCalendarCatalog,
   importCalendarCatalog,
@@ -12,8 +13,8 @@ import {
   readCalendarCatalog,
   setSelectedCalendarCatalog,
   type AppCalendarSettings,
-} from "../features/catalogs/io/calendarAppData";
-import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
+} from "../io/calendarAppData";
+import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 /** 選んだ稼働日カレンダー。未選択のときは null（土日のみ）。 */
 export function useAppCalendar() {

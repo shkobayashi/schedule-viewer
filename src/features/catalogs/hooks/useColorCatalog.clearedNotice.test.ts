@@ -1,8 +1,8 @@
 /** @vitest-environment jsdom */
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { catalogSelectionClearedMessage } from "../features/catalogs/model/catalogSelectionCleared";
-import * as colorAppData from "../features/catalogs/io/colorAppData";
+import { catalogSelectionClearedMessage } from "../model/catalogSelectionCleared";
+import * as colorAppData from "../io/colorAppData";
 import { useColorCatalog } from "./useColorCatalog";
 
 describe("useColorCatalog cleared notice", () => {

@@ -1,24 +1,25 @@
-import type { ColorCatalogInfo, ColorItem } from "../core/catalog/colorCatalog";
-import { colorCatalogEditorCopy } from "../features/catalogs/model/catalogEditorCopy";
+// 責務: ステータス一覧編集覆いを組み立てる。
+import type { StatusCatalogInfo, StatusItem } from "../../../core/catalog/statusCatalog";
+import { statusCatalogEditorCopy } from "../model/catalogEditorCopy";
 import type {
   DiscardPrompt,
-  ColorEditorOverlayMode,
-} from "../hooks/useColorCatalogEditorOverlay";
+  StatusEditorOverlayMode,
+} from "../hooks/useStatusCatalogEditorOverlay";
 import {
   CatalogEditorOverlay,
   type CatalogEditorPanelHandle,
 } from "./CatalogEditorOverlay";
 import {
-  ColorCatalogEditorPanel,
-  type ColorCatalogEditorPanelHandle,
-} from "./ColorCatalogEditorPanel";
+  StatusCatalogEditorPanel,
+  type StatusCatalogEditorPanelHandle,
+} from "./StatusCatalogEditorPanel";
 import type { Ref } from "react";
 
-export type ColorCatalogEditorOverlayProps = {
-  mode: ColorEditorOverlayMode;
-  catalogs: readonly ColorCatalogInfo[];
+export type StatusCatalogEditorOverlayProps = {
+  mode: StatusEditorOverlayMode;
+  catalogs: readonly StatusCatalogInfo[];
   editingCatalogId: string | null;
-  editingItems: readonly ColorItem[];
+  editingItems: readonly StatusItem[];
   itemsRevision: number;
   appliedCatalogId: string | null;
   workspaceFileLabel: string | null;
@@ -44,23 +45,23 @@ export type ColorCatalogEditorOverlayProps = {
   onRequestCopyList: (contents: string) => void;
   onSaveApp: (catalogId: string, contents: string) => Promise<void>;
   onSaveWorkspace: (contents: string) => Promise<void>;
-  editorPanelRef?: Ref<ColorCatalogEditorPanelHandle>;
+  editorPanelRef?: Ref<StatusCatalogEditorPanelHandle>;
 };
 
-export function ColorCatalogEditorOverlay(props: ColorCatalogEditorOverlayProps) {
+export function StatusCatalogEditorOverlay(props: StatusCatalogEditorOverlayProps) {
   const { editorPanelRef, editingItems, ...rest } = props;
   return (
     <CatalogEditorOverlay<
-      ColorItem,
-      ColorCatalogInfo,
-      ColorCatalogEditorPanelHandle & CatalogEditorPanelHandle
+      StatusItem,
+      StatusCatalogInfo,
+      StatusCatalogEditorPanelHandle & CatalogEditorPanelHandle
     >
       {...rest}
-      copy={colorCatalogEditorCopy}
+      copy={statusCatalogEditorCopy}
       editingItems={editingItems}
       editorPanelRef={editorPanelRef}
       panel={(slot) => (
-        <ColorCatalogEditorPanel
+        <StatusCatalogEditorPanel
           key={slot.key}
           ref={slot.panelRef}
           mode={slot.mode}

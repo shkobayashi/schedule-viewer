@@ -1,4 +1,5 @@
-import { CATALOG_EDITOR_SHARED_COPY } from "../features/catalogs/model/catalogEditorCopy";
+// 責務: カタログ編集パネルの追加・保存・書き出し操作を描く。
+import { CATALOG_EDITOR_SHARED_COPY } from "../model/catalogEditorCopy";
 
 export type CatalogEditorPanelFooterProps = {
   addLabel: string;

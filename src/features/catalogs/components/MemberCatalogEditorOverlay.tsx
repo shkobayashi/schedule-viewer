@@ -1,5 +1,6 @@
-import type { Member, MemberCatalogInfo } from "../core/catalog/memberTypes";
-import { memberCatalogEditorCopy } from "../features/catalogs/model/catalogEditorCopy";
+// 責務: メンバー一覧編集覆いを組み立てる。
+import type { Member, MemberCatalogInfo } from "../../../core/catalog/memberTypes";
+import { memberCatalogEditorCopy } from "../model/catalogEditorCopy";
 import type {
   DiscardPrompt,
   MemberEditorOverlayMode,

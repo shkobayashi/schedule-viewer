@@ -1,3 +1,4 @@
+// 責務: 拡張項目編集覆いの保存と切り替えを扱う。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import {
@@ -7,22 +8,22 @@ import {
   fieldExtensionDocumentToJson,
   newEmptyExtensionDocument,
   nextFieldExtensionCatalogId,
-} from "../features/catalogs/model/fieldExtensionEdit";
+} from "../model/fieldExtensionEdit";
 import {
   claimFieldExtensionEdit,
   importFieldExtensionCatalog,
   readFieldExtensionCatalog,
   releaseFieldExtensionEdit,
-} from "../features/catalogs/io/fieldExtensionAppData";
-import { focusScheduleWindowViaTauri } from "../model/windowSession";
+} from "../io/fieldExtensionAppData";
+import { focusScheduleWindowViaTauri } from "../../../model/windowSession";
 import type {
   AppFieldExtensionsSettings,
   FieldExtensionDocument,
-} from "../core/catalog/fieldExtensionTypes";
-import type { FieldDefinitionDraft } from "../features/catalogs/model/fieldDefinitionEdit";
-import { cloneFieldDefinitionDrafts } from "../features/catalogs/model/fieldDefinitionEdit";
-import { errorMessage } from "../model/errors";
-import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
+} from "../../../core/catalog/fieldExtensionTypes";
+import type { FieldDefinitionDraft } from "../model/fieldDefinitionEdit";
+import { cloneFieldDefinitionDrafts } from "../model/fieldDefinitionEdit";
+import { errorMessage } from "../../../model/errors";
+import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 export type WorkspaceFieldExtensionEditTarget = {
   pluginId: string;
@@ -433,7 +434,7 @@ export function useFieldExtensionEditorOverlay({
           return;
         }
         const { writeFieldExtensionAtPath } = await import(
-          "../features/catalogs/io/fieldExtensionAppData"
+          "../io/fieldExtensionAppData"
         );
         await writeFieldExtensionAtPath(
           workspaceSavePathRef.current,

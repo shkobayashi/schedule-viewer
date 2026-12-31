@@ -1,3 +1,4 @@
+// 責務: 追加項目定義の編集パネルを描く。
 import { useId, useMemo, useRef } from "react";
 
 import {
@@ -10,11 +11,11 @@ import {
   newFieldDefinitionDraft,
   removeFieldDefinitionDraft,
   type FieldDefinitionDraft,
-} from "../features/catalogs/model/fieldDefinitionEdit";
-import type { DocumentSnapshot } from "../core/schedule/history";
-import { isValidPluginOrItemId } from "../core/catalog/fieldExtensionMerge";
-import { DateInput } from "../shared/ui/DateInput";
-import type { ScheduleFieldType } from "../core/schedule/types";
+} from "../model/fieldDefinitionEdit";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import { isValidPluginOrItemId } from "../../../core/catalog/fieldExtensionMerge";
+import { DateInput } from "../../../shared/ui/DateInput";
+import type { ScheduleFieldType } from "../../../core/schedule/types";
 
 const TASK_FIELD_NONE_VALUE = "__none__";
 
