@@ -4,7 +4,7 @@
 
 ## 全体構成
 
-画面は React で、時間軸は react-konva で描く。ファイルの読み書きは Tauri の Rust 側が行う。Rust は JSON の意味を解釈しない。行の計算と書き出すファイルの生成は、フロントの `src/model/` にある。カタログの型と検証は `src/core/catalog/` にある。スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則は `src/core/schedule/` にある。スキーマから作る検証コードは `src/core/validation/generated/` にある。検証の文言組み立ては `src/core/validation/validationMessages.ts` にある。スケジュール検証も同じ組み立てを直接呼ぶ。
+画面は React で、時間軸は react-konva で描く。ファイルの読み書きは Tauri の Rust 側が行う。Rust は JSON の意味を解釈しない。行の計算は `src/features/row/model/` にあり、書き出すファイルの生成は `src/features/export/model/` にある。カタログの型と検証は `src/core/catalog/` にある。スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則は `src/core/schedule/` にある。スキーマから作る検証コードは `src/core/validation/generated/` にある。検証の文言組み立ては `src/core/validation/validationMessages.ts` にある。スケジュール検証も同じ組み立てを直接呼ぶ。
 
 ```mermaid
 flowchart TD
@@ -26,7 +26,7 @@ flowchart TD
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/` |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーの状態 |
-| `src/model/` | 表示用の型、検証、行、座標、カタログの履歴。I/O を持つのは一部だけ |
+| `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
@@ -53,7 +53,7 @@ flowchart TD
 | --- | --- | --- |
 | `npm run check:mcp-tool-names` | `src/model/mcpToolNames.ts` と `src-tauri/src/mcp_tool_names.rs` のツール名集合 | 失敗で止める |
 | `npm run check:madge-circular-baseline` | madge 循環と [scripts/madge-circular-baseline.json](../scripts/madge-circular-baseline.json) の一致（`cycles: []` 可）。**CI frontend で必須。循環が 1 件でも増えたら失敗**。意図的に解消・再計測した PR では JSON を同じ変更で更新する | 失敗で止める |
-| `npm run lint` | `src/shared/**` は `src/shared/` 以外のアプリのモジュールを import しない（パッケージは対象外）。`src/core/**` は `src/core/` と `src/shared/` 以外のアプリのモジュールを import しない（パッケージは対象外。試験を含む）。chart-space の既存制限（hooks / components / operations、components は `src/model` も）はそのまま残す。共有 `src/model/**` は hooks / components / operations を import しない（各 `src/features/*/hooks`・`components`・`operations` を含む）。共有 `src/hooks/**` は components を import しない（各 `src/features/*/components` を含む）。共有 `src/operations/**` は hooks / components を import しない（各機能の hooks / components を含む）。`src/features/*/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/*/hooks/**` は機能・共有の components を import しない。`src/features/*/operations/**` は hooks / components を import しない。各 `src/features/<feature>/` の外からは、その機能の公開モジュールだけを import できる（一覧の正は [eslint.config.js](../eslint.config.js)）。機能どうしは、相手の公開 `model/` のみ import 可（`hooks/`・`components/` は不可）。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。`src/features/row/` と `src/features/sidebar/` の本番ファイルには `chart-space/no-scroll-y-math-outside-helper` だけが掛かる。試験ファイルは対象外である。バレル `index.ts` は置かない | 失敗で止める |
+| `npm run lint` | `src/shared/**` は `src/shared/` 以外のアプリのモジュールを import しない（パッケージは対象外）。`src/core/**` は `src/core/` と `src/shared/` 以外のアプリのモジュールを import しない（パッケージは対象外。試験を含む）。chart-space の既存制限（hooks / components / operations、components は `src/model` も）はそのまま残す。共有 `src/model/**` は hooks / components / operations を import しない（各 `src/features/*/hooks`・`components`・`operations` を含む）。共有 `src/hooks/**` は components を import しない（各 `src/features/*/components` を含む）。共有 `src/operations/**` は hooks / components を import しない（各機能の hooks / components を含む）。`src/features/*/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/*/hooks/**` は機能・共有の components を import しない。`src/features/*/operations/**` は hooks / components を import しない。各 `src/features/<feature>/` の外からは、その機能の公開モジュールだけを import できる（一覧の正は [eslint.config.js](../eslint.config.js)）。機能どうしは、相手の公開 `model/` のみ import 可（`hooks/`・`components/`・`io/` は不可）。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。`src/features/row/` と `src/features/sidebar/` の本番ファイルには `chart-space/no-scroll-y-math-outside-helper` だけが掛かる。試験ファイルは対象外である。バレル `index.ts` は置かない | 失敗で止める |
 | `npm run check:architecture-warn` | jscpd の重複 clone。重複率の上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold`（循環 import は `check:madge-circular-baseline`） | 警告のみ。上限を超えてもジョブは失敗しない |
 | `npm run test:coverage` | Vitest の coverage。閾値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [development.md](development.md) | 失敗で止める |
 
@@ -65,7 +65,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | --- | --- | --- |
 | `src/operations/` | 操作 ID（`operationIds.ts`）、入口定義とラベル（`operationLabelLink.ts`）、パレット／☰／macOS ファイルメニューの dispatch（`dispatchPaletteCommand.ts`）。右クリックは `contextMenuItems.tsx` | `model`（ラベル・ショートカット定数など）、`src/shared/design`。hooks / components は import しない |
 | `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/chart-space/components`、`src/shared/date`、`src/shared/design`、`src/shared/ui` |
-| `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
+| `src/hooks/` | 状態、副作用、ファイル | `model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
 | `src/model/` | 純粋関数、表示用の型、検証、座標 | 同層の model、`src/core/catalog`、`src/core/schedule`、`src/core/validation`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
 | `src/core/catalog/` | カタログの型と検証、ステータス・色の参照、稼働日の判定 | 同層、`src/core/schedule`、`src/core/validation`、`src/shared/date`、`src/shared/design`。`hooks` / `components` / `operations` と機能は import しない |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 | 同層、`src/core/catalog`、`src/shared/date`。`hooks` / `components` / `operations` と機能は import しない |
@@ -100,7 +100,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用 |
-| `src/model/` | 表示用の型、検証、行、座標、カタログの履歴など、未移行の純粋関数と一部 I/O |
+| `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
@@ -128,6 +128,9 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 - [src/features/sidebar/AGENTS.md](../src/features/sidebar/AGENTS.md)
 - [src/features/filter/AGENTS.md](../src/features/filter/AGENTS.md)
 - [src/features/diff/AGENTS.md](../src/features/diff/AGENTS.md)
+- [src/features/export/AGENTS.md](../src/features/export/AGENTS.md)
+- [src/features/explain/AGENTS.md](../src/features/explain/AGENTS.md)
+- [src/features/mcp/AGENTS.md](../src/features/mcp/AGENTS.md)
 
 系統（FILTER-08）は `src/features/filter/model/dependencies.ts` にある。`listTasks` は `src/core/schedule/listTasks.ts` にある。前後（VIEW-08）と繋がり（VIEW-15）の描画は `src/features/dependency-line/` にある。
 

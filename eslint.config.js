@@ -204,7 +204,7 @@ const filterExternalImportPattern = featureExternalImportPattern(
 const filterCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "filter",
   filterPublicModelImportPath,
-  "他機能から filter/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+  "他機能から filter/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
 );
 
 /** 機能外から import してよい diff モジュール（拡張子なし・パスは features/diff/ 以降） */
@@ -224,7 +224,7 @@ const diffExternalImportPattern = featureExternalImportPattern(
 const diffCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "diff",
   diffPublicModelImportPath,
-  "他機能から diff/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+  "他機能から diff/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
 );
 
 /** 機能外から import してよい export モジュール（拡張子なし・パスは features/export/ 以降） */
@@ -244,7 +244,7 @@ const exportExternalImportPattern = featureExternalImportPattern(
 const exportCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "export",
   exportPublicModelImportPath,
-  "他機能から export/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+  "他機能から export/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
 );
 
 /** 機能外から import してよい explain モジュール（拡張子なし・パスは features/explain/ 以降） */
@@ -264,7 +264,7 @@ const explainExternalImportPattern = featureExternalImportPattern(
 const explainCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "explain",
   explainPublicModelImportPath,
-  "他機能から explain/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+  "他機能から explain/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
 );
 
 /** 機能外から import してよい mcp モジュール（拡張子なし・パスは features/mcp/ 以降） */
