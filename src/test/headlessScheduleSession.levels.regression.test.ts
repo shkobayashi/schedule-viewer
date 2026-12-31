@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { DocumentSnapshot } from "../model/history";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import {
   applyLevelEditorCommit,
   assessHierarchySave,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseScheduleText } from "./scheduleFile";
-import { scheduleToJson } from "./serialize";
+import { scheduleToJson } from "../core/schedule/serialize";
 import type {
   Category,
   ScheduleDocument,

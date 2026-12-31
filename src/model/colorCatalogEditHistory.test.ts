@@ -9,7 +9,7 @@ import {
   undoColorCatalogEditHistory,
   type ColorCatalogEditSnapshot,
 } from "./colorCatalogEditHistory";
-import { HISTORY_MAX } from "./history";
+import { HISTORY_MAX } from "../core/schedule/history";
 
 const sample = starterColorCatalogDocument().colors;
 

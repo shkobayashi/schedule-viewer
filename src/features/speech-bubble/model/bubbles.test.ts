@@ -12,7 +12,7 @@ import {
   pushDocumentHistory,
   undoDocumentHistory,
   type DocumentSnapshot,
-} from "../../../model/history";
+} from "../../../core/schedule/history";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

@@ -9,7 +9,7 @@ import {
   undoStatusCatalogEditHistory,
   type StatusCatalogEditSnapshot,
 } from "./statusCatalogEditHistory";
-import { HISTORY_MAX } from "./history";
+import { HISTORY_MAX } from "../core/schedule/history";
 
 function snapshot(
   items: typeof BUILTIN_STATUS_ITEMS,

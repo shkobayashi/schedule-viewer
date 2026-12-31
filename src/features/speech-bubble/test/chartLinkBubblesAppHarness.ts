@@ -3,7 +3,7 @@
 import { act } from "@testing-library/react";
 import { expect } from "vitest";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { documentToJsonString } from "../../../model/serialize";
+import { documentToJsonString } from "../../../core/schedule/serialize";
 import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";
 import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 import type {

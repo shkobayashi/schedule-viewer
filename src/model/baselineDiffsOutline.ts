@@ -7,7 +7,7 @@ import {
   isOutlineBranch,
   isTaskNode,
 } from "../core/schedule/hierarchy";
-import { normalizeLevelDefinition } from "./hierarchyLevelEdit";
+import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
 import type {
   BaselineClassificationLine,
   BaselineDiffClassification,

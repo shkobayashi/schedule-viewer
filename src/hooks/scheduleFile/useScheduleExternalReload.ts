@@ -5,7 +5,7 @@ import {
   shouldRestoreExternalReloadBanner,
   type BaselineMergeDeferredTracking,
 } from "../../model/baselineMergeDeferred";
-import type { DocumentSnapshot } from "../../model/history";
+import type { DocumentSnapshot } from "../../core/schedule/history";
 import type { ScheduleDocument } from "../../core/schedule/types";
 import type { BaselineMergeAssessment } from "../../model/baselineMerge";
 import { assessBaselineMerge } from "../../model/baselineMerge";

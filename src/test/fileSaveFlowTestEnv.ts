@@ -1,4 +1,4 @@
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import type { ScheduleDocument } from "../core/schedule/types";
 import {
   createFileSaveFlowInvoke,

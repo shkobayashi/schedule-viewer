@@ -24,7 +24,7 @@ import {
   MCP_TOOL_SET_VIEW,
 } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { documentToJsonString } from "../../../model/serialize";
+import { documentToJsonString } from "../../../core/schedule/serialize";
 import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import type {

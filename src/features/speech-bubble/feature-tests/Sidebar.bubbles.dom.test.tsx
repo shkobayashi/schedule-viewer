@@ -11,7 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { documentToJsonString } from "../../../model/serialize";
+import { documentToJsonString } from "../../../core/schedule/serialize";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import App from "../../../App";

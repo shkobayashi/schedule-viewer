@@ -4,7 +4,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MCP_TOOL_SET_VIEW } from "../../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../../model/scheduleFile";
-import { documentToJsonString } from "../../../../model/serialize";
+import { documentToJsonString } from "../../../../core/schedule/serialize";
 import type {
   ScheduleDocument,
   Task,

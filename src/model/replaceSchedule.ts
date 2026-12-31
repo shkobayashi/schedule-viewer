@@ -1,4 +1,4 @@
-import type { DocumentSnapshot } from "./history";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import {
   MCP_OPERATION_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,

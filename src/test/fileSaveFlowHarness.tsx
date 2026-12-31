@@ -37,7 +37,7 @@ import {
 } from "../model/diffStripVisibility";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
 import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
 import type {
@@ -88,12 +88,12 @@ export const FileSaveFlowHarness = forwardRef<
   const applyMergedDocumentRef = useRef<
     (
       document: ScheduleDocument,
-    ) => { before: import("../model/history").DocumentSnapshot; after: import("../model/history").DocumentSnapshot } | null
+    ) => { before: import("../core/schedule/history").DocumentSnapshot; after: import("../core/schedule/history").DocumentSnapshot } | null
   >(() => null);
-  const onHistoryUndoRef = useRef<(landed: import("../model/history").DocumentSnapshot) => void>(
+  const onHistoryUndoRef = useRef<(landed: import("../core/schedule/history").DocumentSnapshot) => void>(
     () => {},
   );
-  const onHistoryRedoRef = useRef<(landed: import("../model/history").DocumentSnapshot) => void>(
+  const onHistoryRedoRef = useRef<(landed: import("../core/schedule/history").DocumentSnapshot) => void>(
     () => {},
   );
 

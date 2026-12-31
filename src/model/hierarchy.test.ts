@@ -11,7 +11,7 @@ import {
 } from "../core/schedule/hierarchy";
 import { hierarchyRowKind } from "./hierarchyRowKind";
 import { computeVisibleRows } from "../features/row/model/rows";
-import { documentToJson, scheduleToJson } from "./serialize";
+import { documentToJson, scheduleToJson } from "../core/schedule/serialize";
 import type {
   Category,
   OutlineRoot,

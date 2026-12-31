@@ -25,7 +25,7 @@ import type {
 } from "./types";
 import { cloneOutlineRoot, findTaskInDocument } from "../core/schedule/hierarchy";
 import { parseScheduleText } from "./scheduleFile";
-import { documentToJsonString } from "./serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import {
   createDocumentHistory,
   pushDocumentHistory,
@@ -33,9 +33,9 @@ import {
   snapshotsEqual,
   undoDocumentHistory,
   type DocumentSnapshot,
-} from "./history";
+} from "../core/schedule/history";
 import * as tasksModule from "./tasks";
-import { cloneCategories } from "./tasks";
+import { cloneCategories } from "../core/schedule/cloneCategories";
 import { cloneConnections } from "../features/dependency-line/model/connectionGraph";
 import { cloneBubbles } from "../features/speech-bubble/model/bubbles";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";

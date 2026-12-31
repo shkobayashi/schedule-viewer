@@ -49,7 +49,7 @@ import {
 } from "../features/speech-bubble/model/bubbles";
 import { soleSelectedBubbleId } from "../features/speech-bubble/model/speechBubbleSelection";
 import type { BubbleAttach } from "../core/schedule/types";
-import { type DocumentSnapshot } from "../model/history";
+import { type DocumentSnapshot } from "../core/schedule/history";
 import {
   collectTasksFromDocument,
   findTaskInDocument,

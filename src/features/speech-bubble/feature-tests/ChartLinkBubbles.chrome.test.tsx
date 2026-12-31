@@ -25,7 +25,7 @@ import {
 } from "../../../model/mcpToolNames";
 import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { documentToJsonString } from "../../../model/serialize";
+import { documentToJsonString } from "../../../core/schedule/serialize";
 import type { SpeechBubble } from "../../../core/schedule/types";
 import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
 import {

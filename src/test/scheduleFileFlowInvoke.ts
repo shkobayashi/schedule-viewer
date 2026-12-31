@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import type {
   PendingScheduleWindowOpen,
   WindowStartupRead,

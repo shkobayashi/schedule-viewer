@@ -2,7 +2,7 @@ import {
   cloneFieldDefinitionDrafts,
   type FieldDefinitionDraft,
 } from "./fieldDefinitionEdit";
-import { HISTORY_MAX } from "./history";
+import { HISTORY_MAX } from "../core/schedule/history";
 
 export type FieldDefinitionEditSnapshot = {
   drafts: FieldDefinitionDraft[];

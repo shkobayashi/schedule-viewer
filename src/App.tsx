@@ -1080,13 +1080,13 @@ function App() {
   const applyMergedDocumentRef = useRef<
     (
       document: ScheduleDocument,
-    ) => { before: import("./model/history").DocumentSnapshot; after: import("./model/history").DocumentSnapshot } | null
+    ) => { before: import("./core/schedule/history").DocumentSnapshot; after: import("./core/schedule/history").DocumentSnapshot } | null
   >(() => null);
   const externalReloadHistoryUndoRef = useRef<
-    (landed: import("./model/history").DocumentSnapshot) => void
+    (landed: import("./core/schedule/history").DocumentSnapshot) => void
   >(() => {});
   const externalReloadHistoryRedoRef = useRef<
-    (landed: import("./model/history").DocumentSnapshot) => void
+    (landed: import("./core/schedule/history").DocumentSnapshot) => void
   >(() => {});
   const explainOverlayRuntimeRef = useRef<{
     getPlanInput: () => import("./model/explainOverlayLayout").PlanExplanationScrollInput | null;

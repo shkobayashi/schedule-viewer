@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { collectTasksFromDocument } from "../core/schedule/hierarchy";
-import { cloneSnapshot, type DocumentSnapshot } from "./history";
-import { documentToJsonString } from "./serialize";
+import { cloneSnapshot, type DocumentSnapshot } from "../core/schedule/history";
+import { documentToJsonString } from "../core/schedule/serialize";
 import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";
 import { validateSchedule } from "./validateSchedule";
 import { removeTask } from "./tasks";

@@ -15,7 +15,7 @@ import {
   type ScheduleFilterViewState,
 } from "../model/scheduleFilterPersistence";
 import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import {
   addTaskTag,
   appendCategoryAtEnd,

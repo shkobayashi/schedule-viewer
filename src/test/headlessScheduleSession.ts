@@ -20,7 +20,7 @@ import {
   redoDocumentHistory,
   undoDocumentHistory,
   type DocumentSnapshot,
-} from "../model/history";
+} from "../core/schedule/history";
 import { appendMilestone, removeMilestone, validateNewMilestone } from "../features/milestone/model/milestones";
 import type { McpEditPlanOp } from "../model/mcpEditPlan";
 import {
@@ -42,7 +42,7 @@ import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
 import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../model/scheduleDiff";
 import { resolveScheduleTitleCommit } from "../model/scheduleTitleEdit";
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import {
   insertCategoryAfter,
   insertGroupAfter,

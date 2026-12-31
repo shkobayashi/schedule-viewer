@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { documentToJsonString } from "../../model/serialize";
+import { documentToJsonString } from "../../core/schedule/serialize";
 import {
   ScheduleFileFlowHarness,
 } from "../../test/scheduleFileFlowHarness";

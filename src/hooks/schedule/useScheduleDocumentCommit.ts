@@ -14,7 +14,7 @@ import {
   undoDocumentHistory,
   type DocumentHistory,
   type DocumentSnapshot,
-} from "../../model/history";
+} from "../../core/schedule/history";
 import { speechBubblesOrEmpty } from "../../features/speech-bubble/model/bubbles";
 import { coerceOutlineStorageDocument } from "../../model/mcpEditPlan";
 import {
