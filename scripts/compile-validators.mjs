@@ -14,7 +14,7 @@ import fieldExtensionsSchema from "../docs/field-extensions.schema.json" with { 
 
 const outDir = join(
   dirname(fileURLToPath(import.meta.url)),
-  "../src/model/generated",
+  "../src/core/validation/generated",
 );
 
 function toEsm(code) {

@@ -200,7 +200,7 @@ function formatAjvErrors(data2, errors) {
   }));
 }
 
-// src/model/generated/fieldExtensionsValidator.js
+// src/core/validation/generated/fieldExtensionsValidator.js
 var import_ucs2length = __toESM(require_ucs2length(), 1);
 function __standaloneValue(mod, path) {
   const read = (root) => path.reduce((current, key) => current?.[key], root);

@@ -59,7 +59,7 @@ var require_ucs2length = __commonJS({
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// src/model/generated/membersValidator.js
+// src/core/validation/generated/membersValidator.js
 var import_ucs2length = __toESM(require_ucs2length(), 1);
 function __standaloneValue(mod, path) {
   const read = (root) => path.reduce((current, key) => current?.[key], root);

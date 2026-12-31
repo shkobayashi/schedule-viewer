@@ -5,7 +5,7 @@ import {
 } from "./fieldExtensionMerge";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import { formatAjvErrors } from "./validationMessages";
-import validateSchema from "./generated/fieldExtensionsValidator.js";
+import validateSchema from "../core/validation/generated/fieldExtensionsValidator.js";
 
 export type ValidateFieldExtensionsResult =
   | { ok: true; document: FieldExtensionDocument }
