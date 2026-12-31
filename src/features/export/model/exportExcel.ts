@@ -1,5 +1,4 @@
-// 責務: Excel の書き出しペイロードを組み立て、保存する。
-import { invoke, isTauri } from "@tauri-apps/api/core";
+// 責務: Excel の書き出しペイロードを組み立てる。
 import { isoDate } from "../../../shared/date/utcDays";
 import { assigneeExcelCellLabel } from "../../../model/assigneeDisplay";
 import {
@@ -9,7 +8,6 @@ import {
   ScheduleExportTooLargeError,
   type ScheduleExportInput,
 } from "./exportHtml";
-import { scheduleXlsxFilename } from "./exportFilename";
 import { isOverdue, taskBarExclusiveEnd } from "../../../model/timeline";
 import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../../../core/catalog/statusCatalog";
 import { excelRowFillForColorId } from "../../../core/catalog/colorCatalog";
@@ -651,29 +649,4 @@ export function buildExcelExportPayload(
   };
   assertExcelLimits(payload);
   return payload;
-}
-
-export async function exportScheduleExcel(
-  input: ScheduleExcelInput,
-): Promise<string | null> {
-  const payload = buildExcelExportPayload(input);
-  const suggestedName = scheduleXlsxFilename(input.title);
-  if (!isTauri()) {
-    throw new Error("Excel の書き出しはデスクトップ版だけです。");
-  }
-  return invoke<string | null>("save_excel_export", {
-    payload,
-    suggestedName,
-  });
-}
-
-export async function exportScheduleExcelToPath(
-  input: ScheduleExcelInput,
-  path: string,
-): Promise<void> {
-  const payload = buildExcelExportPayload(input);
-  if (!isTauri()) {
-    throw new Error("Excel の書き出しはデスクトップ版だけです。");
-  }
-  await invoke("write_excel_export_at_path", { path, payload });
 }

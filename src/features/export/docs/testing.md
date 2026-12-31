@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます。いま 1 対 1 があるのは `exportHtml`、`exportExcel`、`exportView`、`excelExportColumns`、`excelLayout`、`excelDateColumnBorder` です。`excelExportColumns.desktop.test.ts` はデスクトップの列保存の試験で、対応する本番は `model/excelExportColumns.ts` です。`exportFilename.ts`、`excelExportDate.ts`、`excelExportTypes.ts`、`excelTimeColumns.ts`、`excelSheetColors.ts` の専用の単体試験は置きません。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます。いま 1 対 1 があるのは `exportHtml`、`exportExcel`、`exportView`、`excelExportColumns`、`excelLayout`、`excelDateColumnBorder` です。`excelExportColumns.desktop.test.ts` はデスクトップの列保存の試験で、対応する本番は `io/excelExportColumnsStore.ts` です。`exportFilename.ts`、`excelExportDate.ts`、`excelExportTypes.ts`、`excelTimeColumns.ts`、`excelSheetColors.ts`、`io/scheduleExportFile.ts`、`io/excelExportColumnsStore.ts`、`components/ExportFormatDialog.tsx` の専用の単体試験は置きません。列の読み書きの一部は、既存の `model/excelExportColumns.test.ts` が io を呼んで見ます。
 
 ## 機能外に残す試験
 

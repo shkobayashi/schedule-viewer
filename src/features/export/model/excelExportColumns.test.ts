@@ -7,10 +7,12 @@ import {
   excelFieldHeaderLabel,
   excelLeftHeaders,
   excelNoteColumnIndex,
-  readExcelExportFieldColumns,
   resolveFileActionExportColumns,
-  writeExcelExportColumns,
 } from "./excelExportColumns";
+import {
+  readExcelExportFieldColumns,
+  writeExcelExportColumns,
+} from "../io/excelExportColumnsStore";
 
 function layout(
   excelColumns = DEFAULT_EXCEL_EXPORT_COLUMNS,

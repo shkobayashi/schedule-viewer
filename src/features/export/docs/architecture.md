@@ -1,10 +1,12 @@
 # 書き出しの置き場所
 
-書き出し機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。`hooks/`、`operations/`、`io/`、`components/` ディレクトリは使いません。
+書き出し機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。`hooks/`、`operations/` ディレクトリは使いません。
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/exportHtml.ts`、`model/exportExcel.ts`、`model/exportView.ts`、`model/exportFilename.ts`、`model/excelExportColumns.ts`、`model/excelExportDate.ts`、`model/excelExportTypes.ts`、`model/excelTimeColumns.ts`、`model/excelLayout.ts`、`model/excelSheetColors.ts`、`model/excelDateColumnBorder.ts` | HTML と SVG と Excel の組み立て、提案ファイル名、Excel の左の列。保存の呼び出しは当面ここに残る |
+| model | `model/exportHtml.ts`、`model/exportExcel.ts`、`model/exportView.ts`、`model/exportFilename.ts`、`model/excelExportColumns.ts`、`model/excelExportDate.ts`、`model/excelExportTypes.ts`、`model/excelTimeColumns.ts`、`model/excelLayout.ts`、`model/excelSheetColors.ts`、`model/excelDateColumnBorder.ts` | HTML と SVG と Excel の組み立て、提案ファイル名、Excel の左の列の判定 |
+| io | `io/scheduleExportFile.ts`、`io/excelExportColumnsStore.ts` | 書き出しの保存と、Excel の左の列の読み書き |
+| components | `components/ExportFormatDialog.tsx` | 形式と Excel の左の列の選択 |
 
 ## 本機能の `model/` が import しないもの
 
@@ -15,7 +17,6 @@
 次は `src/features/export/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **画面マウント** — `App.tsx`
-- **形式のダイアログ** — `src/components/ExportFormatDialog.tsx`
 - **JSON の提案名** — `src/model/scheduleFile.ts`
 - **MCP** — `src/hooks/useMcpActionExecutor.ts`
 - **斜線** — `src/model/hatch.ts`
