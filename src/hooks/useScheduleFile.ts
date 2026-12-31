@@ -59,10 +59,12 @@ import {
 } from "./useWindowSession";
 import { listen } from "@tauri-apps/api/event";
 import {
-  acceptApplicationQuitViaTauri,
-  cancelApplicationQuitViaTauri,
   cancelApplicationUpdateViaTauri,
   completeApplicationUpdateRecoveryViaTauri,
+} from "../features/app-update/io/applicationUpdate";
+import {
+  acceptApplicationQuitViaTauri,
+  cancelApplicationQuitViaTauri,
   createScheduleWindowViaTauri,
   readDroppedScheduleFileViaTauri,
   recoveryCloseActionViaTauri,
