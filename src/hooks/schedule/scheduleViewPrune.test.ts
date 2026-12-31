@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DocumentSnapshot } from "../../core/schedule/history";
-import { emptyTaskSelection, singleTaskSelection } from "../../model/taskSelection";
+import { emptyTaskSelection, singleTaskSelection } from "../../features/task-edit/model/taskSelection";
 import { pruneSelectionAndLineageForDocument } from "./scheduleViewPrune";
 
 const snapshot: DocumentSnapshot = {

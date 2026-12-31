@@ -44,7 +44,7 @@ import {
   visibleSpeechBubbleCount,
   visibleSpeechBubbleIdSet,
 } from "./features/speech-bubble/model/speechBubbleVisibility";
-import { emptyTaskSelection, visibleTaskIds } from "./model/taskSelection";
+import { emptyTaskSelection, visibleTaskIds } from "./features/task-edit/model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
 import { Timeline } from "./components/Timeline";
@@ -389,7 +389,7 @@ import {
 } from "./features/row/model/stickyRows";
 import {
   findTaskPlace,
-} from "./model/tasks";
+} from "./features/task-edit/model/tasks";
 import {
   LAYOUT_HEADER_HEIGHT,
   scaledLayoutSizes,

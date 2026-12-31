@@ -4,13 +4,13 @@ import {
   findTaskInOutline,
   outlineAfterDuplicate,
   outlineAfterTaskEdit,
-} from "./outlineTasks";
+} from "../../../model/outlineTasks";
 import type {
   Category,
   Milestone,
   OutlineRoot,
   Task,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 const OTHER = "00000000-0000-4000-8000-00000000000a";
 const SOURCE = "00000000-0000-4000-8000-00000000000b";

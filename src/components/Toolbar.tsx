@@ -26,7 +26,7 @@ import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../model/operationLabels";
 import type { GridTier } from "../model/timeline";
 import type { FieldFilterCondition } from "../features/filter/model/fieldFilters";
 import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
-import type { ScheduleTitleCommitResult } from "../model/scheduleTitleEdit";
+import type { ScheduleTitleCommitResult } from "../features/task-edit/model/scheduleTitleEdit";
 import { AppMenu } from "./AppMenu";
 import { FilterPanel } from "../features/filter/components/FilterPanel";
 import {

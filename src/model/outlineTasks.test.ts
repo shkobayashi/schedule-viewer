@@ -6,7 +6,7 @@ import type {
   OutlineRoot,
   Task,
 } from "../core/schedule/types";
-import type { TaskEditPatch } from "./tasks";
+import type { TaskEditPatch } from "../features/task-edit/model/tasks";
 import {
   addTaskTagInOutline,
   applyTaskEditInOutline,

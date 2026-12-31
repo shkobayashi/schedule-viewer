@@ -19,7 +19,7 @@ import type {
   Task,
 } from "../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import { categoriesAfterDuplicate, insertTask } from "./tasks";
+import { categoriesAfterDuplicate, insertTask } from "../features/task-edit/model/tasks";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fieldDefs: ScheduleFieldDef[] = [

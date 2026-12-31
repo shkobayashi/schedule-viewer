@@ -36,7 +36,7 @@ import {
   selectTaskClick,
   visibleTaskIds,
   type TaskSelectionState,
-} from "../model/taskSelection";
+} from "../features/task-edit/model/taskSelection";
 import type {
   ScheduleDocument,
   ScheduleId,

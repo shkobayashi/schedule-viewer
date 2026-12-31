@@ -38,7 +38,7 @@ import {
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { documentToJsonString } from "../core/schedule/serialize";
-import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
+import { emptyTaskSelection, type TaskSelectionState } from "../features/task-edit/model/taskSelection";
 import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
 import type {
   ScheduleDocument,

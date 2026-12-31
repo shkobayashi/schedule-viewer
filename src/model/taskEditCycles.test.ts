@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cloneCategories } from "../core/schedule/cloneCategories";
-import { mapTasks } from "./tasks";
+import { mapTasks } from "../features/task-edit/model/tasks";
 import { sampleCategories } from "../sample/schedule";
 import {
   validateDependencyCycles,

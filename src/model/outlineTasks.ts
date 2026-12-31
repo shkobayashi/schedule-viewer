@@ -18,7 +18,7 @@ import type {
   Task,
 } from "../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import type { TaskEditPatch } from "./tasks";
+import type { TaskEditPatch } from "../features/task-edit/model/tasks";
 import { mapAllTasksInOutline } from "../core/schedule/outlineTaskMap";
 
 export { mapAllTasksInOutline } from "../core/schedule/outlineTaskMap";

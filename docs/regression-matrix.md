@@ -37,7 +37,7 @@
 | MX-H-19 | 見た目 | 色と線の見かた | 自動済み | 自動:e2e/browser-regression/specs/view-appearance.spec.ts#fills in-progress bars with a darker progress segment, done in green, and not-started in gray。自動:e2e/browser-regression/specs/view-appearance.spec.ts#shows tentative hatch, committed solid bar, and no 未確定 in the task list |
 | MX-H-20 | UI | 編集する | 自動済み | 自動:e2e/browser-regression/specs/smoke-view-nav.spec.ts#moves 設計 to 2026-04-06 through 2026-04-10 on release and adds one undo (EDIT-02) |
 | MX-H-21 | 計算 | 編集する | 自動済み | 自動:src/test/headlessScheduleSession.regression.test.ts#toggles 設計 confidence without moving dates and one undo restores it |
-| MX-H-22 | 計算 | 選択と移動 | 自動済み | 自動:src/model/taskSelection.test.ts#selects a range with shift+click |
+| MX-H-22 | 計算 | 選択と移動 | 自動済み | 自動:src/features/task-edit/model/taskSelection.test.ts#selects a range with shift+click |
 | MX-H-23 | UI | 選択と移動 | 自動済み | 自動:src/operations/contextMenuItems.test.ts#lists only delete when several tasks are selected |
 | MX-H-24 | UI | 詳細パネルと線 | 手動のまま | 手動:RG-F1-1。手動のまま:変換中の Enter は実機の日本語変換でしか確認できない。2026-11-26 v2.0.0-beta.2 のあと必須の手動範囲外 |
 | MX-H-25 | 見た目 | 詳細パネルと線 | 自動済み | 自動:e2e/browser-regression/specs/links-f4.spec.ts#deletes the hovered predecessor with Delete and restores it with undo |
@@ -197,11 +197,11 @@
 | MX-O-99 | UI | カテゴリ／グループ／階層を削除 | 自動済み | 自動:src/test/headlessScheduleSession.regression.test.ts#restores empty group 後半 after removeGroup and one undo。自動:src/test/headlessScheduleSession.regression.test.ts#undo removes a category added under 計画 and its default グループ |
 | MX-O-100 | UI | タスクバーをドラッグして期間変更 | 一部自動 | 手動:RG-S3-1。自動:e2e/browser-regression/specs/smoke-view-nav.spec.ts#moves 設計 to 2026-04-06 through 2026-04-10 on release and adds one undo (EDIT-02) |
 | MX-O-101 | UI | タスクバーをドラッグして期間変更 | 自動済み | 自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#commits a drag that starts as a right click and undoes it once |
-| MX-O-102 | 計算 | タスクを追加選択 | 自動済み | 自動:src/model/taskSelection.test.ts#toggles with meta+click |
+| MX-O-102 | 計算 | タスクを追加選択 | 自動済み | 自動:src/features/task-edit/model/taskSelection.test.ts#toggles with meta+click |
 | MX-O-103 | UI | タスクを追加選択 | 自動済み | 自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#selects by click, shift range, and ctrl or meta toggle |
-| MX-O-104 | 計算 | タスクを範囲選択 | 自動済み | 自動:src/model/taskSelection.test.ts#selects a range with shift+click |
+| MX-O-104 | 計算 | タスクを範囲選択 | 自動済み | 自動:src/features/task-edit/model/taskSelection.test.ts#selects a range with shift+click |
 | MX-O-105 | UI | タスクを範囲選択 | 自動済み | 自動:src/operations/contextMenuItems.test.ts#lists only delete when several tasks are selected |
-| MX-O-106 | 計算 | 選択を伸ばす | 自動済み | 自動:src/model/taskSelection.test.ts#extends selection with shift+arrow |
+| MX-O-106 | 計算 | 選択を伸ばす | 自動済み | 自動:src/features/task-edit/model/taskSelection.test.ts#extends selection with shift+arrow |
 | MX-O-107 | UI | 選択を伸ばす | 自動済み | 自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#extends the selection with shift and arrow keys |
 | MX-O-108 | 計算 | 説明を消す | 自動済み | 自動:src/test/headlessScheduleSession.test.ts#keeps both explanation filter and overlay after two date changes |
 | MX-O-109 | 計算 | 前面スケジュールを置き換え | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#replace_schedule_changes_screen_keeps_file_bytes_and_identical_second_call_returns_diff_text |
@@ -270,7 +270,7 @@
 | MX-T-4 | 計算 | baseline_diffs | 自動済み | 自動:src/features/diff/model/baselineDiffs.test.ts#reports no changes when baseline, screen, and file match |
 | MX-T-5 | 計算 | baseline_diffs | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#baseline_diffs_after_screen_edit_and_file_edit_has_screen_file_and_class_lines |
 | MX-T-6 | 計算 | selected_task | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#returns null when selection is not exactly one task |
-| MX-T-7 | 計算 | selected_task | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#matches single-task payload for one selection。自動:src/features/mcp/model/screenContext.test.ts#returns null when selection is not exactly one task。自動:src/model/bulkTaskEdit.test.ts#returns null when two tasks are selected。自動:src-tauri/tests/mcp_running_app.rs#selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_missing |
+| MX-T-7 | 計算 | selected_task | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#matches single-task payload for one selection。自動:src/features/mcp/model/screenContext.test.ts#returns null when selection is not exactly one task。自動:src/features/task-edit/model/bulkTaskEdit.test.ts#returns null when two tasks are selected。自動:src-tauri/tests/mcp_running_app.rs#selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_missing |
 | MX-T-8 | 計算 | selected_tasks | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#orders by document order not selection order |
 | MX-T-9 | 計算 | selected_tasks | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#orders by document order not selection order。自動:src/features/mcp/model/screenContext.test.ts#includes tasks outside any filter because it does not use filters。自動:src-tauri/tests/mcp_running_app.rs#selected_tasks_with_no_selection_returns_empty_array_and_catalog_keys |
 | MX-T-12 | 計算 | selected_bubbles | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#returns an empty array when nothing is selected。自動:src/features/mcp/model/screenContext.test.ts#omits deleted bubble ids and rows without omitting as error |

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { applyBulkTaskEdit } from "../model/bulkTaskEdit";
+import { applyBulkTaskEdit } from "../features/task-edit/model/bulkTaskEdit";
 import { tryAddPredecessorLink } from "../features/dependency-line/model/dependencyGraph";
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
@@ -27,7 +27,7 @@ import {
   renameCategory,
   renameGroup,
   type TaskEditPatch,
-} from "../model/tasks";
+} from "../features/task-edit/model/tasks";
 import { loadRegressionMembers, readRegressionText } from "./searchErrorKeysFixtures";
 import {
   openHeadlessSchedule,

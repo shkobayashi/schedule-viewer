@@ -1,20 +1,21 @@
-import { assigneeIdsEqual } from "../core/schedule/assigneeIds";
-import { applyTaskColorId } from "../core/schedule/taskColorId";
-import { tryAddPredecessorLink } from "../features/dependency-line/model/dependencyGraph";
+// 責務: 複数タスクの一括編集を文書へ適用する。
+import { assigneeIdsEqual } from "../../../core/schedule/assigneeIds";
+import { applyTaskColorId } from "../../../core/schedule/taskColorId";
+import { tryAddPredecessorLink } from "../../dependency-line/model/dependencyGraph";
 import {
   findTaskInOutline,
   mapAllTasksInOutline,
   tryAddPredecessorLinkInOutline,
-} from "./outlineTasks";
+} from "../../../model/outlineTasks";
 import { findTaskById } from "./tasks";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "../core/schedule/scheduleSemantics";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import { formatValidationErrors } from "./validateSchedule";
-import type { MemberId } from "../core/catalog/memberTypes";
-import { applyTaskTags } from "../core/schedule/taskTags";
+} from "../../../core/schedule/scheduleSemantics";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
+import { formatValidationErrors } from "../../../model/validateSchedule";
+import type { MemberId } from "../../../core/catalog/memberTypes";
+import { applyTaskTags } from "../../../core/schedule/taskTags";
 import { mapTasks } from "./tasks";
 import type {
   Category,
@@ -25,7 +26,7 @@ import type {
   Task,
   TaskConfidence,
   TaskStatus,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 export type BulkFieldAssignee = readonly MemberId[] | "unchanged";
 export type BulkFieldMilestone = ScheduleId | null | "unchanged";

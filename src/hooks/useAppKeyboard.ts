@@ -6,7 +6,7 @@ import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import type { ChartPointer } from "../model/chartHitTest";
 import { canReorderTaskInGroup, taskIndexInGroup } from "../features/row/model/taskOrder";
-import { findTaskOwner } from "../model/tasks";
+import { findTaskOwner } from "../features/task-edit/model/tasks";
 import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
 import type {
   Category,

@@ -77,12 +77,12 @@ import {
   collectScheduleIds,
   uniqueScheduleId,
   validateTaskEdit,
-} from "../model/tasks";
+} from "../features/task-edit/model/tasks";
 import {
   emptyTaskSelection,
   selectTaskClick,
   type TaskSelectionState,
-} from "../model/taskSelection";
+} from "../features/task-edit/model/taskSelection";
 import type {
   ScheduleDocument,
   ScheduleId,

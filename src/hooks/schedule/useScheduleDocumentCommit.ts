@@ -27,7 +27,7 @@ import {
   emptyTaskSelection,
   pruneTaskSelection,
   type TaskSelectionState,
-} from "../../model/taskSelection";
+} from "../../features/task-edit/model/taskSelection";
 import type {
   Category,
   Milestone,

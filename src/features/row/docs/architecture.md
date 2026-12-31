@@ -18,7 +18,7 @@
 
 - **タイムラインと一覧の組み立て** — `Timeline.tsx` が固定親行を載せる。握りドラッグの状態機械は `hooks/useSidebarRowReorder.ts` で、`App.tsx` がこの hook を呼び `viewportRef` を所有する。`src/features/sidebar/components/Sidebar.tsx` は渡された結果を受け、行のマウントとゴースト・マーカーの描画を担う。固定見出しの段は `hooks/useStickyRowLayout.ts`、選択行の縦スクロールは `App.tsx` が配線する
 - **絞り込み判定** — `src/features/filter/model/taskFilters.ts`
-- **タスク検索と文書操作** — `src/model/tasks.ts`（`findTaskById` を含む）
+- **タスク検索と文書操作** — `src/features/task-edit/model/tasks.ts`（`findTaskById` を含む）
 - **行の高さトークン** — `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は `LAYOUT_ROW_HEIGHT` である
 - **スケジュール文書の型** — `src/core/schedule/types.ts`
 - **親行の要約棒** — 固定親行の描画部品はホストが渡す。組み立ては `src/features/summary-bar/`

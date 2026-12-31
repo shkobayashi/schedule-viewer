@@ -1,3 +1,4 @@
+// 責務: スケジュール名の確定時の空白と変更を分ける。
 export type ScheduleTitleCommitResult =
   | { kind: "blank" }
   | { kind: "unchanged" }

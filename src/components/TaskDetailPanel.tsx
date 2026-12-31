@@ -28,8 +28,8 @@ import {
   captureMcpInProgressGeneration,
   isMcpInProgressCommitStale,
 } from "../model/mcpInProgressInvalidation";
-import type { TaskEditPatch } from "../model/tasks";
-import { validateTaskEdit } from "../model/tasks";
+import type { TaskEditPatch } from "../features/task-edit/model/tasks";
+import { validateTaskEdit } from "../features/task-edit/model/tasks";
 import {
   hasTaskTodos,
   taskTodoCountLabel,

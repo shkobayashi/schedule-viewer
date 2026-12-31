@@ -34,7 +34,7 @@ import {
   undoDocumentHistory,
   type DocumentSnapshot,
 } from "../../../core/schedule/history";
-import * as tasksModule from "../../../model/tasks";
+import * as tasksModule from "../../task-edit/model/tasks";
 import { cloneCategories } from "../../../core/schedule/cloneCategories";
 import { cloneConnections } from "../../dependency-line/model/connectionGraph";
 import { cloneBubbles } from "../../speech-bubble/model/bubbles";

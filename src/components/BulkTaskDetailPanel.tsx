@@ -10,7 +10,7 @@ import {
   commonMilestoneId,
   commonStringField,
   type BulkTaskDraft,
-} from "../model/bulkTaskEdit";
+} from "../features/task-edit/model/bulkTaskEdit";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import { ColorSelectField } from "./ColorSelectField";
