@@ -189,6 +189,7 @@ function withSpeechBubbleCopy(runCase) {
       "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",
       "src/features/speech-bubble/model/speechBubbleContextMenu.test.ts",
       "src/features/speech-bubble/model/speechBubbleVisibility.test.ts",
+      "src/test/sidebarBubbleExplanationChrome.dom.test.tsx",
     ]) {
       const src = join(repo, rel);
       if (!existsSync(src)) continue;
