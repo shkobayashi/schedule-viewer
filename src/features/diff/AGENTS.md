@@ -1,16 +1,16 @@
 # 差分機能（`src/features/diff/`）
 
-画面とファイルの差分、起点・画面・ファイルの分類、差分列の寄せと表示、外部更新の合成判定に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`DiffStrip.tsx`、`ExternalReloadDialog.tsx`）。ファイル読みは当面 `src/model/scheduleFile.ts` を呼ぶ。
+画面とファイルの差分、起点・画面・ファイルの分類、差分列の寄せと表示、外部更新の合成判定に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`ExternalReloadDialog.tsx`）。ファイル読みは当面 `src/model/scheduleFile.ts` を呼ぶ。
 
 ## 層と依存
 
-model・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`components/`・`operations/`・`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+model・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`operations/`・`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。差分の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が差分列の開閉と寄せを持ち、`DiffStrip.tsx` が列を描く
+- **画面マウント** — `App.tsx` が差分列の開閉と寄せを持ち、本機能の `components/DiffStrip.tsx` が列を描く
 - **外部更新の確認** — `ExternalReloadDialog.tsx` と `useScheduleExternalReload.ts` が合成判定を呼ぶ
 - **ファイル読み** — `src/model/scheduleFile.ts`
 - **吹き出しの差分追記** — `src/features/speech-bubble/model/bubbleScheduleDiff.ts` と `baselineDiffsBubbles.ts`
@@ -42,6 +42,7 @@ model・docs の分担と依存の向きは [docs/architecture.md](docs/architec
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [components/DiffStrip.tsx](components/DiffStrip.tsx) | 差分列の取っ手と一覧と空の結果を描く。 |
 | [model/baselineDiffs.ts](model/baselineDiffs.ts) | 起点・画面・ファイルの分類と非衝突の合成を行う。 |
 | [model/baselineDiffsClassification.ts](model/baselineDiffsClassification.ts) | ベースライン差分の分類の型と衝突ラベルの判定を置く。 |
 | [model/baselineDiffsLoad.ts](model/baselineDiffsLoad.ts) | 開いているファイルを読み、起点・画面・ファイルの分類を返す。 |

@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { DiffStrip } from "../components/DiffStrip";
+import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { DiscardChangesDialog } from "../components/DiscardChangesDialog";
 import { ExternalChangeDialog } from "../components/ExternalChangeDialog";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
