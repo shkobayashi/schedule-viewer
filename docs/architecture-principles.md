@@ -4,9 +4,39 @@
 
 本稿は、`src/features/<feature>/` へ既存機能を移すとき、または新規機能の置き場を設計するときだけ読む。**普段の不具合修正では読まない。** 触る機能に必要な節だけを開く。
 
-層の向き、import の許可関係、共有 `src/model/` との接続の詳細は [internal-spec.md](internal-spec.md) の「コードの境界」を正とする。本稿は機能ディレクトリ内の本番・試験・文書の分担と、仕様と試験の対応の原則に絞る。
+次節の **最終形** は目指す置き場と import の向きの案内であり、**いまのコードの正本ではない。** いまの層と import の検査の正本は [internal-spec.md](internal-spec.md) の「コードの境界」と [eslint.config.js](../eslint.config.js) である。本稿の残りの節は、移行中の機能ディレクトリ内の本番・試験・文書の分担と、仕様と試験の対応の原則に絞る。
 
 原則は可能な限り [eslint.config.js](../eslint.config.js) と `npm run` の check スクリプトで構造的に守る。人が毎回読み直すだけにしない。
+
+## 0.1 最終形の置き場と import の向き（目指す形）
+
+ソースは次の 4 帯に分かれる。
+
+- **`src/app/`** は組み立てだけを行い、仕様 ID を持たない。`App.tsx`、`main.tsx`、`layout/` は枠である。
+- **`src/features/<X>/`** は仕様 ID を持つ単位である。`AGENTS.md`、`docs/`、純粋関数の `model/`、Tauri 呼び出しの `io/`、`hooks/`、`components/`、`operations/`、`feature-tests/`、`test/`、`guards/`、`css` を持つ。
+- **`src/core/`** は文書の契約と純粋関数だけを持つ。`schedule/`、`catalog/`、`validation/`。
+- **`src/shared/`** は文書の型を知らない道具である。`chart-space/`、`date/`、`design/`、`ui/`、`operations/`。
+
+試験の道具は **`src/test-support/`**（いまの `src/test`）へ寄せる。`sample/` は残す。最終的に `src/components`、`src/hooks`、`src/model`、`src/operations`、`src/design` は無くなる。
+
+**import の向き** は次のとおりである。
+
+- **app** はすべてを読める。機能の `hooks` と `components` を読めるのは app だけである。
+- **features/X** は core、shared、他機能の公開 `model` を読める。
+- **core** は shared だけを読む。機能は読まない。機能を束ねる書き出し、MCP、説明、差分は機能にする。
+- **shared** は shared だけを読む。
+
+**迷ったときの判定** は次のとおりである。
+
+- 仕様 ID があるなら features。
+- スケジュールの型を知らないなら shared。
+- 複数の機能が読む文書の形や基本計算なら core。
+- 機能をつなぐだけなら app。
+- 2 つの機能が同じ `hooks` や `components` を使いたくなったら、型と純粋計算だけを下へ出し、部品は枠の差し込みか引数で渡す。
+
+24 機能の表と仕様 ID の割り当ては本稿に書かない。各機能を移すときに決める。
+
+公開境界（外から import してよいモジュール）の正本は、最終形でも [eslint.config.js](../eslint.config.js) である。
 
 ## 1. 機能ごとの置き場
 
@@ -74,11 +104,7 @@ DOM 試験ファイルが対象機能と他機能を **混在** させている�
 
 ごく稀な UI 不具合の再発防止用試験は、主 FT の仕様対応表の外として **`feature-tests/regression/`** に置き、Issue 番号で追う。関数レベルの稀なケースは 1 対 1 の UT に置く。
 
-構造・コードスタイルのルールは、可能なら ESLint へ移す。吹き出しでは、TypeScript の構造ガードの一部を ESLint へ移した。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。CSS を読む構造ガード試験は `src/features/speech-bubble/guards/` に残す。
-
-チャート座標の ESLint ガードの対象と規則の正本は [eslint.config.js](../eslint.config.js) である。フォルダ全体の複数ルールは、`src/shared/chart-space/` と、同ファイルがフォルダ全体を対象にした `src/features/<feature>/` に掛ける。`src/features/row/` と `src/features/sidebar/` には `chart-space/no-scroll-y-math-outside-helper` だけを掛ける。試験ファイルは対象外である。フォルダ全体ガードの対象では、`getBoundingClientRect` と `getAbsolutePosition` は呼び出しの形ではなく名前そのものを禁止し、数値リテラル 40 と 48 は足し算の相手や変数名ではなく値そのものを禁止する。名前と 40 / 48 を、呼び出しの形や変数名を問わず禁じるのは、うっかり直接書いた形を取りこぼさないためである。わざと包む回避は、このルールとレビューで止める。
-
-チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には、上記フォルダ全体ガードのうち `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`uiScale` 禁止と数値リテラル 40・48 禁止は掛けない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。
+構造・コードスタイルのルールは、可能な限り ESLint へ移す。ガードの対象フォルダ、規則名、許可形の正本は [eslint.config.js](../eslint.config.js) である。試験ファイルは対象外とする。CSS を読む構造ガード試験は `src/features/<feature>/guards/` に置く。うっかり直接書いた計算や禁止名を ESLint で止め、わざと包む回避はルールとレビューで止める。
 
 ### 3.5 置き場の要約
 
@@ -131,23 +157,7 @@ ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:f
 
 本番または試験ファイルのパスを変える変更では、同じ PR で [docs/regression-tc.md](regression-tc.md) と [docs/regression-matrix.md](regression-matrix.md) の試験パスを直し、`npm run check:regression-coverage` が引き続き辿れるようにする。
 
-吹き出しでは **実装済み** である。仕様単位カタログの SSOT は [src/features/speech-bubble/docs/spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/speech-bubble/feature-tests/` 直下と、機能外でも主 FT として走査する次の 9 ファイル内の `// spec:` 注釈である。`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`。[src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) は `npm run generate:speech-bubble-ft-map` で生成し、`npm run check:speech-bubble-ft-map` で鮮度と整合を見る。詳細は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と [src/features/speech-bubble/docs/testing.md](../src/features/speech-bubble/docs/testing.md) を参照する。
-
-マイルストンでも **実装済み** である。仕様単位カタログの SSOT は [src/features/milestone/docs/spec-units.json](../src/features/milestone/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/milestone/feature-tests/` 直下（`searchErrorKeys.dom.test.tsx` から切り出した DOM 主 FT 6 本）と、`feature-tests/` の外でも主 FT として走査する次の 6 ファイル内の `// spec:` 注釈である。`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`。混合 DOM（キーボード・追加・保存の walk、`App.flows.dom.test.tsx` のマイルストン追加、MCP の `hiddenMilestoneIds`、`ChartMilestoneBubbles` など）は機能外のままである。帯上のポインタ操作（点線切り替えなど）は新しい主 FT を置かず、カタログの `noMainFtReason` が既存の試験や手動確認を指す。VIEW-06 のタスク超過も DOM 主 FT は置かず、カタログの `noMainFtReason` が `src/model/exportHtml.test.ts`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts`、手動 TC-VIEW-06 を指す（マイルストン `model/*.test.ts` ではない）。[src/features/milestone/docs/ft-map.md](../src/features/milestone/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 37 / 29 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/milestone/AGENTS.md](../src/features/milestone/AGENTS.md) と [src/features/milestone/docs/testing.md](../src/features/milestone/docs/testing.md) を参照する。
-
-行でも **実装済み** である。仕様単位カタログの SSOT は [src/features/row/docs/spec-units.json](../src/features/row/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/row/feature-tests/` 直下（`RowCollapse.dom.test.tsx`）と、`feature-tests/` の外でも主 FT として走査する次の 9 ファイル内の `// spec:` 注釈である。`src/features/row/model/rows.test.ts`、`src/features/row/model/stickyRows.test.ts`、`src/features/row/model/taskOrder.test.ts`、`src/features/row/model/groupOrder.test.ts`、`src/features/row/model/categoryOrder.test.ts`、`src/features/row/model/outlineTaskOrder.test.ts`、`src/features/row/model/reorderDragBlock.test.ts`、`src/features/row/hooks/useStickyRowLayout.test.ts`、`src/features/row/hooks/useSidebarRowReorder.test.ts`。VIEW-01-GUIDE-LINES、NAV-01-STICKY-HOST-CLIP、EDIT-15-GHOST-AND-UNDO、EDIT-16-GHOST-BLOCK は DOM 主 FT を置かず、カタログの `noMainFtReason` が既存の試験や手動確認を指す。[src/features/row/docs/ft-map.md](../src/features/row/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 25 / 21 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/row/AGENTS.md](../src/features/row/AGENTS.md) と [src/features/row/docs/testing.md](../src/features/row/docs/testing.md) を参照する。
-
-タスク棒でも **実装済み** である。仕様単位カタログの SSOT は [src/features/bar/docs/spec-units.json](../src/features/bar/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `feature-tests/` の外でも主 FT として走査する次の 13 ファイル内の `// spec:` 注釈である。`src/features/bar/components/TimelineTaskBar.dom.test.tsx`、`src/features/bar/components/TimelineResizeHandles.dom.test.tsx`、`src/features/bar/model/taskBarLayout.test.ts`、`src/features/bar/model/dragDates.test.ts`、`src/features/bar/hooks/useTimelineTaskBarMove.test.ts`、`src/features/bar/model/timelineDragDateChipMetrics.test.ts`、`src/features/bar/components/TimelineDragDateLabels.dom.test.tsx`、`src/features/bar/hooks/useTimelineDragDates.test.ts`、`src/features/bar/components/TimelineBarResizeHandlePair.dom.test.tsx`、`src/features/bar/model/timelineBarResize.test.ts`、`src/features/bar/hooks/useTimelineBarResize.test.ts`、`src/features/bar/components/timelineBarResizeHit.test.ts`、`src/features/bar/model/timelineVisibleBarObstacles.test.ts`。`feature-tests/` 直下の主 FT は無い。VIEW-02-STATUS-COLORS と EDIT-02-UNDO は主 FT を置かず、カタログの `noMainFtReason` がそれぞれブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts` と `e2e/browser-regression/specs/smoke-view-nav.spec.ts` を指す。[src/features/bar/docs/ft-map.md](../src/features/bar/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 32 / 30 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/bar/AGENTS.md](../src/features/bar/AGENTS.md) と [src/features/bar/docs/testing.md](../src/features/bar/docs/testing.md) を参照する。
-
-左一覧でも **実装済み** である。仕様単位カタログの SSOT は [src/features/sidebar/docs/spec-units.json](../src/features/sidebar/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `feature-tests/` の外でも主 FT として走査する次の 6 ファイル内の `// spec:` 注釈である。`src/features/sidebar/components/Sidebar.dom.test.tsx`、`src/features/sidebar/components/Sidebar.chrome.dom.test.tsx`、`src/features/sidebar/hooks/useSidebarWidthResize.dom.test.tsx`、`src/features/sidebar/hooks/useSidebarWheel.dom.test.tsx`、`src/features/sidebar/model/visibleRows.test.ts`、`src/features/sidebar/model/columnChars.test.ts`。`feature-tests/` 直下の主 FT は無い。[src/features/sidebar/docs/ft-map.md](../src/features/sidebar/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 18 / 18 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/sidebar/AGENTS.md](../src/features/sidebar/AGENTS.md) と [src/features/sidebar/docs/testing.md](../src/features/sidebar/docs/testing.md) を参照する。
-
-親バーでも **実装済み** である。仕様単位カタログの SSOT は [src/features/summary-bar/docs/spec-units.json](../src/features/summary-bar/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `feature-tests/` の外でも主 FT として走査する次の 4 ファイル内の `// spec:` 注釈である。`src/features/summary-bar/model/summary.test.ts`、`src/features/summary-bar/model/htmlSummaryBar.test.ts`、`src/features/summary-bar/model/excelSummaryBar.test.ts`、`src/features/summary-bar/components/TimelineSummaryBar.dom.test.tsx`。`feature-tests/` 直下の主 FT は無い。[src/features/summary-bar/docs/ft-map.md](../src/features/summary-bar/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 15 / 15 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/summary-bar/AGENTS.md](../src/features/summary-bar/AGENTS.md) と [src/features/summary-bar/docs/testing.md](../src/features/summary-bar/docs/testing.md) を参照する。
-
-イナズマ線でも **実装済み** である。仕様単位カタログの SSOT は [src/features/lightning-line/docs/spec-units.json](../src/features/lightning-line/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `feature-tests/` の外でも主 FT として走査する次の 5 ファイル内の `// spec:` 注釈である。`src/features/lightning-line/model/lightningDate.test.ts`、`src/features/lightning-line/model/lightningPolyline.test.ts`、`src/features/lightning-line/model/htmlLightning.test.ts`、`src/features/lightning-line/model/excelLightning.test.ts`、`src/features/lightning-line/components/TimelineLightningLine.dom.test.tsx`。`feature-tests/` 直下の主 FT は無い。[src/features/lightning-line/docs/ft-map.md](../src/features/lightning-line/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 22 / 22 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/lightning-line/AGENTS.md](../src/features/lightning-line/AGENTS.md) と [src/features/lightning-line/docs/testing.md](../src/features/lightning-line/docs/testing.md) を参照する。
-
-前後（VIEW-08）と繋がり（VIEW-15）の依存線でも **実装済み** である。仕様単位カタログの SSOT は [src/features/dependency-line/docs/spec-units.json](../src/features/dependency-line/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `feature-tests/` の外でも主 FT として走査する次の 16 ファイル内の `// spec:` 注釈である。`src/features/dependency-line/model/dependencyGraph.test.ts`、`src/features/dependency-line/model/dependencyLineGeometry.test.ts`、`src/features/dependency-line/model/timelineLinkPolylines.test.ts`、`src/features/dependency-line/model/timelineLinkPreviewPoints.test.ts`、`src/features/dependency-line/model/timelineLinkPointerClick.test.ts`、`src/features/dependency-line/model/htmlDependencyLine.test.ts`、`src/features/dependency-line/model/excelConnector.test.ts`、`src/features/dependency-line/components/TimelinePredecessorLinks.dom.test.tsx`、`src/features/dependency-line/model/connectionGraph.test.ts`、`src/features/dependency-line/model/connectionArcGeometry.test.ts`、`src/features/dependency-line/model/connectionArcLabelLayout.test.ts`、`src/features/dependency-line/model/timelinePreparedConnectionArcs.test.ts`、`src/features/dependency-line/model/excelConnectionCurve.test.ts`、`src/features/dependency-line/model/connectionScheduleDiff.test.ts`、`src/features/dependency-line/components/TimelineConnectionArcs.dom.test.tsx`、`src/features/dependency-line/components/AddConnectionDialog.test.tsx`。`feature-tests/` 直下の主 FT は無い。[src/features/dependency-line/docs/ft-map.md](../src/features/dependency-line/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 84 / 84 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/dependency-line/AGENTS.md](../src/features/dependency-line/AGENTS.md) と [src/features/dependency-line/docs/testing.md](../src/features/dependency-line/docs/testing.md) を参照する。
-
-構造移動だけ済んで `spec-units.json` や `ft-map.md` がまだ無い機能は、ここで ft-map 済みと書かない。
+各機能の仕様単位カタログ、主 FT の置き場、ft-map の生成・検査の詳細は、機能ごとの `AGENTS.md` と `docs/testing.md` を正とする。構造移動だけ済んで `spec-units.json` や `ft-map.md` がまだ無い機能は、ft-map 済みと書かない。
 
 ## 6. 展開の手順（Step 5）
 
@@ -161,11 +171,7 @@ ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:f
 
 ## 7. 横断の共通レイヤー（chart-space）
 
-機能を `src/features/<feature>/` へ移す切り方とは別に、チャートの座標系・レイヤー・寸法は `src/shared/chart-space/` に置く。入口は [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) である。既存機能の書き換えは、各機能を features へ切り出すときに徐々に行う。ただし土台（5種類の座標の型と変換、DOM 重ね部品、画面矩形の試験道具）はこの一連でそろえ切る。未移行の機能が使う `dateToX` などは、中身が chart-space を呼ぶ薄い皮にする。ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。
-
-対象のフォルダ全体ガードでは、矩形取得の名前とヘッダー高さの 40 / 48 は、形ではなく名前・値そのものを禁止する。
-
-移行は4本の PR に分ける。PR 1 は骨格、寸法の一本化、ヘッダー高さ 40px（画面と書き出し）、Konva の横ドラッグ拘束とマイルストン横ドラッグの跳び修正である。PR 2 は日付と座標の変換である。PR 3 は DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパーと表駆動の overlay 行列 spec を入れた。吹き出しは `src/features/speech-bubble/` にある。`ChartSpaceProvider` は本番の `Timeline.tsx` に載っている。PR 4 はマイルストン帯の移行と ESLint ガードである。吹き出しとタスクバーは `src/features/` へ移して chart-space の変換を使う。説明モードは chart-space へ移していない。
+機能を `src/features/<feature>/` へ移す切り方とは別に、チャートの座標系・レイヤー・寸法は `src/shared/chart-space/` に置く。入口は [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) である。既存機能の書き換えは、各機能を features へ切り出すときに徐々に行う。未移行の機能が使う座標換算は、中身が chart-space を呼ぶ薄い皮にする。ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。ガードの対象と規則の正本は [eslint.config.js](../eslint.config.js) である。
 
 画面上の位置の換算（日付↔x、スクロール、ヘッダー、倍率、Stage 位置）は chart-space の変換だけが行い、関数・`Number()`・`Math.max`・オブジェクト経由などで包んで回避しない。
 
