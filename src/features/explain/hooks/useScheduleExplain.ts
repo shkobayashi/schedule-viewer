@@ -1,3 +1,5 @@
+// 責務: 説明の見え方と半透明の状態を保持し、要求を適用する。
+
 import {
   useCallback,
   useEffect,
@@ -13,28 +15,28 @@ import {
   parseExplainViewRequest,
   type ExplainViewDocumentContext,
   type ExplanationViewState,
-} from "../../features/explain/model/explainView";
+} from "../model/explainView";
 import {
   explainOverlayHideSuccessText,
   explainOverlayShowSuccessText,
   parseExplainOverlayRequest,
   type ExplanationOverlayState,
-} from "../../features/explain/model/explainOverlay";
+} from "../model/explainOverlay";
 import {
   planExplanationOverlayScroll,
   type PlanExplanationScrollInput,
   type ExplanationScrollPlan,
-} from "../../features/explain/model/explainOverlayLayout";
-import { emptyTaskSelection } from "../../model/taskSelection";
-import type { DocumentSnapshot } from "../../core/schedule/history";
-import type { ScheduleId } from "../../core/schedule/types";
-import type { VisibleRow } from "../../model/types";
+} from "../model/explainOverlayLayout";
+import { emptyTaskSelection } from "../../../model/taskSelection";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import { shouldClearExplanationOnHumanViewChange } from "./scheduleExplainSession";
 
 export type UseScheduleExplainParams = {
   documentRef: MutableRefObject<DocumentSnapshot>;
   prunedHiddenMilestoneGroupIdsRef: MutableRefObject<ScheduleId[]>;
-  setTaskSelection: Dispatch<SetStateAction<import("../../model/taskSelection").TaskSelectionState>>;
+  setTaskSelection: Dispatch<SetStateAction<import("../../../model/taskSelection").TaskSelectionState>>;
   displayedCollapsedRef: MutableRefObject<ReadonlySet<string>>;
   visibleRowsRef: MutableRefObject<VisibleRow[]>;
   explainOverlayRuntime?: MutableRefObject<{

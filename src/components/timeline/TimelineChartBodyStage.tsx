@@ -41,7 +41,7 @@ import {
   TimelinePredecessorLinks,
 } from "../../features/dependency-line/components/TimelinePredecessorLinks";
 import { TimelineConnectionArcs } from "../../features/dependency-line/components/TimelineConnectionArcs";
-import { TimelineStageExplanationLayers } from "./TimelineBodyExplanationLayers";
+import { TimelineStageExplanationLayers } from "../../features/explain/components/TimelineBodyExplanationLayers";
 
 export type TimelineChartBodyStageProps = {
   width: number;

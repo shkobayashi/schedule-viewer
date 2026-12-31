@@ -1,5 +1,7 @@
-import type { ExplanationOverlayState } from "../../features/explain/model/explainOverlay";
-import type { ExplanationViewState } from "../../features/explain/model/explainView";
+// 責務: 人の表示変更で説明を消すかを返す。
+
+import type { ExplanationOverlayState } from "../model/explainOverlay";
+import type { ExplanationViewState } from "../model/explainView";
 
 export function shouldClearExplanationOnHumanViewChange(
   explanationView: ExplanationViewState | null,

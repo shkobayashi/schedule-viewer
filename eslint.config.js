@@ -249,7 +249,7 @@ const exportCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい explain モジュール（拡張子なし・パスは features/explain/ 以降） */
 const explainPublicImportPath =
-  "(?:model/explainOverlay|model/explainView|model/explainOverlayLayout|model/explainOverlayPatterns|model/explainOverlayTrialVisible|model/explanationMarkColor|model/explanationKonvaCapture|model/timelineExplainLiveAnchorsRef|model/timelineExplanationBandProps|model/timelineExplanationTrialIds)";
+  "(?:model/explainOverlay|model/explainView|model/explainOverlayLayout|model/explainOverlayPatterns|model/explainOverlayTrialVisible|model/explanationMarkColor|model/explanationKonvaCapture|model/timelineExplainLiveAnchorsRef|model/timelineExplanationBandProps|model/timelineExplanationTrialIds|hooks/useScheduleExplain|hooks/useTimelineExplanationLayers|components/ExplanationKonvaVeil|components/TimelineExplanationBalloons|components/TimelineBodyExplanationLayers|components/TimelineMilestoneExplanationBalloons)";
 
 /** 他機能から import してよい explain の公開 model のみ */
 const explainPublicModelImportPath =
@@ -265,6 +265,13 @@ const explainCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "explain",
   explainPublicModelImportPath,
   "他機能から explain/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
+/** 混合 DOM 試験が、すでに読んでいた explain の公開部品を読むとき */
+const explainCrossFeaturePublicImportPattern = featureCrossFeatureImportPattern(
+  "explain",
+  explainPublicImportPath,
+  "他機能の混合試験から explain/ を import するときは公開モジュールのみ（一覧の正は eslint.config.js）",
 );
 
 
@@ -701,6 +708,31 @@ export default tseslint.config(
             diffCrossFeatureImportPattern,
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            milestoneCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeaturePublicImportPattern,
           ],
         },
       ],

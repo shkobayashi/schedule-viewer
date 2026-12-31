@@ -1,8 +1,10 @@
+// 責務: マイルストン帯の説明吹き出しを載せる。
+
 import {
   milestoneExplanationBalloonOverlayHeight,
   type ExplanationOverlayGeometry,
-} from "../../features/explain/model/explainOverlayLayout";
-import { TimelineExplanationBalloons } from "../TimelineExplanationBalloons";
+} from "../model/explainOverlayLayout";
+import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
 
 export function TimelineMilestoneExplanationBalloons({
   active,

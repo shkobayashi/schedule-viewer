@@ -13,7 +13,7 @@
 | 3 | implement-change [state.md](../.cursor/skills/implement-change/references/state.md)、[internal-spec.md](internal-spec.md)「コードの境界」 |
 | 4 | implement-change [screen.md](../.cursor/skills/implement-change/references/screen.md)、[dialogs-menus.md](feature-notes/dialogs-menus.md)、[operation-entries.md](operation-entries.md) |
 | 5 | [screen.md](../.cursor/skills/implement-change/references/screen.md)、[state.md](../.cursor/skills/implement-change/references/state.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、[tauri-and-files.md](feature-notes/tauri-and-files.md)、[review-pr](../.cursor/skills/review-pr/reference.md) |
-| 6 | [explain-overlay.md](feature-notes/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、`src/features/bar/model/taskBarLayout.ts` と `src/model/taskBarLayout.ts` / `explainOverlayLayout.ts` のテスト（旧分割の履歴は [agents-implement-change-51-split.md](agents-implement-change-51-split.md)） |
+| 6 | [explain-overlay.md](../src/features/explain/docs/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、`src/features/bar/model/taskBarLayout.ts` と `src/model/taskBarLayout.ts` / `explainOverlayLayout.ts` のテスト（旧分割の履歴は [agents-implement-change-51-split.md](agents-implement-change-51-split.md)） |
 | 7 | implement-change [tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)、[review-pr](../.cursor/skills/review-pr/reference.md) |
 | 8 | implement-change [SKILL.md](../.cursor/skills/implement-change/SKILL.md)「完了条件」、[review-pr](../.cursor/skills/review-pr/SKILL.md)、[mcp-and-skills.md](feature-notes/mcp-and-skills.md) |
 
@@ -53,7 +53,7 @@
 
 ## 原則 5 — 「今の操作」の持ち主
 
-**サンプル:** Konva `click` と右ボタン、pointer capture、`pointerup` 確定（[timeline-chart.md](feature-notes/timeline-chart.md)）、IME（[screen.md](../.cursor/skills/implement-change/references/screen.md)）、起動復旧と `fileBusy`（[tauri-and-files.md](feature-notes/tauri-and-files.md)）、世代番号（[state.md](../.cursor/skills/implement-change/references/state.md)）、試し行と文書行（[explain-overlay.md](feature-notes/explain-overlay.md)）、起動復旧の前面（`setup` 中の `set_focus` のあとに前面を記録しても、イベントループ開始後の OS のフォーカスで上書きされる）、起動中アプリの試験の起動待ち（前面にシードタスクが載ったことや窓が見えたことを起動復旧の終わりとみなし、`startupSettled=false` の窓へ操作を送っていた。全窓の `startupSettled=true` を待つ。#616）、吹き出しの箱操作を共有フックへ出したあと、`buttons` の主ボタンが無い `pointermove` で箱の移動と幅だけを取り消し、左一覧の付け替え待ちと進行中の付け替えを残していた（#644）。
+**サンプル:** Konva `click` と右ボタン、pointer capture、`pointerup` 確定（[timeline-chart.md](feature-notes/timeline-chart.md)）、IME（[screen.md](../.cursor/skills/implement-change/references/screen.md)）、起動復旧と `fileBusy`（[tauri-and-files.md](feature-notes/tauri-and-files.md)）、世代番号（[state.md](../.cursor/skills/implement-change/references/state.md)）、試し行と文書行（[explain-overlay.md](../src/features/explain/docs/explain-overlay.md)）、起動復旧の前面（`setup` 中の `set_focus` のあとに前面を記録しても、イベントループ開始後の OS のフォーカスで上書きされる）、起動中アプリの試験の起動待ち（前面にシードタスクが載ったことや窓が見えたことを起動復旧の終わりとみなし、`startupSettled=false` の窓へ操作を送っていた。全窓の `startupSettled=true` を待つ。#616）、吹き出しの箱操作を共有フックへ出したあと、`buttons` の主ボタンが無い `pointermove` で箱の移動と幅だけを取り消し、左一覧の付け替え待ちと進行中の付け替えを残していた（#644）。
 
 **読む場所:** 上表の原則 5（[timeline-chart.md](feature-notes/timeline-chart.md)、[tauri-and-files.md](feature-notes/tauri-and-files.md)、[screen.md](../.cursor/skills/implement-change/references/screen.md)、[state.md](../.cursor/skills/implement-change/references/state.md)）。
 
@@ -61,9 +61,9 @@
 
 ## 原則 6 — 幾何とトークン
 
-**サンプル:** `--s` / palette / fontStack（[screen.md](../.cursor/skills/implement-change/references/screen.md)）、`menuShiftForRect`（[dialogs-menus.md](feature-notes/dialogs-menus.md)）、layout 戻り値の二重記述禁止と `dateToX` と `scrollX`（[explain-overlay.md](feature-notes/explain-overlay.md)）、強調行を描画前に（[filters-candidates.md](../src/features/filter/docs/filters-candidates.md)）。
+**サンプル:** `--s` / palette / fontStack（[screen.md](../.cursor/skills/implement-change/references/screen.md)）、`menuShiftForRect`（[dialogs-menus.md](feature-notes/dialogs-menus.md)）、layout 戻り値の二重記述禁止と `dateToX` と `scrollX`（[explain-overlay.md](../src/features/explain/docs/explain-overlay.md)）、強調行を描画前に（[filters-candidates.md](../src/features/filter/docs/filters-candidates.md)）。
 
-**読む場所:** 上表の原則 6（[explain-overlay.md](feature-notes/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)）、implement-change [screen.md](../.cursor/skills/implement-change/references/screen.md) / [state.md](../.cursor/skills/implement-change/references/state.md)。
+**読む場所:** 上表の原則 6（[explain-overlay.md](../src/features/explain/docs/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)）、implement-change [screen.md](../.cursor/skills/implement-change/references/screen.md) / [state.md](../.cursor/skills/implement-change/references/state.md)。
 
 ---
 
@@ -77,7 +77,7 @@
 
 ## 原則 8 — スキルと再発防止
 
-**サンプル:** レビューその場で直さず SKILL へ、write-* にアプリ手順を書かない、短縮は inventory 対応、consultation-flow の手順順と MSIX reference 同梱（[explain-overlay.md](feature-notes/explain-overlay.md)）。
+**サンプル:** レビューその場で直さず SKILL へ、write-* にアプリ手順を書かない、短縮は inventory 対応、consultation-flow の手順順と MSIX reference 同梱（[explain-overlay.md](../src/features/explain/docs/explain-overlay.md)）。
 
 **読む場所:** 上表の原則 8（implement-change「完了条件」、[review-pr](../.cursor/skills/review-pr/SKILL.md)）。**ガード:** P-AG-01（プロセス）。
 

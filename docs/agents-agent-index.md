@@ -29,7 +29,7 @@
 
 ## 機能フォルダへ移す前の領域メモ
 
-触る機能に `src/features/<feature>/AGENTS.md` があるときは、その機能の AGENTS.md から始める。横断の仕組みを使う計算・変換は [src/shared/AGENTS.md](../src/shared/AGENTS.md) の表から入口を見る。チャートの座標系・レイヤー・寸法・画面矩形の詳しい説明が要るときは [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) を読む。それ以外の領域を実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。タイムラインチャート全体や説明オーバーレイなど横断的な話題は [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) と [feature-notes/explain-overlay.md](feature-notes/explain-overlay.md) を読む。のちに feature-notes の文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
+触る機能に `src/features/<feature>/AGENTS.md` があるときは、その機能の AGENTS.md から始める。横断の仕組みを使う計算・変換は [src/shared/AGENTS.md](../src/shared/AGENTS.md) の表から入口を見る。チャートの座標系・レイヤー・寸法・画面矩形の詳しい説明が要るときは [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) を読む。それ以外の領域を実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。タイムラインチャート全体は [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) を読む。説明オーバーレイは [src/features/explain/docs/explain-overlay.md](../src/features/explain/docs/explain-overlay.md) を読む。のちに feature-notes の文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
 
 | 領域 | 文書 | いつ読むか |
 | --- | --- | --- |
@@ -38,7 +38,7 @@
 | 詳細パネル | [feature-notes/detail-panel.md](feature-notes/detail-panel.md) | 詳細の保存、一括編集、件数切替 |
 | ダイアログとメニュー | [feature-notes/dialogs-menus.md](feature-notes/dialogs-menus.md) | メニュー位置、ダイアログの焦点とスクロール |
 | 絞り込みと候補 | [src/features/filter/docs/filters-candidates.md](../src/features/filter/docs/filters-candidates.md) | 候補一覧、強調行、空表示 |
-| 説明半透明 | [feature-notes/explain-overlay.md](feature-notes/explain-overlay.md) | 説明の印、試しの計画、読み取り |
+| 説明半透明 | [src/features/explain/docs/explain-overlay.md](../src/features/explain/docs/explain-overlay.md) | 説明の印、試しの計画、読み取り |
 | Tauri とファイル | [feature-notes/tauri-and-files.md](feature-notes/tauri-and-files.md) | 起動、ファイル、複数ウィンドウ、更新 |
 | MCP とスキル | [feature-notes/mcp-and-skills.md](feature-notes/mcp-and-skills.md) | MCP 応答、read-screen、同梱スキル |
 | 文書とテスト | [feature-notes/docs-and-tests.md](feature-notes/docs-and-tests.md) | 文書の書き方、計画条件の試験、回帰文書 |
