@@ -1,5 +1,5 @@
 import type { Member, MemberCatalogInfo } from "../core/catalog/memberTypes";
-import { memberCatalogEditorCopy } from "../model/catalogEditorCopy";
+import { memberCatalogEditorCopy } from "../features/catalogs/model/catalogEditorCopy";
 import type {
   DiscardPrompt,
   MemberEditorOverlayMode,

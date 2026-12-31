@@ -10,8 +10,8 @@ import type { Member } from "../core/catalog/memberTypes";
 import {
   overlayReactionToMemberCatalogChange,
   shouldReloadEditingMemberCatalogItems,
-} from "../model/memberCatalogEditSession";
-import { emptyMembersDocumentJson, nextMemberCatalogId } from "../model/memberEdit";
+} from "../features/catalogs/model/memberCatalogEditSession";
+import { emptyMembersDocumentJson, nextMemberCatalogId } from "../features/catalogs/model/memberEdit";
 import {
   useCatalogEditorOverlayCore,
   type CatalogDiscardPrompt,

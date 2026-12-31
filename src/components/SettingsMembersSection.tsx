@@ -7,7 +7,7 @@ import {
   formatMembersValidationErrors,
   validateMembers,
 } from "../core/catalog/validateMembers";
-import { memberSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
+import { memberSettingsCatalogCopy } from "../features/catalogs/model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 
 export type SettingsMembersSectionProps = {

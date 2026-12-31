@@ -13,7 +13,7 @@ import {
   setTaskFieldValueOnCategories,
   validateTaskFieldValuesSemantics,
 } from "../core/schedule/taskFields";
-import { defaultFieldValuesForNewTask } from "./fieldDefinitionEdit";
+import { defaultFieldValuesForNewTask } from "../features/catalogs/model/fieldDefinitionEdit";
 import type {
   ScheduleDocument,
   Task,

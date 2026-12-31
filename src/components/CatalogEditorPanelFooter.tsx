@@ -1,4 +1,4 @@
-import { CATALOG_EDITOR_SHARED_COPY } from "../model/catalogEditorCopy";
+import { CATALOG_EDITOR_SHARED_COPY } from "../features/catalogs/model/catalogEditorCopy";
 
 export type CatalogEditorPanelFooterProps = {
   addLabel: string;

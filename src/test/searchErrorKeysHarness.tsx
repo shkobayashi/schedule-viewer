@@ -30,7 +30,7 @@ import {
   memberMapFromList,
   memberOptionLabel,
   resolveAssigneeRowDisplay,
-} from "../model/assigneeDisplay";
+} from "../features/catalogs/model/assigneeDisplay";
 import { parseCalendarText } from "../model/calendarAppData";
 import { defaultFieldFilterCondition } from "../features/filter/model/fieldFilters";
 import type { ChartPointer } from "../model/chartHitTest";

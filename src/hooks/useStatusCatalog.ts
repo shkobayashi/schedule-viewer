@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   catalogSelectionClearedMessage,
   wasCatalogSelectionCleared,
-} from "../model/catalogSelectionCleared";
+} from "../features/catalogs/model/catalogSelectionCleared";
 import {
   BUILTIN_STATUS_ITEMS,
   BUILTIN_STATUSES,

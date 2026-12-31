@@ -7,7 +7,7 @@ import {
   formatColorsValidationErrors,
   validateColors,
 } from "../core/catalog/validateColors";
-import { colorSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
+import { colorSettingsCatalogCopy } from "../features/catalogs/model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 
 export type SettingsColorsSectionProps = {

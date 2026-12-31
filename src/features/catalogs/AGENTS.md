@@ -1,0 +1,54 @@
+# カタログ機能（`src/features/catalogs/`）
+
+メンバー、ステータス、色、カレンダー、拡張項目の編集と表示に触れる純粋関数と、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、設定ダイアログ、各カタログ覆い）。Tauri とブラウザ保存が混ざる `*AppData.ts` と `catalogAppDataLoader.ts` は `src/model/` に残る。
+
+## 層と依存
+
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`components/`・`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+
+## 外に残る接点
+
+次は種類だけ列挙する。カタログの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+
+- **画面マウント** — `App.tsx` と設定ダイアログ、各カタログ覆いが本機能の model を呼ぶ
+- **文書確定** — `useSchedule.ts` が追加項目の初期値を呼ぶ
+- **他機能** — sidebar、bar、filter、export、explain、mcp、dependency-line が公開 model を呼ぶ
+
+## import 境界
+
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/catalogs/index.ts` のようなバレルも作らない。
+
+## 試験の置き場
+
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`calendarEdit.ts`、`fieldDefinitionEditHistory.ts`、`settingsCalendarSectionCopy.ts` は専用の単体試験を置かない。混合の文言試験は機能外に残る。
+
+## ファイル索引
+
+対象は、このディレクトリの本番 `.ts` / `.tsx` と `test/` の補助ファイルである。`*.test.ts`、`*.test.tsx`、`*.dom.test.tsx`、`*.chrome.test.tsx`、`*.guard.test.ts` と `docs/*.md` は含めない。各対象ファイルの先頭に `// 責務: ` で始まる日本語1文を置く。表はそこから自動生成する。手で直さない。更新は `npm run generate:feature-file-index`。検査は `npm run check:agent-docs` に含まれる。
+
+<!-- feature-file-index:start -->
+| ファイル | 責務 |
+| --- | --- |
+| [model/assigneeDisplay.ts](model/assigneeDisplay.ts) | 担当の表示名と札の文言を返す。 |
+| [model/calendarEdit.ts](model/calendarEdit.ts) | カレンダー一覧 ID と週末の初期文書を返す。 |
+| [model/catalogEditorCopy.ts](model/catalogEditorCopy.ts) | カタログ覆いの利用者向け文言を返す。 |
+| [model/catalogEditorUi.ts](model/catalogEditorUi.ts) | カタログ覆いの編集可否と書き出し名を決める。 |
+| [model/catalogMismatch.ts](model/catalogMismatch.ts) | 文書とカタログの不一致を判定する。 |
+| [model/catalogSelectionCleared.ts](model/catalogSelectionCleared.ts) | 使用中カタログが消えたときの状態バー文言を返す。 |
+| [model/chartCatalogDisplay.ts](model/chartCatalogDisplay.ts) | チャートに出すメンバーとカレンダーを選ぶ。 |
+| [model/colorCatalogEditHistory.ts](model/colorCatalogEditHistory.ts) | 色一覧編集の取り消し履歴を保持する。 |
+| [model/colorCatalogEditSession.ts](model/colorCatalogEditSession.ts) | 色一覧の外部変更に対する覆いの反応を決める。 |
+| [model/colorEdit.ts](model/colorEdit.ts) | 色一覧の項目編集と JSON 化を扱う。 |
+| [model/fieldDefinitionEdit.ts](model/fieldDefinitionEdit.ts) | 追加項目定義の下書きと文書への反映を扱う。 |
+| [model/fieldDefinitionEditHistory.ts](model/fieldDefinitionEditHistory.ts) | 追加項目定義の編集履歴を保持する。 |
+| [model/fieldExtensionEdit.ts](model/fieldExtensionEdit.ts) | 拡張項目カタログの下書きと保存前判定を扱う。 |
+| [model/memberCatalogEditHistory.ts](model/memberCatalogEditHistory.ts) | メンバー一覧編集の取り消し履歴を保持する。 |
+| [model/memberCatalogEditSession.ts](model/memberCatalogEditSession.ts) | メンバー一覧の外部変更に対する覆いの反応を決める。 |
+| [model/memberEdit.ts](model/memberEdit.ts) | メンバー一覧の項目編集と JSON 化を扱う。 |
+| [model/settingsCalendarSectionCopy.ts](model/settingsCalendarSectionCopy.ts) | 設定のカレンダー節の文言を返す。 |
+| [model/settingsCatalogSectionCopy.ts](model/settingsCatalogSectionCopy.ts) | 設定のカタログ節の文言を返す。 |
+| [model/statusCatalogEditHistory.ts](model/statusCatalogEditHistory.ts) | ステータス一覧編集の取り消し履歴を保持する。 |
+| [model/statusCatalogEditSession.ts](model/statusCatalogEditSession.ts) | ステータス一覧の外部変更に対する覆いの反応を決める。 |
+| [model/statusDisplay.ts](model/statusDisplay.ts) | 左一覧のステータス表示を返す。 |
+| [model/statusEdit.ts](model/statusEdit.ts) | ステータス一覧の項目編集と JSON 化を扱う。 |
+<!-- feature-file-index:end -->

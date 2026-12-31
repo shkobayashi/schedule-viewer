@@ -1,6 +1,6 @@
 // 責務: ステータス列の表示名、または一覧に無い id の札を描く。
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
-import { resolveStatusSidebarDisplay } from "../../../model/statusDisplay";
+import { resolveStatusSidebarDisplay } from "../../catalogs/model/statusDisplay";
 
 export function StatusSidebarCell({
   statuses,

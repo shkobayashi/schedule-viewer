@@ -63,7 +63,7 @@ import {
   documentHasExplicitLevels,
   levelDefsForEditor,
 } from "../features/hierarchy-edit/model/hierarchyLevelEdit";
-import { defaultFieldValuesForNewTask } from "../model/fieldDefinitionEdit";
+import { defaultFieldValuesForNewTask } from "../features/catalogs/model/fieldDefinitionEdit";
 import {
   findOutlineTaskOwner,
   insertTaskInOutline,

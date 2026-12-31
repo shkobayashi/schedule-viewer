@@ -1,5 +1,5 @@
 import type { ColorCatalogInfo, ColorItem } from "../core/catalog/colorCatalog";
-import { colorCatalogEditorCopy } from "../model/catalogEditorCopy";
+import { colorCatalogEditorCopy } from "../features/catalogs/model/catalogEditorCopy";
 import type {
   DiscardPrompt,
   ColorEditorOverlayMode,

@@ -3,7 +3,7 @@ import type { AppCatalogSettings } from "../model/catalogAppDataLoader";
 import {
   SETTINGS_CATALOG_SHARED_COPY,
   type SettingsCatalogSectionKindCopy,
-} from "../model/settingsCatalogSectionCopy";
+} from "../features/catalogs/model/settingsCatalogSectionCopy";
 
 export type SettingsCatalogSectionProps = {
   settings: AppCatalogSettings;

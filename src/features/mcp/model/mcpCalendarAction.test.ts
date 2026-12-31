@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogSelectionClearedMessage } from "../../../model/catalogSelectionCleared";
+import { catalogSelectionClearedMessage } from "../../catalogs/model/catalogSelectionCleared";
 import {
   executeMcpCalendarAction,
   type McpCalendarActionDeps,

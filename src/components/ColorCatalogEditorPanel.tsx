@@ -15,11 +15,11 @@ import {
   catalogSaveErrorMessage,
   catalogSavedMessage,
   colorCatalogEditorCopy,
-} from "../model/catalogEditorCopy";
+} from "../features/catalogs/model/catalogEditorCopy";
 import {
   canEditCatalogItems,
   catalogExportSuggestedName,
-} from "../model/catalogEditorUi";
+} from "../features/catalogs/model/catalogEditorUi";
 import { CatalogEditorPanelFooter } from "./CatalogEditorPanelFooter";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { ColorEditorOverlayMode } from "../hooks/useColorCatalogEditorOverlay";
@@ -30,7 +30,7 @@ import {
   selectedIndexForColorSnapshot,
   type ColorCatalogEditSnapshot,
   undoColorCatalogEditHistory,
-} from "../model/colorCatalogEditHistory";
+} from "../features/catalogs/model/colorCatalogEditHistory";
 import {
   canAddColorItem,
   moveColorItem,
@@ -41,7 +41,7 @@ import {
   colorDraftError,
   colorsToJson,
   updateColorItem,
-} from "../model/colorEdit";
+} from "../features/catalogs/model/colorEdit";
 
 export type ColorCatalogEditorPanelHandle = {
   draftJson: () => { contents: string; error: string | null };

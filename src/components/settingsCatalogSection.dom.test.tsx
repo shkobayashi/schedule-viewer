@@ -9,7 +9,7 @@ import {
   colorSettingsCatalogCopy,
   memberSettingsCatalogCopy,
   statusSettingsCatalogCopy,
-} from "../model/settingsCatalogSectionCopy";
+} from "../features/catalogs/model/settingsCatalogSectionCopy";
 
 const noop = vi.fn();
 const emptyProps = {

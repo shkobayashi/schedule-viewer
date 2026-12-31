@@ -10,7 +10,7 @@ import {
   connectionArcLabelFontSize,
   layoutConnectionArcLabelsInOrder,
 } from "../model/connectionArcLabelLayout";
-import { duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
+import { duplicateMemberNamesFromCatalog } from "../../catalogs/model/assigneeDisplay";
 import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
 import type { ChartPalette } from "../../../shared/design/palette";
 import type { PreparedTimelineConnectionArc } from "../model/timelinePreparedConnectionArcs";

@@ -37,7 +37,7 @@ import {
   duplicateMemberNames,
   memberMapFromList,
   memberOptionLabel,
-} from "../../../model/assigneeDisplay";
+} from "../../catalogs/model/assigneeDisplay";
 import type { Member } from "../../../core/catalog/memberTypes";
 import { collectTagsFromTasks, pruneSelectedTags } from "../../../core/schedule/taskTags";
 import { collectTasksFromDocument } from "../../../core/schedule/hierarchy";

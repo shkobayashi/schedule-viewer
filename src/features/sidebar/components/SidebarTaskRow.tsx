@@ -6,7 +6,7 @@ import {
   assigneeSidebarLabel,
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
-} from "../../../model/assigneeDisplay";
+} from "../../catalogs/model/assigneeDisplay";
 import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
 import { fmtMonthDay, parseDate } from "../../../shared/date/dates";
 import { daysBetween } from "../../../shared/date/utcDays";

@@ -27,7 +27,7 @@ import {
   duplicateMemberNames,
   memberMapFromList,
   resolveAssigneeRowDisplay,
-} from "../model/assigneeDisplay";
+} from "../features/catalogs/model/assigneeDisplay";
 import {
   workspaceMemberCatalogLabel,
   workspaceMemberError,
@@ -63,7 +63,7 @@ import { collectOutlineIds, outlineAfterTaskEdit } from "../features/hierarchy-e
 import {
   resolveStatusSidebarDisplay,
   statusSidebarColumnLabel,
-} from "../model/statusDisplay";
+} from "../features/catalogs/model/statusDisplay";
 import {
   fieldDefByKey,
   parseTaskFieldInput,

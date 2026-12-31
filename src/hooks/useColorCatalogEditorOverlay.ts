@@ -10,8 +10,8 @@ import { starterColorCatalogDocument, type ColorItem } from "../core/catalog/col
 import {
   overlayReactionToColorCatalogChange,
   shouldReloadEditingColorCatalogItems,
-} from "../model/colorCatalogEditSession";
-import { colorsToJson, nextColorCatalogId } from "../model/colorEdit";
+} from "../features/catalogs/model/colorCatalogEditSession";
+import { colorsToJson, nextColorCatalogId } from "../features/catalogs/model/colorEdit";
 import {
   useCatalogEditorOverlayCore,
   type CatalogDiscardPrompt,

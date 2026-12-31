@@ -9,7 +9,7 @@ import {
   isStatusesCatalogSelectionClearedNotice,
   MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   STATUS_CATALOG_LOAD_FAILURE_STATUS_LABEL,
-} from "../model/catalogSelectionCleared";
+} from "../features/catalogs/model/catalogSelectionCleared";
 import type { GridTier } from "../model/timeline";
 
 type StatusBarProps = {

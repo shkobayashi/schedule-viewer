@@ -18,15 +18,15 @@ import {
   selectedIndexForMemberSnapshot,
   type MemberCatalogEditSnapshot,
   undoMemberCatalogEditHistory,
-} from "../model/memberCatalogEditHistory";
+} from "../features/catalogs/model/memberCatalogEditHistory";
 import {
   catalogExportErrorMessage,
   catalogExportResultMessage,
   catalogSaveErrorMessage,
   catalogSavedMessage,
   memberCatalogEditorCopy,
-} from "../model/catalogEditorCopy";
-import { canEditCatalogItems, catalogExportSuggestedName } from "../model/catalogEditorUi";
+} from "../features/catalogs/model/catalogEditorCopy";
+import { canEditCatalogItems, catalogExportSuggestedName } from "../features/catalogs/model/catalogEditorUi";
 import { CatalogEditorPanelFooter } from "./CatalogEditorPanelFooter";
 import {
   memberDescriptionErrorAt,
@@ -37,7 +37,7 @@ import {
   removeMemberItem,
   sameMemberItems,
   updateMemberItem,
-} from "../model/memberEdit";
+} from "../features/catalogs/model/memberEdit";
 
 export type MemberCatalogEditorPanelHandle = {
   draftJson: () => { contents: string; error: string | null };

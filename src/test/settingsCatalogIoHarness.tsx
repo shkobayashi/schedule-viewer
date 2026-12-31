@@ -6,7 +6,7 @@ import {
   duplicateMemberNamesFromCatalog,
   memberMapFromList,
   resolveAssigneeRowDisplay,
-} from "../model/assigneeDisplay";
+} from "../features/catalogs/model/assigneeDisplay";
 import { parseScheduleText } from "../model/scheduleFile";
 import type { MemberId } from "../core/catalog/memberTypes";
 import type { ScheduleDocument } from "../core/schedule/types";
