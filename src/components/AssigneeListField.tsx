@@ -5,7 +5,7 @@ import {
   isUnknownAssigneeId,
   memberOptionLabel,
   segmentLabelForAssigneeId,
-} from "../model/assigneeDisplay";
+} from "../features/catalogs/model/assigneeDisplay";
 import {
   appendAssigneeId,
   moveAssigneeId,

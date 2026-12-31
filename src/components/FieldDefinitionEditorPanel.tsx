@@ -10,7 +10,7 @@ import {
   newFieldDefinitionDraft,
   removeFieldDefinitionDraft,
   type FieldDefinitionDraft,
-} from "../model/fieldDefinitionEdit";
+} from "../features/catalogs/model/fieldDefinitionEdit";
 import type { DocumentSnapshot } from "../core/schedule/history";
 import { isValidPluginOrItemId } from "../core/catalog/fieldExtensionMerge";
 import { DateInput } from "../shared/ui/DateInput";

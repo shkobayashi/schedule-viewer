@@ -15,11 +15,11 @@ import {
   catalogSaveErrorMessage,
   catalogSavedMessage,
   statusCatalogEditorCopy,
-} from "../model/catalogEditorCopy";
+} from "../features/catalogs/model/catalogEditorCopy";
 import {
   canEditCatalogItems,
   catalogExportSuggestedName,
-} from "../model/catalogEditorUi";
+} from "../features/catalogs/model/catalogEditorUi";
 import { CatalogEditorPanelFooter } from "./CatalogEditorPanelFooter";
 import {
   STATUS_ROLE_HINTS,
@@ -35,7 +35,7 @@ import {
   selectedIndexForSnapshot,
   type StatusCatalogEditSnapshot,
   undoStatusCatalogEditHistory,
-} from "../model/statusCatalogEditHistory";
+} from "../features/catalogs/model/statusCatalogEditHistory";
 import {
   moveStatusItem,
   newStatusItem,
@@ -45,7 +45,7 @@ import {
   statusDraftError,
   statusesToJson,
   updateStatusItem,
-} from "../model/statusEdit";
+} from "../features/catalogs/model/statusEdit";
 
 export type StatusCatalogEditorPanelHandle = {
   draftJson: () => { contents: string; error: string | null };

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   catalogSelectionClearedMessage,
   wereFieldExtensionSelectionsCleared,
-} from "../model/catalogSelectionCleared";
+} from "../features/catalogs/model/catalogSelectionCleared";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import {
   deleteFieldExtensionCatalog,

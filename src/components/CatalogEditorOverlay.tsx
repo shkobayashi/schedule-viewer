@@ -1,16 +1,16 @@
 import { useEffect, useId, useRef, type ReactNode, type Ref } from "react";
-import type { CatalogEditorCopy } from "../model/catalogEditorCopy";
+import type { CatalogEditorCopy } from "../features/catalogs/model/catalogEditorCopy";
 import {
   CATALOG_EDITOR_SHARED_COPY,
   catalogAppliedNote,
   catalogRemoveConfirmLines,
   catalogSubtitle,
-} from "../model/catalogEditorCopy";
-import type { CatalogEditorOverlayMode } from "../model/catalogEditorUi";
+} from "../features/catalogs/model/catalogEditorCopy";
+import type { CatalogEditorOverlayMode } from "../features/catalogs/model/catalogEditorUi";
 import {
   catalogEditorKeyAction,
   type CatalogEditorKeySnapshot,
-} from "../model/catalogEditorUi";
+} from "../features/catalogs/model/catalogEditorUi";
 
 export type CatalogEditorPanelHandle = {
   draftJson: () => { contents: string; error: string | null };

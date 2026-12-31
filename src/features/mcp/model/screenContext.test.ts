@@ -43,7 +43,7 @@ import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilte
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
 import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import type { Member } from "../../../core/catalog/memberTypes";
-import { updateStatusItem } from "../../../model/statusEdit";
+import { updateStatusItem } from "../../catalogs/model/statusEdit";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,

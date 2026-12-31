@@ -8,13 +8,13 @@ import { starterColorCatalogDocument } from "../core/catalog/colorCatalog";
 import {
   memberDescriptionErrorAt,
   memberDraftError,
-} from "./memberEdit";
+} from "../features/catalogs/model/memberEdit";
 import {
   statusDescriptionErrorAt,
   statusDraftError,
   updateStatusItem,
-} from "./statusEdit";
-import { colorDraftError, updateColorItem } from "./colorEdit";
+} from "../features/catalogs/model/statusEdit";
+import { colorDraftError, updateColorItem } from "../features/catalogs/model/colorEdit";
 
 describe("catalog edit draft messages (C0)", () => {
   // feature: SET-02

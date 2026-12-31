@@ -8,8 +8,8 @@ import {
   calendarDocumentToJson,
   defaultWeekendCalendarDocument,
   nextCalendarCatalogId,
-} from "../model/calendarEdit";
-import { isCalendarsCatalogSelectionClearedNotice } from "../model/catalogSelectionCleared";
+} from "../features/catalogs/model/calendarEdit";
+import { isCalendarsCatalogSelectionClearedNotice } from "../features/catalogs/model/catalogSelectionCleared";
 import {
   formatCalendarValidationErrors,
   validateCalendar,
@@ -19,7 +19,7 @@ import {
   CALENDAR_SETTINGS_NOTE,
   calendarSettingsCatalogCopy,
   SETTINGS_CATALOG_SHARED_COPY,
-} from "../model/settingsCalendarSectionCopy";
+} from "../features/catalogs/model/settingsCalendarSectionCopy";
 
 export type SettingsCalendarSectionProps = {
   settings: AppCalendarSettings;

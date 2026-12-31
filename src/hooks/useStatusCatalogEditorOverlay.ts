@@ -10,8 +10,8 @@ import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCat
 import {
   overlayReactionToCatalogChange,
   shouldReloadEditingCatalogItems,
-} from "../model/statusCatalogEditSession";
-import { nextStatusCatalogId, statusesToJson } from "../model/statusEdit";
+} from "../features/catalogs/model/statusCatalogEditSession";
+import { nextStatusCatalogId, statusesToJson } from "../features/catalogs/model/statusEdit";
 import {
   useCatalogEditorOverlayCore,
   type CatalogDiscardPrompt,

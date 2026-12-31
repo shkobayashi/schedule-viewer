@@ -118,12 +118,12 @@ import {
   fieldExtensionDocumentToJson,
   newEmptyExtensionDocument,
   nextFieldExtensionCatalogId,
-} from "./model/fieldExtensionEdit";
+} from "./features/catalogs/model/fieldExtensionEdit";
 import type { StatusCatalogEditorPanelHandle } from "./components/StatusCatalogEditorPanel";
 import type { ColorCatalogEditorPanelHandle } from "./components/ColorCatalogEditorPanel";
 import { starterColorCatalogDocument } from "./core/catalog/colorCatalog";
 import { createWorkspaceColorsCatalog } from "./model/colorAppData";
-import { colorsToJson } from "./model/colorEdit";
+import { colorsToJson } from "./features/catalogs/model/colorEdit";
 import { useAppCalendar } from "./hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
@@ -208,14 +208,14 @@ import {
   readPrepareLlmStepsVisible,
 } from "./model/firstRunLlmSteps";
 import { hasRecentMenuItems } from "./model/recentFilesMenu";
-import { memberMapFromList } from "./model/assigneeDisplay";
+import { memberMapFromList } from "./features/catalogs/model/assigneeDisplay";
 import { mcpMembersForReadTools } from "./features/mcp/model/screenContext";
 import {
   catalogMismatchBannerText,
   catalogMismatchFlags,
   CATALOG_MISMATCH_CLEARED_ANNOUNCEMENT,
   type CatalogMismatchFlags,
-} from "./model/catalogMismatch";
+} from "./features/catalogs/model/catalogMismatch";
 import { useFieldExtensionCatalog } from "./hooks/useFieldExtensionCatalog";
 import {
   firstFieldKeyCollision,
@@ -230,7 +230,7 @@ import {
 import {
   chartCalendarForDisplay,
   chartMembersForDisplay,
-} from "./model/chartCatalogDisplay";
+} from "./features/catalogs/model/chartCatalogDisplay";
 import { BUILTIN_STATUS_ITEMS } from "./core/catalog/statusCatalog";
 import {
   fileBoundWindowUiRestores,

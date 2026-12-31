@@ -6,7 +6,7 @@ import {
   colorCatalogEditorCopy,
   memberCatalogEditorCopy,
   statusCatalogEditorCopy,
-} from "../model/catalogEditorCopy";
+} from "../features/catalogs/model/catalogEditorCopy";
 
 const componentsDir = path.dirname(fileURLToPath(import.meta.url));
 

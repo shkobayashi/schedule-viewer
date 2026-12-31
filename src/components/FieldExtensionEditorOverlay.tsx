@@ -15,15 +15,15 @@ import {
 import {
   cloneFieldDefinitionDrafts,
   type FieldDefinitionDraft,
-} from "../model/fieldDefinitionEdit";
-import { extensionDocumentFromDrafts } from "../model/fieldExtensionEdit";
+} from "../features/catalogs/model/fieldDefinitionEdit";
+import { extensionDocumentFromDrafts } from "../features/catalogs/model/fieldExtensionEdit";
 import {
   createFieldDefinitionEditHistory,
   pushFieldDefinitionEditHistory,
   redoFieldDefinitionEditHistory,
   type FieldDefinitionEditSnapshot,
   undoFieldDefinitionEditHistory,
-} from "../model/fieldDefinitionEditHistory";
+} from "../features/catalogs/model/fieldDefinitionEditHistory";
 
 type OverlayState = ReturnType<typeof useFieldExtensionEditorOverlay>;
 

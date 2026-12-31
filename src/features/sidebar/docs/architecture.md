@@ -22,7 +22,7 @@
 - **可視行、固定段、並べ替え位置、握りドラッグの状態機械** — `src/features/row/`（`hooks/useSidebarRowReorder.ts`）
 - **一覧の幅の計算と保存** — `src/model/sidebarWidth.ts`
 - **階層の縦線の本数** — `src/model/hierarchyGuide.ts` の計算。描画は本機能の `components/HierarchyGuideRail.tsx`
-- **担当とステータスの文言** — `src/model/assigneeDisplay.ts`、`src/model/statusDisplay.ts`
+- **担当とステータスの文言** — `src/features/catalogs/model/assigneeDisplay.ts`、`src/features/catalogs/model/statusDisplay.ts`
 - **吹き出しの重ね** — `src/features/speech-bubble/`
 - **マイルストン帯の高さと超過判定** — `src/features/milestone/`
 - **見た目の CSS** — `src/App.css`、`src/shared/design/appChrome.css`

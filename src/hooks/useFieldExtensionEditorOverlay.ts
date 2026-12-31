@@ -7,7 +7,7 @@ import {
   fieldExtensionDocumentToJson,
   newEmptyExtensionDocument,
   nextFieldExtensionCatalogId,
-} from "../model/fieldExtensionEdit";
+} from "../features/catalogs/model/fieldExtensionEdit";
 import {
   claimFieldExtensionEdit,
   importFieldExtensionCatalog,
@@ -19,8 +19,8 @@ import type {
   AppFieldExtensionsSettings,
   FieldExtensionDocument,
 } from "../core/catalog/fieldExtensionTypes";
-import type { FieldDefinitionDraft } from "../model/fieldDefinitionEdit";
-import { cloneFieldDefinitionDrafts } from "../model/fieldDefinitionEdit";
+import type { FieldDefinitionDraft } from "../features/catalogs/model/fieldDefinitionEdit";
+import { cloneFieldDefinitionDrafts } from "../features/catalogs/model/fieldDefinitionEdit";
 import { errorMessage } from "../model/errors";
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 

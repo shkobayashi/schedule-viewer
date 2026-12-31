@@ -3,7 +3,7 @@ import {
   catalogSelectionClearedMessage,
   CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   wasCatalogSelectionCleared,
-} from "../model/catalogSelectionCleared";
+} from "../features/catalogs/model/catalogSelectionCleared";
 import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import {
   deleteCalendarCatalog,

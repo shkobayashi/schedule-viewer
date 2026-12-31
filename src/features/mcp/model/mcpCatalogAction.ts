@@ -1,6 +1,6 @@
 // 責務: MCP のカタログ操作の内容を検証する。
 import type { McpActionEnvelope } from "./mcpOperationGate";
-import { membersToJson } from "../../../model/memberEdit";
+import { membersToJson } from "../../catalogs/model/memberEdit";
 import {
   formatMembersValidationErrors,
   validateMembers,

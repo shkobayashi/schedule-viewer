@@ -4,7 +4,7 @@ import { assigneeIdToJson, taskAssigneeIds } from "../../../core/schedule/assign
 import {
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
-} from "../../../model/assigneeDisplay";
+} from "../../catalogs/model/assigneeDisplay";
 import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import { formatMilestoneOptionLabel } from "../../milestone/model/milestoneField";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";

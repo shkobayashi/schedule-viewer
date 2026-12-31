@@ -19,7 +19,7 @@ import { isOverdue } from "../../../model/timeline";
 import {
   matchesMemberAssigneeFilter,
   matchesUnassignedFilter,
-} from "../../../model/assigneeDisplay";
+} from "../../catalogs/model/assigneeDisplay";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type {
   Category,

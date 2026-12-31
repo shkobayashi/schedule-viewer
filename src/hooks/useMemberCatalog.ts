@@ -3,7 +3,7 @@ import {
   catalogSelectionClearedMessage,
   MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   wasCatalogSelectionCleared,
-} from "../model/catalogSelectionCleared";
+} from "../features/catalogs/model/catalogSelectionCleared";
 import type { Member } from "../core/catalog/memberTypes";
 import {
   deleteMemberCatalog,
@@ -14,7 +14,7 @@ import {
   type AppMembersSettings,
 } from "../model/memberAppData";
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
-import { memberMapFromList } from "../model/assigneeDisplay";
+import { memberMapFromList } from "../features/catalogs/model/assigneeDisplay";
 
 export function useMemberCatalog() {
   const [settings, setSettings] = useState<AppMembersSettings>({

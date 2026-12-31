@@ -1,5 +1,5 @@
 // 責務: 説明の抜きと吹き出しとスクロールの位置を計算する。
-import { duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
+import { duplicateMemberNamesFromCatalog } from "../../catalogs/model/assigneeDisplay";
 import { parseDate } from "../../../shared/date/dates";
 import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
 import {
