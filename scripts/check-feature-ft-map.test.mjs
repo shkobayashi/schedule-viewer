@@ -184,7 +184,7 @@ function withSpeechBubbleCopy(runCase) {
       "src/model/exportExcel.test.ts",
       "src/model/explainOverlayLayout.test.ts",
       "src/hooks/appKeyboard.test.ts",
-      "src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts",
+      "src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts",
       "src/features/speech-bubble/model/chartBubbleRetarget.test.ts",
       "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",
       "src/features/speech-bubble/model/speechBubbleContextMenu.test.ts",

@@ -12,7 +12,7 @@ import type { VisibleRow } from "../model/types";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { snapshotFromDocument } from "./schedule/documentSnapshot";
 import { useScheduleExplain } from "./schedule/useScheduleExplain";
-import { useScheduleFilters } from "./schedule/useScheduleFilters";
+import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import type { ReplaceScheduleDocumentResult } from "../model/replaceSchedule";

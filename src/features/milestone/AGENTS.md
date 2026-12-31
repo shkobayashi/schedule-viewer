@@ -1,6 +1,6 @@
 # マイルストン機能（`src/features/milestone/`）
 
-マイルストンに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Timeline.tsx`、`src/features/sidebar/components/Sidebar.tsx`、`FilterPanel.tsx`、各種詳細パネル）。
+マイルストンに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Timeline.tsx`、`src/features/sidebar/components/Sidebar.tsx`、`src/features/filter/components/FilterPanel.tsx`、各種詳細パネル）。
 
 ## 層と依存
 

@@ -28,7 +28,7 @@ import type { FieldFilterCondition } from "../features/filter/model/fieldFilters
 import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
 import type { ScheduleTitleCommitResult } from "../model/scheduleTitleEdit";
 import { AppMenu } from "./AppMenu";
-import { FilterPanel } from "./FilterPanel";
+import { FilterPanel } from "../features/filter/components/FilterPanel";
 import {
   ScheduleToolbarTitle,
   type ScheduleToolbarTitleHandle,
@@ -36,10 +36,10 @@ import {
 import { anchorBelowRect, menuViewportShift } from "../shared/ui/anchoredMenu";
 import { focusMenuEdge } from "../shared/ui/menuFocus";
 import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
-import type { AssigneeFilterOption } from "./assigneeFilterOption";
+import type { AssigneeFilterOption } from "../features/filter/components/assigneeFilterOption";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
-export type { AssigneeFilterOption } from "./assigneeFilterOption";
+export type { AssigneeFilterOption } from "../features/filter/components/assigneeFilterOption";
 
 export type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
 

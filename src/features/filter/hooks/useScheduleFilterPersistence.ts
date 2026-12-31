@@ -1,11 +1,13 @@
+// 責務: 絞り込みと表示状態をファイルへ保存し、起動時に戻す。
+
 import { useCallback, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { errorMessage } from "../../model/errors";
+import { errorMessage } from "../../../model/errors";
 import {
   deleteScheduleFilterViaTauri,
   readScheduleFilterViaTauri,
   writeScheduleFilterViaTauri,
-} from "../../features/filter/io/scheduleFilterFile";
+} from "../io/scheduleFilterFile";
 import {
   defaultScheduleFilterViewState,
   isDefaultScheduleFilterViewState,
@@ -16,11 +18,11 @@ import {
   viewStateFromPersistence,
   type PruneFiltersContext,
   type ScheduleFilterViewState,
-} from "../../features/filter/model/scheduleFilterPersistence";
-import type { ScheduleDocument } from "../../core/schedule/types";
-import { isTauri } from "../../model/scheduleFile";
-import { scheduleFilterWrite } from "./browserFileBridge";
-import { RECOVERY_DEBOUNCE_MS } from "./constants";
+} from "../model/scheduleFilterPersistence";
+import type { ScheduleDocument } from "../../../core/schedule/types";
+import { isTauri } from "../../../model/scheduleFile";
+import { scheduleFilterWrite } from "../../../hooks/scheduleFile/browserFileBridge";
+import { RECOVERY_DEBOUNCE_MS } from "../../../hooks/scheduleFile/constants";
 
 type UseScheduleFilterPersistenceOptions = {
   filePath: string | null;

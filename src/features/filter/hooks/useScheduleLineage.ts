@@ -1,10 +1,12 @@
+// 責務: 系統の起点と繋がりを辿る状態を保持する。
+
 import { useCallback, useMemo, useState } from "react";
 import {
   lineageTaskIdsFromTasks,
   lineageTaskIdsFromTasksWithConnections,
-} from "../../features/filter/model/dependencies";
-import { collectTasksFromDocument, findTaskInDocument } from "../../core/schedule/hierarchy";
-import type { DocumentSnapshot } from "../../core/schedule/history";
+} from "../model/dependencies";
+import { collectTasksFromDocument, findTaskInDocument } from "../../../core/schedule/hierarchy";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
@@ -14,7 +16,7 @@ import {
   type ScheduleId,
   type ScheduleLevelDef,
   type TaskConnection,
-} from "../../core/schedule/types";
+} from "../../../core/schedule/types";
 import { nextLineageToggleState } from "./scheduleLineageToggle";
 
 export type UseScheduleLineageParams = {

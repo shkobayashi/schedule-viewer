@@ -5,7 +5,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { ActiveFilterBar } from "../components/ActiveFilterBar";
+import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
 import { executeMcpActionTool } from "../hooks/mcpActionExecutor";
 import { useMcpActionExecutor } from "../hooks/useMcpActionExecutor";
 import type { McpActionResult } from "../hooks/mcpActionExecutor";

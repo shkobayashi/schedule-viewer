@@ -30,7 +30,7 @@ import {
   SCHEDULE_SAVE_ERROR_DIALOG_TITLE,
   useScheduleSave,
 } from "./scheduleFile/useScheduleSave";
-import { useScheduleFilterPersistence } from "./scheduleFile/useScheduleFilterPersistence";
+import { useScheduleFilterPersistence } from "../features/filter/hooks/useScheduleFilterPersistence";
 import { useWindowUiPersistence } from "./scheduleFile/useWindowUiPersistence";
 import type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
 import { useScheduleStartupRecovery } from "./scheduleFile/useScheduleStartupRecovery";

@@ -1,18 +1,20 @@
-import type { StatusItem } from "../core/catalog/statusCatalog";
+// 責務: 効いている絞り込みの札と解除を描く。
+
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   activeFilterChips,
   DEFAULT_FILTERS,
   filterChipClearPatch,
   type FilterChipKind,
-} from "../features/filter/model/filterChips";
-import { removeSelectedTag } from "../core/schedule/taskTags";
+} from "../model/filterChips";
+import { removeSelectedTag } from "../../../core/schedule/taskTags";
 import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
-} from "../core/schedule/types";
-import type { ScheduleFilters } from "../model/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 type ActiveFilterBarProps = {
   filters: ScheduleFilters;

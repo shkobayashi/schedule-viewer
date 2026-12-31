@@ -133,8 +133,8 @@ import {
 import { pruneSelectionAndLineageForDocument } from "./schedule/scheduleViewPrune";
 import { useScheduleSelection } from "./schedule/useScheduleSelection";
 import { useScheduleExplain } from "./schedule/useScheduleExplain";
-import { useScheduleFilters } from "./schedule/useScheduleFilters";
-import { useScheduleLineage } from "./schedule/useScheduleLineage";
+import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
+import { useScheduleLineage } from "../features/filter/hooks/useScheduleLineage";
 import {
   resolveScheduleTitleCommit,
   type ScheduleTitleCommitResult,

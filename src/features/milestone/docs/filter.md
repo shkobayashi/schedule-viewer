@@ -19,4 +19,4 @@ FILTER-07 と FILTER-11 / FILTER-13 は連動しますが、タスク行の超�
 
 ## UI
 
-タスク詳細・複製ダイアログの「対応マイルストン」入力は `components/MilestoneField.tsx` です。絞り込みパネルのチップや FILTER-11 / FILTER-13 のトグルは `FilterPanel.tsx` など機能外のホストにあり、本機能の model が文言と候補を支えます。
+タスク詳細・複製ダイアログの「対応マイルストン」入力は `components/MilestoneField.tsx` です。絞り込みパネルのチップや FILTER-11 / FILTER-13 のトグルは `src/features/filter/components/FilterPanel.tsx` など機能外のホストにあり、本機能の model が文言と候補を支えます。
