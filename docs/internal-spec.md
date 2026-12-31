@@ -28,7 +28,9 @@ flowchart TD
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーの状態 |
 | `src/model/` | 型、検証、行、座標、履歴、書き出し。I/O を持つのは一部だけ |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン。機能フォルダとは別の横断共通レイヤー |
-| `src/shared/date/` | UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
+| `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
+| `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め |
 | `src/sample/` | 起動時のサンプル。同梱テンプレートの日付を `SAMPLE_REFERENCE_TODAY` から開いた日までの暦日差だけずらす（`anchorSampleSchedule`）。`App.tsx` は起動時の `todayIso()` で一度だけ載せ、`useToday` が日付変更で更新してもサンプル JSON は作り直さない |
 | `src-tauri/src/lib.rs` | ダイアログ、一時ファイルを使った安全な置き換え、アプリデータ、内容ハッシュ、MCP 待ち受け |
 | `src-tauri/src/mcp_stdio.rs` | `--mcp` 起動の標準入出力 JSON-RPC（`initialize`、`tools/list`、`tools/call`） |
@@ -48,7 +50,7 @@ flowchart TD
 | --- | --- | --- |
 | `npm run check:mcp-tool-names` | `src/model/mcpToolNames.ts` と `src-tauri/src/mcp_tool_names.rs` のツール名集合 | 失敗で止める |
 | `npm run check:madge-circular-baseline` | madge 循環と [scripts/madge-circular-baseline.json](../scripts/madge-circular-baseline.json) の一致（`cycles: []` 可）。**CI frontend で必須。循環が 1 件でも増えたら失敗**。意図的に解消・再計測した PR では JSON を同じ変更で更新する | 失敗で止める |
-| `npm run lint` | 共有 `src/model/**` は hooks / components / operations を import しない（各 `src/features/*/hooks`・`components`・`operations` を含む）。共有 `src/hooks/**` は components を import しない（各 `src/features/*/components` を含む）。共有 `src/operations/**` は hooks / components を import しない（各機能の hooks / components を含む）。`src/features/*/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/*/hooks/**` は機能・共有の components を import しない。`src/features/*/operations/**` は hooks / components を import しない。各 `src/features/<feature>/` の外からは、その機能の公開モジュールだけを import できる（一覧の正は [eslint.config.js](../eslint.config.js)）。機能どうしは、相手の公開 `model/` のみ import 可（`hooks/`・`components/` は不可）。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。`src/features/row/` と `src/features/sidebar/` の本番ファイルには `chart-space/no-scroll-y-math-outside-helper` だけが掛かる。試験ファイルは対象外である。バレル `index.ts` は置かない | 失敗で止める |
+| `npm run lint` | `src/shared/**` は `src/shared/` 以外のアプリのモジュールを import しない（パッケージは対象外）。chart-space の既存制限（hooks / components / operations、components は `src/model` も）はそのまま残す。共有 `src/model/**` は hooks / components / operations を import しない（各 `src/features/*/hooks`・`components`・`operations` を含む）。共有 `src/hooks/**` は components を import しない（各 `src/features/*/components` を含む）。共有 `src/operations/**` は hooks / components を import しない（各機能の hooks / components を含む）。`src/features/*/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/*/hooks/**` は機能・共有の components を import しない。`src/features/*/operations/**` は hooks / components を import しない。各 `src/features/<feature>/` の外からは、その機能の公開モジュールだけを import できる（一覧の正は [eslint.config.js](../eslint.config.js)）。機能どうしは、相手の公開 `model/` のみ import 可（`hooks/`・`components/` は不可）。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。`src/features/row/` と `src/features/sidebar/` の本番ファイルには `chart-space/no-scroll-y-math-outside-helper` だけが掛かる。試験ファイルは対象外である。バレル `index.ts` は置かない | 失敗で止める |
 | `npm run check:architecture-warn` | jscpd の重複 clone。重複率の上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold`（循環 import は `check:madge-circular-baseline`） | 警告のみ。上限を超えてもジョブは失敗しない |
 | `npm run test:coverage` | Vitest の coverage。閾値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [development.md](development.md) | 失敗で止める |
 
@@ -58,17 +60,21 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 
 | 層 | 置くもの | import してよい先 |
 | --- | --- | --- |
-| `src/operations/` | 操作 ID（`operationIds.ts`）、入口定義とラベル（`operationLabelLink.ts`）、パレット／☰／macOS ファイルメニューの dispatch（`dispatchPaletteCommand.ts`）。右クリックは `contextMenuItems.tsx` | `model`（ラベル・ショートカット定数など）。hooks / components は import しない |
-| `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/shared/chart-space/model`、`src/shared/chart-space/components` |
-| `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`src/shared/chart-space/model`、`operations`（入口定義の参照のみ可）。`components` は import しない |
-| `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model、`src/shared/chart-space/model`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
-| `src/shared/date/` | UTC 暦日の純粋計算 | なし（同層のみ） |
+| `src/operations/` | 操作 ID（`operationIds.ts`）、入口定義とラベル（`operationLabelLink.ts`）、パレット／☰／macOS ファイルメニューの dispatch（`dispatchPaletteCommand.ts`）。右クリックは `contextMenuItems.tsx` | `model`（ラベル・ショートカット定数など）、`src/shared/design`。hooks / components は import しない |
+| `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/shared/chart-space/model`、`src/shared/chart-space/components`、`src/shared/date`、`src/shared/design`、`src/shared/ui` |
+| `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`src/shared/chart-space/model`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
+| `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
+| `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の純粋計算 | なし（同層のみ） |
+| `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS | 同層のみ |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め | 同層、`src/shared/date`、React、react-dom、lucide-react。`model` / `hooks` / `components` / 機能は import しない |
 | `src/shared/chart-space/model/` | チャート座標の型、レイヤー定数、寸法トークン、日付と横座標の変換、クライアント変換、縦変換、重ね配置計算 | `src/shared/date/`、同層と、必要なときだけ Konva の型。`src/model` は読まない。機能の hooks / components は import しない |
 | `src/shared/chart-space/components/` | Konva の絶対座標ヘルパ（横ドラッグの y 固定）、DOM 重ね部品と Provider | chart-space の model、Konva の型。React を使ってよい |
-| `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、`src/shared/chart-space/model`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない |
-| `src/features/<feature>/hooks/` | 機能のポインタ、編集、選択ジェスチャなど（例: 吹き出しは `src/features/speech-bubble/hooks/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`、`operations`（入口定義の参照のみ可）。`components` は import しない |
-| `src/features/<feature>/components/` | 機能の DOM とオーバーレイ（例: 吹き出しは `src/features/speech-bubble/components/`） | `operations`（定義）、機能 `hooks`、共有 `model`、機能 `model`、他機能の公開 `model/` |
+| `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない |
+| `src/features/<feature>/hooks/` | 機能のポインタ、編集、選択ジェスチャなど（例: 吹き出しは `src/features/speech-bubble/hooks/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
+| `src/features/<feature>/components/` | 機能の DOM とオーバーレイ（例: 吹き出しは `src/features/speech-bubble/components/`） | `operations`（定義）、機能 `hooks`、共有 `model`、機能 `model`、他機能の公開 `model/`、`src/shared/date`、`src/shared/design`、`src/shared/ui` |
 | `src/features/<feature>/operations/` | 機能固有の入口定義（例: 吹き出し追加メニューは `src/features/speech-bubble/operations/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`（ラベル・ショートカット定数など）。hooks / components は import しない |
+
+`src/shared/` のファイルは、同じ `src/shared/` の中だけを読む。React や Konva の型などパッケージは読んでよい。chart-space には、これに加えて hooks / components / operations を読まない制限が残る。
 
 操作の入口を増やす・変えるときは、同じ変更で [operation-entries.md](operation-entries.md) と [feature-checklist.md](feature-checklist.md) の「操作の入口」を更新する。機械検査: `check:mcp-tool-names`、`check:operation-entries`（P-CI-06、段階2。`operationEntryCatalog.ts` と `operationEntryCoverage.mjs` で主表の列とソース由来カタログを照合）、import 境界（`lint`）、循環（`check:madge-circular-baseline`）。
 
@@ -88,10 +94,11 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用 |
 | `src/model/` | 型、検証、行、座標、履歴、書き出しなど、未移行の純粋関数と一部 I/O |
 | `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
-| `src/design/` | アプリシェル用の CSS と UI トークン（半径・余白・タイポ・影・モーション） |
 | `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations` |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |
-| `src/shared/date/` | UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
+| `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
+| `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め |
 | `src/sample/` | 起動時のサンプル。同梱テンプレートの日付を開いた日までの暦日差だけずらす |
 | `src-tauri/` | ダイアログ、一時ファイルを使った安全な置き換え、アプリデータ、内容ハッシュ、MCP 待ち受けなどデスクトップの Rust 側 |
 | `scripts/` | 検証器の生成、サンプル検査、バージョン同期、操作マニュアルの GitHub Pages 用サイトビルドなど |

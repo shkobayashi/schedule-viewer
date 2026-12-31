@@ -1,7 +1,7 @@
 import type { MutableRefObject, ReactNode } from "react";
 import { Group, Layer, Line, Rect, Stage } from "react-konva";
 import type Konva from "konva";
-import { parseDate } from "../../model/dates";
+import { parseDate } from "../../shared/date/dates";
 import {
   hitTaskAnchor,
   hitTaskResizeEdge,
@@ -19,7 +19,7 @@ import { MILESTONE_GUIDE_DASH } from "../../features/milestone/model/milestoneBa
 import { milestonesExceededBy } from "../../features/milestone/model/milestones";
 import type { StatusItem } from "../../model/statusCatalog";
 import type { Member, MemberId } from "../../model/memberTypes";
-import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../model/palette";
+import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../shared/design/palette";
 import type { StickyLayout } from "../../features/row/model/stickyRows";
 import type { PreparedTimelineConnectionArc } from "../../features/dependency-line/model/timelinePreparedConnectionArcs";
 import type { TimelineLinkPolyline } from "../../features/dependency-line/model/timelineLinkPolylines";

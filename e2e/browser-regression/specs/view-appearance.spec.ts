@@ -1,4 +1,4 @@
-import { paletteFor } from "../../../src/model/palette.ts";
+import { paletteFor } from "../../../src/shared/design/palette.ts";
 import { expect, test } from "playwright/test";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import { confirmDelete, openTaskBarContextMenu } from "../helpers/contextMenu.ts";

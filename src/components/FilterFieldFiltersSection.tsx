@@ -20,7 +20,7 @@ import {
   filterSearchListMaxHeightPx,
   readUiScale,
 } from "./filterListMetrics";
-import { DateInput } from "./DateInput";
+import { DateInput } from "../shared/ui/DateInput";
 
 const FILTER_FIELD_LIST_MAX_ROWS = 6;
 

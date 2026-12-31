@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import type { CalendarDocument } from "./calendarTypes";
 import type { ColorSchemePreference } from "./colorScheme";
-import type { ResolvedColorScheme } from "./palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { DisplayScalePreference } from "./uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "./viewPreferences";
 import type { ColorItem } from "./colorCatalog";

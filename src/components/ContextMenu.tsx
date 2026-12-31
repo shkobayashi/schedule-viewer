@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import {
   collectContextMenuObstacles,
   menuShiftForRectWithObstacles,
-} from "./anchoredMenu";
-import { focusMenuEdge, moveMenuFocus } from "./menuFocus";
+} from "../shared/ui/anchoredMenu";
+import { focusMenuEdge, moveMenuFocus } from "../shared/ui/menuFocus";
 import type { ContextMenuItem } from "../operations/contextMenuTypes";
 
 export type { ContextMenuItem } from "../operations/contextMenuTypes";

@@ -1,4 +1,4 @@
-import { isIsoDateString } from "./dates";
+import { isIsoDateString } from "../shared/date/dates";
 import { validateAssigneeIdsSemantics, taskAssigneeIds } from "./assigneeIds";
 import { collectTasksFromDocument, isOutlineBranch, isTaskNode } from "./hierarchy";
 import { validateTaskFieldValuesSemantics } from "./taskFields";

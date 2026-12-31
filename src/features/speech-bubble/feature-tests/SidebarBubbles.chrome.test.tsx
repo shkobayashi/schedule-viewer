@@ -6,7 +6,7 @@ import { SidebarBubbles } from "../components/SidebarBubbles";
 import { TimelineExplanationBalloons } from "../../../components/TimelineExplanationBalloons";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildExplanationOverlayGeometry } from "../../../model/explainOverlayLayout";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import {
   bubbleRetargetSnapRadius,
   layoutSidebarBubblePaint,

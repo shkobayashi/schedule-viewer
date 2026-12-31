@@ -1,8 +1,8 @@
 // 責務: 吹き出しの文字サイズ、色、枠の見た目の値を返す。
 
 import { parseExplanationMarkColor } from "../../../model/explanationMarkColor";
-import { paletteFor } from "../../../model/palette";
-import type { ResolvedColorScheme } from "../../../model/resolvedColorScheme";
+import { paletteFor } from "../../../shared/design/palette";
+import type { ResolvedColorScheme } from "../../../shared/design/resolvedColorScheme";
 import type { SpeechBubble, SpeechBubbleFontSize } from "../../../model/types";
 
 export const SPEECH_BUBBLE_FONT_SIZE_SM_PX = 10;

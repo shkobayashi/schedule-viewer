@@ -4,7 +4,7 @@ import { useEffect, useRef, type Ref } from "react";
 import { Group, Layer, Line, RegularPolygon, Shape, Stage, Text } from "react-konva";
 import type Konva from "konva";
 import { milestoneMarkHit } from "../../../model/chartHitTest";
-import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
+import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
 import {
   MILESTONE_GUIDE_DASH,
   MILESTONE_LABEL_GAP,
@@ -12,7 +12,7 @@ import {
   milestoneMarkGuideGeometry,
   type MilestoneBandLayout,
 } from "../model/milestoneBandLayout";
-import type { ChartPalette, ResolvedColorScheme } from "../../../model/palette";
+import type { ChartPalette, ResolvedColorScheme } from "../../../shared/design/palette";
 import type { Milestone, ScheduleId } from "../../../model/types";
 import { milestoneMarkGroupX } from "../../../model/taskBarLayout";
 import {

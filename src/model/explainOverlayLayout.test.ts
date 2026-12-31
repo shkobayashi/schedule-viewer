@@ -3,7 +3,7 @@ import {
   layoutSidebarBubblePaint,
   sidebarBubbleDisplayBox,
 } from "../features/speech-bubble/model/bubbleLayout";
-import { parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
 import type { VisibleRow } from "./types";
 import {
   buildExplanationOverlayGeometry,

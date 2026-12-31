@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ModalDialog } from "./ModalDialog";
+import { ModalDialog } from "../shared/ui/ModalDialog";
 
 type HierarchyNameDialogProps = {
   title: string;

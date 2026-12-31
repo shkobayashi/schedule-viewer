@@ -608,7 +608,7 @@
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
-      "unitTestNotes": "`src/model/contrast.test.ts`"
+      "unitTestNotes": "`src/shared/design/contrast.test.ts`"
     },
     {
       "id": "EXPORT-01-DRAW-VISIBLE",

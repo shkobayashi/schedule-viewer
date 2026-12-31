@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, daysBetween, isoDate } from "./utcDays";
-import { addDays as addDaysFromDates, daysBetween as daysBetweenFromDates, isoDate as isoDateFromDates, parseDate } from "../../model/dates";
+import { parseDate } from "./dates";
 
 describe("utcDays", () => {
   it("matches previous dates.ts utc helpers at month end", () => {
@@ -49,13 +49,5 @@ describe("utcDays", () => {
         start.getUTCDate() + 1,
       ),
     );
-  });
-
-  it("re-exports the same utc helpers from dates.ts", () => {
-    const a = parseDate("2026-06-10");
-    const b = parseDate("2026-06-15");
-    expect(isoDateFromDates(a)).toBe(isoDate(a));
-    expect(addDaysFromDates(a, 3).getTime()).toBe(addDays(a, 3).getTime());
-    expect(daysBetweenFromDates(a, b)).toBe(daysBetween(a, b));
   });
 });

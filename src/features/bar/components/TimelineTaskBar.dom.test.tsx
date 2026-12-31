@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { parseDate } from "../../../model/dates";
-import { paletteFor } from "../../../model/palette";
+import { parseDate } from "../../../shared/date/dates";
+import { paletteFor } from "../../../shared/design/palette";
 import { BUILTIN_STATUS_ITEMS } from "../../../model/statusCatalog";
 import type { Milestone, ScheduleId, Task } from "../../../model/types";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";

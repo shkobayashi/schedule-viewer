@@ -26,7 +26,7 @@ import {
   type SpeechBubbleFontSizePatch,
   type SpeechBubbleTextAlignPatch,
 } from "../features/speech-bubble/model/bubbles";
-import type { ResolvedColorScheme } from "../model/resolvedColorScheme";
+import type { ResolvedColorScheme } from "../shared/design/resolvedColorScheme";
 import type {
   Category,
   Milestone,

@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fmtShort, parseDate } from "../../../model/dates";
+import { fmtShort, parseDate } from "../../../shared/date/dates";
 import { documentToJsonString } from "../../../model/serialize";
 import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";

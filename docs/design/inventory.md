@@ -19,7 +19,7 @@
 
 ### 色とトークン
 
-- **二重の正本** — 起動時の UI 色は `src/model/palette.ts` の `applyCssPalette` が `:root` に書き込む。`App.css` の `:root` 初期値（例: `--accent-soft: #eef0fe`）はライト палитра（`#dce3fb`）と一致しない。どちらが効くかは読み込み順に依存する。
+- **二重の正本** — 起動時の UI 色は `src/shared/design/palette.ts` の `applyCssPalette` が `:root` に書き込む。`App.css` の `:root` 初期値（例: `--accent-soft: #eef0fe`）はライト палитра（`#dce3fb`）と一致しない。どちらが効くかは読み込み順に依存する。
 - **直書き HEX** — チャート描画は `palette.chart` が正本だが、コンポーネントに `#f8fafc`（試しの弧のハロ）や `#000`（Konva ベール）などが残る。意味色と UI 色の境界がファイルをまたぐ。
 - **意味色は保護対象** — ステータスバー、期限超過、未割当、メンバー不明、マイルストーン、説明の印・パターン色、全案一致の `#ca8a04` は読み取り専用の基準として扱う（[benchmark.md](benchmark.md)）。
 

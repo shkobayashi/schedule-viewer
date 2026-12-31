@@ -4,7 +4,7 @@ import {
   buildExcelTimeColumns,
   columnIndexForDate,
 } from "../../../model/excelTimeColumns";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 
 describe("excelMilestone", () => {
   // feature: EXPORT-05

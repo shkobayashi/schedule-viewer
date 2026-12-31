@@ -1,5 +1,5 @@
 import { type ReactNode, type RefObject } from "react";
-import { UiDialog } from "./ui/UiDialog";
+import { UiDialog } from "./UiDialog";
 
 type ModalDialogProps = {
   title: string;

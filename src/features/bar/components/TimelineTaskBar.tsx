@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Group, Rect, Text } from "react-konva";
 import type Konva from "konva";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import type { DragBarGeometry } from "../model/dragDates";
 import { hatchCanvas } from "../../../model/hatch";
 import { taskBarResizeEdgeAt } from "../../../model/chartHitTest";
@@ -15,8 +15,8 @@ import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFr
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { Member, MemberId } from "../../../model/memberTypes";
 import type { Milestone, ScheduleId, Task } from "../../../model/types";
-import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../../model/palette";
-import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
+import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../../shared/design/palette";
+import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
 import { taskBarRectInBody } from "../model/taskBarLayout";
 import {
   timelineBarHandleHeight,

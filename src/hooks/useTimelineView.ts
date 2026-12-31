@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { addDays, clamp, daysBetween } from "../model/dates";
+import { clamp } from "../shared/date/dates";
+import { addDays, daysBetween } from "../shared/date/utcDays";
 import {
   dateToContentX,
   dateToViewportX,

@@ -3,7 +3,7 @@ import { useCallback, useRef } from "react";
 import { Group, Rect } from "react-konva";
 import type Konva from "konva";
 import type { DragBarGeometry } from "../model/dragDates";
-import type { ChartPalette } from "../../../model/palette";
+import type { ChartPalette } from "../../../shared/design/palette";
 import type { Task } from "../../../model/types";
 import { taskBarRectInBody } from "../model/taskBarLayout";
 import {

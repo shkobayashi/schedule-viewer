@@ -21,7 +21,7 @@ import {
   type ChartStageRects,
 } from "../../../shared/chart-space/model/chartDateScale";
 import { ChartSpaceProvider } from "../../../shared/chart-space/components/ChartSpaceProvider";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,

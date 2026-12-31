@@ -1,5 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { ModalDialog } from "./ModalDialog";
+import { ModalDialog } from "../shared/ui/ModalDialog";
 import {
   MODE_KEYBOARD_TABLE_INTRO,
   modeKeyboardReferenceRows,

@@ -14,7 +14,7 @@ import {
   type UseMcpScreenBridgeInput,
 } from "./useMcpScreenBridge";
 import { DEFAULT_FILTERS } from "../model/filterChips";
-import { todayIso } from "../model/dates";
+import { todayIso } from "../shared/date/dates";
 import {
   MCP_TOOL_FILE_ACTION,
   MCP_TOOL_SET_VIEW,

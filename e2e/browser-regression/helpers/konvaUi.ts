@@ -1,9 +1,9 @@
 import { expect, type Page } from "playwright/test";
 import { lightningDate } from "../../../src/features/lightning-line/model/lightningDate.ts";
 import { isOverdue } from "../../../src/model/timeline.ts";
-import { paletteFor } from "../../../src/model/palette.ts";
+import { paletteFor } from "../../../src/shared/design/palette.ts";
 import { BUILTIN_STATUS_ITEMS } from "../../../src/model/statusCatalog.ts";
-import { todayIso } from "../../../src/model/dates.ts";
+import { todayIso } from "../../../src/shared/date/dates.ts";
 import { getKonvaCapability } from "./konva.ts";
 import { selectTaskByName } from "./drag.ts";
 

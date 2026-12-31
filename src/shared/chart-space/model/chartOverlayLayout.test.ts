@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../date/dates";
 import { createChartSpace } from "./chartDateScale";
 import {
   CHART_LAYER_BAND_HOVER,

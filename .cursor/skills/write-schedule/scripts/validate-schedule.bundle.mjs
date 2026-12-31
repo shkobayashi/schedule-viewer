@@ -3186,7 +3186,7 @@ function addDays(d, n) {
   return new Date(d.getTime() + n * DAY_MS);
 }
 
-// src/model/dates.ts
+// src/shared/date/dates.ts
 var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 function isIsoDateString(value) {
   if (!ISO_DATE.test(value)) return false;
@@ -3661,7 +3661,7 @@ function parseExplanationMarkColor(value) {
   return `#${body.toLowerCase()}`;
 }
 
-// src/design/uiTokens.ts
+// src/shared/design/uiTokens.ts
 var LIGHT_CHROME = {
   radiusSm: "8px",
   radiusMd: "12px",

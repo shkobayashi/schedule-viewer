@@ -10,8 +10,8 @@ import {
 } from "../model/hierarchyLevelEdit";
 import type { ScheduleLevelDef } from "../model/types";
 import type { DocumentSnapshot } from "../model/history";
-import { ModalDialog } from "./ModalDialog";
-import { UiButton } from "./ui/UiButton";
+import { ModalDialog } from "../shared/ui/ModalDialog";
+import { UiButton } from "../shared/ui/UiButton";
 
 const MEANING_HINT =
   "この段に何を置くかだけを書く。隣の段にも置けそうなときだけ、分かれ目を一文足す。";

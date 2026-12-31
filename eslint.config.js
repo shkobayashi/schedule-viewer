@@ -187,6 +187,36 @@ const dependencyLineCrossFeatureImportPattern = featureCrossFeatureImportPattern
   "他機能から dependency-line/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
+/** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
+const sharedOutsideImportMessage =
+  "src/shared は src/shared 以外を import しない（internal-spec「コードの境界」）";
+
+/** src/shared 直下と date / design / ui、chart-space 直下。`../../` 以上で shared を出る */
+const sharedOutsideImportPattern = {
+  regex: "^(?:\\.\\./){2,}|^src/(?!shared(?:/|$))",
+  message: sharedOutsideImportMessage,
+};
+
+/**
+ * chart-space model。`../../date` は shared 内。
+ * hooks / components / operations は既存制限に任せ、同じ import を二重に出さない。
+ */
+const sharedChartSpaceModelOutsideImportPattern = {
+  regex:
+    "^(?:\\.\\./){3,}(?!(?:hooks|components|operations)(?:/|$))|^src/(?!shared(?:/|$))",
+  message: sharedOutsideImportMessage,
+};
+
+/**
+ * chart-space components。`../../date` は shared 内。
+ * hooks / components / operations と src/model は既存制限に任せ、同じ import を二重に出さない。
+ */
+const sharedChartSpaceComponentsOutsideImportPattern = {
+  regex:
+    "^(?:\\.\\./){3,}(?!(?:hooks|components|operations|model)(?:/|$))|^src/(?!shared(?:/|$))",
+  message: sharedOutsideImportMessage,
+};
+
 /** 共有層が機能の hooks / components / operations を import しない */
 const sharedLayerFeatureUiImportGroup = [
   "../features/*/hooks",
@@ -312,6 +342,7 @@ export default tseslint.config(
               message:
                 "chart-space model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
             },
+            sharedChartSpaceModelOutsideImportPattern,
           ],
         },
       ],
@@ -355,7 +386,25 @@ export default tseslint.config(
               message:
                 "chart-space components は hooks / components / operations と src/model を import しない（internal-spec「段 8 の自動検査」）",
             },
+            sharedChartSpaceComponentsOutsideImportPattern,
           ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/shared/*.{ts,tsx}",
+      "src/shared/date/**/*.{ts,tsx}",
+      "src/shared/design/**/*.{ts,tsx}",
+      "src/shared/ui/**/*.{ts,tsx}",
+      "src/shared/chart-space/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [sharedOutsideImportPattern],
         },
       ],
     },

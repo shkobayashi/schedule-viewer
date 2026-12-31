@@ -1,4 +1,4 @@
-import type { ChartPalette } from "./palette";
+import type { ChartPalette } from "../shared/design/palette";
 import type { GridTier } from "./timeline";
 import type { ExcelTimeColumn } from "./excelTimeColumns";
 import { EXCEL_SHEET_BORDER_RGB } from "./excelSheetColors";

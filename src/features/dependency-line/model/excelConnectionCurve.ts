@@ -1,6 +1,6 @@
 // 責務: Excel 出力向けに繋がり曲線の記述を組み立てる。
 import { visibleConnectionsFromTasks } from "./connectionGraph";
-import { paletteFor } from "../../../model/palette";
+import { paletteFor } from "../../../shared/design/palette";
 import type { ScheduleId, TaskConnection } from "../../../model/types";
 
 export type ExcelConnectionCurveDescriptor = {

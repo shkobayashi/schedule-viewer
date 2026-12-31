@@ -11,7 +11,8 @@ import {
 } from "react";
 import type { TaskRef } from "../model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
-import { daysBetween, parseDate } from "../model/dates";
+import { parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 import type { Member } from "../model/memberTypes";
 import { StatusOptions } from "./StatusOptions";
 import {
@@ -19,7 +20,7 @@ import {
   colorSelectOptionsForTask,
 } from "./ColorOptions";
 import { ColorSelectField } from "./ColorSelectField";
-import type { ResolvedColorScheme } from "../model/palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { StatusItem } from "../model/statusCatalog";
 import type { ColorItem } from "../model/colorCatalog";
 import type { MemberId } from "../model/memberTypes";
@@ -47,8 +48,8 @@ import {
   type TaskStatus,
   type TaskTodoItem,
 } from "../model/types";
-import { DateInput } from "./DateInput";
-import { isDatePopoverTarget } from "./datePopover";
+import { DateInput } from "../shared/ui/DateInput";
+import { isDatePopoverTarget } from "../shared/ui/datePopover";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
 import { TaskConnectionSection } from "../features/dependency-line/components/TaskConnectionSection";

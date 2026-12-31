@@ -34,7 +34,8 @@ import {
 import { parseCalendarText } from "../model/calendarAppData";
 import { defaultFieldFilterCondition } from "../model/fieldFilters";
 import type { ChartPointer } from "../model/chartHitTest";
-import { addDays, isoDate, parseDate, todayIso } from "../model/dates";
+import { parseDate, todayIso } from "../shared/date/dates";
+import { addDays, isoDate } from "../shared/date/utcDays";
 import { lineageTaskIds, listTasks } from "../model/dependencies";
 import {
   documentHasExplicitLevels,

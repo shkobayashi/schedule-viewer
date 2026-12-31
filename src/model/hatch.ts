@@ -1,5 +1,5 @@
 // 責務: 未確定タスクバーの斜線色と、画面と書き出しが使う斜線パターンを返す。
-import type { ResolvedColorScheme } from "./palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 
 /** 斜線タイルの一辺。地の色が残る間隔にする。 */
 export const HATCH_TILE_PX = 8;

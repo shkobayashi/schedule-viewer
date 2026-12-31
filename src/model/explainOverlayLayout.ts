@@ -1,5 +1,5 @@
 import { duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
-import { parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
 import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
 import {
   contentXToViewportX,

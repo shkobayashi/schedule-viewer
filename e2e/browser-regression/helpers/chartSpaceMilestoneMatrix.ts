@@ -3,11 +3,13 @@ import chartSpaceMilestoneMatrixFixture from "../fixtures/chart-space-milestone-
   type: "json",
 };
 import {
-  addDays,
-  daysBetween,
   fmtShort,
   parseDate,
-} from "../../../src/model/dates.ts";
+} from "../../../src/shared/date/dates.ts";
+import {
+  addDays,
+  daysBetween,
+} from "../../../src/shared/date/utcDays.ts";
 import { dragDateChipSize } from "../../../src/model/dragDateChipSize.ts";
 import { computeTimelineRange } from "../../../src/model/timeline.ts";
 import { monthHeaderLabelWidth } from "../../../src/model/monthHeader.ts";
