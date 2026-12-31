@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { flushSync } from "react-dom";
-import type { WorkspaceWindowBinding } from "../model/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import { loadWorkspaceBinding } from "../model/workspaceLoad";
 
 export function useWorkspaceBinding() {

@@ -3,7 +3,7 @@ import {
   STATUSES_SCHEMA_VERSION,
   normalizeStatusItem,
   type StatusItem,
-} from "./statusCatalog";
+} from "../core/catalog/statusCatalog";
 import {
   formatStatusesValidationErrors,
   validateStatuses,

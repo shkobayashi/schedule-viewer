@@ -1,5 +1,5 @@
 import { isIsoDateString } from "../shared/date/dates";
-import type { MemberId } from "./memberTypes";
+import type { MemberId } from "../core/catalog/memberTypes";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,

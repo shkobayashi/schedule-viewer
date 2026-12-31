@@ -6,8 +6,8 @@ import {
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
 } from "../../../model/assigneeDisplay";
-import type { Member, MemberId } from "../../../model/memberTypes";
-import type { StatusItem } from "../../../model/statusCatalog";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   resolveStatusSidebarDisplay,
   statusColumnChars,

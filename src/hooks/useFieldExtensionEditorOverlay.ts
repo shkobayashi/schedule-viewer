@@ -18,7 +18,7 @@ import { focusScheduleWindowViaTauri } from "../model/windowSession";
 import type {
   AppFieldExtensionsSettings,
   FieldExtensionDocument,
-} from "../model/fieldExtensionTypes";
+} from "../core/catalog/fieldExtensionTypes";
 import type { FieldDefinitionDraft } from "../model/fieldDefinitionEdit";
 import { cloneFieldDefinitionDrafts } from "../model/fieldDefinitionEdit";
 import { errorMessage } from "../model/errors";

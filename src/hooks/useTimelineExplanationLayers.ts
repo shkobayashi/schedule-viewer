@@ -20,7 +20,7 @@ import type { MilestoneBandLayout } from "../features/milestone/model/milestoneB
 import { assignExplainOverlayLiveAnchorsRef } from "../model/timelineExplainLiveAnchorsRef";
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
 import { milestoneIdsWithTrialMoveFromLayouts } from "../model/timelineExplanationTrialIds";
-import type { Member, MemberId } from "../model/memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type { StickyLayout } from "../features/row/model/stickyRows";
 import type {
   Category,

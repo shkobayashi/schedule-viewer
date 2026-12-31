@@ -4,17 +4,17 @@ import {
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
 } from "./assigneeDisplay";
-import type { ColorItem } from "./colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import { formatMilestoneOptionLabel } from "../features/milestone/model/milestoneField";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import {
   BUILTIN_STATUS_ITEMS,
   normalizeStatusItem,
   statusLabel,
   type StatusItem,
-} from "./statusCatalog";
-import type { WorkspaceMemberState } from "./workspaceTypes";
-import type { CalendarDocument, Weekday } from "./calendarTypes";
+} from "../core/catalog/statusCatalog";
+import type { WorkspaceMemberState } from "../core/catalog/workspaceTypes";
+import type { CalendarDocument, Weekday } from "../core/catalog/calendarTypes";
 import type { ColorSchemePreference } from "./colorScheme";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import {
@@ -107,7 +107,6 @@ import {
   type OverdueFilter,
   type RelationFilter,
   type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
@@ -118,6 +117,7 @@ import {
   type TaskTodoItem,
   type VisibleRow,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export const MCP_SCREEN_CONTEXT_MAX_BYTES = 10 * 1024 * 1024;
 

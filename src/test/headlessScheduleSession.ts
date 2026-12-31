@@ -52,7 +52,7 @@ import {
   removeTask,
   validateNewTask,
 } from "../model/tasks";
-import { BUILTIN_STATUS_ITEMS, defaultStatusId } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, defaultStatusId } from "../core/catalog/statusCatalog";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Milestone,

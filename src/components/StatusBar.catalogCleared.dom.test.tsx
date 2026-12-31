@@ -4,7 +4,7 @@ import {
   catalogSelectionClearedMessage,
   MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
 } from "../model/catalogSelectionCleared";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { StatusBar } from "./StatusBar";
 
 describe("StatusBar cleared catalog notices", () => {

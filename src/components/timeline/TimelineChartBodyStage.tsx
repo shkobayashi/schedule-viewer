@@ -17,8 +17,8 @@ import {
 } from "../../model/explainOverlayPatterns";
 import { MILESTONE_GUIDE_DASH } from "../../features/milestone/model/milestoneBandLayout";
 import { milestonesExceededBy } from "../../features/milestone/model/milestones";
-import type { StatusItem } from "../../model/statusCatalog";
-import type { Member, MemberId } from "../../model/memberTypes";
+import type { StatusItem } from "../../core/catalog/statusCatalog";
+import type { Member, MemberId } from "../../core/catalog/memberTypes";
 import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../shared/design/palette";
 import type { StickyLayout } from "../../features/row/model/stickyRows";
 import type { PreparedTimelineConnectionArc } from "../../features/dependency-line/model/timelinePreparedConnectionArcs";

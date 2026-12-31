@@ -6,7 +6,7 @@ import {
   type BaselineMergeDeferredTracking,
 } from "../../model/baselineMergeDeferred";
 import type { DocumentSnapshot } from "../../model/history";
-import type { ScheduleDocument, ScheduleFieldDef } from "../../model/types";
+import type { ScheduleDocument } from "../../model/types";
 import type { BaselineMergeAssessment } from "../../model/baselineMerge";
 import { assessBaselineMerge } from "../../model/baselineMerge";
 import {
@@ -46,6 +46,7 @@ import {
   shouldIgnorePolledContents,
   shouldSkipPollTick,
 } from "./pollGate";
+import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 type UseScheduleExternalReloadOptions = {
   filePath: string | null;

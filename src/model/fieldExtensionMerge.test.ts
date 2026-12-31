@@ -5,7 +5,7 @@ import {
   mergeExtensionFieldDefs,
   scheduleDefsFromExtension,
 } from "./fieldExtensionMerge";
-import type { FieldExtensionDocument } from "./fieldExtensionTypes";
+import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 
 const sampleDoc: FieldExtensionDocument = {
   schemaVersion: 1,

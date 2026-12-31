@@ -1,5 +1,5 @@
 import { HISTORY_MAX } from "./history";
-import type { StatusItem } from "./statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import { statusesToJson } from "./statusEdit";
 
 export type StatusCatalogEditSnapshot = {

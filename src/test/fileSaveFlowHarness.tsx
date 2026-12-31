@@ -36,7 +36,7 @@ import {
   type DiffStripView,
 } from "../model/diffStripVisibility";
 import { parseScheduleText } from "../model/scheduleFile";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { documentToJsonString } from "../model/serialize";
 import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
 import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";

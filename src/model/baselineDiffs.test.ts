@@ -4,8 +4,9 @@ import {
   collectBaselineClassificationLines,
   formatBaselineDiffsText,
 } from "./baselineDiffs";
-import type { Category, ScheduleDocument, ScheduleFieldDef, Task } from "./types";
+import type { Category, ScheduleDocument, Task } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";

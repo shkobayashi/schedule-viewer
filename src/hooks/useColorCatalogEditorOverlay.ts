@@ -6,7 +6,7 @@ import {
   releaseColorCatalogEdit,
   writeColorsAtPath,
 } from "../model/colorAppData";
-import { starterColorCatalogDocument, type ColorItem } from "../model/colorCatalog";
+import { starterColorCatalogDocument, type ColorItem } from "../core/catalog/colorCatalog";
 import {
   overlayReactionToColorCatalogChange,
   shouldReloadEditingColorCatalogItems,

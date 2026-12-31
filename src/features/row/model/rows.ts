@@ -14,23 +14,23 @@ import {
   groupRollupPercent,
 } from "../../../model/progressRollup";
 import { summarizeSpans } from "../../../features/summary-bar/model/summary";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   brokenIdsForFilter,
   showEmptyHierarchyRows,
   taskMatchesFilter,
 } from "../../../model/taskFilters";
-import type { Member, MemberId } from "../../../model/memberTypes";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import {
   type Category,
   type OutlineRoot,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
   type Task,
   type VisibleRow,
 } from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export function categoryCollapseKey(id: ScheduleId): string {
   return `category:${id}`;

@@ -6,7 +6,7 @@ import {
   writeMembersAtPath,
   type AppMembersSettings,
 } from "../model/memberAppData";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import {
   overlayReactionToMemberCatalogChange,
   shouldReloadEditingMemberCatalogItems,

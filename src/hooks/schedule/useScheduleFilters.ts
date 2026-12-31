@@ -7,7 +7,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { StatusItem } from "../../model/statusCatalog";
+import type { StatusItem } from "../../core/catalog/statusCatalog";
 import {
   applyFieldFilterPatch,
   pruneFieldFilters,
@@ -36,7 +36,7 @@ import {
   memberMapFromList,
   memberOptionLabel,
 } from "../../model/assigneeDisplay";
-import type { Member } from "../../model/memberTypes";
+import type { Member } from "../../core/catalog/memberTypes";
 import { collectTagsFromTasks, pruneSelectedTags } from "../../model/taskTags";
 import { collectTasksFromDocument } from "../../model/hierarchy";
 import {
@@ -47,13 +47,13 @@ import {
   type Milestone,
   type MilestoneGroup,
   type OutlineRoot,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
 } from "../../model/types";
 import { emptyTaskSelection } from "../../model/taskSelection";
 import { mergeFilterViewCollapsedSet } from "./scheduleFilterViewApply";
+import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 export type UseScheduleFiltersParams = {
   title: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { memberMapFromList } from "../../../model/assigneeDisplay";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
 import { statusColumnChars } from "../../../model/statusDisplay";
 import type { Task, VisibleRow } from "../../../model/types";
 import { sidebarAssigneeColumnChars, sidebarStatusColumnChars } from "./columnChars";

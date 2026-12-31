@@ -441,7 +441,7 @@ function validate20(data2, { instancePath = "", parentData, parentDataProperty, 
 }
 validate20.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
-// src/model/colorCatalog.ts
+// src/core/catalog/colorCatalog.ts
 var COLORS_SCHEMA_VERSION = 1;
 
 // src/model/validationMessages.ts

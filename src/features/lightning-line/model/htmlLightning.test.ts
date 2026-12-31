@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../shared/date/dates";
 import { paletteFor } from "../../../shared/design/palette";
-import { BUILTIN_STATUS_ITEMS } from "../../../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../../../core/catalog/statusCatalog";
 import type { Task, VisibleRow } from "../../../model/types";
 import { renderHtmlLightning } from "./htmlLightning";
 

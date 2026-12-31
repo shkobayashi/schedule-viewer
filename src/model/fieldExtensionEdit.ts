@@ -12,9 +12,10 @@ import {
   isValidPluginOrItemId,
   scheduleDefsFromExtension,
 } from "./fieldExtensionMerge";
-import type { FieldExtensionDocument } from "./fieldExtensionTypes";
-import type { ScheduleFieldDef } from "./types";
+import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
+
 import { normalizeFieldDefinition } from "./taskFields";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function nextFieldExtensionCatalogId(
   existingIds: readonly string[],

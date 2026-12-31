@@ -4,7 +4,7 @@
 
 ## 全体構成
 
-画面は React で、時間軸は react-konva で描く。ファイルの読み書きは Tauri の Rust 側が行う。Rust は JSON の意味を解釈しない。検証、行の計算、取り消し履歴、書き出すファイルの生成は、フロントの `src/model/` にある。
+画面は React で、時間軸は react-konva で描く。ファイルの読み書きは Tauri の Rust 側が行う。Rust は JSON の意味を解釈しない。検証、行の計算、取り消し履歴、書き出すファイルの生成は、フロントの `src/model/` にある。カタログの型は `src/core/catalog/` にある。拡張項目の定義の型は `src/core/schedule/` にある。
 
 ```mermaid
 flowchart TD
@@ -27,6 +27,8 @@ flowchart TD
 | `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/` |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーの状態 |
 | `src/model/` | 型、検証、行、座標、履歴、書き出し。I/O を持つのは一部だけ |
+| `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と、ステータス・色の参照 |
+| `src/core/schedule/` | 拡張項目の定義の型 |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
@@ -61,18 +63,20 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | 層 | 置くもの | import してよい先 |
 | --- | --- | --- |
 | `src/operations/` | 操作 ID（`operationIds.ts`）、入口定義とラベル（`operationLabelLink.ts`）、パレット／☰／macOS ファイルメニューの dispatch（`dispatchPaletteCommand.ts`）。右クリックは `contextMenuItems.tsx` | `model`（ラベル・ショートカット定数など）、`src/shared/design`。hooks / components は import しない |
-| `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/shared/chart-space/model`、`src/shared/chart-space/components`、`src/shared/date`、`src/shared/design`、`src/shared/ui` |
-| `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`src/shared/chart-space/model`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
-| `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
+| `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/chart-space/components`、`src/shared/date`、`src/shared/design`、`src/shared/ui` |
+| `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
+| `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
+| `src/core/catalog/` | カタログの型と、ステータス・色の参照 | 同層、`src/core/schedule`、`src/shared/design`。`hooks` / `components` / `operations` と機能は import しない |
+| `src/core/schedule/` | 拡張項目の定義の型 | なし（同層のみ） |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の純粋計算 | なし（同層のみ） |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS | 同層のみ |
 | `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め | 同層、`src/shared/date`、React、react-dom、lucide-react。`model` / `hooks` / `components` / 機能は import しない |
 | `src/shared/chart-space/model/` | チャート座標の型、レイヤー定数、寸法トークン、日付と横座標の変換、クライアント変換、縦変換、重ね配置計算 | `src/shared/date/`、同層と、必要なときだけ Konva の型。`src/model` は読まない。機能の hooks / components は import しない |
 | `src/shared/chart-space/components/` | Konva の絶対座標ヘルパ（横ドラッグの y 固定）、DOM 重ね部品と Provider | chart-space の model、Konva の型。React を使ってよい |
-| `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない |
-| `src/features/<feature>/hooks/` | 機能のポインタ、編集、選択ジェスチャなど（例: 吹き出しは `src/features/speech-bubble/hooks/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
-| `src/features/<feature>/components/` | 機能の DOM とオーバーレイ（例: 吹き出しは `src/features/speech-bubble/components/`） | `operations`（定義）、機能 `hooks`、共有 `model`、機能 `model`、他機能の公開 `model/`、`src/shared/date`、`src/shared/design`、`src/shared/ui` |
-| `src/features/<feature>/operations/` | 機能固有の入口定義（例: 吹き出し追加メニューは `src/features/speech-bubble/operations/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`（ラベル・ショートカット定数など）。hooks / components は import しない |
+| `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない |
+| `src/features/<feature>/hooks/` | 機能のポインタ、編集、選択ジェスチャなど（例: 吹き出しは `src/features/speech-bubble/hooks/`） | 共有 `model`、`src/core/catalog`、機能 `model`、他機能の公開 `model/`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
+| `src/features/<feature>/components/` | 機能の DOM とオーバーレイ（例: 吹き出しは `src/features/speech-bubble/components/`） | `operations`（定義）、機能 `hooks`、共有 `model`、`src/core/catalog`、機能 `model`、他機能の公開 `model/`、`src/shared/date`、`src/shared/design`、`src/shared/ui` |
+| `src/features/<feature>/operations/` | 機能固有の入口定義（例: 吹き出し追加メニューは `src/features/speech-bubble/operations/`） | 共有 `model`、`src/core/catalog`、機能 `model`、他機能の公開 `model/`（ラベル・ショートカット定数など）。hooks / components は import しない |
 
 `src/shared/` のファイルは、同じ `src/shared/` の中だけを読む。React や Konva の型などパッケージは読んでよい。chart-space には、これに加えて hooks / components / operations を読まない制限が残る。
 
@@ -93,6 +97,8 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用 |
 | `src/model/` | 型、検証、行、座標、履歴、書き出しなど、未移行の純粋関数と一部 I/O |
+| `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と、ステータス・色の参照 |
+| `src/core/schedule/` | 拡張項目の定義の型 |
 | `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
 | `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations` |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |

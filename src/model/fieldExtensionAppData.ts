@@ -3,7 +3,7 @@ import type {
   AppFieldExtensionsSettings,
   FieldExtensionCatalogInfo,
   FieldExtensionDocument,
-} from "./fieldExtensionTypes";
+} from "../core/catalog/fieldExtensionTypes";
 import { stripUtf8Bom } from "./memberAppData";
 import {
   formatFieldExtensionsValidationErrors,

@@ -4,7 +4,7 @@ import {
   statusRoleFor,
   type StatusItem,
   type StatusRole,
-} from "../../../model/statusCatalog";
+} from "../../../core/catalog/statusCatalog";
 
 export type TaskDates = { status: string; start: string; end: string };
 

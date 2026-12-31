@@ -14,9 +14,10 @@ import {
   validateTaskFieldValuesSemantics,
 } from "./taskFields";
 import { defaultFieldValuesForNewTask } from "./fieldDefinitionEdit";
-import type { ScheduleDocument, ScheduleFieldDef, Task } from "./types";
+import type { ScheduleDocument, Task } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 import { categoriesAfterDuplicate, insertTask } from "./tasks";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fieldDefs: ScheduleFieldDef[] = [
   { key: "memo", name: "メモ", type: "text" },

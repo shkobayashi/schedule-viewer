@@ -8,7 +8,7 @@ import {
   resolveAssigneeRowDisplay,
 } from "../model/assigneeDisplay";
 import { parseScheduleText } from "../model/scheduleFile";
-import type { MemberId } from "../model/memberTypes";
+import type { MemberId } from "../core/catalog/memberTypes";
 import type { ScheduleDocument } from "../model/types";
 
 export type SettingsCatalogIoHarnessProps = {

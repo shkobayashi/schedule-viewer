@@ -39,12 +39,12 @@ import type {
   OutlineChild,
   OutlineRoot,
   ScheduleDocument,
-  ScheduleFieldDef,
   ScheduleId,
   ScheduleLevelDef,
   Task,
   TaskGroup,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export const NO_OPEN_SCHEDULE_FILE_MESSAGE = "比べるファイルがありません";
 

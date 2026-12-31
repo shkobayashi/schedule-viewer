@@ -1,4 +1,4 @@
-import type { ScheduleFieldDef } from "./types";
+import type { ScheduleFieldDef } from "../schedule/types";
 
 export type FieldExtensionItemDef = {
   id: string;

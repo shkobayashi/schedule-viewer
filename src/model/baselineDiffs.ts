@@ -31,7 +31,6 @@ import type {
   MilestoneGroup,
   ScheduleDocument,
   ScheduleId,
-  ScheduleFieldDef,
   Task,
   TaskGroup,
 } from "./types";
@@ -43,6 +42,7 @@ export type {
 export { isBaselineConflictLabel } from "./baselineDiffsClassification";
 import type { BaselineClassificationLine, BaselineDiffClassification } from "./baselineDiffsClassification";
 import { isBaselineConflictLabel } from "./baselineDiffsClassification";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 type ClassificationLine = BaselineClassificationLine;
 
 export function collectBaselineClassificationLines(

@@ -2,8 +2,8 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { stripUtf8Bom } from "./memberAppData";
 import { validateMembers, formatMembersValidationErrors } from "./validateMembers";
 import { validateCalendar, formatCalendarValidationErrors } from "./validateCalendar";
-import type { Member } from "./memberTypes";
-import type { CalendarDocument } from "./calendarTypes";
+import type { Member } from "../core/catalog/memberTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import {
   parseWorkspaceText,
   resolveWorkspacePaths,
@@ -29,8 +29,8 @@ import type {
   WorkspaceMemberState,
   WorkspaceStatusesState,
   WorkspaceWindowBinding,
-} from "./workspaceTypes";
-import type { FieldExtensionDocument } from "./fieldExtensionTypes";
+} from "../core/catalog/workspaceTypes";
+import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import {
   MAX_SCHEDULE_BYTES,
   parseScheduleText,
@@ -539,7 +539,7 @@ export function workspaceCalendarError(
 
 export function workspaceStatusesForDisplay(
   statuses: WorkspaceStatusesState,
-): import("./statusCatalog").StatusItem[] | null {
+): import("../core/catalog/statusCatalog").StatusItem[] | null {
   if (statuses.kind === "loaded") return [...statuses.items];
   return null;
 }
@@ -560,7 +560,7 @@ export function workspaceStatusesError(
 
 export function workspaceColorsForDisplay(
   colors: WorkspaceColorsState,
-): import("./colorCatalog").ColorItem[] | null {
+): import("../core/catalog/colorCatalog").ColorItem[] | null {
   if (colors.kind === "loaded") return [...colors.items];
   return null;
 }

@@ -1,6 +1,6 @@
 import type { FieldFiltersState } from "./fieldFiltersTypes";
 import type { SummarySpan } from "../features/summary-bar/model/summary";
-import type { MemberId } from "./memberTypes";
+import type { MemberId } from "../core/catalog/memberTypes";
 
 export type ScheduleLevelDef = {
   name: string;
@@ -39,20 +39,6 @@ export type TaskConfidence = "tentative" | "committed";
 export type TaskTodoItem = {
   text: string;
   done: boolean;
-};
-
-export type ScheduleFieldType = "text" | "number" | "date" | "choice";
-
-export type ScheduleFieldDef = {
-  key: string;
-  name: string;
-  type: ScheduleFieldType;
-  meaning?: string;
-  instruction?: string;
-  required?: true;
-  default?: string | number;
-  percent?: true;
-  choices?: string[];
 };
 
 export type TaskFieldValues = Record<string, string | number>;

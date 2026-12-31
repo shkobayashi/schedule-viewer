@@ -12,13 +12,13 @@ import type {
   MilestoneGroup,
   OutlineRoot,
   ScheduleDocument,
-  ScheduleFieldDef,
   ScheduleLevelDef,
   SpeechBubble,
   Task,
   TaskConnection,
 } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 function orderBubbleJsonFields(bubble: SpeechBubble): Record<string, unknown> {
   const target =

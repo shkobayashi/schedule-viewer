@@ -1,4 +1,4 @@
-import type { ColorCatalogInfo, ColorItem } from "../model/colorCatalog";
+import type { ColorCatalogInfo, ColorItem } from "../core/catalog/colorCatalog";
 import { colorCatalogEditorCopy } from "../model/catalogEditorCopy";
 import type {
   DiscardPrompt,

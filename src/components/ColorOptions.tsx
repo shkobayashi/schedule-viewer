@@ -2,7 +2,7 @@ import {
   findColorItem,
   rowFillForColorId,
   type ColorItem,
-} from "../model/colorCatalog";
+} from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import { BULK_COLOR_CLEAR } from "../model/bulkTaskEdit";
 

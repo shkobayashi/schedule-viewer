@@ -20,14 +20,14 @@ import { useTimelineDragDates } from "../features/bar/hooks/useTimelineDragDates
 import { useTimelineLinkGesture } from "../features/dependency-line/hooks/useTimelineLinkGesture";
 import { useTimelineSpacePanArm } from "../hooks/useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../features/milestone/hooks/useTimelineMilestoneHover";
-import type { StatusItem } from "../model/statusCatalog";
-import type { ColorItem } from "../model/colorCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import { visibleDayIndexRange } from "../model/timelineVisibleDays";
 import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import { buildTimelineLightningPolyline } from "../features/lightning-line/model/lightningPolyline";
 import { timelineDragDateChipMetrics } from "../features/bar/model/timelineDragDateChipMetrics";
 import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
-import type { Member, MemberId } from "../model/memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type { StickyLayout } from "../features/row/model/stickyRows";
 import type {
   Category,
@@ -38,7 +38,7 @@ import type {
   TaskConnection,
   VisibleRow,
 } from "../model/types";
-import type { CalendarDocument } from "../model/calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import { paletteFor, type ResolvedColorScheme } from "../shared/design/palette";
 import { MilestoneBand } from "../features/milestone/components/MilestoneBand";
 import { buildTimelineChartHeaderContent } from "./timeline/TimelineChartHeaderContent";

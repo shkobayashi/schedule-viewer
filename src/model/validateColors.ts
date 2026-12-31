@@ -2,7 +2,7 @@ import validateSchema from "./generated/colorsValidator.js";
 import {
   COLORS_SCHEMA_VERSION,
   type ColorsDocument,
-} from "./colorCatalog";
+} from "../core/catalog/colorCatalog";
 import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,

@@ -9,7 +9,7 @@ import {
   statusColorFor,
   statusRoleFor,
   type StatusItem,
-} from "./statusCatalog";
+} from "../core/catalog/statusCatalog";
 import type { Category, Milestone, OutlineRoot } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 

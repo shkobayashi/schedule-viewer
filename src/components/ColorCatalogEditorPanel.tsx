@@ -21,7 +21,7 @@ import {
   catalogExportSuggestedName,
 } from "../model/catalogEditorUi";
 import { CatalogEditorPanelFooter } from "./CatalogEditorPanelFooter";
-import type { ColorItem } from "../model/colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { ColorEditorOverlayMode } from "../hooks/useColorCatalogEditorOverlay";
 import {
   createColorCatalogEditHistory,

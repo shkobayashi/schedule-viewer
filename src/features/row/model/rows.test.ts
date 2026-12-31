@@ -6,6 +6,11 @@ import {
   type ScheduleFilters,
   type Task,
 } from "../../../model/types";
+import {
+  BUILTIN_STATUS_ITEMS,
+  type StatusItem,
+} from "../../../core/catalog/statusCatalog";
+import { DEFAULT_FILTERS } from "../../../model/filterChips";
 
 const baseTask: Task = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -332,3 +337,83 @@ describe("computeVisibleRows rollupPercent", () => {
     expect(group?.type === "group" ? group.rollupPercent : undefined).toBeNull();
   });
 });
+
+const review: StatusItem = {
+  id: "review",
+  name: "確認待ち",
+  color: {
+    light: { bg: "#FFF3C4", border: "#B58900" },
+    dark: { bg: "#4a4020", border: "#d9b43a" },
+  },
+  role: "started",
+  description: "作業は終わり、確認を待っている。",
+};
+const shipped: StatusItem = {
+  id: "shipped",
+  name: "出荷済み",
+  color: {
+    light: { bg: "#D6F0E0", border: "#2f7d57" },
+    dark: { bg: "#254434", border: "#5fbf8f" },
+  },
+  role: "done",
+  description: "出荷した。",
+};
+const parked: StatusItem = {
+  id: "parked",
+  name: "保留",
+  color: {
+    light: { bg: "#E2E6ED", border: "#7d8799" },
+    dark: { bg: "#454b5c", border: "#8a94a6" },
+  },
+  role: "unmanaged",
+  description: "進捗を追わない。",
+};
+const custom = [...BUILTIN_STATUS_ITEMS, review, shipped, parked];
+
+function task(
+  status: string,
+  end = "2026-01-05",
+  start = "2026-01-01",
+  progress = 0,
+): Task {
+  return {
+    id: `t-${status}-${end}`,
+    name: status,
+    start,
+    end,
+    assigneeIds: [],
+    status,
+    progress,
+    confidence: "committed",
+    predecessors: [],
+    milestoneId: null,
+  };
+}
+
+describe("status filter", () => {
+  const today = "2026-01-07";
+  const filters = (status: string) => ({ ...DEFAULT_FILTERS, status });
+
+  // feature: FILTER-04
+  it("computes visible rows with the catalog", () => {
+    const categories = [
+      {
+        id: "c",
+        name: "C",
+        groups: [{ id: "g", name: "G", tasks: [task("shipped"), task("review")] }],
+      },
+    ];
+    const rows = computeVisibleRows(
+      categories,
+      filters("not-done"),
+      new Set(),
+      today,
+      null,
+      32,
+      null,
+      custom,
+    );
+    expect(rows.filter((r) => r.type === "task")).toHaveLength(1);
+  });
+});
+

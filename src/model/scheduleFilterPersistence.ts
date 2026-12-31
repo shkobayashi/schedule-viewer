@@ -18,7 +18,6 @@ import {
   type Milestone,
   type MilestoneGroup,
   type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
   type StatusFilter,
@@ -26,6 +25,7 @@ import {
   type OverdueFilter,
   type RelationFilter,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export const SCHEDULE_FILTER_PERSISTENCE_VERSION = 2;
 

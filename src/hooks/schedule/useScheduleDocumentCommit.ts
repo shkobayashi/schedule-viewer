@@ -33,7 +33,6 @@ import type {
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
-  ScheduleFieldDef,
   ScheduleFilters,
   ScheduleId,
 } from "../../model/types";
@@ -47,6 +46,7 @@ import {
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
 } from "../../model/filterChips";
+import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 export type ScheduleDocumentCommitBridge = {
   setTitle: (title: string) => void;

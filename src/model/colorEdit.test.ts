@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { starterColorCatalogDocument } from "./colorCatalog";
+import { starterColorCatalogDocument } from "../core/catalog/colorCatalog";
 import {
   canAddColorItem,
   colorDraftError,

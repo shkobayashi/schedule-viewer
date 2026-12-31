@@ -7,7 +7,7 @@ import {
   BUILTIN_STATUS_ITEMS,
   BUILTIN_STATUSES,
   type StatusItem,
-} from "../model/statusCatalog";
+} from "../core/catalog/statusCatalog";
 import {
   deleteStatusCatalog,
   importStatusCatalog,

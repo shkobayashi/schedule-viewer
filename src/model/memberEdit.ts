@@ -1,4 +1,4 @@
-import { MEMBERS_SCHEMA_VERSION, type Member } from "./memberTypes";
+import { MEMBERS_SCHEMA_VERSION, type Member } from "../core/catalog/memberTypes";
 import {
   formatMembersValidationErrors,
   validateMembers,

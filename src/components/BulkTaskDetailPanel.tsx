@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StatusOptions } from "./StatusOptions";
-import type { StatusItem } from "../model/statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import type { TaskRef } from "../model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
 import {
@@ -11,7 +11,7 @@ import {
   commonStringField,
   type BulkTaskDraft,
 } from "../model/bulkTaskEdit";
-import type { ColorItem } from "../model/colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import { ColorSelectField } from "./ColorSelectField";
 import {
@@ -22,8 +22,8 @@ import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
 import { DateInput } from "../shared/ui/DateInput";
 import { isDatePopoverTarget } from "../shared/ui/datePopover";
-import type { Member } from "../model/memberTypes";
-import type { MemberId } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
+import type { MemberId } from "../core/catalog/memberTypes";
 import {
   type Milestone,
   type ScheduleId,

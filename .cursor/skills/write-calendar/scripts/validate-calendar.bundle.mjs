@@ -660,7 +660,7 @@ function validateCalendarSemantics(doc) {
   return issues;
 }
 
-// src/model/calendarTypes.ts
+// src/core/catalog/calendarTypes.ts
 var CALENDAR_SCHEMA_VERSION = 1;
 
 // src/model/validationMessages.ts

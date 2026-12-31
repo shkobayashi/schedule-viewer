@@ -1,4 +1,4 @@
-import type { ResolvedColorScheme } from "../shared/design/palette";
+import type { ResolvedColorScheme } from "../../shared/design/palette";
 
 export const STATUSES_SCHEMA_VERSION = 2;
 

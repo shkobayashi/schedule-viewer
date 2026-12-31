@@ -8,7 +8,7 @@ import {
   type MemberCatalogEditSnapshot,
 } from "./memberCatalogEditHistory";
 import { removeMemberItem, updateMemberItem } from "./memberEdit";
-import type { Member } from "./memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 
 const base: Member[] = [
   { id: "a", name: "A", description: "one" },

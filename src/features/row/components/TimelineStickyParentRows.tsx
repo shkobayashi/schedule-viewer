@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Group, Line, Rect } from "react-konva";
-import type { CalendarDocument } from "../../../model/calendarTypes";
+import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
 import type { ChartPalette } from "../../../shared/design/palette";
 import type { StickyLayout } from "../model/stickyRows";
 import type { VisibleRow } from "../../../model/types";

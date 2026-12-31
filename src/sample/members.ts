@@ -1,5 +1,5 @@
-import type { MembersDocument } from "../model/memberTypes";
-import { MEMBERS_SCHEMA_VERSION } from "../model/memberTypes";
+import type { MembersDocument } from "../core/catalog/memberTypes";
+import { MEMBERS_SCHEMA_VERSION } from "../core/catalog/memberTypes";
 import { SAMPLE_MEMBER_IDS } from "./ids";
 
 export const sampleMembersDocument = (): MembersDocument => ({

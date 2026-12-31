@@ -3,7 +3,7 @@ import {
   STATUSES_SCHEMA_VERSION,
   normalizeStatusItem,
   type StatusesDocument,
-} from "./statusCatalog";
+} from "../core/catalog/statusCatalog";
 import { migrateStatusesV1ToV2 } from "./statusesMigrate";
 import {
   formatAjvErrors,

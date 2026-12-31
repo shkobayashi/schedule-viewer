@@ -10,10 +10,10 @@ import {
 import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
 import { fmtMonthDay, parseDate } from "../../../shared/date/dates";
 import { daysBetween } from "../../../shared/date/utcDays";
-import type { Member, MemberId } from "../../../model/memberTypes";
-import type { StatusItem } from "../../../model/statusCatalog";
-import type { ColorItem } from "../../../model/colorCatalog";
-import { rowFillForColorId } from "../../../model/colorCatalog";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
+import type { ColorItem } from "../../../core/catalog/colorCatalog";
+import { rowFillForColorId } from "../../../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import { isOverdue } from "../../../model/timeline";
 import type { HierarchyGuideSpec } from "../../../model/hierarchyGuide";

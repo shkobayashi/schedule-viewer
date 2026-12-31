@@ -5,7 +5,7 @@ import {
   formatScheduleDiff,
 } from "./scheduleDiff";
 import type { ScheduleDiffEntry } from "./scheduleDiffEntry";
-import type { ScheduleFieldDef } from "./types";
+
 import {
   isTauri,
   parseScheduleText,
@@ -13,6 +13,7 @@ import {
   resolveScheduleComparisonPath,
   safeScheduleJsonFilename,
 } from "./scheduleFile";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ScheduleDiffLoadResult =
   | { ok: true; text: string; entries: ScheduleDiffEntry[] }

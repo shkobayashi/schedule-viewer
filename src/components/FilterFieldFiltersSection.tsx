@@ -14,13 +14,14 @@ import {
   isFieldFilterActive,
   type FieldFilterCondition,
 } from "../model/fieldFilters";
-import type { ScheduleFieldDef, ScheduleFilters } from "../model/types";
+import type { ScheduleFilters } from "../model/types";
 import { FilterComboDropdown } from "./filterComboDropdown";
 import {
   filterSearchListMaxHeightPx,
   readUiScale,
 } from "./filterListMetrics";
 import { DateInput } from "../shared/ui/DateInput";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const FILTER_FIELD_LIST_MAX_ROWS = 6;
 

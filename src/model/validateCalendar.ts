@@ -1,7 +1,7 @@
 import validateSchema from "./generated/calendarValidator.js";
 import { validateCalendarSemantics } from "./calendarSemantics";
-import type { CalendarDocument } from "./calendarTypes";
-import { CALENDAR_SCHEMA_VERSION } from "./calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
+import { CALENDAR_SCHEMA_VERSION } from "../core/catalog/calendarTypes";
 import type { ValidationIssue } from "./membersSemantics";
 import {
   formatAjvErrors,

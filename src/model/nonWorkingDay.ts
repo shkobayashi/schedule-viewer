@@ -1,7 +1,7 @@
 import { parseDate } from "../shared/date/dates";
 import { isoDate, addDays } from "../shared/date/utcDays";
 import { utcWeekdayFromDate } from "./calendarSemantics";
-import type { CalendarDocument } from "./calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 
 const DEFAULT_WEEKEND_DOW = new Set([0, 6]);
 

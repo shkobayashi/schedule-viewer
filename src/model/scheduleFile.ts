@@ -4,7 +4,6 @@ import type {
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
-  ScheduleFieldDef,
   SpeechBubble,
   TaskConnection,
 } from "./types";
@@ -15,6 +14,7 @@ import {
 import { scheduleJsonFilename as jsonFilenameFromTitle } from "./exportFilename";
 import { documentToJsonString, scheduleToJson } from "./serialize";
 import type { OutlineRoot, ScheduleLevelDef } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ScheduleFilePick = {
   path: string | null;
