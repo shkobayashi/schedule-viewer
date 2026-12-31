@@ -18,7 +18,7 @@
 
 - **画面マウント** — `App.tsx`、`Timeline.tsx`
 - **状態の組み立て** — `src/hooks/useSchedule.ts`
-- **MCP** — `src/hooks/useMcpActionExecutor.ts`、`src/hooks/mcpActionExecutor.ts`、`src/model/screenContext.ts`
+- **MCP** — `src/hooks/useMcpActionExecutor.ts`、`src/hooks/mcpActionExecutor.ts`、`src/features/mcp/model/screenContext.ts`
 - **絞り込み** — `src/features/filter/hooks/useScheduleFilters.ts`
 - **左一覧と試し行** — `src/features/sidebar/`、`src/features/row/`、`src/features/dependency-line/`、`src/features/lightning-line/`
 - **マイルストン帯** — `src/features/milestone/components/MilestoneBand.tsx` は説明のベールを差し込みで受け取る

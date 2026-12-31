@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ExplanationViewState } from "../../explain/model/explainView";
 import { BUILTIN_STATUS_ITEMS } from "../../../core/catalog/statusCatalog";
-import { buildSelectedBubblesPayload } from "../../../model/screenContext";
+import { buildSelectedBubblesPayload } from "../../mcp/model/screenContext";
 import type { ScheduleId } from "../../../core/schedule/types";
 import type { VisibleRow } from "../../../model/types";
 import { emptyTaskSelection } from "../../../model/taskSelection";

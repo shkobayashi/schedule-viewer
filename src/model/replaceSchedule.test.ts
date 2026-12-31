@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MCP_SCREEN_CONTEXT_MAX_BYTES } from "./screenContext";
+import { MCP_SCREEN_CONTEXT_MAX_BYTES } from "../features/mcp/model/screenContext";
 import {
   REPLACE_SCHEDULE_DIFF_TOO_LARGE,
   REPLACE_SCHEDULE_INVALID_JSON,
@@ -19,7 +19,7 @@ import {
   replaceScheduleByteLength,
 } from "./replaceSchedule";
 import { MCP_OPERATION_STARTUP_NOT_SETTLED } from "./mcpOperationGate";
-import { mcpToolErrorBody } from "./screenContext";
+import { mcpToolErrorBody } from "../features/mcp/model/screenContext";
 import { MAX_SCHEDULE_BYTES, serializeScheduleDocument } from "./scheduleFile";
 
 const validScheduleJson = JSON.stringify({

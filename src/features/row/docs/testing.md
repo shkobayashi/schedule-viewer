@@ -12,7 +12,7 @@
 
 - `src/components/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
 - 吹き出しの chrome 試験（`src/features/speech-bubble/feature-tests/`）
-- MCP や画面情報の試験（`src/model/mcpVisible.test.ts` など）
+- MCP や画面情報の試験（`src/features/mcp/model/mcpVisible.test.ts` など）
 
 ## 主 FT・spec-units・ft-map
 

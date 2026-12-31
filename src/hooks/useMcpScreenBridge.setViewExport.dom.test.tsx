@@ -19,7 +19,7 @@ import {
   MCP_TOOL_FILE_ACTION,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../features/mcp/model/mcpScreenBridgeSnap";
 import { taskMatchesFilter } from "../features/filter/model/taskFilters";
 import {
   SCHEDULE_SCHEMA_VERSION,

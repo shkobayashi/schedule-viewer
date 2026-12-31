@@ -2,9 +2,9 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { DocumentSnapshot } from "../../../core/schedule/history";
-import { buildFilteredTasksPayload } from "../../../model/screenContext";
+import { buildFilteredTasksPayload } from "../../mcp/model/screenContext";
 import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilterPersistence";
-import { mcpReadPayloadFieldsFromSnap } from "../../../model/mcpScreenBridgeSnap";
+import { mcpReadPayloadFieldsFromSnap } from "../../mcp/model/mcpScreenBridgeSnap";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../../../model/viewPreferences";
 import { sampleScheduleDocument } from "../../../sample/schedule";
 import { emptyTaskSelection } from "../../../model/taskSelection";

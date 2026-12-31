@@ -10,14 +10,14 @@ vi.mock("modern-screenshot", () => ({
   domToPng: vi.fn(async () => "data:image/png;base64,abc"),
 }));
 
-vi.mock("../features/explain/model/explanationKonvaCapture", () => ({
+vi.mock("../../explain/model/explanationKonvaCapture", () => ({
   hideExplanationKonvaLayersForCapture: vi.fn(() => {
     const restore = vi.fn();
     return restore;
   }),
 }));
 
-import { hideExplanationKonvaLayersForCapture } from "../features/explain/model/explanationKonvaCapture";
+import { hideExplanationKonvaLayersForCapture } from "../../explain/model/explanationKonvaCapture";
 import { domToPng } from "modern-screenshot";
 
 describe("shouldCaptureNodeForMcp", () => {

@@ -57,8 +57,8 @@ import {
   isMcpReadToolName,
   mcpToolErrorBody,
   type McpToolResultBody,
-} from "../model/screenContext";
-import { captureMainElementForMcp } from "../model/captureMainForMcp";
+} from "../features/mcp/model/screenContext";
+import { captureMainElementForMcp } from "../features/mcp/model/captureMainForMcp";
 import { isTauri } from "../model/scheduleFile";
 import { setMcpInProgressGeneration } from "../model/mcpInProgressInvalidation";
 import type {
@@ -75,7 +75,7 @@ import {
   type McpScreenBridgeFilteredTasksSnap,
   type McpScreenBridgeSelectedBubblesSnap,
   type McpScreenRequest,
-} from "../model/mcpScreenBridgeSnap";
+} from "../features/mcp/model/mcpScreenBridgeSnap";
 import { recordMcpOpenNewWindowDiagnostic } from "../model/mcpOpenNewWindowDiagnostic";
 
 export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &

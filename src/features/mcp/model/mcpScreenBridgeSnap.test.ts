@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TaskBarAnchor } from "./chartTextMetrics";
-import { DEFAULT_SIDEBAR_COLUMNS } from "./viewPreferences";
+import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../../../model/viewPreferences";
 import {
   mcpExplanationOverlayBuildFromSnap,
   mcpReadPayloadFieldsFromSnap,
@@ -9,7 +9,7 @@ import {
   type McpScreenBridgeReadPayloadSnap,
   type McpScreenBridgeViewSnap,
 } from "./mcpScreenBridgeSnap";
-import type { VisibleRow } from "./types";
+import type { VisibleRow } from "../../../model/types";
 
 const baseViewSnap = (): McpScreenBridgeViewSnap => ({
   collapsed: new Set(["cat:1"]),

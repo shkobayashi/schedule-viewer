@@ -13,12 +13,12 @@ import {
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_UI_BUSY,
 } from "../model/mcpOperationGate";
-import { MCP_TOOL_REPLACE_SCHEDULE } from "../model/screenContext";
+import { MCP_TOOL_REPLACE_SCHEDULE } from "../features/mcp/model/screenContext";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
   type ReplaceScheduleDocumentResult,
 } from "../model/replaceSchedule";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../features/mcp/model/mcpScreenBridgeSnap";
 import { sampleScheduleDocument } from "../sample/schedule";
 
 const invoke = vi.hoisted(() => vi.fn(async () => undefined));

@@ -5,7 +5,7 @@ import {
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_UI_BUSY,
 } from "./mcpOperationGate";
-import { MCP_SCREEN_CONTEXT_MAX_BYTES } from "./screenContext";
+import { MCP_SCREEN_CONTEXT_MAX_BYTES } from "../features/mcp/model/screenContext";
 import {
   MAX_SCHEDULE_BYTES,
   parseScheduleText,

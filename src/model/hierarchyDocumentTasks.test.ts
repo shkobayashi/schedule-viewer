@@ -6,7 +6,7 @@ import {
   findTaskInDocument,
 } from "../core/schedule/hierarchy";
 import { outlineAfterDuplicate, tryAddPredecessorLinkInOutline } from "./outlineTasks";
-import { buildSelectedTasksPayload } from "./screenContext";
+import { buildSelectedTasksPayload } from "../features/mcp/model/screenContext";
 import { pruneTaskSelection, singleTaskSelection } from "./taskSelection";
 import type { ScheduleDocument } from "../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";

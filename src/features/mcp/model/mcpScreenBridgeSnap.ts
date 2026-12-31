@@ -1,19 +1,20 @@
+// 責務: 画面橋の控えから読み取り用の欄を組み立てる。
 import type { RefObject } from "react";
-import type { CalendarDocument } from "../core/catalog/calendarTypes";
-import type { ColorSchemePreference } from "./colorScheme";
-import type { ResolvedColorScheme } from "../shared/design/palette";
-import type { DisplayScalePreference } from "./uiScale";
-import type { RowDensity, SidebarColumnsPreference } from "./viewPreferences";
-import type { ColorItem } from "../core/catalog/colorCatalog";
-import type { StatusItem } from "../core/catalog/statusCatalog";
-import type { TaskBarAnchor } from "./chartTextMetrics";
+import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
+import type { ColorSchemePreference } from "../../../model/colorScheme";
+import type { ResolvedColorScheme } from "../../../shared/design/palette";
+import type { DisplayScalePreference } from "../../../model/uiScale";
+import type { RowDensity, SidebarColumnsPreference } from "../../../model/viewPreferences";
+import type { ColorItem } from "../../../core/catalog/colorCatalog";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
+import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
 import type {
   BuildMcpExplanationOverlayInput,
   ExplanationOverlayState,
-} from "../features/explain/model/explainOverlay";
-import type { ExplanationViewState } from "../features/explain/model/explainView";
-import { buildTaskBarAnchorsForOverlay } from "../features/explain/model/explainOverlayLayout";
-import type { StickyDraw } from "../features/row/model/stickyRows";
+} from "../../explain/model/explainOverlay";
+import type { ExplanationViewState } from "../../explain/model/explainView";
+import { buildTaskBarAnchorsForOverlay } from "../../explain/model/explainOverlayLayout";
+import type { StickyDraw } from "../../row/model/stickyRows";
 import type { McpViewportForReadTools } from "./mcpVisible";
 import type { McpViewForReadToolsInput } from "./screenContext";
 import {
@@ -22,7 +23,7 @@ import {
   buildSelectedTasksPayload,
   buildSelectedBubblesPayload,
 } from "./screenContext";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type {
   Category,
   Milestone,
@@ -31,12 +32,12 @@ import type {
   ScheduleId,
   ScheduleLevelDef,
   SpeechBubble,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import type {
   ScheduleFilters,
   VisibleRow,
-} from "./types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 /** Rust `BridgeRequest` と同じ形（webview へ届くペイロード）。 */
 export type McpScreenRequest = {
@@ -317,7 +318,7 @@ export type McpScreenBridgeSelectedBubblesSnap = McpScreenBridgeViewportSnap & {
   bubblesHidden?: boolean;
   effectiveUiScale: number;
   barHeight: number;
-  milestoneBandLayout?: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
+  milestoneBandLayout?: import("../../milestone/model/milestoneBandLayout").MilestoneBandLayout;
   bandMilestones?: readonly Milestone[];
   milestoneBandHeight?: number;
   milestoneDiamondSize?: number;
@@ -325,7 +326,7 @@ export type McpScreenBridgeSelectedBubblesSnap = McpScreenBridgeViewportSnap & {
   stickyDraws?: readonly StickyDraw[];
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
   linkPolylinesRef?: RefObject<
-    readonly import("../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
+    readonly import("../../dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
   >;
 };
 

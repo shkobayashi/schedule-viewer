@@ -80,6 +80,7 @@
 | 差分機能 | 機能 [AGENTS.md](../src/features/diff/AGENTS.md)（[ファイル索引](../src/features/diff/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/diff/docs/testing.md)） |
 | 書き出し機能 | 機能 [AGENTS.md](../src/features/export/AGENTS.md)（[ファイル索引](../src/features/export/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/export/docs/testing.md)） |
 | 説明機能 | 機能 [AGENTS.md](../src/features/explain/AGENTS.md)（[ファイル索引](../src/features/explain/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/explain/docs/testing.md)） |
+| MCP 機能 | 機能 [AGENTS.md](../src/features/mcp/AGENTS.md)（[ファイル索引](../src/features/mcp/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/mcp/docs/testing.md)） |
 | 横断の仕組み | [src/shared/AGENTS.md](../src/shared/AGENTS.md)（やりたいことと入口の一覧） |
 | チャート座標系（chart-space） | [AGENTS.md](../src/shared/chart-space/AGENTS.md)（[ファイル索引](../src/shared/chart-space/AGENTS.md#ファイル索引) と各節） |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |
