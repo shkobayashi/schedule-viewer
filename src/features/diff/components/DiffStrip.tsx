@@ -1,7 +1,9 @@
+// 責務: 差分列の取っ手と一覧と空の結果を描く。
+
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
-import { diffEntryBody } from "../features/diff/model/scheduleDiffEntry";
-import type { DiffStripView } from "../features/diff/model/diffStripVisibility";
+import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
+import { diffEntryBody } from "../model/scheduleDiffEntry";
+import type { DiffStripView } from "../model/diffStripVisibility";
 
 type DiffStripProps = {
   view: Extract<DiffStripView, { visible: true }>;

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AppToast } from "../shared/ui/AppToast";
 import { ColorCatalogEditorOverlay } from "../components/ColorCatalogEditorOverlay";
 import { ContextMenu } from "../components/ContextMenu";
-import { DiffStrip } from "../components/DiffStrip";
+import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { ExternalReloadDialog } from "../components/ExternalReloadDialog";
 import { FieldExtensionEditorOverlay } from "../components/FieldExtensionEditorOverlay";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";

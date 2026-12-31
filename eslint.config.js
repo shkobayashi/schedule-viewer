@@ -209,7 +209,7 @@ const filterCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい diff モジュール（拡張子なし・パスは features/diff/ 以降） */
 const diffPublicImportPath =
-  "(?:model/scheduleDiff|model/scheduleDiffEntry|model/scheduleDiffLoad|model/baselineDiffs|model/baselineDiffsLoad|model/baselineDiffsClassification|model/baselineMerge|model/baselineMergeDeferred|model/baselineMergeReview|model/diffNavigation|model/diffStripVisibility)";
+  "(?:model/scheduleDiff|model/scheduleDiffEntry|model/scheduleDiffLoad|model/baselineDiffs|model/baselineDiffsLoad|model/baselineDiffsClassification|model/baselineMerge|model/baselineMergeDeferred|model/baselineMergeReview|model/diffNavigation|model/diffStripVisibility|components/DiffStrip)";
 
 /** 他機能から import してよい diff の公開 model のみ */
 const diffPublicModelImportPath =

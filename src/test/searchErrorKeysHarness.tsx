@@ -11,7 +11,7 @@ import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
 import { CommandPalette } from "../components/CommandPalette";
 import { ContextMenu } from "../components/ContextMenu";
 import { DeleteTaskDialog } from "../components/DeleteTaskDialog";
-import { DiffStrip } from "../components/DiffStrip";
+import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { GuideDialog } from "../components/GuideDialog";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
 import { HierarchyNameDialog } from "../components/HierarchyNameDialog";

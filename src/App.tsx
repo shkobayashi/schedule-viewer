@@ -16,7 +16,7 @@ import { ExternalReloadDialog } from "./components/ExternalReloadDialog";
 import { MissingScheduleFileDialog } from "./components/MissingScheduleFileDialog";
 import { RecoveryConflictDialog } from "./components/RecoveryConflictDialog";
 import { RecoveryInvalidDialog } from "./components/RecoveryInvalidDialog";
-import { DiffStrip } from "./components/DiffStrip";
+import { DiffStrip } from "./features/diff/components/DiffStrip";
 import { JsonDialog } from "./components/JsonDialog";
 import { ScheduleErrorDialog } from "./components/ScheduleErrorDialog";
 import { MilestoneAddDialog } from "./features/milestone/components/MilestoneAddDialog";
