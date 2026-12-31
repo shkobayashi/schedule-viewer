@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { DocumentSnapshot } from "../../core/schedule/history";
 import { buildFilteredTasksPayload } from "../../model/screenContext";
-import { defaultScheduleFilterViewState } from "../../model/scheduleFilterPersistence";
+import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
 import { mcpReadPayloadFieldsFromSnap } from "../../model/mcpScreenBridgeSnap";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../../model/viewPreferences";
 import { sampleScheduleDocument } from "../../sample/schedule";

@@ -1,4 +1,4 @@
-import type { FieldFiltersState } from "./fieldFiltersTypes";
+import type { FieldFiltersState } from "../features/filter/model/fieldFiltersTypes";
 import type { SummarySpan } from "../features/summary-bar/model/summary";
 import type { MemberId } from "../core/catalog/memberTypes";
 import type { ScheduleId, Task, TaskConfidence } from "../core/schedule/types";

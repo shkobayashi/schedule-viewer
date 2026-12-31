@@ -1,12 +1,14 @@
-import { isIsoDateString } from "../shared/date/dates";
-import type { Task } from "../core/schedule/types";
-import type { ScheduleFilters } from "./types";
+// 責務: 拡張項目の絞り込み条件の判定と保存形を扱う。
+
+import { isIsoDateString } from "../../../shared/date/dates";
+import type { Task } from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
 import {
   DEFAULT_FIELD_FILTER_EMPTY,
   type FieldFilterCondition,
   type FieldFiltersState,
 } from "./fieldFiltersTypes";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type {
   FieldFilterCondition,

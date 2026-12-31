@@ -7,13 +7,13 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import type { FieldFilterEmptyMode } from "../model/fieldFilters";
+import type { FieldFilterEmptyMode } from "../features/filter/model/fieldFilters";
 import {
   defaultFieldFilterCondition,
   filterFieldsByQuery,
   isFieldFilterActive,
   type FieldFilterCondition,
-} from "../model/fieldFilters";
+} from "../features/filter/model/fieldFilters";
 import type { ScheduleFilters } from "../model/types";
 import { FilterComboDropdown } from "./filterComboDropdown";
 import {

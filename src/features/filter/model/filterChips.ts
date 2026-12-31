@@ -1,22 +1,24 @@
-import { formatMilestoneOptionLabel } from "../features/milestone/model/milestoneField";
+// 責務: 絞り込み条件の表示用の値と、消えたマイルストン条件の掃除を扱う。
+
+import { formatMilestoneOptionLabel } from "../../milestone/model/milestoneField";
 import {
   activeFieldFilterCount,
   fieldFilterChipLabel,
   isFieldFilterActive,
 } from "./fieldFilters";
-import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../core/catalog/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../../../core/catalog/statusCatalog";
 import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
   UNASSIGNED_LABEL,
   type ScheduleFilters,
-} from "./types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type FilterChipKind =
   | "assignee"

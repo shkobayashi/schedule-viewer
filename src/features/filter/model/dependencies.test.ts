@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lineageTaskIdsFromTasksWithConnections } from "./dependencies";
-import type { Task } from "../core/schedule/types";
+import type { Task } from "../../../core/schedule/types";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";

@@ -13,7 +13,7 @@ import {
 } from "../model/mcpCatalogAction";
 import type { McpActionResult } from "./mcpActionExecutor";
 import type { McpActionEnvelope } from "../model/mcpOperationGate";
-import { DEFAULT_FILTERS } from "../model/filterChips";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import {
   checkScheduleFileChangedViaTauri,
   DISK_HASH_MISMATCH,

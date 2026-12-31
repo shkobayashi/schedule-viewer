@@ -1,3 +1,5 @@
+// 責務: 拡張項目の絞り込み条件の型を置く。
+
 export type FieldFilterEmptyMode = "any" | "keep" | "exclude";
 
 export type FieldFilterCondition = {

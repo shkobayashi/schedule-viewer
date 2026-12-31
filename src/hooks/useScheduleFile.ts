@@ -42,7 +42,7 @@ import {
   planFileBoundViewOnOpen,
   shouldResetFileBoundViewOnSavePathChange,
 } from "../model/fileBoundViewCarryOver";
-import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence";
+import type { ScheduleFilterViewState } from "../features/filter/model/scheduleFilterPersistence";
 import {
   shouldFlushDeferredWorkspaceFocusReload,
   workspaceFocusReloadOnFocus,

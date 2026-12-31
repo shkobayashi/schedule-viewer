@@ -187,6 +187,26 @@ const dependencyLineCrossFeatureImportPattern = featureCrossFeatureImportPattern
   "他機能から dependency-line/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
+/** 機能外から import してよい filter モジュール（拡張子なし・パスは features/filter/ 以降） */
+const filterPublicImportPath =
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|io/scheduleFilterFile)";
+
+/** 他機能から import してよい filter の公開 model のみ */
+const filterPublicModelImportPath =
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies)";
+
+const filterExternalImportPattern = featureExternalImportPattern(
+  "filter",
+  filterPublicImportPath,
+  "features/filter の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const filterCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "filter",
+  filterPublicModelImportPath,
+  "他機能から filter/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
 /** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
 const sharedOutsideImportMessage =
   "src/shared は src/shared 以外を import しない（internal-spec「コードの境界」）";
@@ -335,6 +355,7 @@ export default tseslint.config(
             summaryBarExternalImportPattern,
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
           ],
         },
       ],
@@ -513,6 +534,7 @@ export default tseslint.config(
             summaryBarExternalImportPattern,
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
           ],
         },
       ],
@@ -555,6 +577,7 @@ export default tseslint.config(
             summaryBarExternalImportPattern,
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
           ],
         },
       ],
@@ -581,6 +604,7 @@ export default tseslint.config(
             summaryBarExternalImportPattern,
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
           ],
         },
       ],
@@ -600,6 +624,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -619,6 +644,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -638,6 +664,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -657,6 +684,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -676,6 +704,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -695,6 +724,7 @@ export default tseslint.config(
             sidebarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -714,6 +744,7 @@ export default tseslint.config(
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -733,6 +764,27 @@ export default tseslint.config(
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/filter/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
           ],
         },
       ],
@@ -871,6 +923,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -903,6 +956,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],
@@ -941,6 +995,7 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
           ],
         },
       ],

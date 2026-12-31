@@ -1,4 +1,4 @@
-import { lineageTaskIdsFromTasks } from "../../model/dependencies";
+import { lineageTaskIdsFromTasks } from "../../features/filter/model/dependencies";
 import { collectTasksFromDocument } from "../../core/schedule/hierarchy";
 import type { DocumentSnapshot } from "../../core/schedule/history";
 import {

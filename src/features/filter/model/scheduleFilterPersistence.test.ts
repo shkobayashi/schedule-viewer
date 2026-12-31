@@ -9,7 +9,7 @@ import {
   SCHEDULE_FILTER_PERSISTENCE_VERSION,
   viewStateFromPersistence,
 } from "./scheduleFilterPersistence";
-import { UNASSIGNED_FILTER } from "./types";
+import { UNASSIGNED_FILTER } from "../../../model/types";
 
 const PATH = "/tmp/project/schedule.json";
 

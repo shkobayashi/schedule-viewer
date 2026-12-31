@@ -12,19 +12,19 @@ import {
   applyFieldFilterPatch,
   pruneFieldFilters,
   type FieldFilterCondition,
-} from "../../model/fieldFilters";
+} from "../../features/filter/model/fieldFilters";
 import {
   hiddenMilestoneGroupIdsForShowOnly,
   hiddenMilestoneIdsForShowOnly,
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
-} from "../../model/filterChips";
+} from "../../features/filter/model/filterChips";
 import {
   collapsedIdsFromSet,
   defaultScheduleFilterViewState,
   type ScheduleFilterViewState,
   type SearchField,
-} from "../../model/scheduleFilterPersistence";
+} from "../../features/filter/model/scheduleFilterPersistence";
 import {
   displayedCollapsedBubbleSet,
   displayedCollapsedSet,

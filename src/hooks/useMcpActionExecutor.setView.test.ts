@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { executeMcpActionTool } from "./mcpActionExecutor";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
-import { DEFAULT_FILTERS } from "../model/filterChips";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import {
   executeMcpCalendarAction,
   type McpCalendarActionDeps,

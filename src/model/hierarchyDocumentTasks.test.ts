@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import levels2Sample from "../../examples/hierarchy/levels-2.schedule.json";
-import { lineageTaskIdsFromTasks } from "./dependencies";
+import { lineageTaskIdsFromTasks } from "../features/filter/model/dependencies";
 import {
   collectTasksFromDocument,
   findTaskInDocument,

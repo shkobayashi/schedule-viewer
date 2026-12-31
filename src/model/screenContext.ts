@@ -1,4 +1,4 @@
-import type { SearchField } from "./scheduleFilterPersistence";
+import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
 import { assigneeIdToJson, taskAssigneeIds } from "../core/schedule/assigneeIds";
 import {
   duplicateMemberNamesFromCatalog,
@@ -53,12 +53,12 @@ import {
 import type { DisplayScalePreference } from "./uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "./viewPreferences";
 import { DEFAULT_SIDEBAR_COLUMNS } from "./viewPreferences";
-import { fieldFilterChipLabel, isFieldFilterActive } from "./fieldFilters";
+import { fieldFilterChipLabel, isFieldFilterActive } from "../features/filter/model/fieldFilters";
 import { mcpLevelsFromDocument, type McpLevelEntry } from "./hierarchyLevelEdit";
 import {
   listTasksMatchingFilterInDocument,
   type FilteredTaskRef,
-} from "./taskFilters";
+} from "../features/filter/model/taskFilters";
 import { hasTaskTodos } from "../core/schedule/taskTodos";
 import {
   estimateSidebarBubbleMeasuredHeight,

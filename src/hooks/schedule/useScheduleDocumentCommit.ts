@@ -22,7 +22,7 @@ import {
   type ReplaceScheduleDocumentResult,
 } from "../../model/replaceSchedule";
 import { serializeScheduleDocument } from "../../model/scheduleFile";
-import { defaultScheduleFilterViewState } from "../../model/scheduleFilterPersistence";
+import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
 import {
   emptyTaskSelection,
   pruneTaskSelection,
@@ -36,7 +36,7 @@ import type {
   ScheduleId,
 } from "../../core/schedule/types";
 import type { ScheduleFilters } from "../../model/types";
-import type { SearchField } from "../../model/scheduleFilterPersistence";
+import type { SearchField } from "../../features/filter/model/scheduleFilterPersistence";
 import type { ExplanationOverlayState } from "../../model/explainOverlay";
 import type { ExplanationViewState } from "../../model/explainView";
 import {
@@ -45,7 +45,7 @@ import {
 import {
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
-} from "../../model/filterChips";
+} from "../../features/filter/model/filterChips";
 import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 export type ScheduleDocumentCommitBridge = {

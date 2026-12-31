@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import {
   lineageTaskIdsFromTasks,
   lineageTaskIdsFromTasksWithConnections,
-} from "../../model/dependencies";
+} from "../../features/filter/model/dependencies";
 import { collectTasksFromDocument, findTaskInDocument } from "../../core/schedule/hierarchy";
 import type { DocumentSnapshot } from "../../core/schedule/history";
 import {

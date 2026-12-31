@@ -14,7 +14,7 @@ import { snapshotFromDocument } from "./schedule/documentSnapshot";
 import { useScheduleExplain } from "./schedule/useScheduleExplain";
 import { useScheduleFilters } from "./schedule/useScheduleFilters";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
-import { DEFAULT_FILTERS } from "../model/filterChips";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import type { ReplaceScheduleDocumentResult } from "../model/replaceSchedule";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 

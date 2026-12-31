@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import levels2Sample from "../../examples/hierarchy/levels-2.schedule.json";
-import { lineageTaskIds } from "./dependencies";
+import { lineageTaskIds } from "../features/filter/model/dependencies";
 import {
   isOutlineBranch,
   isTaskNode,
@@ -35,11 +35,11 @@ import {
   groupCollapseKey,
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
-import { listTasksMatchingFilter } from "./taskFilters";
+import { listTasksMatchingFilter } from "../features/filter/model/taskFilters";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { parseDate } from "../shared/date/dates";
 import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
-import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
+import { defaultScheduleFilterViewState } from "../features/filter/model/scheduleFilterPersistence";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { Member } from "../core/catalog/memberTypes";
@@ -56,7 +56,7 @@ import {
   type ScheduleFilters,
   type VisibleRow,
 } from "./types";
-import { DEFAULT_FILTERS } from "./filterChips";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import {
   CALENDAR_SCHEMA_VERSION,
   type CalendarDocument,

@@ -1,3 +1,5 @@
+// 責務: 絞り込みと表示状態の保存形式を読み書きする。
+
 import {
   emptyFieldFiltersState,
   parseFieldFiltersFromPersistence,
@@ -8,16 +10,16 @@ import {
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
 } from "./filterChips";
-import { categoryCollapseKey, groupCollapseKey } from "../features/row/model/rows";
+import { categoryCollapseKey, groupCollapseKey } from "../../row/model/rows";
 import { filtersAreDefault } from "./taskFilters";
-import { pruneSelectedTags } from "../core/schedule/taskTags";
+import { pruneSelectedTags } from "../../../core/schedule/taskTags";
 import type {
   Category,
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
   ScheduleId,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
@@ -26,8 +28,8 @@ import {
   type ConfidenceFilter,
   type OverdueFilter,
   type RelationFilter,
-} from "./types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export const SCHEDULE_FILTER_PERSISTENCE_VERSION = 2;
 

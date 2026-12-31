@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { relaxFiltersForNewTask, taskMatchesFilter } from "./taskFilters";
-import type { Task } from "../core/schedule/types";
+import type { Task } from "../../../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
   type ScheduleFilters,
-} from "./types";
+} from "../../../model/types";
 import {
   BUILTIN_STATUS_ITEMS,
   type StatusItem,
-} from "../core/catalog/statusCatalog";
+} from "../../../core/catalog/statusCatalog";
 import { DEFAULT_FILTERS } from "./filterChips";
 
 const baseTask: Task = {
