@@ -10,8 +10,8 @@
 
 - `src/hooks/mcpActionExecutor.test.ts` — MCP 操作の試験
 - `src/hooks/useMcpActionExecutor.bubblesHidden.explainView.test.ts` — 説明の見え方と吹き出し非表示
-- `src/model/screenContext.test.ts` — 読み取り組み立ての試験
-- `src/model/captureMainForMcp.test.ts` — PNG 取得の試験
+- `src/features/mcp/model/screenContext.test.ts` — 読み取り組み立ての試験
+- `src/features/mcp/model/captureMainForMcp.test.ts` — PNG 取得の試験
 - `src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts` — 説明中の吹き出し畳み
 - `src/test/sidebarBubbleExplanationChrome.dom.test.tsx` — 吹き出し画面の DOM 試験が説明の吹き出し部品を載せる
 - `src/test/headlessScheduleSession.explain.regression.test.ts` — 説明の回帰試験

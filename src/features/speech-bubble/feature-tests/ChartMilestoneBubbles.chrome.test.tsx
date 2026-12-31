@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartMilestoneBubbles } from "../components/ChartMilestoneBubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
-import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
+import { shouldCaptureNodeForMcp } from "../../mcp/model/captureMainForMcp";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
@@ -67,7 +67,7 @@ import {
 import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
 import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
 import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 
 const MS_GROUP = CHART_MS_GROUP;
 const MS_ID = CHART_MS_ID;

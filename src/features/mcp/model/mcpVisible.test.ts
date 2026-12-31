@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../shared/date/dates";
+import { parseDate } from "../../../shared/date/dates";
 import {
   buildMcpViewVisible,
   mcpTaskVisibility,
@@ -8,12 +8,12 @@ import {
   rowIntersectsViewport,
   taskHiddenByCollapsedAncestors,
 } from "./mcpVisible";
-import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "../features/row/model/rows";
+import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "../../row/model/rows";
 import type {
   OutlineRoot,
   Task,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 const timelineStart = parseDate("2026-01-01");
 

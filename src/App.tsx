@@ -209,7 +209,7 @@ import {
 } from "./model/firstRunLlmSteps";
 import { hasRecentMenuItems } from "./model/recentFilesMenu";
 import { memberMapFromList } from "./model/assigneeDisplay";
-import { mcpMembersForReadTools } from "./model/screenContext";
+import { mcpMembersForReadTools } from "./features/mcp/model/screenContext";
 import {
   catalogMismatchBannerText,
   catalogMismatchFlags,

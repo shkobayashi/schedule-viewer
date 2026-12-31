@@ -6,7 +6,7 @@ import { rowIndexForBubbleTarget } from "../../speech-bubble/model/bubbleLayout"
 import {
   findTaskRowInVisible,
   taskHiddenByCollapsedAncestors,
-} from "../../../model/mcpVisible";
+} from "../../mcp/model/mcpVisible";
 import { computeTimelineRange } from "../../../model/timeline";
 import {
   explanationMarkVisibleInViewport,

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "../components/SidebarBubbles";
-import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
+import { shouldCaptureNodeForMcp } from "../../mcp/model/captureMainForMcp";
 import {
   bubbleRetargetSnapRadius,
   layoutSidebarBubblePaint,

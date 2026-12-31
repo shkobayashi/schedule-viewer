@@ -1,20 +1,21 @@
-import { chartDayIndexAtViewportX, isoDateAtChartX } from "../shared/chart-space/model/chartScrollMap";
-import { addDays, isoDate } from "../shared/date/utcDays";
-import { isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
-import { layoutStickyHeaders } from "../features/row/model/stickyRows";
-import { findTaskOwner } from "./tasks";
+// 責務: MCP の読み取りで見える行と範囲を決める。
+import { chartDayIndexAtViewportX, isoDateAtChartX } from "../../../shared/chart-space/model/chartScrollMap";
+import { addDays, isoDate } from "../../../shared/date/utcDays";
+import { isOutlineBranch, isTaskNode } from "../../../core/schedule/hierarchy";
+import { layoutStickyHeaders } from "../../row/model/stickyRows";
+import { findTaskOwner } from "../../../model/tasks";
 import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "../features/row/model/rows";
-import { isExplanationTrialVisibleRow } from "../features/explain/model/explainOverlayTrialVisible";
+} from "../../row/model/rows";
+import { isExplanationTrialVisibleRow } from "../../explain/model/explainOverlayTrialVisible";
 import type {
   Category,
   OutlineRoot,
   ScheduleId,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type McpVisibleDates = {
   start: string;

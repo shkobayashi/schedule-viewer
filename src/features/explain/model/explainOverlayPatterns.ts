@@ -17,7 +17,7 @@ import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   findTaskRowInVisible,
   taskHiddenByCollapsedAncestors,
-} from "../../../model/mcpVisible";
+} from "../../mcp/model/mcpVisible";
 import { parseExplanationMarkColor } from "./explanationMarkColor";
 import { computeTimelineRange } from "../../../model/timeline";
 import { connectionArcGeometry } from "../../dependency-line/model/connectionArcGeometry";

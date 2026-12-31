@@ -1,33 +1,34 @@
-import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
-import { assigneeIdToJson, taskAssigneeIds } from "../core/schedule/assigneeIds";
+// 責務: MCP の読み取り応答を画面の状態から組み立てる。
+import type { SearchField } from "../../filter/model/scheduleFilterPersistence";
+import { assigneeIdToJson, taskAssigneeIds } from "../../../core/schedule/assigneeIds";
 import {
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
-} from "./assigneeDisplay";
-import type { ColorItem } from "../core/catalog/colorCatalog";
-import { formatMilestoneOptionLabel } from "../features/milestone/model/milestoneField";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
+} from "../../../model/assigneeDisplay";
+import type { ColorItem } from "../../../core/catalog/colorCatalog";
+import { formatMilestoneOptionLabel } from "../../milestone/model/milestoneField";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import {
   BUILTIN_STATUS_ITEMS,
   normalizeStatusItem,
   statusLabel,
   type StatusItem,
-} from "../core/catalog/statusCatalog";
-import type { WorkspaceMemberState } from "../core/catalog/workspaceTypes";
-import type { CalendarDocument, Weekday } from "../core/catalog/calendarTypes";
-import type { ColorSchemePreference } from "./colorScheme";
-import type { ResolvedColorScheme } from "../shared/design/palette";
+} from "../../../core/catalog/statusCatalog";
+import type { WorkspaceMemberState } from "../../../core/catalog/workspaceTypes";
+import type { CalendarDocument, Weekday } from "../../../core/catalog/calendarTypes";
+import type { ColorSchemePreference } from "../../../model/colorScheme";
+import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import {
   collectTasksFromDocument,
   findTaskInDocument,
   isOutlineBranch,
   taskHierarchyLabels,
-} from "../core/schedule/hierarchy";
+} from "../../../core/schedule/hierarchy";
 import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "../features/row/model/rows";
+} from "../../row/model/rows";
 import type { McpTaskVisibility, McpViewVisible, McpViewportForReadTools } from "./mcpVisible";
 import {
   displayedCollapsedBubbleSet,
@@ -37,63 +38,63 @@ import {
   orderedExplainMilestoneIdsForRead,
   orderedExplainTaskIdsForRead,
   type ExplanationViewState,
-} from "../features/explain/model/explainView";
+} from "../../explain/model/explainView";
 import {
   buildMcpExplanationOverlay,
   explanationOverlayActive,
   type BuildMcpExplanationOverlayInput,
   type ExplanationOverlayState,
   type McpExplanationOverlayPayload,
-} from "../features/explain/model/explainOverlay";
+} from "../../explain/model/explainOverlay";
 import {
   buildMcpViewVisible,
   mcpTaskVisibility,
   mcpTaskVisibilityContext,
 } from "./mcpVisible";
-import type { DisplayScalePreference } from "./uiScale";
-import type { RowDensity, SidebarColumnsPreference } from "./viewPreferences";
-import { DEFAULT_SIDEBAR_COLUMNS } from "./viewPreferences";
-import { fieldFilterChipLabel, isFieldFilterActive } from "../features/filter/model/fieldFilters";
-import { mcpLevelsFromDocument, type McpLevelEntry } from "./hierarchyLevelEdit";
+import type { DisplayScalePreference } from "../../../model/uiScale";
+import type { RowDensity, SidebarColumnsPreference } from "../../../model/viewPreferences";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../../../model/viewPreferences";
+import { fieldFilterChipLabel, isFieldFilterActive } from "../../filter/model/fieldFilters";
+import { mcpLevelsFromDocument, type McpLevelEntry } from "../../../model/hierarchyLevelEdit";
 import {
   listTasksMatchingFilterInDocument,
   type FilteredTaskRef,
-} from "../features/filter/model/taskFilters";
-import { hasTaskTodos } from "../core/schedule/taskTodos";
+} from "../../filter/model/taskFilters";
+import { hasTaskTodos } from "../../../core/schedule/taskTodos";
 import {
   estimateSidebarBubbleMeasuredHeight,
   sidebarBubbleLayoutEnvForVisibleRows,
-} from "../features/speech-bubble/model/bubbleLayout";
+} from "../../speech-bubble/model/bubbleLayout";
 import {
   chartBarBubbleLayoutEnvFromTimeline,
   chartBarSpeechBubbles,
   layoutVisibleChartBarBubblePaints,
-} from "../features/speech-bubble/model/chartBarBubbleLayout";
+} from "../../speech-bubble/model/chartBarBubbleLayout";
 import {
   chartMilestoneBubbleLayoutEnvFromBand,
   chartMilestoneSpeechBubbles,
   layoutVisibleChartMilestoneBubblePaints,
-} from "../features/speech-bubble/model/chartMilestoneBubbleLayout";
+} from "../../speech-bubble/model/chartMilestoneBubbleLayout";
 import {
   chartLinkBubbleLayoutEnvFromTimeline,
   chartLinkSpeechBubbles,
   layoutVisibleChartLinkBubblePaints,
-} from "../features/speech-bubble/model/chartLinkBubbleLayout";
-import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
-import type { TimelineLinkPolyline } from "../features/dependency-line/model/timelineLinkPolylines";
-import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
+} from "../../speech-bubble/model/chartLinkBubbleLayout";
+import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
+import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
+import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
 import {
   createChartSpace,
   dateToContentX,
-} from "../shared/chart-space/model/chartDateScale";
-import type { StickyDraw } from "../features/row/model/stickyRows";
+} from "../../../shared/chart-space/model/chartDateScale";
+import type { StickyDraw } from "../../row/model/stickyRows";
 import {
   resolveSpeechBubbleRowKind,
   rowNameMap,
   type SpeechBubbleRowKindMcp,
-} from "../features/speech-bubble/model/bubbles";
-import { visibleSpeechBubbleIdSet } from "../features/speech-bubble/model/speechBubbleVisibility";
-import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
+} from "../../speech-bubble/model/bubbles";
+import { visibleSpeechBubbleIdSet } from "../../speech-bubble/model/speechBubbleVisibility";
+import { filterTimelineBodyGuideLineMilestones } from "../../milestone/model/timelineBodyGuideMilestones";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
@@ -107,7 +108,7 @@ import {
   type Task,
   type TaskFieldValues,
   type TaskTodoItem,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
@@ -118,8 +119,8 @@ import {
   type ScheduleFilters,
   type StatusFilter,
   type VisibleRow,
-} from "./types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export const MCP_SCREEN_CONTEXT_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -145,7 +146,7 @@ export {
   MCP_TOOL_SET_VIEW,
   MCP_TOOL_EXPLAIN_VIEW,
   MCP_TOOL_EXPLAIN_OVERLAY,
-} from "./mcpToolNames";
+} from "../../../model/mcpToolNames";
 
 export type ScreenContextTask = {
   id: ScheduleId;
@@ -644,7 +645,7 @@ export function mcpMembersForReadTools(input: {
   return input.appMembers ? [...input.appMembers] : [];
 }
 
-export type { McpExplanationOverlayPayload } from "../features/explain/model/explainOverlay";
+export type { McpExplanationOverlayPayload } from "../../explain/model/explainOverlay";
 
 export type FilteredTasksMcpPayload = {
   levels: McpLevelEntry[];
@@ -1263,7 +1264,7 @@ export type SelectedBubblesMcpPayload = {
 
 export type ChartMilestoneBubbleVisibilityInput = {
   milestoneBandLayout: MilestoneBandLayout;
-  milestones: readonly import("../core/schedule/types").Milestone[];
+  milestones: readonly import("../../../core/schedule/types").Milestone[];
   milestoneBandHeight: number;
   scrollX: number;
   viewportWidth: number;

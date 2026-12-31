@@ -1,3 +1,4 @@
+// 責務: MCP の読み取り用に本体の PNG を取り、説明の印を外す。
 import { domToPng } from "modern-screenshot";
 import type { McpScreenshotForReadTools } from "./screenContext";
 
@@ -29,7 +30,7 @@ export function shouldCaptureNodeForMcp(node: unknown): boolean {
   return true;
 }
 
-import { hideExplanationKonvaLayersForCapture } from "../features/explain/model/explanationKonvaCapture";
+import { hideExplanationKonvaLayersForCapture } from "../../explain/model/explanationKonvaCapture";
 
 export async function captureMainElementForMcp(
   element: HTMLElement | null,

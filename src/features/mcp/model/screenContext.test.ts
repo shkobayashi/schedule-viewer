@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import levels2Sample from "../../examples/hierarchy/levels-2.schedule.json";
-import { lineageTaskIds } from "../features/filter/model/dependencies";
+import levels2Sample from "../../../../examples/hierarchy/levels-2.schedule.json";
+import { lineageTaskIds } from "../../filter/model/dependencies";
 import {
   isOutlineBranch,
   isTaskNode,
   type OutlineRoot,
-} from "../core/schedule/hierarchy";
-import { mcpLevelsFromDocument } from "./hierarchyLevelEdit";
+} from "../../../core/schedule/hierarchy";
+import { mcpLevelsFromDocument } from "../../../model/hierarchyLevelEdit";
 import {
   buildActiveFilterConditions,
   buildFilteredTasksPayload,
@@ -34,34 +34,34 @@ import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "../features/row/model/rows";
-import { listTasksMatchingFilter } from "../features/filter/model/taskFilters";
-import { documentToJsonString } from "../core/schedule/serialize";
-import { parseDate } from "../shared/date/dates";
-import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
-import { defaultScheduleFilterViewState } from "../features/filter/model/scheduleFilterPersistence";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
-import type { ColorItem } from "../core/catalog/colorCatalog";
-import type { Member } from "../core/catalog/memberTypes";
-import { updateStatusItem } from "./statusEdit";
+} from "../../row/model/rows";
+import { listTasksMatchingFilter } from "../../filter/model/taskFilters";
+import { documentToJsonString } from "../../../core/schedule/serialize";
+import { parseDate } from "../../../shared/date/dates";
+import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
+import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilterPersistence";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
+import type { ColorItem } from "../../../core/catalog/colorCatalog";
+import type { Member } from "../../../core/catalog/memberTypes";
+import { updateStatusItem } from "../../../model/statusEdit";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
   type ScheduleDocument,
   type SpeechBubble,
   type Task,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   UNASSIGNED_FILTER,
   type ScheduleFilters,
   type VisibleRow,
-} from "./types";
-import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
+} from "../../../model/types";
+import { DEFAULT_FILTERS } from "../../filter/model/filterChips";
 import {
   CALENDAR_SCHEMA_VERSION,
   type CalendarDocument,
-} from "../core/catalog/calendarTypes";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../core/catalog/calendarTypes";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 const filters: ScheduleFilters = {
   assignee: "all",

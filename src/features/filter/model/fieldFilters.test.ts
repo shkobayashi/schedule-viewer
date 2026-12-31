@@ -11,7 +11,7 @@ import {
   taskMatchesFieldFilters,
 } from "./fieldFilters";
 import { activeFilterChips, activeFilterCount, DEFAULT_FILTERS } from "./filterChips";
-import { buildActiveFilterConditions } from "../../../model/screenContext";
+import { buildActiveFilterConditions } from "../../mcp/model/screenContext";
 import { taskMatchesFilter } from "./taskFilters";
 import type { Task } from "../../../core/schedule/types";
 import type { ScheduleFilters } from "../../../model/types";
