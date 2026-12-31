@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateScheduleSemantics } from "./scheduleSemantics";
+import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
 import {
   applyTaskNote,
   hasTaskNote,

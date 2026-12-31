@@ -9,7 +9,7 @@ import {
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "../../../model/scheduleSemantics";
+} from "../../../core/schedule/scheduleSemantics";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,

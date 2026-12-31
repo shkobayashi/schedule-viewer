@@ -3,7 +3,7 @@ import type { MemberId } from "../core/catalog/memberTypes";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "./scheduleSemantics";
+} from "../core/schedule/scheduleSemantics";
 import { applyTaskColorId } from "../core/schedule/taskColorId";
 import { applyTaskNote } from "../core/schedule/taskNote";
 import { resolveTaskEditProgress } from "../core/schedule/taskTodos";
@@ -21,7 +21,7 @@ import {
   type TaskConfidence,
   type TaskStatus,
 } from "../core/schedule/types";
-import { formatValidationErrors } from "./validationMessages";
+import { formatValidationErrors } from "../core/validation/validationMessages";
 
 export { forEachTask, mapTasks } from "../core/schedule/taskTraversal";
 

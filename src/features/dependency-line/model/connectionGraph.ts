@@ -1,6 +1,6 @@
 // 責務: タスク間繋がりの組・検証・一覧・追加・更新・削除を扱う。
 import { collectTasksFromDocument } from "../../../core/schedule/hierarchy";
-import type { ValidationIssue } from "../../../model/scheduleSemantics";
+import type { ValidationIssue } from "../../../core/schedule/scheduleSemantics";
 import type {
   ScheduleDocument,
   ScheduleId,

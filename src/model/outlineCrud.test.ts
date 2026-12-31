@@ -13,7 +13,7 @@ import {
   removeOutlineBranch,
   renameOutlineBranch,
 } from "./outlineCrud";
-import { validateScheduleSemantics } from "./scheduleSemantics";
+import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
 import type {
   OutlineRoot,
   ScheduleDocument,

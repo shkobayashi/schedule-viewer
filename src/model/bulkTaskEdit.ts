@@ -10,7 +10,7 @@ import { findTaskById } from "./tasks";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "./scheduleSemantics";
+} from "../core/schedule/scheduleSemantics";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import { formatValidationErrors } from "./validateSchedule";
 import type { MemberId } from "../core/catalog/memberTypes";
