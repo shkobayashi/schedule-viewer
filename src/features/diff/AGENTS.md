@@ -33,7 +33,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`scheduleDiffLoad.ts` と `baselineDiffsLoad.ts` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`scheduleDiffLoad.ts` は専用の単体試験を置かない。`baselineDiffsLoad.ts` は隣の `baselineDiffsLoad.test.ts` で読み込み結果を確かめる。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 

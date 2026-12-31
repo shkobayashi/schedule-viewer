@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { collectScheduleDiffEntries } from "./scheduleDiff";
-import { resolveDiffNavigation, type DiffNavigationContext } from "./diffNavigation";
-import { computeVisibleRows } from "../../row/model/rows";
+import {
+  emptyDiffNavigationMark,
+  resolveDiffNavigation,
+  type DiffNavigationContext,
+} from "./diffNavigation";
+import type { DiffNavTarget, ScheduleDiffEntry } from "./scheduleDiffEntry";
+import {
+  categoryCollapseKey,
+  computeVisibleRows,
+  groupCollapseKey,
+  hierarchyCollapseKey,
+} from "../../row/model/rows";
 import type {
   Category,
+  OutlineRoot,
   ScheduleDocument,
+  ScheduleLevelDef,
   Task,
 } from "../../../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
@@ -13,8 +25,19 @@ import { collapsedSetFromIds } from "../../filter/model/scheduleFilterPersistenc
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";
+const TASK_MISSING = "00000000-0000-4000-8000-0000000000ff";
 const CAT_A = "c1000001-0000-4000-8000-000000000001";
+const CAT_MISSING = "c1000001-0000-4000-8000-0000000000ff";
 const GRP_A = "d1000001-0000-4000-8000-000000000001";
+const GRP_MISSING = "d1000001-0000-4000-8000-0000000000ff";
+const MS_GROUP = "g1000001-0000-4000-8000-000000000001";
+const MS_A = "m1000001-0000-4000-8000-000000000001";
+const MS_B = "m1000001-0000-4000-8000-000000000002";
+const BRANCH_A = "f2000001-0000-4000-8000-000000000001";
+const LEVELS: ScheduleLevelDef[] = [
+  { name: "まとまり", meaning: "見出し" },
+  { name: "タスク", meaning: "作業" },
+];
 
 function task(overrides: Partial<Task> & Pick<Task, "id" | "name">): Task {
   return {
@@ -372,5 +395,452 @@ describe("resolveDiffNavigation", () => {
       expect(outcome.reveal.kind).toBe("title");
       expect(outcome.mark.title).toBe(true);
     }
+  });
+});
+
+function navEntry(nav: DiffNavTarget): ScheduleDiffEntry {
+  return {
+    text: "行",
+    nav,
+    badge: "変更",
+    summaryName: "行",
+    location: null,
+  };
+}
+
+function outlineDoc(outline: OutlineRoot): ScheduleDocument {
+  return {
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "計画",
+    milestoneGroups: [],
+    milestones: [],
+    categories: [],
+    levels: LEVELS,
+    outline,
+  };
+}
+
+function outlineContext(
+  screen: ScheduleDocument,
+  overrides: Partial<DiffNavigationContext> = {},
+): DiffNavigationContext {
+  const filters = defaultScheduleFilterViewState().filters;
+  const collapsed = overrides.collapsed ?? new Set<string>();
+  const visibleRows =
+    overrides.visibleRows ??
+    computeVisibleRows(
+      screen.categories,
+      filters,
+      collapsed,
+      "2026-04-01",
+      null,
+      32,
+      overrides.lineageIds ?? null,
+      undefined,
+      {
+        levels: screen.levels ?? null,
+        outline: screen.outline,
+        useLegacyCategoryRows: false,
+        levelCount: 2,
+      },
+    );
+  return {
+    ...baseContext(screen, overrides),
+    outline: screen.outline,
+    visibleRows,
+    collapsed,
+  };
+}
+
+const TASK_MARK = {
+  sidebar: { type: "task" as const, id: TASK_A },
+  chartMilestoneId: null,
+  milestoneGroupId: null,
+  title: false,
+};
+
+const CATEGORY_OK = {
+  status: "ok" as const,
+  reveal: { kind: "category" as const, categoryId: CAT_A, scrollY: 0 },
+  mark: {
+    sidebar: { type: "category" as const, id: CAT_A },
+    chartMilestoneId: null,
+    milestoneGroupId: null,
+    title: false,
+  },
+};
+const GROUP_OK = {
+  status: "ok" as const,
+  reveal: { kind: "group" as const, groupId: GRP_A, scrollY: 0 },
+  mark: {
+    sidebar: { type: "group" as const, id: GRP_A },
+    chartMilestoneId: null,
+    milestoneGroupId: null,
+    title: false,
+  },
+};
+const TASK_A_OK = {
+  status: "ok" as const,
+  reveal: {
+    kind: "task" as const,
+    taskId: TASK_A,
+    scrollY: 0,
+    scrollXDate: new Date(Date.UTC(2026, 3, 1)),
+    barWidthPx: 100,
+  },
+  mark: TASK_MARK,
+};
+const TASK_B_OK = {
+  status: "ok" as const,
+  reveal: {
+    kind: "task" as const,
+    taskId: TASK_B,
+    scrollY: 0,
+    scrollXDate: new Date(Date.UTC(2026, 3, 1)),
+    barWidthPx: 100,
+  },
+  mark: {
+    sidebar: { type: "task" as const, id: TASK_B },
+    chartMilestoneId: null,
+    milestoneGroupId: null,
+    title: false,
+  },
+};
+
+describe("resolveDiffNavigation remaining targets", () => {
+  const twoTasks = doc(
+    design([
+      task({ id: TASK_A, name: "A" }),
+      task({ id: TASK_B, name: "B", status: "done" }),
+    ]),
+  );
+  const doneOnly = doc(design([task({ id: TASK_A, name: "A", status: "done" })]));
+  const notStarted = {
+    ...defaultScheduleFilterViewState().filters,
+    status: "not-started" as const,
+  };
+  const milestoneScreen = doc(design([task({ id: TASK_A, name: "A" })]));
+  milestoneScreen.milestoneGroups = [{ id: MS_GROUP, name: "リリース" }];
+  milestoneScreen.milestones = [
+    {
+      id: MS_A,
+      name: "GA",
+      date: "2026-05-01",
+      confidence: "committed",
+      groupId: MS_GROUP,
+    },
+    {
+      id: MS_B,
+      name: "RC",
+      date: "2026-04-20",
+      confidence: "committed",
+      groupId: MS_GROUP,
+    },
+  ];
+  const outlineScreen = outlineDoc([
+    {
+      id: BRANCH_A,
+      name: "北",
+      children: [
+        task({ id: TASK_A, name: "調査A" }),
+        task({ id: TASK_B, name: "調査B" }),
+      ],
+    },
+  ]);
+
+  function filteredContext(screen: ScheduleDocument) {
+    return baseContext(screen, {
+      filters: notStarted,
+      visibleRows: computeVisibleRows(
+        screen.categories,
+        notStarted,
+        new Set(),
+        "2026-04-01",
+        null,
+      ),
+    });
+  }
+
+  function collapsedContext(screen: ScheduleDocument, collapsed: ReadonlySet<string>) {
+    return baseContext(screen, {
+      collapsed,
+      visibleRows: computeVisibleRows(
+        screen.categories,
+        defaultScheduleFilterViewState().filters,
+        collapsed,
+        "2026-04-01",
+        null,
+      ),
+    });
+  }
+
+  // feature: FILE-07
+  it.each([
+    {
+      name: "present category and missing category",
+      nav: { kind: "category" as const, categoryId: CAT_A },
+      ctx: () => baseContext(twoTasks),
+      expected: CATEGORY_OK,
+      absentNav: { kind: "category" as const, categoryId: CAT_MISSING },
+      absent: { status: "blocked" as const, message: "画面には無い" },
+    },
+    {
+      name: "present group and missing group",
+      nav: { kind: "group" as const, groupId: GRP_A },
+      ctx: () => baseContext(twoTasks),
+      expected: GROUP_OK,
+      absentNav: { kind: "group" as const, groupId: GRP_MISSING },
+      absent: { status: "blocked" as const, message: "画面には無い" },
+    },
+    {
+      name: "group hidden only when its row is absent and collapsed",
+      nav: { kind: "group" as const, groupId: GRP_A },
+      ctx: () => baseContext(twoTasks),
+      expected: GROUP_OK,
+      absentNav: { kind: "group" as const, groupId: GRP_A },
+      absentCtx: () =>
+        baseContext(twoTasks, {
+          collapsed: new Set([groupCollapseKey(GRP_A)]),
+          visibleRows: [],
+        }),
+      absent: { status: "blocked" as const, message: "折りたたみで隠れています" },
+    },
+    {
+      name: "filtered task and the task that remains",
+      nav: { kind: "task" as const, taskId: TASK_A },
+      ctx: () => filteredContext(twoTasks),
+      expected: TASK_A_OK,
+      absentNav: { kind: "task" as const, taskId: TASK_B },
+      absent: { status: "blocked" as const, message: "絞り込みで出ていません" },
+    },
+    {
+      name: "filtered category and the same category without the filter",
+      nav: { kind: "category" as const, categoryId: CAT_A },
+      ctx: () => baseContext(doneOnly),
+      expected: CATEGORY_OK,
+      absentNav: { kind: "category" as const, categoryId: CAT_A },
+      absentCtx: () => filteredContext(doneOnly),
+      absent: { status: "blocked" as const, message: "絞り込みで出ていません" },
+    },
+    {
+      name: "filtered group and the same group without the filter",
+      nav: { kind: "group" as const, groupId: GRP_A },
+      ctx: () => baseContext(doneOnly),
+      expected: GROUP_OK,
+      absentNav: { kind: "group" as const, groupId: GRP_A },
+      absentCtx: () => filteredContext(doneOnly),
+      absent: { status: "blocked" as const, message: "絞り込みで出ていません" },
+    },
+    {
+      name: "connection when only the earlier task is visible",
+      nav: { kind: "connection" as const, taskIdA: TASK_B, taskIdB: TASK_A },
+      ctx: () => filteredContext(twoTasks),
+      expected: TASK_A_OK,
+      absentNav: { kind: "connection" as const, taskIdA: TASK_A, taskIdB: TASK_B },
+      absentCtx: () => collapsedContext(twoTasks, collapsedSetFromIds([CAT_A], [])),
+      absent: { status: "blocked" as const, message: "折りたたみで隠れています" },
+    },
+    {
+      name: "connection order when both ends are visible",
+      nav: { kind: "connection" as const, taskIdA: TASK_A, taskIdB: TASK_B },
+      ctx: () => baseContext(twoTasks),
+      expected: TASK_A_OK,
+      absentNav: { kind: "connection" as const, taskIdA: TASK_B, taskIdB: TASK_A },
+      absent: TASK_A_OK,
+    },
+    {
+      name: "connection when neither end is on screen",
+      nav: { kind: "task" as const, taskId: TASK_A },
+      ctx: () => baseContext(twoTasks),
+      expected: TASK_A_OK,
+      absentNav: {
+        kind: "connection" as const,
+        taskIdA: TASK_MISSING,
+        taskIdB: TASK_MISSING,
+      },
+      absent: { status: "blocked" as const, message: "画面には無い" },
+    },
+    {
+      name: "present milestone and missing milestone",
+      nav: { kind: "milestone" as const, milestoneId: MS_A },
+      ctx: () => baseContext(milestoneScreen, { milestones: milestoneScreen.milestones }),
+      expected: {
+        status: "ok" as const,
+        reveal: {
+          kind: "milestone" as const,
+          milestoneId: MS_A,
+          scrollXDate: new Date(Date.UTC(2026, 4, 1)),
+        },
+        mark: {
+          sidebar: null,
+          chartMilestoneId: MS_A,
+          milestoneGroupId: null,
+          title: false,
+        },
+      },
+      absentNav: { kind: "milestone" as const, milestoneId: TASK_MISSING },
+      absent: { status: "blocked" as const, message: "画面には無い" },
+    },
+    {
+      name: "present milestone group and missing milestone group",
+      nav: { kind: "milestoneGroup" as const, milestoneGroupId: MS_GROUP },
+      ctx: () => baseContext(milestoneScreen, { milestones: milestoneScreen.milestones }),
+      expected: {
+        status: "ok" as const,
+        reveal: { kind: "milestoneGroup" as const, milestoneGroupId: MS_GROUP },
+        mark: {
+          sidebar: null,
+          chartMilestoneId: null,
+          milestoneGroupId: MS_GROUP,
+          title: false,
+        },
+      },
+      absentNav: {
+        kind: "milestoneGroup" as const,
+        milestoneGroupId: "g1000001-0000-4000-8000-0000000000ff",
+      },
+      absent: { status: "blocked" as const, message: "画面には無い" },
+    },
+    {
+      name: "deleted milestone while the band remains and while the band is off",
+      nav: {
+        kind: "deleteMilestone" as const,
+        milestoneId: MS_A,
+        date: "2026-05-01",
+        groupId: MS_GROUP,
+      },
+      ctx: () => baseContext(milestoneScreen, { milestones: milestoneScreen.milestones }),
+      expected: {
+        status: "ok" as const,
+        reveal: {
+          kind: "milestone" as const,
+          milestoneId: MS_A,
+          scrollXDate: new Date(Date.UTC(2026, 4, 1)),
+        },
+        mark: {
+          sidebar: null,
+          chartMilestoneId: null,
+          milestoneGroupId: MS_GROUP,
+          title: false,
+        },
+      },
+      absentNav: {
+        kind: "deleteMilestone" as const,
+        milestoneId: MS_A,
+        date: "2026-05-01",
+        groupId: MS_GROUP,
+      },
+      absentCtx: () =>
+        baseContext(milestoneScreen, {
+          milestones: milestoneScreen.milestones,
+          hiddenMilestoneGroupIds: new Set([MS_GROUP]),
+        }),
+      absent: { status: "blocked" as const, message: "帯の線がオフ" },
+    },
+    {
+      name: "present task and missing task",
+      nav: { kind: "task" as const, taskId: TASK_A },
+      ctx: () => baseContext(twoTasks),
+      expected: TASK_A_OK,
+      absentNav: { kind: "task" as const, taskId: TASK_MISSING },
+      absent: { status: "blocked" as const, message: "画面には無い" },
+    },
+    {
+      name: "deleted group reveals the parent category and deleted category is absent",
+      nav: { kind: "deleteGroup" as const, categoryId: CAT_A },
+      ctx: () => baseContext(twoTasks),
+      expected: CATEGORY_OK,
+      absentNav: { kind: "deleteCategory" as const },
+      absent: { status: "blocked" as const, message: "画面には無い" },
+    },
+    {
+      name: "none and deleted milestone group",
+      nav: { kind: "task" as const, taskId: TASK_A },
+      ctx: () => baseContext(twoTasks),
+      expected: TASK_A_OK,
+      absentNav: { kind: "none" as const },
+      absent: { status: "blocked" as const, message: "" },
+    },
+    {
+      name: "lineage keeps one task and hides the other",
+      nav: { kind: "task" as const, taskId: TASK_B },
+      ctx: () => {
+        const lineageIds = new Set([TASK_B]);
+        return baseContext(twoTasks, {
+          lineageIds,
+          visibleRows: computeVisibleRows(
+            twoTasks.categories,
+            defaultScheduleFilterViewState().filters,
+            new Set(),
+            "2026-04-01",
+            null,
+            32,
+            lineageIds,
+          ),
+        });
+      },
+      expected: TASK_B_OK,
+      absentNav: { kind: "task" as const, taskId: TASK_A },
+      absent: { status: "blocked" as const, message: "絞り込みで出ていません" },
+    },
+    {
+      name: "outline task and the same task under a collapsed branch",
+      nav: { kind: "task" as const, taskId: TASK_A },
+      ctx: () => outlineContext(outlineScreen),
+      expected: TASK_A_OK,
+      absentNav: { kind: "task" as const, taskId: TASK_A },
+      absentCtx: () =>
+        outlineContext(outlineScreen, {
+          collapsed: new Set([hierarchyCollapseKey(BRANCH_A)]),
+        }),
+      absent: { status: "blocked" as const, message: "折りたたみで隠れています" },
+    },
+    {
+      name: "outline connection uses document order",
+      nav: { kind: "connection" as const, taskIdA: TASK_B, taskIdB: TASK_A },
+      ctx: () => outlineContext(outlineScreen),
+      expected: TASK_A_OK,
+      absentNav: { kind: "task" as const, taskId: TASK_B },
+      absent: TASK_B_OK,
+    },
+    {
+      name: "collapsed category keeps the category row and hides the group",
+      nav: { kind: "category" as const, categoryId: CAT_A },
+      ctx: () => collapsedContext(twoTasks, new Set([categoryCollapseKey(CAT_A)])),
+      expected: CATEGORY_OK,
+      absentNav: { kind: "group" as const, groupId: GRP_A },
+      absent: { status: "blocked" as const, message: "折りたたみで隠れています" },
+    },
+  ])("$name", ({ nav, ctx, expected, absentNav, absentCtx, absent }) => {
+    const context = ctx();
+    expect(resolveDiffNavigation(navEntry(nav), context)).toEqual(expected);
+    expect(
+      resolveDiffNavigation(navEntry(absentNav), absentCtx ? absentCtx() : context),
+    ).toEqual(absent);
+  });
+
+  // feature: FILE-07
+  it("returns an empty mark and blocks a deleted milestone group", () => {
+    expect(emptyDiffNavigationMark()).toEqual({
+      sidebar: null,
+      chartMilestoneId: null,
+      milestoneGroupId: null,
+      title: false,
+    });
+    expect(
+      resolveDiffNavigation(
+        navEntry({ kind: "deleteMilestoneGroup" }),
+        baseContext(twoTasks),
+      ),
+    ).toEqual({ status: "blocked", message: "画面には無い" });
+    expect(
+      resolveDiffNavigation(
+        navEntry({ kind: "milestoneGroup", milestoneGroupId: MS_GROUP }),
+        baseContext(milestoneScreen, { milestones: milestoneScreen.milestones }),
+      ),
+    ).toMatchObject({
+      status: "ok",
+      reveal: { kind: "milestoneGroup", milestoneGroupId: MS_GROUP },
+    });
   });
 });
