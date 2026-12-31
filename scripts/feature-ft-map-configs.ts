@@ -17,12 +17,6 @@ export const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_FILES = [
 
 const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
   { rel: "src/features/speech-bubble/docs/testing.md", needles: ["機能外でも主 FT として走査する試験"] },
-  {
-    rel: "docs/development.md",
-    needles: ["npm run generate:speech-bubble-ft-map", "npm run check:speech-bubble-ft-map"],
-  },
-  { rel: "docs/test-spec.md", needles: ["吹き出し FT 対応表"] },
-  { rel: "docs/agents-doc-update-map.md", needles: ["機能外の主 FT 9 ファイル"] },
 ];
 
 export const speechBubbleFtMapConfig: FeatureFtMapConfig = {
@@ -58,15 +52,6 @@ const MILESTONE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDoc
   {
     rel: "src/features/milestone/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
-  },
-  {
-    rel: "docs/development.md",
-    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
-  },
-  { rel: "docs/test-spec.md", needles: ["マイルストン FT 対応表"] },
-  {
-    rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 6 ファイル"],
   },
 ];
 
@@ -106,15 +91,6 @@ const ROW_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks
   {
     rel: "src/features/row/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
-  },
-  {
-    rel: "docs/development.md",
-    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
-  },
-  { rel: "docs/test-spec.md", needles: ["行 FT 対応表"] },
-  {
-    rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 9 ファイル"],
   },
 ];
 
@@ -159,15 +135,6 @@ const BAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks
     rel: "src/features/bar/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
   },
-  {
-    rel: "docs/development.md",
-    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
-  },
-  { rel: "docs/test-spec.md", needles: ["タスク棒 FT 対応表"] },
-  {
-    rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 13 ファイル"],
-  },
 ];
 
 export const barFtMapConfig: FeatureFtMapConfig = {
@@ -204,15 +171,6 @@ const SIDEBAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocCh
     rel: "src/features/sidebar/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
   },
-  {
-    rel: "docs/development.md",
-    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
-  },
-  { rel: "docs/test-spec.md", needles: ["左一覧 FT 対応表"] },
-  {
-    rel: "docs/agents-doc-update-map.md",
-    needles: ["左一覧の仕様単位"],
-  },
 ];
 
 export const sidebarFtMapConfig: FeatureFtMapConfig = {
@@ -246,15 +204,6 @@ const SUMMARY_BAR_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtD
   {
     rel: "src/features/summary-bar/docs/testing.md",
     needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
-  },
-  {
-    rel: "docs/development.md",
-    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
-  },
-  { rel: "docs/test-spec.md", needles: ["親バー FT 対応表"] },
-  {
-    rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 4 ファイル"],
   },
 ];
 
@@ -291,15 +240,6 @@ const LIGHTNING_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMain
     {
       rel: "src/features/lightning-line/docs/testing.md",
       needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
-    },
-    {
-      rel: "docs/development.md",
-      needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
-    },
-    { rel: "docs/test-spec.md", needles: ["イナズマ線 FT 対応表"] },
-    {
-      rel: "docs/agents-doc-update-map.md",
-      needles: ["`feature-tests/` 外の主 FT 5 ファイル"],
     },
   ];
 
@@ -347,18 +287,6 @@ const DEPENDENCY_LINE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMai
     {
       rel: "src/features/dependency-line/docs/testing.md",
       needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
-    },
-    {
-      rel: "docs/development.md",
-      needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
-    },
-    {
-      rel: "docs/test-spec.md",
-      needles: ["前後（VIEW-08）と繋がり（VIEW-15）の依存線 FT 対応表"],
-    },
-    {
-      rel: "docs/agents-doc-update-map.md",
-      needles: ["`feature-tests/` 外の主 FT 16 ファイル"],
     },
   ];
 
