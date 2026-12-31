@@ -21,8 +21,8 @@ import {
   type FileMenuDispatchHandlers,
   type HamburgerTailDispatchHandlers,
 } from "../operations/dispatchPaletteCommand";
-import { anchorBelowRect, menuShiftForRect } from "./anchoredMenu";
-import { focusMenuEdge, moveMenuFocus } from "./menuFocus";
+import { anchorBelowRect, menuShiftForRect } from "../shared/ui/anchoredMenu";
+import { focusMenuEdge, moveMenuFocus } from "../shared/ui/menuFocus";
 
 const RECENT_SUBMENU_CLOSE_DELAY_MS = 200;
 

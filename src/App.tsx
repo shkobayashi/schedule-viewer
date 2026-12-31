@@ -51,7 +51,7 @@ import { Timeline } from "./components/Timeline";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { ExportFormatDialog } from "./components/ExportFormatDialog";
 import { ActiveFilterBar } from "./components/ActiveFilterBar";
-import { AppToast } from "./components/AppToast";
+import { AppToast } from "./shared/ui/AppToast";
 import { GuideDialog } from "./components/GuideDialog";
 import { FirstRunHintCard } from "./components/FirstRunHintCard";
 import { HierarchyLevelsDialog } from "./components/HierarchyLevelsDialog";

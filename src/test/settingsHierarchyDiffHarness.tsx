@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AppToast } from "../components/AppToast";
+import { AppToast } from "../shared/ui/AppToast";
 import { ColorCatalogEditorOverlay } from "../components/ColorCatalogEditorOverlay";
 import { ContextMenu } from "../components/ContextMenu";
 import { DiffStrip } from "../components/DiffStrip";
