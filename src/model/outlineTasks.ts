@@ -2,7 +2,7 @@ import { cloneOutlineRoot, isOutlineBranch, isTaskNode } from "../core/schedule/
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "./scheduleSemantics";
+} from "../core/schedule/scheduleSemantics";
 import { formatValidationErrors } from "./validateSchedule";
 import { applyTaskColorId } from "../core/schedule/taskColorId";
 import { applyTaskNote } from "../core/schedule/taskNote";

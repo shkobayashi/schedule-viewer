@@ -7,7 +7,7 @@ import {
   predecessorLinkExistsInDocument,
 } from "./bubbleLinkTarget";
 import { isOutlineBranch } from "../../../core/schedule/hierarchy";
-import type { ValidationIssue } from "../../../model/scheduleSemantics";
+import type { ValidationIssue } from "../../../core/schedule/scheduleSemantics";
 import type {
   BubbleAnchor,
   OutlineBranch,

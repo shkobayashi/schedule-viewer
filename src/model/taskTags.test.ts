@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { migrateScheduleV6ToV7 } from "../core/schedule/scheduleMigrate";
-import { validateScheduleSemantics } from "./scheduleSemantics";
+import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
 import {
   collectTagsInDocumentOrder,
   filterTagsByQuery,

@@ -1,14 +1,14 @@
-import { isIsoDateString } from "../shared/date/dates";
-import { validateAssigneeIdsSemantics, taskAssigneeIds } from "../core/schedule/assigneeIds";
-import { collectTasksFromDocument, isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
-import { validateTaskFieldValuesSemantics } from "../core/schedule/taskFields";
+import { isIsoDateString } from "../../shared/date/dates";
+import { validateAssigneeIdsSemantics, taskAssigneeIds } from "./assigneeIds";
+import { collectTasksFromDocument, isOutlineBranch, isTaskNode } from "./hierarchy";
+import { validateTaskFieldValuesSemantics } from "./taskFields";
 import type {
   OutlineRoot,
   ScheduleDocument,
   ScheduleId,
   Task,
-} from "../core/schedule/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "./types";
+import type { ScheduleFieldDef } from "./types";
 
 export type ValidationIssue = {
   path: string;

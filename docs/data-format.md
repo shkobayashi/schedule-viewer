@@ -21,7 +21,7 @@
 
 ## スケジュール JSON（schemaVersion 9）
 
-正本は [schedule.schema.json](schedule.schema.json)。追加の意味規則は [src/model/scheduleSemantics.ts](../src/model/scheduleSemantics.ts) にある。
+正本は [schedule.schema.json](schedule.schema.json)。追加の意味規則は [src/core/schedule/scheduleSemantics.ts](../src/core/schedule/scheduleSemantics.ts) にある。
 
 ルートは `schemaVersion`、`title`、`milestoneGroups`、`milestones` を必ず持つ。タスクの入れ子は `categories` か、任意の `levels` と `outline` の組み合わせで書く。知らないプロパティは拒否する。
 

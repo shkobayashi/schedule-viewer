@@ -5,7 +5,7 @@ import { sampleCategories } from "../sample/schedule";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "./scheduleSemantics";
+} from "../core/schedule/scheduleSemantics";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

@@ -15,7 +15,7 @@ import {
   validatePredecessorRefs,
   validateScheduleSemantics,
   type ValidationIssue,
-} from "./scheduleSemantics";
+} from "../core/schedule/scheduleSemantics";
 import { validateConnections } from "../features/dependency-line/model/connectionGraph";
 import { normalizeScheduleFieldsForValidation } from "../core/schedule/taskFields";
 import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "../core/schedule/assigneeIds";
@@ -25,7 +25,7 @@ import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,
   humanizeInstancePath,
-} from "./validationMessages";
+} from "../core/validation/validationMessages";
 
 export type ValidateScheduleResult =
   | { ok: true; document: ScheduleDocument }

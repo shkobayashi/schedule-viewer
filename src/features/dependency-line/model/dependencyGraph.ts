@@ -3,7 +3,7 @@ import {
   validateDependencyCycles,
   validatePredecessorRefs,
   type ValidationIssue,
-} from "../../../model/scheduleSemantics";
+} from "../../../core/schedule/scheduleSemantics";
 import { forEachTask, mapTasks } from "../../../core/schedule/taskTraversal";
 import {
   SCHEDULE_SCHEMA_VERSION,
