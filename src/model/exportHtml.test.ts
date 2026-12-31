@@ -11,7 +11,7 @@ import {
   type ScheduleExcelInput,
 } from "./exportExcel";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
-import { paletteFor } from "./palette";
+import { paletteFor } from "../shared/design/palette";
 import type { VisibleRow } from "./types";
 import { layoutMilestoneBand, milestoneMarkGuideGeometry } from "../features/milestone/model/milestoneBandLayout";
 import {
@@ -24,7 +24,8 @@ import {
   monthHeaderLabelWidth,
 } from "./monthHeader";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
-import { daysBetween, parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 import type { SpeechBubble, Task } from "./types";
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",

@@ -3,7 +3,7 @@ import {
   rowFillForColorId,
   type ColorItem,
 } from "../model/colorCatalog";
-import type { ResolvedColorScheme } from "../model/palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import { BULK_COLOR_CLEAR } from "../model/bulkTaskEdit";
 
 /** 詳細と複製で「色なし」を選ぶ `<option>` の value。一括の「変更しない」とは別である。 */

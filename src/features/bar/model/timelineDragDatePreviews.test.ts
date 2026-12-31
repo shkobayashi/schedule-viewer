@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import type { DragBarGeometry } from "./dragDates";
 import { buildTimelineDragDatePreviews } from "./timelineDragDatePreviews";
 import type { Task, VisibleRow } from "../../../model/types";

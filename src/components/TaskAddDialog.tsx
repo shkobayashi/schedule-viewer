@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { addDays, isoDate, parseDate } from "../model/dates";
+import { parseDate } from "../shared/date/dates";
+import { addDays, isoDate } from "../shared/date/utcDays";
 import { validateNewTask } from "../model/tasks";
-import { ModalDialog } from "./ModalDialog";
-import { DateInput } from "./DateInput";
+import { ModalDialog } from "../shared/ui/ModalDialog";
+import { DateInput } from "../shared/ui/DateInput";
 import type { Category, ScheduleId } from "../model/types";
 
 type TaskAddDialogProps = {

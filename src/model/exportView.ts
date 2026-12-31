@@ -1,5 +1,6 @@
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
-import { addDays, daysBetween, parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
+import { addDays, daysBetween } from "../shared/date/utcDays";
 import { activeFilterChips } from "./filterChips";
 import {
   NO_MILESTONE_FILTER,

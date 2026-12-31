@@ -6,16 +6,16 @@
 
 | 種類 | 正本 | 適用 |
 | --- | --- | --- |
-| UI 色（背景・文字・アクセント・行選択など） | `src/model/palette.ts` の `css`（Raycast B ライト／ダーク） | `applyCssPalette` → `:root` の CSS 変数 |
-| 半径・余白・タイポ・影・モーション・ツールバー／カードのクロム | `src/design/uiTokens.ts` | 同上（`applyCssPalette` 内） |
+| UI 色（背景・文字・アクセント・行選択など） | `src/shared/design/palette.ts` の `css`（Raycast B ライト／ダーク） | `applyCssPalette` → `:root` の CSS 変数 |
+| 半径・余白・タイポ・影・モーション・ツールバー／カードのクロム | `src/shared/design/uiTokens.ts` | 同上（`applyCssPalette` 内） |
 | 意味色・Konva・書き出し SVG | `palette.chart` | TypeScript から直接参照 |
 
 `App.css` の `:root` に色の初期値は置かない（二重定義を解消）。起動時に `applyResolvedColorScheme` が変数を書き込む。
 
 ## シェルと部品
 
-- **アプリシェル** — `src/design/appChrome.css`（浮きツールバー、カード型一覧／タイムライン、選択・ホバー、設定ダイアログ）
-- **共有プリミティブ** — `src/components/ui/primitives.css` と `UiButton`（新規ダイアログ向け）。既存ツールバーは `.toolbar-btn` 等をトークン参照に寄せ済み
+- **アプリシェル** — `src/shared/design/appChrome.css`（浮きツールバー、カード型一覧／タイムライン、選択・ホバー、設定ダイアログ）
+- **共有プリミティブ** — `src/shared/ui/primitives.css` と `UiButton`（新規ダイアログ向け）。既存ツールバーは `.toolbar-btn` 等をトークン参照に寄せ済み
 
 ## フェーズ 2 の比較資料（履歴）
 

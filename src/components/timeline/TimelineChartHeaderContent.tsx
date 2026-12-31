@@ -1,22 +1,24 @@
 import type { ReactNode } from "react";
 import { Line, Rect, Text } from "react-konva";
 import {
-  addDays,
   addUtcMonths,
   fmtShort,
   fmtWeekday,
-  isoDate,
   utcMonthStart,
-} from "../../model/dates";
+} from "../../shared/date/dates";
+import {
+  addDays,
+  isoDate,
+} from "../../shared/date/utcDays";
 import type { CalendarDocument } from "../../model/calendarTypes";
-import { KONVA_FONT_FAMILY } from "../../model/fontStack";
+import { KONVA_FONT_FAMILY } from "../../shared/design/fontStack";
 import {
   formatYearMonth,
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
 } from "../../model/monthHeader";
 import { nonWorkingDayClipRects } from "../../model/nonWorkingDay";
-import type { ChartPalette } from "../../model/palette";
+import type { ChartPalette } from "../../shared/design/palette";
 import { timelineHeaderScrollAnchorDay } from "../../model/timelineHeaderScrollAnchor";
 
 export type TimelineChartHeaderContentInput = {

@@ -2,11 +2,29 @@
 
 使う側は、やりたいことからこの表を引き、入口の名前だけを見る。内部の計算は書かない。チャート座標の詳しい説明は [chart-space/AGENTS.md](chart-space/AGENTS.md) を見る。
 
+`src/shared/` のファイルは `src/shared/` の中だけを読む。パッケージは読んでよい。層と import の向きの正本は [eslint.config.js](../../eslint.config.js) と [internal-spec.md](../../docs/internal-spec.md) の「コードの境界」である。
+
 新しい横断の仕組みを `src/shared/` に足すときは、この表に 1 行足す。
 
 | やりたいこと | 何のためか | 入口 | 置き場所 |
 | --- | --- | --- | --- |
 | UTC 暦日の差・加算・ISO 整形 | UTC の暦日どうしの差と加算、ISO 日付文字列への整形を一か所で行う。 | `daysBetween`、`addDays`、`isoDate`、`DAY_MS` | `src/shared/date/utcDays.ts` |
+| 暦日の検証と整形 | 日付文字列の検証、本日、月の開始、短い表示、範囲の clamp、日への丸めを一か所で行う。 | `isIsoDateString`、`parseDate`、`todayIso`、`utcMonthStart`、`addUtcMonths`、`fmtShort`、`fmtMonthDay`、`fmtWeekday`、`clamp`、`roundToDay` | `src/shared/date/dates.ts` |
+| UI トークン | 半径・余白・タイポ・影・モーションと、説明の試し行の Konva 定数を返す。 | `uiTokensFor`、`uiTokenCssProperties`、`EXPLANATION_TRIAL_STROKE_WIDTH`、`EXPLANATION_TRIAL_KONVA_DASH` | `src/shared/design/uiTokens.ts` |
+| 配色 | ライトとダークの色と、画面の CSS 変数への適用を一か所で持つ。 | `paletteFor`、`applyCssPalette`、`ResolvedColorScheme` | `src/shared/design/palette.ts`、`src/shared/design/resolvedColorScheme.ts` |
+| 字体 | DOM、Konva、書き出しで同じフォント指定を使う。 | `APP_FONT_STACK`、`KONVA_FONT_FAMILY`、`CSS_FONT_FAMILY` | `src/shared/design/fontStack.ts` |
+| コントラスト | 前景と背景のコントラスト比を計算する。 | `contrastRatio`、`relativeLuminance` | `src/shared/design/contrast.ts` |
+| ダイアログの枠 | 見出し、閉じる、最初のフォーカス、背景の操作止めを一か所で持つ。 | `ModalDialog`、`UiDialog` | `src/shared/ui/ModalDialog.tsx`、`src/shared/ui/UiDialog.tsx` |
+| 閉じるボタン | ダイアログとコマンドパレットの × を同じ読み上げ名と Esc 表示にする。 | `DialogCloseButton` | `src/shared/ui/DialogCloseButton.tsx` |
+| ボタン | ダイアログのボタンの見た目を揃える。 | `UiButton` | `src/shared/ui/UiButton.tsx` |
+| 背景の操作止め | ダイアログやパレットが開いているあいだ `#root` を inert にする。 | `acquireBackgroundInert` | `src/shared/ui/backgroundInert.ts` |
+| メニューの位置 | メニューをアンカーの下へ置き、画面の端や右側のパネルと重ならないようずらす。 | `anchorBelowRect`、`menuShiftForRect`、`menuViewportShift`、`menuShiftForRectWithObstacles`、`collectContextMenuObstacles` | `src/shared/ui/anchoredMenu.ts` |
+| メニューのフォーカス | メニュー項目を端へ移し、↑↓ と Home/End で動かす。 | `menuItems`、`focusMenuEdge`、`moveMenuFocus` | `src/shared/ui/menuFocus.ts` |
+| 知らせの帯 | 短い知らせを画面の帯として出す。押せる帯にもできる。 | `AppToast` | `src/shared/ui/AppToast.tsx` |
+| 日付欄 | ISO 日付の入力とカレンダーからの選択を一か所で持つ。 | `DateInput` | `src/shared/ui/DateInput.tsx` |
+| 日付カレンダーの位置 | 月のマスを作り、欄の下か上へカレンダーを置き、画面内へずらす。 | `monthCells`、`datePopoverAnchorTop`、`placeDatePopover`、`isDatePopoverTarget` | `src/shared/ui/datePopover.ts` |
+| 入力欄の判定 | 文字を入力する欄かどうかを、要素の種類と input の type から決める。 | `isTextEntryElement` | `src/shared/ui/textSelectionLock.ts` |
+| 文字選択の止め | 入力欄の外では文字の反転とドラッグ開始を止め、押したときに選択範囲を消す。 | `useTextSelectionLock` | `src/shared/ui/useTextSelectionLock.ts` |
 | チャートの座標の型 | 内容座標、表示座標、Stage 相対、Konva 絶対座標、クライアント座標を型で区別する。 | `ChartContentPoint`、`ChartViewportPoint`、`ChartStagePoint`、`KonvaAbsolutePoint`、`ClientPoint` | `src/shared/chart-space/model/chartCoordinates.ts` |
 | 日付と横位置 | 暦日とチャートの横位置、一日幅と px の換算を行う。 | `dateToContentX`、`dateToViewportX`、`viewportXToDate`、`chartPxToDays`、`chartDaysToPx` | `src/shared/chart-space/model/chartDateScale.ts` |
 | チャート空間をまとめて使う | いまの原点・一日幅・スクロール・倍率から、日付と座標の変換をまとめて持つ。 | `createChartSpace`、`ChartSpace`、`ChartStageRects` | `src/shared/chart-space/model/chartDateScale.ts` |

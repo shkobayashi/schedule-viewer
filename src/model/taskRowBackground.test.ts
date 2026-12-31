@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rowFillForColorId, type ColorItem } from "./colorCatalog";
-import { paletteFor } from "./palette";
+import { paletteFor } from "../shared/design/palette";
 import {
   hierarchyRowBackgroundFill,
   taskRowBackgroundFill,

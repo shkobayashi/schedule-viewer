@@ -14,7 +14,7 @@ import {
   type ExcelExportFieldColumnsPreference,
 } from "../model/excelExportColumns";
 import type { ScheduleFieldDef } from "../model/types";
-import { ModalDialog } from "./ModalDialog";
+import { ModalDialog } from "../shared/ui/ModalDialog";
 
 type ExportFormatDialogProps = {
   fieldDefs: readonly ScheduleFieldDef[];

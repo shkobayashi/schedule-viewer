@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addDays, parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
+import { addDays } from "../../../shared/date/utcDays";
 import {
   datesMovedBy,
   datesResizedFromEnd,

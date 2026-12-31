@@ -4,7 +4,7 @@ import { useSidebarRowReorder } from "../features/row/hooks/useSidebarRowReorder
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import type { ColorItem } from "../model/colorCatalog";
-import type { ResolvedColorScheme } from "../model/palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { StatusItem } from "../model/statusCatalog";
 import type { DiffSidebarMark } from "../model/diffNavigation";
 import type { Member, MemberId } from "../model/memberTypes";

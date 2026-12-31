@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { ChartPalette } from "../../../model/palette";
+import type { ChartPalette } from "../../../shared/design/palette";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import {
   CHART_LAYER_BAND_HOVER,

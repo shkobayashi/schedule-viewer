@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
 import type { DragDatePreview } from "../features/bar/model/dragDates";
 import {
   applyDragPreviewsToTimelineAnchors,

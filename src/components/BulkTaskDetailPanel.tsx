@@ -12,15 +12,16 @@ import {
   type BulkTaskDraft,
 } from "../model/bulkTaskEdit";
 import type { ColorItem } from "../model/colorCatalog";
-import type { ResolvedColorScheme } from "../model/palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import { ColorSelectField } from "./ColorSelectField";
 import {
   colorSelectOptionsForBulk,
   type ColorSelectOption,
 } from "./ColorOptions";
-import { daysBetween, parseDate } from "../model/dates";
-import { DateInput } from "./DateInput";
-import { isDatePopoverTarget } from "./datePopover";
+import { parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
+import { DateInput } from "../shared/ui/DateInput";
+import { isDatePopoverTarget } from "../shared/ui/datePopover";
 import type { Member } from "../model/memberTypes";
 import type { MemberId } from "../model/memberTypes";
 import {

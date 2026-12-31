@@ -8,7 +8,7 @@ import {
   uiTokensFor,
 } from "./uiTokens";
 
-const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 describe("explanation trial Konva tokens (#551 increment 4)", () => {
   // feature: VIEW-16, MCP-01

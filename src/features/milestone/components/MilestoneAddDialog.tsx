@@ -3,8 +3,8 @@
 import { useCallback, useState } from "react";
 import { validateNewMilestone } from "../model/milestones";
 import type { MilestoneGroup, ScheduleId, TaskConfidence } from "../../../model/types";
-import { ModalDialog } from "../../../components/ModalDialog";
-import { DateInput } from "../../../components/DateInput";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
+import { DateInput } from "../../../shared/ui/DateInput";
 
 type MilestoneAddDialogProps = {
   initialDate: string;

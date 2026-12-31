@@ -12,7 +12,7 @@ import {
   EXCEL_DATE_COLUMN_WIDTH_PX,
 } from "../../../model/exportExcel";
 import { buildExcelTimeColumns } from "../../../model/excelTimeColumns";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 
 describe("excelBar", () => {
   const columns = buildExcelTimeColumns(

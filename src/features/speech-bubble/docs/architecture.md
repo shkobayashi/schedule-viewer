@@ -29,7 +29,7 @@
 5. 計画には、変更ごとにどの層に入るかを書き、上の決まりから外れるところは理由を書きます。レビューでは、実装が計画の層に入っているか、未使用の export が無いかを確かめます。
 6. 移動・幅・押下時の選択記録とウィンドウの pointer は `useSpeechBubbleBoxInteraction` に置き、`SpeechBubbleLayer` と `SidebarBubbles` が使います。チャートでは棒・菱形・繋がりの各ホストが `allowMove` を true にして `onCommitSpeechBubbleMove` を渡し、層がフック経由で移動を始めます。種類が milestone や predecessor や connection だからといって移動を止めません。左一覧の移動の持ち主は `SidebarBubbles` のままです。同じしきい値の移動で、箱自身の縁からは移動を始めません。
 7. 辺と角の当たりは `SpeechBubbleBox` が1つ描く。左一覧と、棒、菱形、繋がり線は、この箱から同じ当たりを使う。
-8. 入力欄以外で文字を反転できない処理は、モデルの `isTextEntryElement` と、App が一度だけ呼ぶフックに置く。棒、菱形、繋がり線、左一覧のホストには書かない。
+8. 入力欄以外で文字を反転できない処理は、`src/shared/ui` の `isTextEntryElement` と、App が一度だけ呼ぶフックに置く。棒、菱形、繋がり線、左一覧のホストには書かない。
 9. 編集中に縁、棒、別の吹き出し、外を押した確定は、モデルの `speechBubbleEditPressDecision` と、既存の `useSpeechBubbleTextEdit` の一つに置く。左一覧とチャートの層は、今どおりこのフックを使う。棒、菱形、前後、繋がりのホストと `SpeechBubbleBox` には書かない。
 
 10. 地の色は `SpeechBubbleBox` だけが塗る。展開中は外枠 `.sidebar-bubble` の背景に塗り、枠の内側の角丸まで覆う。本文 `.sidebar-bubble-body` と編集欄 `.sidebar-bubble-textarea` には塗らない。畳んだ印は、その印自身の背景に塗る。本文の幅は外枠の内容幅と同じ（`width: 100%`）にし、幅を `8px` だけ縮めない。− のボタンは絶対配置のまま、本文の右 padding で空きを作る。左の内側の空きは `6px * var(--s)`、右は `24px * var(--s)` とし、本文が − ボタンと重ならないようにする。編集中で − ボタンを出さないときも、textarea は同じ padding のままにし、折り返しが変わらないようにする。

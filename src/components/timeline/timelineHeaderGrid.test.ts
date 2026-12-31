@@ -1,8 +1,8 @@
 import { isValidElement, type ReactElement } from "react";
 import { Line } from "react-konva";
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../../model/dates";
-import { paletteFor } from "../../model/palette";
+import { parseDate } from "../../shared/date/dates";
+import { paletteFor } from "../../shared/design/palette";
 import { buildTimelineBodyColumnNodes } from "./TimelineBodyGrid";
 import { buildTimelineChartHeaderContent } from "./TimelineChartHeaderContent";
 import { LAYOUT_HEADER_HEIGHT } from "../../model/layoutSizes";

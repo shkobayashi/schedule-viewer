@@ -1,4 +1,5 @@
-import { addDays, daysBetween, isoDate, parseDate } from "../model/dates";
+import { parseDate } from "../shared/date/dates";
+import { addDays, daysBetween, isoDate } from "../shared/date/utcDays";
 import type { Category, Milestone, Task } from "../model/types";
 
 /** 同梱サンプルの日付と進み具合が揃っている参照日（暦日）。 */

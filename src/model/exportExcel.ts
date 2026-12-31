@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { isoDate } from "./dates";
+import { isoDate } from "../shared/date/utcDays";
 import { assigneeExcelCellLabel } from "./assigneeDisplay";
 import {
   EXPORT_MAX_ROWS,
@@ -21,7 +21,7 @@ import type {
   TaskConnection,
 } from "./types";
 import type { GridTier } from "./timeline";
-import { paletteFor } from "./palette";
+import { paletteFor } from "../shared/design/palette";
 import { normalizeTaskNote } from "./taskNote";
 import {
   EXCEL_EXPORT_COLUMN_ORDER,

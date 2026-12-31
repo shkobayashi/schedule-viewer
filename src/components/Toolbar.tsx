@@ -34,8 +34,8 @@ import {
   ScheduleToolbarTitle,
   type ScheduleToolbarTitleHandle,
 } from "./ScheduleToolbarTitle";
-import { anchorBelowRect, menuViewportShift } from "./anchoredMenu";
-import { focusMenuEdge } from "./menuFocus";
+import { anchorBelowRect, menuViewportShift } from "../shared/ui/anchoredMenu";
+import { focusMenuEdge } from "../shared/ui/menuFocus";
 import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
 import type { AssigneeFilterOption } from "./assigneeFilterOption";
 

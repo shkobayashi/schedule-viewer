@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseDate, isoDate } from "../../../model/dates";
+import { parseDate } from "../../date/dates";
+import { isoDate, addDays } from "../../date/utcDays";
 import {
   chartDaysToPx,
   chartPxToDays,
@@ -8,7 +9,6 @@ import {
   dateToViewportX,
   viewportXToDate,
 } from "./chartDateScale";
-import { addDays } from "../../date/utcDays";
 
 const origin = parseDate("2026-01-01");
 const scales = [

@@ -16,7 +16,7 @@ import {
   FIRST_RUN_TRY_LLM_PROMPT,
   FIRST_RUN_TRY_LLM_UNDO_HINT,
 } from "../model/llmRequestExamples";
-import { DialogCloseButton } from "./ui/DialogCloseButton";
+import { DialogCloseButton } from "../shared/ui/DialogCloseButton";
 
 type FirstRunHintCardProps = {
   commandKey: boolean;

@@ -1,4 +1,5 @@
-import { daysBetween, parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 import { findTaskInDocument } from "./hierarchy";
 import { rowIndexForBubbleTarget } from "../features/speech-bubble/model/bubbleLayout";
 import {

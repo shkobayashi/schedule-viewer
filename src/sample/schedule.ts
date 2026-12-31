@@ -1,5 +1,5 @@
 import { scheduleToJson } from "../model/serialize";
-import { todayIso } from "../model/dates";
+import { todayIso } from "../shared/date/dates";
 import type {
   Category,
   Milestone,

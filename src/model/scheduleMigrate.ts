@@ -1,4 +1,5 @@
-import { addDays, isoDate, isIsoDateString, parseDate } from "./dates";
+import { isIsoDateString, parseDate } from "../shared/date/dates";
+import { addDays, isoDate } from "../shared/date/utcDays";
 import { HIERARCHY_ID_NAMESPACE, uuidV5 } from "./uuidV5";
 
 type RawDoc = Record<string, unknown>;

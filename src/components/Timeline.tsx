@@ -8,7 +8,7 @@ import {
   type MutableRefObject,
 } from "react";
 import type Konva from "konva";
-import { parseDate } from "../model/dates";
+import { parseDate } from "../shared/date/dates";
 import {
   hitTaskResizeEdge,
   type ChartPointer,
@@ -39,7 +39,7 @@ import type {
   VisibleRow,
 } from "../model/types";
 import type { CalendarDocument } from "../model/calendarTypes";
-import { paletteFor, type ResolvedColorScheme } from "../model/palette";
+import { paletteFor, type ResolvedColorScheme } from "../shared/design/palette";
 import { MilestoneBand } from "../features/milestone/components/MilestoneBand";
 import { buildTimelineChartHeaderContent } from "./timeline/TimelineChartHeaderContent";
 import { TimelineHeaderPanel } from "./timeline/TimelineHeaderPanel";

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { expect, test } from "playwright/test";
-import { paletteFor } from "../../../src/model/palette.ts";
+import { paletteFor } from "../../../src/shared/design/palette.ts";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import { openTaskBarContextMenu as openBarMenu } from "../helpers/contextMenu.ts";
 import { runCheckStatuses } from "../helpers/diff.ts";

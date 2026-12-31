@@ -51,7 +51,7 @@ import { Timeline } from "./components/Timeline";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { ExportFormatDialog } from "./components/ExportFormatDialog";
 import { ActiveFilterBar } from "./components/ActiveFilterBar";
-import { AppToast } from "./components/AppToast";
+import { AppToast } from "./shared/ui/AppToast";
 import { GuideDialog } from "./components/GuideDialog";
 import { FirstRunHintCard } from "./components/FirstRunHintCard";
 import { HierarchyLevelsDialog } from "./components/HierarchyLevelsDialog";
@@ -87,7 +87,7 @@ import {
   usesCommandKey,
 } from "./model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
-import { useTextSelectionLock } from "./hooks/useTextSelectionLock";
+import { useTextSelectionLock } from "./shared/ui/useTextSelectionLock";
 import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";
 import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
@@ -355,7 +355,9 @@ import {
   exportTimelineRange,
   milestonesForExport,
 } from "./model/exportView";
-import { addDays, isoDateAtChartX, parseDate } from "./model/dates";
+import { parseDate, todayIso } from "./shared/date/dates";
+import { addDays } from "./shared/date/utcDays";
+import { isoDateAtChartX } from "./shared/chart-space/model/chartScrollMap";
 import {
   createChartSpace,
   dateToContentX,
@@ -412,7 +414,7 @@ import {
   subscribeSystemColorScheme,
   type ColorSchemePreference,
 } from "./model/colorScheme";
-import type { ResolvedColorScheme } from "./model/palette";
+import type { ResolvedColorScheme } from "./shared/design/palette";
 import {
   readDisplayScalePreference,
   readUiScale,
@@ -449,7 +451,6 @@ import {
   SAMPLE_MEMBERS_CATALOG_ID,
 } from "./sample/ids";
 import { sampleMembersJson } from "./sample/members";
-import { todayIso } from "./model/dates";
 import {
   SAMPLE_PROJECT_TITLE,
   sampleScheduleDocument,

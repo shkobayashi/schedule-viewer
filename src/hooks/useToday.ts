@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { todayIso } from "../model/dates";
+import { todayIso } from "../shared/date/dates";
 
 declare global {
   interface Window {
