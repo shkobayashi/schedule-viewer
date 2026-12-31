@@ -7,7 +7,7 @@ import { CommandPalette } from "./CommandPalette";
 import { FirstRunHintCard } from "./FirstRunHintCard";
 import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import { SettingsDialog } from "./SettingsDialog";
-import { DEFAULT_SIDEBAR_COLUMNS } from "../model/viewPreferences";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
 import { useDesktopFirstRunSession } from "../hooks/useDesktopFirstRunSession";
 import {
   scheduleFilePoll,

@@ -2,7 +2,7 @@
 import { useMemo, type CSSProperties } from "react";
 import { reorderDragBlockRows } from "../../row/model/reorderDragBlock";
 import { hierarchyGuideSpecsForDragBlock } from "../../../model/hierarchyGuide";
-import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
+import type { SidebarColumnsPreference } from "../../settings/model/viewPreferences";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import type { ColorItem } from "../../../core/catalog/colorCatalog";

@@ -11,7 +11,7 @@ import type {
   Task,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../model/types";
-import type { SidebarColumnsPreference } from "../model/viewPreferences";
+import type { SidebarColumnsPreference } from "../features/settings/model/viewPreferences";
 import { SidebarRowReorderHost } from "./sidebarRowReorderHost";
 
 export const CAT_ID = "11111111-1111-4111-8111-111111111101" as ScheduleId;

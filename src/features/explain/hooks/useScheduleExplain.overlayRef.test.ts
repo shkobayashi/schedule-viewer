@@ -5,7 +5,7 @@ import type { DocumentSnapshot } from "../../../core/schedule/history";
 import { buildFilteredTasksPayload } from "../../mcp/model/screenContext";
 import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilterPersistence";
 import { mcpReadPayloadFieldsFromSnap } from "../../mcp/model/mcpScreenBridgeSnap";
-import { DEFAULT_SIDEBAR_COLUMNS } from "../../../model/viewPreferences";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../../settings/model/viewPreferences";
 import { sampleScheduleDocument } from "../../../sample/schedule";
 import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
 import { useScheduleExplain } from "./useScheduleExplain";

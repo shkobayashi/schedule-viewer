@@ -10,7 +10,7 @@ import {
   shouldSidebarMilestoneGroupToggle,
   shouldSidebarTaskRowSelect,
 } from "../../dependency-line/model/chartLinkMode";
-import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
+import type { SidebarColumnsPreference } from "../../settings/model/viewPreferences";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import type { ColorItem } from "../../../core/catalog/colorCatalog";
