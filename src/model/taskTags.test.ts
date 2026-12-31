@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { migrateScheduleV6ToV7 } from "./scheduleMigrate";
+import { migrateScheduleV6ToV7 } from "../core/schedule/scheduleMigrate";
 import { validateScheduleSemantics } from "./scheduleSemantics";
 import {
   collectTagsInDocumentOrder,
