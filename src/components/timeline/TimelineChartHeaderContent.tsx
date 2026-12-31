@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 import { Line, Rect, Text } from "react-konva";
 import {
-  addDays,
   addUtcMonths,
   fmtShort,
   fmtWeekday,
-  isoDate,
   utcMonthStart,
-} from "../../model/dates";
+} from "../../shared/date/dates";
+import {
+  addDays,
+  isoDate,
+} from "../../shared/date/utcDays";
 import type { CalendarDocument } from "../../model/calendarTypes";
 import { KONVA_FONT_FAMILY } from "../../shared/design/fontStack";
 import {

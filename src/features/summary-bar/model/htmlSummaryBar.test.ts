@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import { DAY_MS } from "../../../shared/date/utcDays";
 import { paletteFor } from "../../../shared/design/palette";
 import { renderSummaryBarSvg } from "./htmlSummaryBar";

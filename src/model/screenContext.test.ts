@@ -37,7 +37,7 @@ import {
 } from "../features/row/model/rows";
 import { listTasksMatchingFilter } from "./taskFilters";
 import { documentToJsonString } from "./serialize";
-import { parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
 import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
 import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";

@@ -8,7 +8,8 @@ import {
   resolveAssigneeRowDisplay,
 } from "../../../model/assigneeDisplay";
 import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
-import { daysBetween, fmtMonthDay, parseDate } from "../../../model/dates";
+import { fmtMonthDay, parseDate } from "../../../shared/date/dates";
+import { daysBetween } from "../../../shared/date/utcDays";
 import type { Member, MemberId } from "../../../model/memberTypes";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { ColorItem } from "../../../model/colorCatalog";

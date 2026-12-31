@@ -18,7 +18,8 @@ import {
   colorSelectOptionsForBulk,
   type ColorSelectOption,
 } from "./ColorOptions";
-import { daysBetween, parseDate } from "../model/dates";
+import { parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 import { DateInput } from "./DateInput";
 import { isDatePopoverTarget } from "./datePopover";
 import type { Member } from "../model/memberTypes";

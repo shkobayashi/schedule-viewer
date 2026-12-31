@@ -355,7 +355,9 @@ import {
   exportTimelineRange,
   milestonesForExport,
 } from "./model/exportView";
-import { addDays, isoDateAtChartX, parseDate } from "./model/dates";
+import { parseDate, todayIso } from "./shared/date/dates";
+import { addDays } from "./shared/date/utcDays";
+import { isoDateAtChartX } from "./shared/chart-space/model/chartScrollMap";
 import {
   createChartSpace,
   dateToContentX,
@@ -449,7 +451,6 @@ import {
   SAMPLE_MEMBERS_CATALOG_ID,
 } from "./sample/ids";
 import { sampleMembersJson } from "./sample/members";
-import { todayIso } from "./model/dates";
 import {
   SAMPLE_PROJECT_TITLE,
   sampleScheduleDocument,

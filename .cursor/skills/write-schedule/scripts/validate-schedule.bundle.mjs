@@ -3186,7 +3186,7 @@ function addDays(d, n) {
   return new Date(d.getTime() + n * DAY_MS);
 }
 
-// src/model/dates.ts
+// src/shared/date/dates.ts
 var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 function isIsoDateString(value) {
   if (!ISO_DATE.test(value)) return false;

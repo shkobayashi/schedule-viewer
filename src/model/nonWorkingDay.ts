@@ -1,4 +1,5 @@
-import { isoDate, parseDate, addDays } from "./dates";
+import { parseDate } from "../shared/date/dates";
+import { isoDate, addDays } from "../shared/date/utcDays";
 import { utcWeekdayFromDate } from "./calendarSemantics";
 import type { CalendarDocument } from "./calendarTypes";
 

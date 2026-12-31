@@ -1,4 +1,5 @@
-import { daysBetween, parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
+import { daysBetween } from "../shared/date/utcDays";
 import { assigneeIdsEqual, formatAssigneeIdsForDiff, taskAssigneeIds } from "./assigneeIds";
 import {
   documentUsesOutlineStorage,

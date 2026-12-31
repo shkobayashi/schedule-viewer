@@ -1,4 +1,4 @@
-import { addDays, daysBetween, isoDate } from "../shared/date/utcDays";
+import { addDays, daysBetween, isoDate } from "./utcDays";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -52,6 +52,3 @@ export function clamp(v: number, min: number, max: number): number {
 export function roundToDay(timelineStart: Date, d: Date): Date {
   return addDays(timelineStart, daysBetween(timelineStart, d));
 }
-
-export { isoDateAtChartX } from "../shared/chart-space/model/chartScrollMap";
-export { addDays, daysBetween, isoDate } from "../shared/date/utcDays";

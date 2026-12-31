@@ -1,4 +1,4 @@
-import { parseDate } from "./dates";
+import { parseDate } from "../shared/date/dates";
 
 export type TaskBarBodyRect = {
   x: number;

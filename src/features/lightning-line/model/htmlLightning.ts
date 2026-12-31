@@ -1,5 +1,5 @@
 // 責務: HTML と SVG の書き出し用にイナズマ線の polyline を組み立てる。
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { VisibleRow } from "../../../model/types";
 import { buildLightningPolyline } from "./lightningPolyline";

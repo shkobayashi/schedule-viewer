@@ -1,5 +1,5 @@
 // 責務: 画面と HTML で使うイナズマ線の座標列を組み立てる。
-import { parseDate } from "../../../model/dates";
+import { parseDate } from "../../../shared/date/dates";
 import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { VisibleRow } from "../../../model/types";

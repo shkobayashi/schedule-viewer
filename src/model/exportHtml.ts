@@ -7,7 +7,8 @@ import {
   scheduleSvgFilename,
   scheduleXlsxFilename,
 } from "./exportFilename";
-import { addDays, addUtcMonths, fmtShort, parseDate, utcMonthStart } from "./dates";
+import { addUtcMonths, fmtShort, parseDate, utcMonthStart } from "../shared/date/dates";
+import { addDays } from "../shared/date/utcDays";
 import {
   createChartSpace,
   dateToContentX,

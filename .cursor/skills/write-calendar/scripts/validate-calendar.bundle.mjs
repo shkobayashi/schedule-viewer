@@ -603,7 +603,7 @@ function isoDate(d) {
   return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
 }
 
-// src/model/dates.ts
+// src/shared/date/dates.ts
 var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 function isIsoDateString(value) {
   if (!ISO_DATE.test(value)) return false;

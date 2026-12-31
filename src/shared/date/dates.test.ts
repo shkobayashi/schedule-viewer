@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  addDays,
-  fmtMonthDay,
-  isoDate,
-  isoDateAtChartX,
-  parseDate,
-  todayIso,
-} from "./dates";
+import { fmtMonthDay, parseDate, todayIso } from "./dates";
+import { addDays, isoDate } from "./utcDays";
+import { isoDateAtChartX } from "../chart-space/model/chartScrollMap";
 
 describe("fmtMonthDay", () => {
   it("keeps zero-padded month and day", () => {
