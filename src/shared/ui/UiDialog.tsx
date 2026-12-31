@@ -7,7 +7,7 @@ import {
   useRef,
 } from "react";
 import { createPortal } from "react-dom";
-import { acquireBackgroundInert } from "../backgroundInert";
+import { acquireBackgroundInert } from "./backgroundInert";
 import { DialogCloseButton } from "./DialogCloseButton";
 
 const FOCUSABLE =

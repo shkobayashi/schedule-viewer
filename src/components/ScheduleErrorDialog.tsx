@@ -1,4 +1,4 @@
-import { ModalDialog } from "./ModalDialog";
+import { ModalDialog } from "../shared/ui/ModalDialog";
 
 type ScheduleErrorDialogProps = {
   title?: string;

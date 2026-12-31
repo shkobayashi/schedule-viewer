@@ -7,7 +7,7 @@ import type {
   ScheduleId,
   TaskConfidence,
 } from "../../../model/types";
-import { ModalDialog } from "../../../components/ModalDialog";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 import { DateInput } from "../../../components/DateInput";
 
 type MilestoneEditDialogProps = {

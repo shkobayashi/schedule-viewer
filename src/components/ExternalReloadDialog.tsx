@@ -16,7 +16,7 @@ import type {
   BaselineMergeReviewSection,
   BaselineMergeReviewView,
 } from "../model/baselineMergeReview";
-import { ModalDialog } from "./ModalDialog";
+import { ModalDialog } from "../shared/ui/ModalDialog";
 
 export type ExternalReloadDialogProps = {
   assessment: BaselineMergeAssessment;
