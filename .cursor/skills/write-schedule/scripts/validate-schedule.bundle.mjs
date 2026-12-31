@@ -3199,7 +3199,7 @@ function parseDate(s) {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
-// src/model/uuidV5.ts
+// src/core/schedule/uuidV5.ts
 var HIERARCHY_ID_NAMESPACE = "8c1e5b2a-85f0-4d3a-9e11-6b0c4a7d2e15";
 function uuidV5(namespace, name) {
   const ns = parseUuid(namespace);
@@ -3281,7 +3281,7 @@ function sha1(message) {
   return out;
 }
 
-// src/model/scheduleMigrate.ts
+// src/core/schedule/scheduleMigrate.ts
 function migrateTaskEndV1ToV2(end) {
   if (!isIsoDateString(end)) return end;
   return isoDate(addDays(parseDate(end), -1));
