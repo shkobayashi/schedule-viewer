@@ -26,7 +26,10 @@ import {
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import type { SpeechBubble, Task } from "./types";
+import type {
+  SpeechBubble,
+  Task,
+} from "../core/schedule/types";
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
   name: "見えるタスク",

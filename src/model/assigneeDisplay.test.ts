@@ -13,7 +13,7 @@ import {
   taskHasUnknownAssignee,
 } from "./assigneeDisplay";
 import { memberMapFromList } from "./assigneeDisplay";
-import type { Member } from "./memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 
 const members: Member[] = [
   { id: "tanaka", name: "田中" },

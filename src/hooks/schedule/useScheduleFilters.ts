@@ -7,7 +7,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { StatusItem } from "../../model/statusCatalog";
+import type { StatusItem } from "../../core/catalog/statusCatalog";
 import {
   applyFieldFilterPatch,
   pruneFieldFilters,
@@ -36,24 +36,26 @@ import {
   memberMapFromList,
   memberOptionLabel,
 } from "../../model/assigneeDisplay";
-import type { Member } from "../../model/memberTypes";
-import { collectTagsFromTasks, pruneSelectedTags } from "../../model/taskTags";
-import { collectTasksFromDocument } from "../../model/hierarchy";
+import type { Member } from "../../core/catalog/memberTypes";
+import { collectTagsFromTasks, pruneSelectedTags } from "../../core/schedule/taskTags";
+import { collectTasksFromDocument } from "../../core/schedule/hierarchy";
 import {
-  NO_MILESTONE_FILTER,
   SCHEDULE_SCHEMA_VERSION,
-  UNASSIGNED_FILTER,
   type Category,
   type Milestone,
   type MilestoneGroup,
   type OutlineRoot,
-  type ScheduleFieldDef,
-  type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
+} from "../../core/schedule/types";
+import {
+  NO_MILESTONE_FILTER,
+  UNASSIGNED_FILTER,
+  type ScheduleFilters,
 } from "../../model/types";
 import { emptyTaskSelection } from "../../model/taskSelection";
 import { mergeFilterViewCollapsedSet } from "./scheduleFilterViewApply";
+import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 export type UseScheduleFiltersParams = {
   title: string;

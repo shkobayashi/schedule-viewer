@@ -121,7 +121,7 @@ import {
 } from "./model/fieldExtensionEdit";
 import type { StatusCatalogEditorPanelHandle } from "./components/StatusCatalogEditorPanel";
 import type { ColorCatalogEditorPanelHandle } from "./components/ColorCatalogEditorPanel";
-import { starterColorCatalogDocument } from "./model/colorCatalog";
+import { starterColorCatalogDocument } from "./core/catalog/colorCatalog";
 import { createWorkspaceColorsCatalog } from "./model/colorAppData";
 import { colorsToJson } from "./model/colorEdit";
 import { useAppCalendar } from "./hooks/useAppCalendar";
@@ -222,7 +222,7 @@ import {
   formatFieldKeyCollisionMessage,
   knownFieldKeysFromDefs,
   mergeExtensionFieldDefs,
-} from "./model/fieldExtensionMerge";
+} from "./core/catalog/fieldExtensionMerge";
 import {
   parseFieldExtensionCatalogText,
   readFieldExtensionDocumentsForIds,
@@ -231,7 +231,7 @@ import {
   chartCalendarForDisplay,
   chartMembersForDisplay,
 } from "./model/chartCatalogDisplay";
-import { BUILTIN_STATUS_ITEMS } from "./model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "./core/catalog/statusCatalog";
 import {
   fileBoundWindowUiRestores,
   scrollAfterWindowUiRestore,
@@ -278,7 +278,7 @@ import {
   findTaskInDocument,
   listTaskRefsFromDocument,
   HIERARCHY_MISMATCH_MESSAGE,
-} from "./model/hierarchy";
+} from "./core/schedule/hierarchy";
 import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
 import { useWindowDisplayPersistence } from "./hooks/useWindowDisplayPersistence";
 import {
@@ -400,7 +400,7 @@ import {
   type ScheduleDocument,
   type ScheduleId,
   type Task,
-} from "./model/types";
+} from "./core/schedule/types";
 import {
   AUTO_UPDATE_LS_KEY,
   readAutoUpdateEnabled,
@@ -1080,13 +1080,13 @@ function App() {
   const applyMergedDocumentRef = useRef<
     (
       document: ScheduleDocument,
-    ) => { before: import("./model/history").DocumentSnapshot; after: import("./model/history").DocumentSnapshot } | null
+    ) => { before: import("./core/schedule/history").DocumentSnapshot; after: import("./core/schedule/history").DocumentSnapshot } | null
   >(() => null);
   const externalReloadHistoryUndoRef = useRef<
-    (landed: import("./model/history").DocumentSnapshot) => void
+    (landed: import("./core/schedule/history").DocumentSnapshot) => void
   >(() => {});
   const externalReloadHistoryRedoRef = useRef<
-    (landed: import("./model/history").DocumentSnapshot) => void
+    (landed: import("./core/schedule/history").DocumentSnapshot) => void
   >(() => {});
   const explainOverlayRuntimeRef = useRef<{
     getPlanInput: () => import("./model/explainOverlayLayout").PlanExplanationScrollInput | null;

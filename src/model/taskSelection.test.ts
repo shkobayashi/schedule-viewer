@@ -8,7 +8,8 @@ import {
   singleTaskSelection,
   visibleTaskIds,
 } from "./taskSelection";
-import type { Task, VisibleRow } from "./types";
+import type { Task } from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 function task(id: string): Task {
   return {

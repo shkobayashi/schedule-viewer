@@ -7,10 +7,13 @@ import {
   formatAssigneeIdsForDiff,
   normalizeAssigneesInDocument,
   validateAssigneeIdsSemantics,
-} from "./assigneeIds";
+} from "../core/schedule/assigneeIds";
 import { validateSchedule } from "./validateSchedule";
-import { documentToJson, documentToJsonString } from "./serialize";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument } from "./types";
+import { documentToJson, documentToJsonString } from "../core/schedule/serialize";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+} from "../core/schedule/types";
 
 const memberId = "a1000001-0000-4000-8000-000000000020";
 

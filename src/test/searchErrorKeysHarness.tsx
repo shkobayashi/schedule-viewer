@@ -41,17 +41,17 @@ import {
   documentHasExplicitLevels,
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
 import { parseScheduleText } from "../model/scheduleFile";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { DEFAULT_FILTERS } from "../model/filterChips";
 import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
-import { pruneSelectedTags, collectTagsFromTasks } from "../model/taskTags";
+import { pruneSelectedTags, collectTagsFromTasks } from "../core/schedule/taskTags";
 import {
   emptyTaskSelection,
   moveSelectionByArrow,
@@ -63,16 +63,16 @@ import type {
   Category,
   MilestoneGroup,
   ScheduleDocument,
-  ScheduleFieldDef,
-  ScheduleFilters,
   ScheduleId,
   Task,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,
 } from "../operations/contextMenuItems";
 import type { ContextMenuTarget } from "../operations/contextMenuTypes";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 function noop(): void {}
 

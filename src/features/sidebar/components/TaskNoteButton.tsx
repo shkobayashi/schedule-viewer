@@ -1,6 +1,6 @@
 // 責務: タスク行のノート有無に応じたノートボタンを描く。
-import { hasTaskNote } from "../../../model/taskNote";
-import type { Task } from "../../../model/types";
+import { hasTaskNote } from "../../../core/schedule/taskNote";
+import type { Task } from "../../../core/schedule/types";
 
 type TaskNoteButtonProps = {
   task: Task;

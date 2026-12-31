@@ -3,12 +3,12 @@ import type {
   AppFieldExtensionsSettings,
   FieldExtensionCatalogInfo,
   FieldExtensionDocument,
-} from "./fieldExtensionTypes";
+} from "../core/catalog/fieldExtensionTypes";
 import { stripUtf8Bom } from "./memberAppData";
 import {
   formatFieldExtensionsValidationErrors,
   validateFieldExtensions,
-} from "./validateFieldExtensions";
+} from "../core/catalog/validateFieldExtensions";
 import { bumpSharedSettingsRevision } from "./sharedSettingsRevision";
 
 const BROWSER_STORAGE_ERROR = "ブラウザの保存領域に書けませんでした。";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateSchedule } from "./validateSchedule";
-import validateSchema from "./generated/scheduleValidator.js";
-import { documentToJsonString } from "./serialize";
+import validateSchema from "../core/validation/generated/scheduleValidator.js";
+import { documentToJsonString } from "../core/schedule/serialize";
 import { sampleScheduleDocument } from "../sample/schedule";
 import {
   applyTaskFieldValue,
@@ -12,11 +12,15 @@ import {
   parseTaskFieldInput,
   setTaskFieldValueOnCategories,
   validateTaskFieldValuesSemantics,
-} from "./taskFields";
+} from "../core/schedule/taskFields";
 import { defaultFieldValuesForNewTask } from "./fieldDefinitionEdit";
-import type { ScheduleDocument, ScheduleFieldDef, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import { categoriesAfterDuplicate, insertTask } from "./tasks";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fieldDefs: ScheduleFieldDef[] = [
   { key: "memo", name: "メモ", type: "text" },

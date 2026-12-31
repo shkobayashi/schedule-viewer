@@ -2,9 +2,15 @@
 import { render } from "@testing-library/react";
 import { beforeAll, expect, vi } from "vitest";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
-import type { Category, Milestone, ScheduleId, Task, VisibleRow } from "../model/types";
+import type {
+  Category,
+  Milestone,
+  ScheduleId,
+  Task,
+} from "../core/schedule/types";
+import type { VisibleRow } from "../model/types";
 import type { SidebarColumnsPreference } from "../model/viewPreferences";
 import { SidebarRowReorderHost } from "./sidebarRowReorderHost";
 

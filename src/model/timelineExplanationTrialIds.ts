@@ -1,5 +1,5 @@
 import type { ExplanationTrialMilestoneLayout } from "./explainOverlayPatterns";
-import type { ScheduleId } from "./types";
+import type { ScheduleId } from "../core/schedule/types";
 
 /** 試し移動パターンで動かすマイルストン id の集合。 */
 export function milestoneIdsWithTrialMoveFromLayouts(

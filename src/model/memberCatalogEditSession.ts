@@ -1,4 +1,4 @@
-import type { Member } from "./memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import { sameMemberItems } from "./memberEdit";
 
 export type MemberCatalogExternalChange =

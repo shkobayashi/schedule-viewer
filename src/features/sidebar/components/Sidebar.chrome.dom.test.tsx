@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { act, fireEvent, within } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Category, ScheduleId, VisibleRow } from "../../../model/types";
+import type {
+  Category,
+  ScheduleId,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import {
   CAT_ID,
   GROUP_ID,

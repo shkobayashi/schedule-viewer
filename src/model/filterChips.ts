@@ -4,17 +4,19 @@ import {
   fieldFilterChipLabel,
   isFieldFilterActive,
 } from "./fieldFilters";
-import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../core/catalog/statusCatalog";
+import type {
+  Milestone,
+  MilestoneGroup,
+  ScheduleId,
+} from "../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
   UNASSIGNED_LABEL,
-  type Milestone,
-  type MilestoneGroup,
-  type ScheduleFieldDef,
   type ScheduleFilters,
-  type ScheduleId,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type FilterChipKind =
   | "assignee"

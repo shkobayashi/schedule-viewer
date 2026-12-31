@@ -1,6 +1,9 @@
 // 責務: 吹き出しの親子関係を辿り、付け替えや循環を判定する。
 
-import type { ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 export function isChartSpeechBubbleTarget(
   target: SpeechBubble["target"],

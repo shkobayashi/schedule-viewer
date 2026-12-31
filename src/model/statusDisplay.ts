@@ -1,4 +1,4 @@
-import { findStatusItem, statusLabel, type StatusItem } from "./statusCatalog";
+import { findStatusItem, statusLabel, type StatusItem } from "../core/catalog/statusCatalog";
 
 const SIDEBAR_STATUS_CHARS_MIN = 3;
 const SIDEBAR_STATUS_CHARS_MAX = 8;

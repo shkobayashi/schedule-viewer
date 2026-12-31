@@ -5,7 +5,7 @@ import { ftMatrixCases } from "../test/ftMatrixCases";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { MCP_TOOL_SELECTED_BUBBLES, MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import type { ScheduleDocument } from "../../../model/types";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_TASK_A,

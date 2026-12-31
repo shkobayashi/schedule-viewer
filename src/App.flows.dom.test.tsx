@@ -284,7 +284,7 @@ describe("App flows (Issue 548 coverage)", () => {
     const path = "/tmp/flows/border-width/reopen.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
     if (!parsed.ok) throw new Error(parsed.message);
-    const doc = JSON.parse(parsed.canonicalJson) as import("./model/types").ScheduleDocument;
+    const doc = JSON.parse(parsed.canonicalJson) as import("./core/schedule/types").ScheduleDocument;
     doc.bubbles = [
       {
         id: "f1000001-0000-4000-8000-000000000099",
@@ -368,7 +368,7 @@ describe("App flows (Issue 548 coverage)", () => {
     const path = "/tmp/flows/border-width/scale2.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
     if (!parsed.ok) throw new Error(parsed.message);
-    const doc = JSON.parse(parsed.canonicalJson) as import("./model/types").ScheduleDocument;
+    const doc = JSON.parse(parsed.canonicalJson) as import("./core/schedule/types").ScheduleDocument;
     doc.bubbles = [
       {
         id: "f1000001-0000-4000-8000-000000000099",

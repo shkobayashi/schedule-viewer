@@ -10,18 +10,22 @@ import {
   isLevelDraftComplete,
   levelDefsForEditor,
   mcpLevelsFromDocument,
-  normalizeLevelDefinition,
   reorderLevelDraft,
   REPLACE_SCHEDULE_HIERARCHY_DEPTH_MISMATCH,
   REPLACE_SCHEDULE_HIERARCHY_MISMATCH,
   shouldSkipLevelEditorCommit,
 } from "./hierarchyLevelEdit";
+import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
 import { validateSchedule } from "./validateSchedule";
-import { isOutlineBranch } from "./hierarchy";
-import type { DocumentSnapshot } from "./history";
-import type { Category, ScheduleDocument, Task } from "./types";
+import { isOutlineBranch } from "../core/schedule/hierarchy";
+import type { DocumentSnapshot } from "../core/schedule/history";
+import type {
+  Category,
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
 import type { ScheduleFilters } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import {
   buildFilteredTasksPayload,
   buildSelectedTaskPayload,

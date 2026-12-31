@@ -10,7 +10,7 @@ import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type SpeechBubble,
-} from "../../model/types";
+} from "../../core/schedule/types";
 import { useScheduleFilterPersistence } from "./useScheduleFilterPersistence";
 
 const invokeMock = vi.fn();

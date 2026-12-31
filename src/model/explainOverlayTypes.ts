@@ -6,8 +6,8 @@ import type {
   OutlineRoot,
   ScheduleId,
   SpeechBubble,
-  VisibleRow,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 export type ExplanationMarkKind = "change" | "ask";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_STATUS_ITEMS } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { updateStatusItem } from "./statusEdit";
 import {
   createStatusCatalogEditHistory,
@@ -9,7 +9,7 @@ import {
   undoStatusCatalogEditHistory,
   type StatusCatalogEditSnapshot,
 } from "./statusCatalogEditHistory";
-import { HISTORY_MAX } from "./history";
+import { HISTORY_MAX } from "../core/schedule/history";
 
 function snapshot(
   items: typeof BUILTIN_STATUS_ITEMS,

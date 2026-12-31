@@ -59,7 +59,7 @@ var require_ucs2length = __commonJS({
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// src/model/generated/membersValidator.js
+// src/core/validation/generated/membersValidator.js
 var import_ucs2length = __toESM(require_ucs2length(), 1);
 function __standaloneValue(mod, path) {
   const read = (root) => path.reduce((current, key) => current?.[key], root);
@@ -284,7 +284,7 @@ function validate20(data2, { instancePath = "", parentData, parentDataProperty, 
 }
 validate20.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
-// src/model/membersSemantics.ts
+// src/core/catalog/membersSemantics.ts
 function nonEmptyName(value, label, path) {
   if (value.trim().length === 0) {
     return { path, message: `${label}\u306F\u7A7A\u767D\u306B\u3067\u304D\u307E\u305B\u3093` };
@@ -316,10 +316,10 @@ function validateMembersSemantics(doc) {
   return issues;
 }
 
-// src/model/memberTypes.ts
+// src/core/catalog/memberTypes.ts
 var MEMBERS_SCHEMA_VERSION = 1;
 
-// src/model/validationMessages.ts
+// src/core/validation/validationMessages.ts
 var AJV_JA = {
   "must be integer": "\u6574\u6570\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   "must be string": "\u6587\u5B57\u5217\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -454,7 +454,7 @@ function formatValidationErrors(errors) {
   return errors.map((issue) => `${issue.path}: ${issue.message}`).join("\n");
 }
 
-// src/model/validateMembers.ts
+// src/core/catalog/validateMembers.ts
 function validateMembers(data2) {
   if (!membersValidator_default(data2)) {
     return {

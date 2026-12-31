@@ -1,4 +1,4 @@
-import { assigneeIdsEqual, taskAssigneeIds } from "./assigneeIds";
+import { assigneeIdsEqual, taskAssigneeIds } from "../core/schedule/assigneeIds";
 import {
   appendBubbleBaselineClassification,
   mergeBaselineBubbles,
@@ -13,14 +13,14 @@ import {
   buildOutlineNonConflictingMergedDocument,
   outlineTaskPlaceMap,
 } from "./baselineDiffsOutline";
-import { documentUsesOutlineStorage } from "./hierarchy";
-import { normalizeTaskNote } from "./taskNote";
+import { documentUsesOutlineStorage } from "../core/schedule/hierarchy";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
 import {
   fieldValuesEqualForDiff,
   upgradeTaskDiffClassification,
 } from "./fieldValuesDiff";
-import { taskTagsEqualForDiff } from "./taskTags";
-import { taskTodosEqualForDiff } from "./taskTodos";
+import { taskTagsEqualForDiff } from "../core/schedule/taskTags";
+import { taskTodosEqualForDiff } from "../core/schedule/taskTodos";
 import {
   SCHEDULE_DIFF_NO_CHANGES,
   formatScheduleDocumentDiffBody,
@@ -31,10 +31,9 @@ import type {
   MilestoneGroup,
   ScheduleDocument,
   ScheduleId,
-  ScheduleFieldDef,
   Task,
   TaskGroup,
-} from "./types";
+} from "../core/schedule/types";
 
 export type {
   BaselineClassificationLine,
@@ -43,6 +42,7 @@ export type {
 export { isBaselineConflictLabel } from "./baselineDiffsClassification";
 import type { BaselineClassificationLine, BaselineDiffClassification } from "./baselineDiffsClassification";
 import { isBaselineConflictLabel } from "./baselineDiffsClassification";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 type ClassificationLine = BaselineClassificationLine;
 
 export function collectBaselineClassificationLines(

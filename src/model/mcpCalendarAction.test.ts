@@ -5,7 +5,7 @@ import {
   type McpCalendarActionDeps,
   type McpCalendarActionResult,
 } from "./mcpCalendarAction";
-import type { WorkspaceWindowBinding } from "./workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 const workspaceBinding = {
   workspacePath: "/proj/ws.json",

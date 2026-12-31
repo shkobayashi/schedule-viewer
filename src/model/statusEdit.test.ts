@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_STATUS_ITEMS } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import {
   moveStatusItem,
   newStatusItem,
@@ -9,7 +9,7 @@ import {
   statusesToJson,
   updateStatusItem,
 } from "./statusEdit";
-import { validateStatuses } from "./validateStatuses";
+import { validateStatuses } from "../core/catalog/validateStatuses";
 
 describe("statusEdit", () => {
   // feature: SET-08

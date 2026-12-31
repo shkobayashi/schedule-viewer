@@ -14,7 +14,7 @@ import {
 
 function layout(
   excelColumns = DEFAULT_EXCEL_EXPORT_COLUMNS,
-  fieldDefs: import("./types").ScheduleFieldDef[] = [],
+  fieldDefs: import("../core/schedule/types").ScheduleFieldDef[] = [],
   excelFieldColumns: Record<string, boolean> = {},
 ) {
   return { excelColumns, fieldDefs, excelFieldColumns };

@@ -1,6 +1,6 @@
 import { rowSpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleLayout";
 import type { SpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleSnapAnchor";
-import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../core/catalog/statusCatalog";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
 import {
@@ -48,8 +48,8 @@ import {
   visibleSpeechBubbleOrder,
 } from "../features/speech-bubble/model/bubbles";
 import { soleSelectedBubbleId } from "../features/speech-bubble/model/speechBubbleSelection";
-import type { BubbleAttach } from "../model/types";
-import { type DocumentSnapshot } from "../model/history";
+import type { BubbleAttach } from "../core/schedule/types";
+import { type DocumentSnapshot } from "../core/schedule/history";
 import {
   collectTasksFromDocument,
   findTaskInDocument,
@@ -57,7 +57,7 @@ import {
   levelBannerText,
   scheduleStoresTasksInOutline,
   taskParentBranchesInOutline,
-} from "../model/hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   applyLevelEditorCommit,
   documentHasExplicitLevels,
@@ -97,17 +97,17 @@ import {
 } from "../features/row/model/rows";
 import { relaxFiltersForNewTask } from "../model/taskFilters";
 import { findTaskById } from "../model/tasks";
-import { applyTaskNote } from "../model/taskNote";
+import { applyTaskNote } from "../core/schedule/taskNote";
 import {
   setTaskTodosInOutline,
   setTaskTodosOnCategories,
-} from "../model/taskTodos";
+} from "../core/schedule/taskTodos";
 import {
   fieldDefByKey,
   parseTaskFieldInput,
   setTaskFieldValueInOutline,
   setTaskFieldValueOnCategories,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import {
   explainTaskIdsForFilter,
   displayedCollapsedBubbleSet,
@@ -191,7 +191,7 @@ import {
   taskIndexInGroup,
   visibleGroupTaskRows,
 } from "../features/row/model/taskOrder";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
@@ -204,8 +204,8 @@ import {
   type Task,
   type TaskConnection,
   type TaskTodoItem,
-  type VisibleRow,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "../model/types";
 import {
   applyBulkTaskEdit,
   applyBulkTaskEditOutline,
@@ -322,7 +322,7 @@ export function useSchedule(
   onHistoryRedoApplied?: (landed: DocumentSnapshot) => void,
   statuses: readonly StatusItem[] = BUILTIN_STATUS_ITEMS,
   statusCatalogSettled = true,
-  effectiveFieldDefs: readonly import("../model/types").ScheduleFieldDef[] = [],
+  effectiveFieldDefs: readonly import("../core/schedule/types").ScheduleFieldDef[] = [],
   fieldExtensionCatalogSettled = true,
   explainOverlayRuntime?: MutableRefObject<{
     getPlanInput: () => PlanExplanationScrollInput | null;

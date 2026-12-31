@@ -5,7 +5,7 @@ import {
   isOutlineBranch,
   isTaskNode,
   type OutlineRoot,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import { mcpLevelsFromDocument } from "./hierarchyLevelEdit";
 import {
   buildActiveFilterConditions,
@@ -36,30 +36,32 @@ import {
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
 import { listTasksMatchingFilter } from "./taskFilters";
-import { documentToJsonString } from "./serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import { parseDate } from "../shared/date/dates";
 import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
 import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
-import type { ColorItem } from "./colorCatalog";
-import type { Member } from "./memberTypes";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import type { Member } from "../core/catalog/memberTypes";
 import { updateStatusItem } from "./statusEdit";
 import {
   SCHEDULE_SCHEMA_VERSION,
-  UNASSIGNED_FILTER,
   type Category,
   type ScheduleDocument,
-  type ScheduleFieldDef,
-  type ScheduleFilters,
   type SpeechBubble,
   type Task,
+} from "../core/schedule/types";
+import {
+  UNASSIGNED_FILTER,
+  type ScheduleFilters,
   type VisibleRow,
 } from "./types";
 import { DEFAULT_FILTERS } from "./filterChips";
 import {
   CALENDAR_SCHEMA_VERSION,
   type CalendarDocument,
-} from "./calendarTypes";
+} from "../core/catalog/calendarTypes";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const filters: ScheduleFilters = {
   assignee: "all",

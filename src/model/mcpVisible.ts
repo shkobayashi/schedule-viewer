@@ -1,6 +1,6 @@
 import { chartDayIndexAtViewportX, isoDateAtChartX } from "../shared/chart-space/model/chartScrollMap";
 import { addDays, isoDate } from "../shared/date/utcDays";
-import { isOutlineBranch, isTaskNode } from "./hierarchy";
+import { isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
 import { layoutStickyHeaders } from "../features/row/model/stickyRows";
 import { findTaskOwner } from "./tasks";
 import {
@@ -9,7 +9,12 @@ import {
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
 import { isExplanationTrialVisibleRow } from "./explainOverlayTrialVisible";
-import type { Category, OutlineRoot, ScheduleId, VisibleRow } from "./types";
+import type {
+  Category,
+  OutlineRoot,
+  ScheduleId,
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 export type McpVisibleDates = {
   start: string;

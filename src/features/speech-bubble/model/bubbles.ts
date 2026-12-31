@@ -28,7 +28,7 @@ import type {
   ScheduleId,
   SpeechBubble,
   SpeechBubbleFontSize,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import { parseSpeechBubbleColor } from "./speechBubbleAppearance";
 export {
   parseSpeechBubbleColor,

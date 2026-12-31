@@ -4,7 +4,7 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MCP_TOOL_SET_VIEW } from "../../../../model/mcpToolNames";
 import { bubbleAttachPointOnBox } from "../../model/bubbleLayout";
-import { documentToJsonString } from "../../../../model/serialize";
+import { documentToJsonString } from "../../../../core/schedule/serialize";
 import type {
   BubbleAttach,
   ScheduleDocument,
@@ -12,8 +12,8 @@ import type {
   SpeechBubbleTarget,
   Task,
   TaskConnection,
-} from "../../../../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../../../../model/types";
+} from "../../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../../core/schedule/types";
 import {
   hitTaskAnchor,
   hitTaskResizeEdge,

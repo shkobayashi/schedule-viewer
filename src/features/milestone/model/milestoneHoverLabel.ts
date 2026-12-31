@@ -10,7 +10,7 @@ import {
   milestoneGroupLocalYFromLane,
   milestoneGroupLocalYToBandStageY,
 } from "./milestoneBandY";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type MilestoneHoverState = {
   id: ScheduleId;

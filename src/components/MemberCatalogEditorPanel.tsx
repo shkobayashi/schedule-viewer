@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { exportMembersJson } from "../model/memberAppData";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import type { MemberEditorOverlayMode } from "../hooks/useMemberCatalogEditorOverlay";
 import {
   createMemberCatalogEditHistory,

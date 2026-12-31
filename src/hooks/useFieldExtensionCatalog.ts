@@ -3,7 +3,7 @@ import {
   catalogSelectionClearedMessage,
   wereFieldExtensionSelectionsCleared,
 } from "../model/catalogSelectionCleared";
-import type { FieldExtensionDocument } from "../model/fieldExtensionTypes";
+import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import {
   deleteFieldExtensionCatalog,
   importFieldExtensionCatalog,
@@ -12,14 +12,15 @@ import {
   readFieldExtensionCatalog,
   setSelectedFieldExtensionCatalogs,
 } from "../model/fieldExtensionAppData";
-import { mergeExtensionFieldDefs } from "../model/fieldExtensionMerge";
-import type { ScheduleFieldDef } from "../model/types";
+import { mergeExtensionFieldDefs } from "../core/catalog/fieldExtensionMerge";
+
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function useFieldExtensionCatalog() {
   const [settings, setSettings] = useState({
     selectedCatalogIds: [] as string[],
-    catalogs: [] as import("../model/fieldExtensionTypes").FieldExtensionCatalogInfo[],
+    catalogs: [] as import("../core/catalog/fieldExtensionTypes").FieldExtensionCatalogInfo[],
   });
   const [documents, setDocuments] = useState<FieldExtensionDocument[]>([]);
   const [loading, setLoading] = useState(true);

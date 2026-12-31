@@ -1,8 +1,8 @@
-import { MEMBERS_SCHEMA_VERSION, type Member } from "./memberTypes";
+import { MEMBERS_SCHEMA_VERSION, type Member } from "../core/catalog/memberTypes";
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "./validateMembers";
+} from "../core/catalog/validateMembers";
 
 function serializeMember(member: Member): Record<string, unknown> {
   const payload: Record<string, unknown> = {

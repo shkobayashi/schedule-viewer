@@ -5,15 +5,15 @@ import {
   resolveBubbleAnchorRowId,
   speechBubblesById,
 } from "./bubbleGraph";
-import { isOutlineBranch } from "../../../model/hierarchy";
+import { isOutlineBranch } from "../../../core/schedule/hierarchy";
 import type {
   OutlineChild,
   OutlineRoot,
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
-  VisibleRow,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 /** MCP `selected_bubbles` の `target.kind`（ファイルは `row` のまま）。 */
 export type SpeechBubbleRowKindMcp = "task" | "category" | "group" | "heading";

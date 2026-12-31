@@ -25,7 +25,11 @@ import {
 } from "../model/speechBubbleSelection";
 import { useChartBubbleRetargetDrag } from "../hooks/useChartBubbleRetargetDrag";
 import type { ChartStageRects } from "../../../shared/chart-space/model/chartDateScale";
-import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  BubbleAttach,
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 function chartRetargetCandidateStyleWithRound(
   x: number,

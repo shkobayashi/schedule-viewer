@@ -7,11 +7,12 @@ import {
   tryUpdateConnectionLabel,
 } from "../features/dependency-line/model/connectionGraph";
 import { brokenLinkTaskIdsFromTasks } from "../features/dependency-line/model/dependencyGraph";
-import { collectTasksFromDocument, hierarchyLayoutContext } from "../model/hierarchy";
+import { collectTasksFromDocument, hierarchyLayoutContext } from "../core/schedule/hierarchy";
 import { categoriesAfterDuplicate } from "../model/tasks";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
-import type { ScheduleFilters, ScheduleId } from "../model/types";
+import type { ScheduleId } from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 import type { TaskEditPatch } from "../model/tasks";
 import { openHeadlessSchedule, type HeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";

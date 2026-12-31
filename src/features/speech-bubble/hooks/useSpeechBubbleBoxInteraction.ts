@@ -36,7 +36,10 @@ import {
   isSelectableBubbleRegion,
   useSpeechBubbleSelectionGesture,
 } from "./useSpeechBubbleSelectionGesture";
-import type { ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 type MoveDrag = {
   kind: "move";

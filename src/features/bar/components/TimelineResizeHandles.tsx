@@ -4,7 +4,7 @@ import { Group, Rect } from "react-konva";
 import type Konva from "konva";
 import type { DragBarGeometry } from "../model/dragDates";
 import type { ChartPalette } from "../../../shared/design/palette";
-import type { Task } from "../../../model/types";
+import type { Task } from "../../../core/schedule/types";
 import { taskBarRectInBody } from "../model/taskBarLayout";
 import {
   timelineBarHandleHeight,

@@ -10,22 +10,24 @@ import {
 } from "./filterChips";
 import { categoryCollapseKey, groupCollapseKey } from "../features/row/model/rows";
 import { filtersAreDefault } from "./taskFilters";
-import { pruneSelectedTags } from "./taskTags";
+import { pruneSelectedTags } from "../core/schedule/taskTags";
+import type {
+  Category,
+  Milestone,
+  MilestoneGroup,
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
-  type Category,
-  type Milestone,
-  type MilestoneGroup,
-  type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleFilters,
-  type ScheduleId,
   type StatusFilter,
   type ConfidenceFilter,
   type OverdueFilter,
   type RelationFilter,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export const SCHEDULE_FILTER_PERSISTENCE_VERSION = 2;
 

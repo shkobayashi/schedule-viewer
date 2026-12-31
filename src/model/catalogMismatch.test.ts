@@ -4,8 +4,8 @@ import {
   catalogMismatchFlags,
   catalogMismatchKind,
 } from "./catalogMismatch";
-import { BUILTIN_STATUS_ITEMS } from "./statusCatalog";
-import type { Task } from "./types";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
+import type { Task } from "../core/schedule/types";
 
 const statuses = BUILTIN_STATUS_ITEMS;
 const catalog = new Map([["sato", { id: "sato", name: "佐藤" }]]);

@@ -1,5 +1,5 @@
-import { HISTORY_MAX } from "./history";
-import type { ColorItem } from "./colorCatalog";
+import { HISTORY_MAX } from "../core/schedule/history";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import { colorsToJson } from "./colorEdit";
 
 export type ColorCatalogEditSnapshot = {

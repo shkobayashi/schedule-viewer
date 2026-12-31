@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { starterColorCatalogDocument } from "./colorCatalog";
+import { starterColorCatalogDocument } from "../core/catalog/colorCatalog";
 import {
   canAddColorItem,
   colorDraftError,
@@ -11,7 +11,7 @@ import {
   updateColorItem,
   colorsToJson,
 } from "./colorEdit";
-import { validateColors } from "./validateColors";
+import { validateColors } from "../core/catalog/validateColors";
 
 const sample = starterColorCatalogDocument().colors;
 

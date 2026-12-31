@@ -16,7 +16,7 @@ import {
   loadRegressionSchedule,
   readRegressionText,
 } from "../test/searchErrorKeysFixtures";
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 
 function smokeScheduleWithTodosOnDesign(): string {
   const doc = structuredClone(loadRegressionSchedule("smoke.schedule.json"));

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { DocumentSnapshot } from "../model/history";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import {
   applyLevelEditorCommit,
   assessHierarchySave,
@@ -8,7 +8,7 @@ import {
   isLevelDraftComplete,
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import { openHeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";
 

@@ -2,14 +2,14 @@ import {
   cloneOutlineRoot,
   isOutlineBranch,
   tasksUnderOutlineBranch,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import type {
   OutlineBranch,
   OutlineChild,
   OutlineRoot,
   ScheduleId,
   ScheduleLevelDef,
-} from "./types";
+} from "../core/schedule/types";
 
 export type OutlineCrudResult = {
   outline: OutlineRoot;

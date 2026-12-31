@@ -4,7 +4,7 @@ import {
   findTaskInDocument,
   hierarchyLayoutContext,
   scheduleStoresTasksInOutline,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import { parseScheduleText } from "./scheduleFile";
 import {
   findOutlineTaskOwner,
@@ -36,7 +36,7 @@ import {
   removeOutlineBranch,
 } from "./outlineCrud";
 import { removeTaskFromOutline } from "./outlineTasks";
-import { cloneCategories } from "./tasks";
+import { cloneCategories } from "../core/schedule/cloneCategories";
 import {
   cloneBubbles,
   collectDisappearingRowIdsForCategory,
@@ -78,8 +78,8 @@ import type {
   ScheduleId,
   SpeechBubble,
   Task,
-  VisibleRow,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 const MCP_BUBBLE_MIN_WIDTH = 72;
 
 function bubbleTextEmptyMessage(text: string): string | null {

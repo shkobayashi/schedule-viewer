@@ -65,7 +65,7 @@ import { normalizeVersionLabel } from "../model/releaseNotes";
 import { fetchMcpConfigJson } from "../model/mcpRegistration";
 import { UpdateOfferNotice } from "./UpdateOfferNotice";
 import type { ApplicationUpdateUiPhase } from "../model/appUpdateUi";
-import type { WorkspaceWindowBinding } from "../model/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import { workspaceFileDisplayLabel } from "../model/workspaceDisplay";
 import {
   workspaceBindingSummary,
@@ -79,7 +79,7 @@ import {
   parseFieldExtensionCatalogText,
   pickFieldExtensionsJsonFile,
 } from "../model/fieldExtensionAppData";
-import type { AppFieldExtensionsSettings } from "../model/fieldExtensionTypes";
+import type { AppFieldExtensionsSettings } from "../core/catalog/fieldExtensionTypes";
 
 function formatAppVersionLine(raw: string): string {
   const normalized = normalizeVersionLabel(raw);

@@ -11,8 +11,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { documentToJsonString } from "./model/serialize";
-import type { ScheduleDocument } from "./model/types";
+import { documentToJsonString } from "./core/schedule/serialize";
+import type { ScheduleDocument } from "./core/schedule/types";
 import { hashTextSha256, parseScheduleText } from "./model/scheduleFile";
 import { resolveWorkspaceRelativePath } from "./model/workspacePath";
 import { createAppDomInvoke } from "./test/appDomInvoke";

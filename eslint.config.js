@@ -217,6 +217,40 @@ const sharedChartSpaceComponentsOutsideImportPattern = {
   message: sharedOutsideImportMessage,
 };
 
+/** src/core が src/core と src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
+const coreOutsideImportMessage =
+  "src/core は src/core と src/shared 以外を import しない（internal-spec「コードの境界」）";
+
+/**
+ * src/core 直下。`../shared` は shared。`../core` は core。
+ * `../` で core と shared を出る。
+ */
+const coreRootOutsideImportPattern = {
+  regex:
+    "^(?:\\.\\./)(?!(?:shared|core)(?:/|$))|^(?:\\.\\./){2,}|^src/(?!(?:core|shared)(?:/|$))",
+  message: coreOutsideImportMessage,
+};
+
+/**
+ * schedule / catalog / validation 直下。
+ * `../../shared` は shared。`../../` で core と shared を出る。
+ */
+const coreOutsideImportPattern = {
+  regex:
+    "^(?:\\.\\./){2}(?!shared(?:/|$))|^(?:\\.\\./){3,}|^src/(?!(?:core|shared)(?:/|$))",
+  message: coreOutsideImportMessage,
+};
+
+/**
+ * validation/generated。`../../../shared` は shared。
+ * `../../../` で core と shared を出る。
+ */
+const coreValidationGeneratedOutsideImportPattern = {
+  regex:
+    "^(?:\\.\\./){3}(?!shared(?:/|$))|^(?:\\.\\./){4,}|^src/(?!(?:core|shared)(?:/|$))",
+  message: coreOutsideImportMessage,
+};
+
 /** 共有層が機能の hooks / components / operations を import しない */
 const sharedLayerFeatureUiImportGroup = [
   "../features/*/hooks",
@@ -405,6 +439,43 @@ export default tseslint.config(
         "error",
         {
           patterns: [sharedOutsideImportPattern],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/core/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [coreRootOutsideImportPattern],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/core/schedule/**/*.{ts,tsx}",
+      "src/core/catalog/**/*.{ts,tsx}",
+      "src/core/validation/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [coreOutsideImportPattern],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/core/validation/generated/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [coreValidationGeneratedOutsideImportPattern],
         },
       ],
     },

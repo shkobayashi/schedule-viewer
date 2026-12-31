@@ -1,4 +1,4 @@
-import type { ScheduleId } from "./types";
+import type { ScheduleId } from "../core/schedule/types";
 
 export type DiffNavTarget =
   | { kind: "none" }

@@ -11,7 +11,7 @@ import {
   workspaceSaveMembersSiblingName,
   workspaceSaveStatusesSiblingName,
 } from "./workspaceSave";
-import type { WorkspaceWindowBinding } from "./workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 export type CollectWorkspaceSaveSlotsInput = {
   workspaceBinding: WorkspaceWindowBinding | null;

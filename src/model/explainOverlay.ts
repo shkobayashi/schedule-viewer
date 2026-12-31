@@ -1,6 +1,6 @@
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import { findTaskInDocument } from "./hierarchy";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
 import { rowIndexForBubbleTarget } from "../features/speech-bubble/model/bubbleLayout";
 import {
   findTaskRowInVisible,
@@ -28,8 +28,8 @@ import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
-  VisibleRow,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 import type {
   ExplanationMark,

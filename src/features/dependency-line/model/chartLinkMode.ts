@@ -1,5 +1,5 @@
 // 責務: チャート上の線を引くモードの状態遷移を決める。
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type ChartLinkKind = "predecessor" | "connection";
 

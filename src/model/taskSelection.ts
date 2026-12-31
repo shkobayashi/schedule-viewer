@@ -1,6 +1,10 @@
-import type { Category, ScheduleId, VisibleRow } from "./types";
-import { findTaskInDocument } from "./hierarchy";
-import type { OutlineRoot } from "./types";
+import type {
+  Category,
+  ScheduleId,
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
+import type { OutlineRoot } from "../core/schedule/types";
 
 export type TaskSelectionState = {
   ids: readonly ScheduleId[];

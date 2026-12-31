@@ -13,9 +13,10 @@ import { assessHierarchySave } from "../../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,
-} from "../../model/taskFields";
-import type { ScheduleFieldDef } from "../../model/types";
+} from "../../core/schedule/taskFields";
+
 import { withSaveFlight } from "./saveFlight";
+import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 export const SCHEDULE_SAVE_ERROR_DIALOG_TITLE = "保存できません";
 

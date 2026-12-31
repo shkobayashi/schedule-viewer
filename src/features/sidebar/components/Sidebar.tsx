@@ -11,9 +11,9 @@ import {
   shouldSidebarTaskRowSelect,
 } from "../../dependency-line/model/chartLinkMode";
 import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
-import type { Member, MemberId } from "../../../model/memberTypes";
-import type { StatusItem } from "../../../model/statusCatalog";
-import type { ColorItem } from "../../../model/colorCatalog";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
+import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { useSidebarWheel } from "../hooks/useSidebarWheel";
@@ -59,8 +59,8 @@ import type { DiffSidebarMark } from "../../../model/diffNavigation";
 import type {
   Milestone,
   ScheduleId,
-  VisibleRow,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 type SidebarProps = {
   viewportRef: RefObject<HTMLDivElement | null>;
   beginRowDrag: (

@@ -20,7 +20,7 @@ import {
   redoDocumentHistory,
   undoDocumentHistory,
   type DocumentSnapshot,
-} from "../model/history";
+} from "../core/schedule/history";
 import { appendMilestone, removeMilestone, validateNewMilestone } from "../features/milestone/model/milestones";
 import type { McpEditPlanOp } from "../model/mcpEditPlan";
 import {
@@ -42,7 +42,7 @@ import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
 import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../model/scheduleDiff";
 import { resolveScheduleTitleCommit } from "../model/scheduleTitleEdit";
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import {
   insertCategoryAfter,
   insertGroupAfter,
@@ -52,14 +52,14 @@ import {
   removeTask,
   validateNewTask,
 } from "../model/tasks";
-import { BUILTIN_STATUS_ITEMS, defaultStatusId } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, defaultStatusId } from "../core/catalog/statusCatalog";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Milestone,
   type ScheduleDocument,
-  type ScheduleFilters,
   type Task,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 
 const OPEN_FILTERS: ScheduleFilters = {
   assignee: "all",

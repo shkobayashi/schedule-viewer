@@ -2,9 +2,13 @@
 import { useRef } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
-import type { ScheduleDocument, ScheduleId, VisibleRow } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
+import type { VisibleRow } from "../model/types";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { snapshotFromDocument } from "./schedule/documentSnapshot";
 import { useScheduleExplain } from "./schedule/useScheduleExplain";
@@ -12,7 +16,7 @@ import { useScheduleFilters } from "./schedule/useScheduleFilters";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
 import { DEFAULT_FILTERS } from "../model/filterChips";
 import type { ReplaceScheduleDocumentResult } from "../model/replaceSchedule";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001" as ScheduleId;
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   BUILTIN_STATUS_ITEMS,
   type StatusItem,
-} from "../../../model/statusCatalog";
-import type { Task } from "../../../model/types";
+} from "../../../core/catalog/statusCatalog";
+import type { Task } from "../../../core/schedule/types";
 import { lightningDate } from "./lightningDate";
 
 const review: StatusItem = {

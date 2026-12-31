@@ -40,15 +40,15 @@ import {
 import type { ExplanationMark, ExplanationMarkKind } from "./explainOverlayTypes";
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 import { trialMarkBarRect } from "./explainOverlayPatterns";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
-  VisibleRow,
   Category,
   OutlineRoot,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 export function buildTaskBarAnchorsForOverlay(input: {
   visibleRows: readonly VisibleRow[];

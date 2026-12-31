@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Line, Rect } from "react-konva";
 import { addUtcMonths, utcMonthStart } from "../../shared/date/dates";
 import { addDays } from "../../shared/date/utcDays";
-import type { CalendarDocument } from "../../model/calendarTypes";
-import { nonWorkingDayClipRects } from "../../model/nonWorkingDay";
+import type { CalendarDocument } from "../../core/catalog/calendarTypes";
+import { nonWorkingDayClipRects } from "../../core/catalog/nonWorkingDay";
 import type { ChartPalette } from "../../shared/design/palette";
 
 export type TimelineBodyGridInput = {

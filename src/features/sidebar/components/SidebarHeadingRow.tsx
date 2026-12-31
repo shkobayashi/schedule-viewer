@@ -10,7 +10,8 @@ import { HierarchyGuideRail } from "./HierarchyGuideRail";
 import { CollapseButton } from "./CollapseButton";
 import { RowGrip } from "./RowGrip";
 import { HierarchyNameWithRollup } from "./SidebarName";
-import type { ScheduleId, VisibleRow } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export function OutlineHierarchySidebarRow({
   row,

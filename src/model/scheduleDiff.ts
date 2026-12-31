@@ -1,14 +1,14 @@
+import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import { assigneeIdsEqual, formatAssigneeIdsForDiff, taskAssigneeIds } from "./assigneeIds";
+import { assigneeIdsEqual, formatAssigneeIdsForDiff, taskAssigneeIds } from "../core/schedule/assigneeIds";
 import {
   documentUsesOutlineStorage,
   isOutlineBranch,
   isTaskNode,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   levelDefsEqual,
-  normalizeLevelDefinition,
 } from "./hierarchyLevelEdit";
 import {
   buildScheduleDiffEntryDisplay,
@@ -27,24 +27,24 @@ import {
   fieldValueChangeLinesForDiff,
   fieldValueSnapshotLinesForDiff,
 } from "./fieldValuesDiff";
-import { normalizeTaskNote } from "./taskNote";
-import { formatTaskTagsForDiff, taskTagsEqualForDiff } from "./taskTags";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
+import { formatTaskTagsForDiff, taskTagsEqualForDiff } from "../core/schedule/taskTags";
 import {
   formatTaskTodosForDiff,
   taskTodosEqualForDiff,
-} from "./taskTodos";
+} from "../core/schedule/taskTodos";
 import type {
   Category,
   Milestone,
   OutlineChild,
   OutlineRoot,
   ScheduleDocument,
-  ScheduleFieldDef,
   ScheduleId,
   ScheduleLevelDef,
   Task,
   TaskGroup,
-} from "./types";
+} from "../core/schedule/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export const NO_OPEN_SCHEDULE_FILE_MESSAGE = "比べるファイルがありません";
 
@@ -980,7 +980,7 @@ function indexTasks(doc: ScheduleDocument): Map<ScheduleId, TaskPlace> {
   const map = new Map<ScheduleId, TaskPlace>();
   if (doc.outline != null && doc.outline.length > 0) {
     const walk = (
-      nodes: import("./types").OutlineChild[],
+      nodes: import("../core/schedule/types").OutlineChild[],
       ancestors: { category: string; group: string; categoryId: ScheduleId; groupId: ScheduleId }[],
     ) => {
       for (const node of nodes) {

@@ -14,7 +14,7 @@ import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type SpeechBubble,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 
 const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const BUBBLE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

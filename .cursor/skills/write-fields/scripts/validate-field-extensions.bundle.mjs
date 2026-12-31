@@ -59,7 +59,7 @@ var require_ucs2length = __commonJS({
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// src/model/fieldExtensionMerge.ts
+// src/core/catalog/fieldExtensionMerge.ts
 var PLUGIN_OR_ITEM_ID_PATTERN = /^[^\s_]+$/;
 function isValidPluginOrItemId(id) {
   return id.length > 0 && PLUGIN_OR_ITEM_ID_PATTERN.test(id);
@@ -68,7 +68,7 @@ function compositeFieldKey(pluginId, itemId) {
   return `${pluginId}_${itemId}`;
 }
 
-// src/model/validationMessages.ts
+// src/core/validation/validationMessages.ts
 var AJV_JA = {
   "must be integer": "\u6574\u6570\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   "must be string": "\u6587\u5B57\u5217\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -200,7 +200,7 @@ function formatAjvErrors(data2, errors) {
   }));
 }
 
-// src/model/generated/fieldExtensionsValidator.js
+// src/core/validation/generated/fieldExtensionsValidator.js
 var import_ucs2length = __toESM(require_ucs2length(), 1);
 function __standaloneValue(mod, path) {
   const read = (root) => path.reduce((current, key) => current?.[key], root);
@@ -661,7 +661,7 @@ function validate20(data2, { instancePath = "", parentData, parentDataProperty, 
 }
 validate20.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
-// src/model/validateFieldExtensions.ts
+// src/core/catalog/validateFieldExtensions.ts
 function schemaIssues(data2) {
   if (fieldExtensionsValidator_default(data2)) return [];
   return formatAjvErrors(data2, fieldExtensionsValidator_default.errors);

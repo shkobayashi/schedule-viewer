@@ -1,9 +1,9 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { ColorCatalogInfo, ColorsDocument } from "./colorCatalog";
+import type { ColorCatalogInfo, ColorsDocument } from "../core/catalog/colorCatalog";
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "./validateColors";
+} from "../core/catalog/validateColors";
 import { stripUtf8Bom } from "./memberAppData";
 import {
   createCatalogAppDataAccess,

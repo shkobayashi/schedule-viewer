@@ -1,5 +1,5 @@
-import type { ColorItem } from "./colorCatalog";
-import { rowFillForColorId } from "./colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import { rowFillForColorId } from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import { paletteFor } from "../shared/design/palette";
 import type { VisibleRow } from "./types";

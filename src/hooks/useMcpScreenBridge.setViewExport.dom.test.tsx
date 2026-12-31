@@ -24,9 +24,9 @@ import { taskMatchesFilter } from "../model/taskFilters";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
-  type ScheduleFilters,
   type Task,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 
 const SEEDED_TASK = "現状業務ヒアリング";
 const HIDDEN_TASK = "設計レビュー";

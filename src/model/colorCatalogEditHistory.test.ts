@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { starterColorCatalogDocument } from "./colorCatalog";
+import { starterColorCatalogDocument } from "../core/catalog/colorCatalog";
 import { updateColorItem } from "./colorEdit";
 import {
   createColorCatalogEditHistory,
@@ -9,7 +9,7 @@ import {
   undoColorCatalogEditHistory,
   type ColorCatalogEditSnapshot,
 } from "./colorCatalogEditHistory";
-import { HISTORY_MAX } from "./history";
+import { HISTORY_MAX } from "../core/schedule/history";
 
 const sample = starterColorCatalogDocument().colors;
 

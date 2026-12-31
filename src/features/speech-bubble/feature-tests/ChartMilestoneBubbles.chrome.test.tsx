@@ -12,7 +12,7 @@ import { ChartMilestoneBubbles } from "../components/ChartMilestoneBubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { documentToJsonString } from "../../../model/serialize";
+import { documentToJsonString } from "../../../core/schedule/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
@@ -33,7 +33,7 @@ import type {
   Milestone,
   MilestoneGroup,
   SpeechBubble,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

@@ -6,11 +6,11 @@ import {
 } from "./workspaceJson";
 import { fieldExtensionExportFileName } from "./workspaceFieldExtensionExport";
 import { relativePathBetweenFiles } from "./workspacePath";
-import type { WorkspaceDocument } from "./workspaceTypes";
+import type { WorkspaceDocument } from "../core/catalog/workspaceTypes";
 import {
   formatWorkspaceValidationErrors,
   validateWorkspace,
-} from "./validateWorkspace";
+} from "../core/catalog/validateWorkspace";
 
 export const WORKSPACE_SAVE_MAX_BYTES = 64 * 1024;
 export const WORKSPACE_SAVE_ERROR_TITLE = "設定ファイルを保存できません";

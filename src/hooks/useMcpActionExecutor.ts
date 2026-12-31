@@ -28,7 +28,7 @@ import {
   DISK_HASH_MISMATCH,
   resolveScheduleComparisonPath,
 } from "../model/scheduleFile";
-import { isAbsoluteFilesystemPath } from "../model/workspacePath";
+import { isAbsoluteFilesystemPath } from "../core/catalog/workspaceRelativePath";
 import {
   assessWorkspaceSaveReady,
   WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,
@@ -37,7 +37,7 @@ import { assessHierarchySave } from "../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import type { ScheduleExportFormat } from "../model/exportHtml";
 import {
   readExcelExportColumns,
@@ -55,13 +55,17 @@ import {
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
 import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
-import type { ScheduleDocument, ScheduleFieldDef, ScheduleId } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
 import type { ScheduleFilters } from "../model/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type UseMcpActionExecutorInput = {
   getDocument: () => ScheduleDocument;
   visibleRows: McpActionExecutorContext["visibleRows"];
-  levels: readonly import("../model/types").ScheduleLevelDef[] | null | undefined;
+  levels: readonly import("../core/schedule/types").ScheduleLevelDef[] | null | undefined;
   replaceScheduleDocument: (
     document: ScheduleDocument,
   ) => ReplaceScheduleDocumentResult;

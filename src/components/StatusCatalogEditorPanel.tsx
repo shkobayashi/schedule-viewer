@@ -26,7 +26,7 @@ import {
   STATUS_ROLE_LABELS,
   type StatusItem,
   type StatusRole,
-} from "../model/statusCatalog";
+} from "../core/catalog/statusCatalog";
 import type { StatusEditorOverlayMode } from "../hooks/useStatusCatalogEditorOverlay";
 import {
   createStatusCatalogEditHistory,

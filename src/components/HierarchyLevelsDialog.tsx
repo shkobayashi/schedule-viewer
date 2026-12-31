@@ -8,8 +8,8 @@ import {
   normalizeLevelDraft,
   reorderLevelDraft,
 } from "../model/hierarchyLevelEdit";
-import type { ScheduleLevelDef } from "../model/types";
-import type { DocumentSnapshot } from "../model/history";
+import type { ScheduleLevelDef } from "../core/schedule/types";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import { ModalDialog } from "../shared/ui/ModalDialog";
 import { UiButton } from "../shared/ui/UiButton";
 

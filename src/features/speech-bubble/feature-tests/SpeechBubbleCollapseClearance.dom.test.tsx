@@ -8,7 +8,11 @@ import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import type { ScheduleDocument, SpeechBubble, VisibleRow } from "../../../model/types";
+import type {
+  ScheduleDocument,
+  SpeechBubble,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import {
   CHART_BAR_BUBBLE,
   runMcpTool,

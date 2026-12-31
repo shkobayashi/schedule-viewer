@@ -9,8 +9,13 @@ import {
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "../../../model/scheduleSemantics";
-import { SCHEDULE_SCHEMA_VERSION, type Category, type ScheduleDocument, type Task } from "../../../model/types";
+} from "../../../core/schedule/scheduleSemantics";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type Category,
+  type ScheduleDocument,
+  type Task,
+} from "../../../core/schedule/types";
 import { formatValidationErrors } from "../../../model/validateSchedule";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";

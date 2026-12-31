@@ -10,8 +10,8 @@ import {
 } from "./exportHtml";
 import { scheduleXlsxFilename } from "./exportFilename";
 import { isOverdue, taskBarExclusiveEnd } from "./timeline";
-import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "./statusCatalog";
-import { excelRowFillForColorId } from "./colorCatalog";
+import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../core/catalog/statusCatalog";
+import { excelRowFillForColorId } from "../core/catalog/colorCatalog";
 import { excelConnectionCurvesForExport } from "../features/dependency-line/model/excelConnectionCurve";
 import type {
   Milestone,
@@ -19,10 +19,10 @@ import type {
   ScheduleId,
   Task,
   TaskConnection,
-} from "./types";
+} from "../core/schedule/types";
 import type { GridTier } from "./timeline";
 import { paletteFor } from "../shared/design/palette";
-import { normalizeTaskNote } from "./taskNote";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
 import {
   EXCEL_EXPORT_COLUMN_ORDER,
   excelDateColumnIndices,
@@ -34,9 +34,9 @@ import {
   type ExcelLeftColumnLayoutInput,
 } from "./excelExportColumns";
 import { EXCEL_LEFT_DATE_COLUMN_WIDTH } from "./excelExportDate";
-import { formatFieldValueForExcel } from "./taskFields";
-import type { ScheduleFieldDef } from "./types";
-import { formatTaskTodosForExcel } from "./taskTodos";
+import { formatFieldValueForExcel } from "../core/schedule/taskFields";
+
+import { formatTaskTodosForExcel } from "../core/schedule/taskTodos";
 import {
   EXCEL_DEFAULT_BODY_ROW_HEIGHT_PX,
   excelHeaderRowHeightPx,
@@ -96,6 +96,7 @@ import {
   buildExcelSpeechBubbleExportParts,
 } from "../features/speech-bubble/model/exportSpeechBubble";
 import { exportLabelWidthForBubbles } from "./exportHtml";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ExcelExportRow = {
   kind: "category" | "group" | "task";

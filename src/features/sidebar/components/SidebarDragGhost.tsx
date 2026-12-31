@@ -3,9 +3,9 @@ import { useMemo, type CSSProperties } from "react";
 import { reorderDragBlockRows } from "../../row/model/reorderDragBlock";
 import { hierarchyGuideSpecsForDragBlock } from "../../../model/hierarchyGuide";
 import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
-import type { Member, MemberId } from "../../../model/memberTypes";
-import type { StatusItem } from "../../../model/statusCatalog";
-import type { ColorItem } from "../../../model/colorCatalog";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
+import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import type { ExplanationSidebarMarkDisplay } from "../../../model/explainOverlayLayout";
 import { TaskSidebarRow } from "./SidebarTaskRow";
@@ -14,7 +14,11 @@ import {
   HierarchySidebarRow,
   OutlineHierarchySidebarRow,
 } from "./SidebarHeadingRow";
-import type { Milestone, ScheduleId, VisibleRow } from "../../../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export function SidebarDragGhost({
   ghost,

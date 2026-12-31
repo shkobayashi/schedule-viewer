@@ -3,11 +3,15 @@
 import { act } from "@testing-library/react";
 import { expect } from "vitest";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { documentToJsonString } from "../../../model/serialize";
+import { documentToJsonString } from "../../../core/schedule/serialize";
 import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";
 import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
-import type { ScheduleDocument, SpeechBubble, Task } from "../../../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
+import type {
+  ScheduleDocument,
+  SpeechBubble,
+  Task,
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 export const CHART_BAR_TASK_A = "e1000001-0000-4000-8000-000000000001";
 export const CHART_BAR_TASK_B = "e1000001-0000-4000-8000-000000000002";

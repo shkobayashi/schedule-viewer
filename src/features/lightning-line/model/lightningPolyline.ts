@@ -1,7 +1,7 @@
 // 責務: 画面と HTML で使うイナズマ線の座標列を組み立てる。
 import { parseDate } from "../../../shared/date/dates";
 import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
-import type { StatusItem } from "../../../model/statusCatalog";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import type { VisibleRow } from "../../../model/types";
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { lightningDate } from "./lightningDate";

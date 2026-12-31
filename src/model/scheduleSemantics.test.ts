@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { validateSchedule } from "./validateSchedule";
-import type { OutlineRoot, ScheduleDocument, ScheduleFieldDef } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  OutlineRoot,
+  ScheduleDocument,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fieldDefs: ScheduleFieldDef[] = [
   { key: "memo", name: "メモ", type: "text" },

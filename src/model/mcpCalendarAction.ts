@@ -1,5 +1,5 @@
 import type { McpSetViewCalendarAction } from "./mcpSetView";
-import type { WorkspaceWindowBinding } from "./workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import { calendarCatalogIdFromFilename } from "./calendarAppData";
 import {
   collectWorkspaceSaveSlots,

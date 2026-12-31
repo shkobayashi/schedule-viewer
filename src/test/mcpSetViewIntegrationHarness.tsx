@@ -10,8 +10,8 @@ import { executeMcpActionTool } from "../hooks/mcpActionExecutor";
 import { useMcpActionExecutor } from "../hooks/useMcpActionExecutor";
 import type { McpActionResult } from "../hooks/mcpActionExecutor";
 import { DEFAULT_FILTERS, pruneHiddenMilestoneIds } from "../model/filterChips";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
-import { findTaskInDocument } from "../model/hierarchy";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
 import type { McpSetViewPatch } from "../model/mcpSetView";
 import {
@@ -20,10 +20,10 @@ import {
 } from "../model/taskSelection";
 import type {
   ScheduleDocument,
-  ScheduleFieldDef,
-  ScheduleFilters,
   ScheduleId,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type McpSetViewIntegrationHandle = {
   runSetView: (envelope: Record<string, unknown>) => Promise<McpActionResult>;

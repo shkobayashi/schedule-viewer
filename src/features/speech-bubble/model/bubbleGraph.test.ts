@@ -4,7 +4,10 @@ import {
   collectDescendantBubbleIds,
   findBubbleTargetCycles,
 } from "./bubbleGraph";
-import type { ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const PARENT = "b1000001-0000-4000-8000-000000000001";

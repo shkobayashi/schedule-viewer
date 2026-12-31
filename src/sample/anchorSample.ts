@@ -1,6 +1,10 @@
 import { parseDate } from "../shared/date/dates";
 import { addDays, daysBetween, isoDate } from "../shared/date/utcDays";
-import type { Category, Milestone, Task } from "../model/types";
+import type {
+  Category,
+  Milestone,
+  Task,
+} from "../core/schedule/types";
 
 /** 同梱サンプルの日付と進み具合が揃っている参照日（暦日）。 */
 export const SAMPLE_REFERENCE_TODAY = "2026-10-10";

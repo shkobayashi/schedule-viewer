@@ -3,9 +3,18 @@ import {
   lineageTaskIdsFromTasks,
   lineageTaskIdsFromTasksWithConnections,
 } from "../../model/dependencies";
-import { collectTasksFromDocument, findTaskInDocument } from "../../model/hierarchy";
-import type { DocumentSnapshot } from "../../model/history";
-import { SCHEDULE_SCHEMA_VERSION, type Category, type Milestone, type MilestoneGroup, type OutlineRoot, type ScheduleId, type ScheduleLevelDef, type TaskConnection } from "../../model/types";
+import { collectTasksFromDocument, findTaskInDocument } from "../../core/schedule/hierarchy";
+import type { DocumentSnapshot } from "../../core/schedule/history";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type Category,
+  type Milestone,
+  type MilestoneGroup,
+  type OutlineRoot,
+  type ScheduleId,
+  type ScheduleLevelDef,
+  type TaskConnection,
+} from "../../core/schedule/types";
 import { nextLineageToggleState } from "./scheduleLineageToggle";
 
 export type UseScheduleLineageParams = {

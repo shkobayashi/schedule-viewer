@@ -1,11 +1,11 @@
-import { scheduleToJson } from "../model/serialize";
+import { scheduleToJson } from "../core/schedule/serialize";
 import { todayIso } from "../shared/date/dates";
 import type {
   Category,
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
-} from "../model/types";
+} from "../core/schedule/types";
 import { anchorSampleSchedule } from "./anchorSample";
 import {
   SAMPLE_CATEGORY_IDS,

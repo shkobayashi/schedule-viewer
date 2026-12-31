@@ -1,7 +1,7 @@
 // 責務: 押した瞬間に、選択・移動準備・幅変更のどれを始めるかを決める。
 
 import { hitTest } from "./speechBubbleGesture";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 import type { SpeechBubbleWidthEdge } from "./speechBubbleGesture";
 
 export type SpeechBubblePointerDownDecision =

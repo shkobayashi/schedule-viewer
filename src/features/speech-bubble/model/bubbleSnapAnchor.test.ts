@@ -5,7 +5,7 @@ import {
   snapAnchorDistance,
   type BubbleSnapAnchor,
 } from "./bubbleSnapAnchor";
-import type { SpeechBubble } from "../../../model/types";
+import type { SpeechBubble } from "../../../core/schedule/types";
 
 describe("bubbleSnapAnchor", () => {
   // feature: EDIT-24

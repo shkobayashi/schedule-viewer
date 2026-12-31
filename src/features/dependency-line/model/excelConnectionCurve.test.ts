@@ -5,7 +5,10 @@ import {
   excelConnectionCurvesForExport,
 } from "./excelConnectionCurve";
 import { paletteFor } from "../../../shared/design/palette";
-import type { ScheduleId, TaskConnection } from "../../../model/types";
+import type {
+  ScheduleId,
+  TaskConnection,
+} from "../../../core/schedule/types";
 
 const TASK_A = "a" as ScheduleId;
 const TASK_B = "b" as ScheduleId;

@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   parseTaskFieldInput,
   setTaskFieldValueOnCategories,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import { findTaskById } from "../model/tasks";
-import type { ScheduleFieldDef } from "../model/types";
+
 import { openHeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const FIELDS_SCHEDULE = `${import.meta.dirname}/../../examples/fields.schedule.json`;
 const TASK_WITH_VALUES = "a1000001-0000-4000-8000-000000000003";

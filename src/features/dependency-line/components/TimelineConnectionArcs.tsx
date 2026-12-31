@@ -15,8 +15,9 @@ import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
 import type { ChartPalette } from "../../../shared/design/palette";
 import type { PreparedTimelineConnectionArc } from "../model/timelinePreparedConnectionArcs";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
-import type { Member, MemberId } from "../../../model/memberTypes";
-import type { ScheduleId, VisibleRow } from "../../../model/types";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export function TimelineConnectionArcs({
   preparedConnectionArcs,

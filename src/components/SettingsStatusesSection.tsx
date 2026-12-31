@@ -6,7 +6,7 @@ import {
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "../model/validateStatuses";
+} from "../core/catalog/validateStatuses";
 import { statusSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 

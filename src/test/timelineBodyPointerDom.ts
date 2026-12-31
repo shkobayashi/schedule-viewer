@@ -1,6 +1,9 @@
 import { act, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
-import type { ScheduleDocument, ScheduleId } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
 
 type BodyRect = {
   x: number;

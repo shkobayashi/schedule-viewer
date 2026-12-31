@@ -42,8 +42,8 @@ import type {
   ScheduleId,
   SpeechBubble,
   TaskConnection,
-  VisibleRow,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 /** `ScheduleExportInput` のうち吹き出し描画に使う欄（exportHtml への依存を避ける）。 */
 export type SpeechBubbleExportInput = {

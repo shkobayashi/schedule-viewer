@@ -1,8 +1,12 @@
 // 責務: 前後関係と繋がりの線に、吹き出しを付けられるかを判定する。
 
 import { connectionPairKey } from "../../dependency-line/model/connectionGraph";
-import { findTaskInDocument } from "../../../model/hierarchy";
-import type { ScheduleDocument, ScheduleId, SpeechBubbleTarget } from "../../../model/types";
+import { findTaskInDocument } from "../../../core/schedule/hierarchy";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+  SpeechBubbleTarget,
+} from "../../../core/schedule/types";
 
 export function predecessorLinkExistsInDocument(
   doc: ScheduleDocument,

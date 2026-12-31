@@ -1,4 +1,4 @@
-import type { ColorItem } from "./colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import { sameColorItems } from "./colorEdit";
 
 export type ColorCatalogExternalChange =

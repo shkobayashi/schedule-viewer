@@ -1,11 +1,14 @@
 import { lineageTaskIdsFromTasks } from "../../model/dependencies";
-import { collectTasksFromDocument } from "../../model/hierarchy";
-import type { DocumentSnapshot } from "../../model/history";
+import { collectTasksFromDocument } from "../../core/schedule/hierarchy";
+import type { DocumentSnapshot } from "../../core/schedule/history";
 import {
   pruneTaskSelection,
   type TaskSelectionState,
 } from "../../model/taskSelection";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleId } from "../../model/types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleId,
+} from "../../core/schedule/types";
 
 export type PruneSelectionLineageResult = {
   taskSelection: TaskSelectionState;

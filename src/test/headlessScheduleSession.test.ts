@@ -9,8 +9,11 @@ import {
   type HeadlessStep,
   type HeadlessStepResult,
 } from "./headlessScheduleSession";
-import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument, Task } from "../model/types";
+import { documentToJsonString } from "../core/schedule/serialize";
+import type {
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const TASK_B = "e1000001-0000-4000-8000-000000000002";
