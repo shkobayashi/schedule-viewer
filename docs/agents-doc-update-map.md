@@ -27,7 +27,7 @@ implement-change・cut-release・publish-user-manual は、**この表に従う*
 | 機能 ID・チェックリスト行 | [feature-checklist.md](feature-checklist.md)。[external-spec.md](external-spec.md) から機能 ID の節を引くときは `npm run spec:show -- <機能ID>` を使う |
 | JSON・schemaVersion | [data-format.md](data-format.md)、`docs/*.schema.json`。[update-schedule-schema](../.cursor/skills/update-schedule-schema/SKILL.md)。カレンダー・メンバー・色・workspace は各 write-* スキルと検証を同じ変更で |
 | モジュール・状態・Tauri・描画 | [internal-spec.md](internal-spec.md)（共有の層の向き、または画面組み立て・検証・書き出し・差分・MCP など吹き出し外の接点が変わったとき） |
-| テスト | 自動試験は各試験の直前に `// feature: <機能ID>` を置く（複数 ID はカンマ区切り。`// spec:` とは別行。機能 ID は [external-spec.md](external-spec.md) の ID）。Rust の `#[test]` は [test-spec.md](test-spec.md) の [Rust 表](#rust) に試験名を書く。手動の回帰行を足すときは [regression-tc.md](regression-tc.md) と [regression-tc-ids.txt](regression-tc-ids.txt) も同じ変更で |
+| テスト | 自動試験は各試験の直前に `// feature: <機能ID>` を置く（複数 ID はカンマ区切り。`// spec:` とは別行。機能 ID は [external-spec.md](external-spec.md) の ID）。Rust の `#[test]` は [test-spec.md](test-spec.md) の [Rust 表](test-spec.md#rust) に試験名を書く。手動の回帰行を足すときは [regression-tc.md](regression-tc.md) と [regression-tc-ids.txt](regression-tc-ids.txt) も同じ変更で |
 | 起動・CI・リリース・Pages | [development.md](development.md)。導入 [README.md](../README.md)、[getting-started](user-manual/getting-started.md)。LLM [tutorial](user-manual/tutorial.md)。公開 URL [user-manual.md](user-manual.md) |
 | 方針・ロードマップ | [PLANNING.md](PLANNING.md) |
 | 段階の手順と記録 | [.cursor/skills/work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md) と [agents-phase-log.md](agents-phase-log.md) を同じ変更で揃える |
