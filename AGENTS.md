@@ -8,9 +8,7 @@
 
 機能を `src/features/<feature>/` へ移すとき、または新しい機能を設計するときだけ [docs/architecture-principles.md](docs/architecture-principles.md) を読む。普段の不具合修正では読まない。
 
-**新しい事故**が起きたときは、AGENTS に番号付きルールを増やさない。該当する原則の下へ [agents-pitfall-examples.md](docs/agents-pitfall-examples.md) に例を足す。再発防止は、テスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ [docs/feature-notes/](docs/feature-notes/) か機能 AGENTS、または implement-change の [references/](.cursor/skills/implement-change/references/) へ同じ変更で足す（[review-pr](.cursor/skills/review-pr/SKILL.md)）。短くするときは [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（**削除 0**、§1・§6–§7）。
-
-分析と Issue #490 の作業記録: [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（§分析・§1–§8）。
+**新しい事故**が起きたときは、AGENTS に番号付きルールを増やさない。該当する原則の下へ [agents-pitfall-examples.md](docs/agents-pitfall-examples.md) に例を足す。再発防止は、テスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ [docs/feature-notes/](docs/feature-notes/) か機能 AGENTS、または implement-change の [references/](.cursor/skills/implement-change/references/) へ同じ変更で足す（[review-pr](.cursor/skills/review-pr/SKILL.md)）。
 
 ## 原則 1 — 同じ事実の写しは、同じ変更で揃える
 
@@ -46,7 +44,7 @@
 
 **根本原因:** チャート・一覧・説明・MCP・PNG が同じ棒を別式で計算し、内容座標と表示座標、`scrollX`、パレット外の CSS が混ざる。
 
-**ガード:** `palette.ts`、`fontStack.ts`、`--s`、`src/features/bar/model/taskBarLayout.ts` と共有 `src/model/taskBarLayout.ts` / `explainOverlayLayout.ts` の戻り値一致テスト、[feature-notes/explain-overlay.md](docs/feature-notes/explain-overlay.md)、[feature-notes/timeline-chart.md](docs/feature-notes/timeline-chart.md)（旧 51 分割の履歴は [agents-implement-change-51-split.md](docs/agents-implement-change-51-split.md)）。**例:** [§6](docs/agents-pitfall-examples.md#原則-6--幾何とトークン)。
+**ガード:** `palette.ts`、`fontStack.ts`、`--s`、`src/features/bar/model/taskBarLayout.ts` と共有 `src/model/taskBarLayout.ts` / `explainOverlayLayout.ts` の戻り値一致テスト、[feature-notes/explain-overlay.md](docs/feature-notes/explain-overlay.md)、[feature-notes/timeline-chart.md](docs/feature-notes/timeline-chart.md)。**例:** [§6](docs/agents-pitfall-examples.md#原則-6--幾何とトークン)。
 
 ## 原則 7 — 確認は、間違った計算でも通らない入力で、条件ごとに残す
 
@@ -58,6 +56,6 @@
 
 **根本原因:** レビューをその場のパッチで終えると同じ省略が繰り返す。write-* へアプリ手順を書くと他リポジトリへ汚染する。短くして移動先を示さないと観点が消える。
 
-**ガード:** [agents-agent-index.md](docs/agents-agent-index.md) のスキル表、review-pr / implement-change 完了条件、`.cursor/rules/personal.local.mdc`（Git 外）、inventory の old→new。場面ごとに回す検査は、ルール（`.cursor/rules/when-to-run-tests.mdc`）、implement-change の「テストと確認」、`docs/development.md` の「場面ごとに回す検査」に同じ表がある。作業中は、その場面の行より多い検査を繰り返さない。日本語は [japanese-prose.mdc](.cursor/rules/japanese-prose.mdc) **J1–J5**（チャット含む）。**例:** [§8](docs/agents-pitfall-examples.md#原則-8--スキルと再発防止)。
+**ガード:** [agents-agent-index.md](docs/agents-agent-index.md) のスキル表、review-pr / implement-change 完了条件、`.cursor/rules/personal.local.mdc`（Git 外）。場面ごとに回す検査は、ルール（`.cursor/rules/when-to-run-tests.mdc`）、implement-change の「テストと確認」、`docs/development.md` の「場面ごとに回す検査」に同じ表がある。作業中は、その場面の行より多い検査を繰り返さない。日本語は [japanese-prose.mdc](.cursor/rules/japanese-prose.mdc) **J1–J5**（チャット含む）。**例:** [§8](docs/agents-pitfall-examples.md#原則-8--スキルと再発防止)。
 
 仕様や方向の相談は、利用者が `/consult` または「相談モード」で始めたときに行う。始まりと終わりは [.cursor/rules/consult.mdc](.cursor/rules/consult.mdc) にある。返し方と答えの形は [.cursor/skills/consult/references/session.md](.cursor/skills/consult/references/session.md) にある。始めるときと、相談が続いているあいだの各ターンで、[.cursor/skills/consult/SKILL.md](.cursor/skills/consult/SKILL.md) とその本文を読む。
