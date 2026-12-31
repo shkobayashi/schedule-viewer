@@ -195,7 +195,7 @@ import {
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
-} from "./model/viewPreferences";
+} from "./features/settings/io/viewPreferences";
 import { writeColorSchemePreference } from "./features/settings/model/colorScheme";
 import {
   desktopFirstRunVisibility,
@@ -441,10 +441,12 @@ import {
   readRowDensity,
   readShowLightning,
   readSidebarColumns,
-  type BubbleBorderWidth,
-  type RowDensity,
-  type SidebarColumnsPreference,
-} from "./model/viewPreferences";
+} from "./features/settings/io/viewPreferences";
+import type {
+  BubbleBorderWidth,
+  RowDensity,
+  SidebarColumnsPreference,
+} from "./features/settings/model/viewPreferences";
 import { SETTINGS_REVISION_KEY } from "./model/sharedSettingsRevision";
 import {
   adoptMemberCatalogIfPlainUnset,

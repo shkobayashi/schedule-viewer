@@ -13,7 +13,7 @@ import {
   ROW_DENSITY_LS_KEY,
   SHOW_LIGHTNING_LS_KEY,
   SIDEBAR_COLUMNS_LS_KEY,
-} from "../model/viewPreferences";
+} from "../features/settings/model/viewPreferences";
 import { SIDEBAR_WIDTH_LS_KEY } from "../model/sidebarWidth";
 import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,

@@ -13,7 +13,7 @@ import { DISPLAY_SCALE_LS_KEY } from "./model/uiScale";
 import {
   BUBBLE_BORDER_WIDTH_LS_KEY,
   ROW_DENSITY_LS_KEY,
-} from "./model/viewPreferences";
+} from "./features/settings/model/viewPreferences";
 import { getDesktopWindowDisplayCache } from "./model/windowDisplayState";
 import { parseScheduleText } from "./model/scheduleFile";
 import {

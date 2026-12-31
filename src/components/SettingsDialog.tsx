@@ -42,11 +42,13 @@ import {
   type RowDensity,
   type SidebarColumnId,
   type SidebarColumnsPreference,
+} from "../features/settings/model/viewPreferences";
+import {
   writeBubbleBorderWidth,
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
-} from "../model/viewPreferences";
+} from "../features/settings/io/viewPreferences";
 import {
   defaultJsonSkillToolSelection,
   fetchJsonSkillHomeDirs,

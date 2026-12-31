@@ -7,7 +7,7 @@ import {
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
 } from "../../catalogs/model/assigneeDisplay";
-import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
+import type { SidebarColumnsPreference } from "../../settings/model/viewPreferences";
 import { fmtMonthDay, parseDate } from "../../../shared/date/dates";
 import { daysBetween } from "../../../shared/date/utcDays";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";

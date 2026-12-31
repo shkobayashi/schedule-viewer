@@ -1,27 +1,27 @@
 # 設定機能（`src/features/settings/`）
 
-配色の好みと、ファイルに結びつく見方の引き継ぎに触れる純粋関数と、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`SettingsDialog.tsx`）。表示サイズ、行の密度、一覧の幅、JSON スキル、設定変更の通知は、いまは `src/model/` に残る。
+配色の好み、ファイルに結びつく見方の引き継ぎ、行の密度、吹き出しの枠、イナズマ線、左一覧の列に触れる純粋関数と読み書き、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`SettingsDialog.tsx`）。表示サイズ、一覧の幅、JSON スキル、設定変更の通知は、いまは `src/model/` に残る。
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`components/`・`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`io/` は本機能の `model/` と共有 `src/model/` を読んでよい。`hooks/`・`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。設定の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` と `main.tsx` が配色の読み書きと適用を呼ぶ。設定ダイアログは外に残る
+- **画面マウント** — `App.tsx` が配色と表示の好みの読み書きと適用を呼ぶ。設定ダイアログは外に残る
 - **ファイルを開く** — `useScheduleFile.ts` と `applyOpenedFileOptions.ts` が見方の引き継ぎ計画を呼ぶ
-- **他機能** — mcp が配色の型を呼び、speech-bubble の試験が配色の適用を呼ぶ
+- **他機能** — mcp、sidebar、speech-bubble が表示の好みの型と定数を呼び、mcp が配色の型を呼び、speech-bubble の試験が配色の適用を呼ぶ
 - **設定変更の通知** — `useSharedSettingsRevision.ts` が配色の保存キーを読む
 
 ## import 境界
 
-機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/settings/index.ts` のようなバレルも作らない。
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/settings/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。`io/` は `App.tsx` と設定ダイアログが読み書きのために読む。
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/viewPreferences.ts` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -30,6 +30,8 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [io/viewPreferences.ts](io/viewPreferences.ts) | 行の密度、吹き出しの枠、イナズマ線、左一覧の列の読み書きを扱う。 |
 | [model/colorScheme.ts](model/colorScheme.ts) | 配色の好みの読み書きと、画面への適用を扱う。 |
 | [model/fileBoundViewCarryOver.ts](model/fileBoundViewCarryOver.ts) | ファイルに結びつく見方を、同じパスのときだけ引き継ぐ計画を返す。 |
+| [model/viewPreferences.ts](model/viewPreferences.ts) | 行の密度、吹き出しの枠、イナズマ線、左一覧の列の型と保存値の読み取りを扱う。 |
 <!-- feature-file-index:end -->

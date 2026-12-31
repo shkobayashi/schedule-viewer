@@ -1,5 +1,5 @@
 // 責務: 表示倍率と行の密度から、画面が使う行・バー・ヘッダー・マイルストン段の高さを返す。
-import type { RowDensity } from "./viewPreferences";
+import type { RowDensity } from "../features/settings/model/viewPreferences";
 import {
   CHART_HEADER_HEIGHT,
   scaledChartHeaderHeight,
