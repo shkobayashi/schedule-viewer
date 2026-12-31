@@ -28,7 +28,7 @@ import { useFieldExtensionCatalog } from "../hooks/useFieldExtensionCatalog";
 import { useFieldExtensionEditorOverlay } from "../hooks/useFieldExtensionEditorOverlay";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
-import { listTasks } from "../model/dependencies";
+import { listTasks } from "../core/schedule/listTasks";
 import { findTaskInDocument } from "../core/schedule/hierarchy";
 import { documentToJsonString } from "../core/schedule/serialize";
 import {

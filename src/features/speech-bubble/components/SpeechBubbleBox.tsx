@@ -10,7 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../../../model/captureMainForMcp";
+import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../../mcp/model/captureMainForMcp";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,

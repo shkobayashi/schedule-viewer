@@ -16,7 +16,7 @@ import { ExternalReloadDialog } from "./components/ExternalReloadDialog";
 import { MissingScheduleFileDialog } from "./components/MissingScheduleFileDialog";
 import { RecoveryConflictDialog } from "./components/RecoveryConflictDialog";
 import { RecoveryInvalidDialog } from "./components/RecoveryInvalidDialog";
-import { DiffStrip } from "./components/DiffStrip";
+import { DiffStrip } from "./features/diff/components/DiffStrip";
 import { JsonDialog } from "./components/JsonDialog";
 import { ScheduleErrorDialog } from "./components/ScheduleErrorDialog";
 import { MilestoneAddDialog } from "./features/milestone/components/MilestoneAddDialog";
@@ -49,8 +49,8 @@ import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
 import { Timeline } from "./components/Timeline";
 import { SettingsDialog } from "./components/SettingsDialog";
-import { ExportFormatDialog } from "./components/ExportFormatDialog";
-import { ActiveFilterBar } from "./components/ActiveFilterBar";
+import { ExportFormatDialog } from "./features/export/components/ExportFormatDialog";
+import { ActiveFilterBar } from "./features/filter/components/ActiveFilterBar";
 import { AppToast } from "./shared/ui/AppToast";
 import { GuideDialog } from "./components/GuideDialog";
 import { FirstRunHintCard } from "./components/FirstRunHintCard";
@@ -131,7 +131,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
-import { executeMcpCalendarAction } from "./model/mcpCalendarAction";
+import { executeMcpCalendarAction } from "./features/mcp/model/mcpCalendarAction";
 import {
   assessWorkspaceSaveReady,
   planWorkspaceSave,
@@ -169,28 +169,28 @@ import {
   REPLACE_SCHEDULE_APPLIED_TOAST,
   assessMcpReplaceUiBlocking,
   type ReplaceScheduleDocumentResult,
-} from "./model/replaceSchedule";
-import { assessMcpUiBlocking } from "./model/mcpOperationGate";
-import type { McpActionEnvelope } from "./model/mcpOperationGate";
+} from "./features/mcp/model/replaceSchedule";
+import { assessMcpUiBlocking } from "./features/mcp/model/mcpOperationGate";
+import type { McpActionEnvelope } from "./features/mcp/model/mcpOperationGate";
 import {
   catalogContentsFromEnvelope,
   validateMcpCatalogContents,
   type McpCatalogKind,
-} from "./model/mcpCatalogAction";
+} from "./features/mcp/model/mcpCatalogAction";
 import { writeMembersAtPath } from "./model/memberAppData";
 import { writeStatusesAtPath } from "./model/statusAppData";
 import { writeColorsAtPath } from "./model/colorAppData";
 import { writeFieldExtensionAtPath } from "./model/fieldExtensionAppData";
-import type { McpActionResult } from "./hooks/mcpActionExecutor";
-import { useMcpActionExecutor } from "./hooks/useMcpActionExecutor";
+import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
+import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor";
 import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
 import { errorMessage } from "./model/errors";
 import {
   acceptOpenedScheduleViaTauri,
   parseScheduleText,
 } from "./model/scheduleFile";
-import type { McpSetViewPatch } from "./model/mcpSetView";
-import { cloneDocumentForMcpEditPlan } from "./model/mcpEditPlan";
+import type { McpSetViewPatch } from "./features/mcp/model/mcpSetView";
+import { cloneDocumentForMcpEditPlan } from "./features/mcp/model/mcpEditPlan";
 import {
   writeRowDensity,
   writeShowLightning,
@@ -209,7 +209,7 @@ import {
 } from "./model/firstRunLlmSteps";
 import { hasRecentMenuItems } from "./model/recentFilesMenu";
 import { memberMapFromList } from "./model/assigneeDisplay";
-import { mcpMembersForReadTools } from "./model/screenContext";
+import { mcpMembersForReadTools } from "./features/mcp/model/screenContext";
 import {
   catalogMismatchBannerText,
   catalogMismatchFlags,
@@ -287,19 +287,19 @@ import {
   type WindowDisplayState,
 } from "./model/windowDisplayState";
 import { useTimelineView } from "./hooks/useTimelineView";
-import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./model/scheduleDiff";
-import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./model/scheduleDiffLoad";
+import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./features/diff/model/scheduleDiff";
+import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./features/diff/model/scheduleDiffLoad";
 import {
   emptyDiffNavigationMark,
   resolveDiffNavigation,
   type DiffNavigationMark,
   type DiffRevealPlan,
-} from "./model/diffNavigation";
-import type { ScheduleDiffEntry } from "./model/scheduleDiffEntry";
+} from "./features/diff/model/diffNavigation";
+import type { ScheduleDiffEntry } from "./features/diff/model/scheduleDiffEntry";
 import {
   collapsedSetFromIds,
   defaultScheduleFilterViewState,
-} from "./model/scheduleFilterPersistence";
+} from "./features/filter/model/scheduleFilterPersistence";
 import type { TaskBarAnchor } from "./model/chartTextMetrics";
 import {
   scrollXToPreserveVisibleBarSpan,
@@ -313,8 +313,8 @@ import {
   resolveStripAfterAutoLoad,
   resolveStripAfterExplicitLoad,
   shouldDeferBodyUpdate,
-} from "./model/diffStripVisibility";
-import { useMcpScreenBridge } from "./hooks/useMcpScreenBridge";
+} from "./features/diff/model/diffStripVisibility";
+import { useMcpScreenBridge } from "./features/mcp/hooks/useMcpScreenBridge";
 import {
   isTauri,
   serializeScheduleDocument,
@@ -338,23 +338,28 @@ import {
 import { AddConnectionDialog } from "./features/dependency-line/components/AddConnectionDialog";
 import { milestoneLinkedByAnyTask } from "./features/milestone/model/milestones";
 import {
-  exportSchedule,
-  exportScheduleToPath,
   ScheduleExportTooLargeError,
   type ScheduleExportFormat,
-} from "./model/exportHtml";
-import { exportScheduleExcel, exportScheduleExcelToPath } from "./model/exportExcel";
+} from "./features/export/model/exportHtml";
+import {
+  exportSchedule,
+  exportScheduleExcel,
+  exportScheduleExcelToPath,
+  exportScheduleToPath,
+} from "./features/export/io/scheduleExportFile";
+import {
+  type ExcelExportColumnsPreference,
+  type ExcelExportFieldColumnsPreference,
+} from "./features/export/model/excelExportColumns";
 import {
   readExcelExportColumns,
   readExcelExportFieldColumns,
-  type ExcelExportColumnsPreference,
-  type ExcelExportFieldColumnsPreference,
-} from "./model/excelExportColumns";
+} from "./features/export/io/excelExportColumnsStore";
 import {
   describeActiveFilters,
   exportTimelineRange,
   milestonesForExport,
-} from "./model/exportView";
+} from "./features/export/model/exportView";
 import { parseDate, todayIso } from "./shared/date/dates";
 import { addDays } from "./shared/date/utcDays";
 import { isoDateAtChartX } from "./shared/chart-space/model/chartScrollMap";
@@ -1089,9 +1094,9 @@ function App() {
     (landed: import("./core/schedule/history").DocumentSnapshot) => void
   >(() => {});
   const explainOverlayRuntimeRef = useRef<{
-    getPlanInput: () => import("./model/explainOverlayLayout").PlanExplanationScrollInput | null;
+    getPlanInput: () => import("./features/explain/model/explainOverlayLayout").PlanExplanationScrollInput | null;
     applyScroll: (
-      plan: import("./model/explainOverlayLayout").ExplanationScrollPlan,
+      plan: import("./features/explain/model/explainOverlayLayout").ExplanationScrollPlan,
     ) => void;
   } | null>(null);
   const explainOverlayLiveAnchorsRef = useRef<
@@ -4010,6 +4015,8 @@ function App() {
       return { ok: true, text: result.text ?? "" };
     },
     mcpUiBlocking,
+    readExcelExportColumns,
+    readExcelExportFieldColumns,
   });
 
   useMcpScreenBridge({

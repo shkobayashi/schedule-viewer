@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { DiffStrip } from "../components/DiffStrip";
+import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { DiscardChangesDialog } from "../components/DiscardChangesDialog";
 import { ExternalChangeDialog } from "../components/ExternalChangeDialog";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
@@ -23,23 +23,23 @@ import { shouldBumpTimelinePathEpochOnOpen } from "../model/windowUiStateApply";
 import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import { successorIds } from "../features/dependency-line/model/dependencyGraph";
-import { listTasks } from "../model/dependencies";
+import { listTasks } from "../core/schedule/listTasks";
 import { findTaskInDocument, levelBannerText } from "../core/schedule/hierarchy";
 import {
   documentHasExplicitLevels,
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
-import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
+import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
 import {
   resolveStripAfterAutoLoad,
   resolveStripAfterExplicitLoad,
   type DiffStripView,
-} from "../model/diffStripVisibility";
+} from "../features/diff/model/diffStripVisibility";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
-import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
+import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
 import type {
   ScheduleDocument,
   ScheduleId,

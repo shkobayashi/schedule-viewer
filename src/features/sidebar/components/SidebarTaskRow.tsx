@@ -18,11 +18,11 @@ import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import { isOverdue } from "../../../model/timeline";
 import type { HierarchyGuideSpec } from "../../../model/hierarchyGuide";
 import { HierarchyGuideRail } from "./HierarchyGuideRail";
-import type { ExplanationSidebarMarkDisplay } from "../../../model/explainOverlayLayout";
+import type { ExplanationSidebarMarkDisplay } from "../../explain/model/explainOverlayLayout";
 import {
   explanationMarkHaloStroke,
   explanationMarkRingDashStyle,
-} from "../../../model/explanationMarkColor";
+} from "../../explain/model/explanationMarkColor";
 import { RowGrip } from "./RowGrip";
 import { TaskNameWithTodoCount } from "./SidebarName";
 import { TaskNoteButton } from "./TaskNoteButton";

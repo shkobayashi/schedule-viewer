@@ -50,11 +50,11 @@ import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
 } from "../../../model/mcpToolNames";
-import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
-import { buildScheduleHtml } from "../../../model/exportHtml";
+import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
+import { buildScheduleHtml } from "../../export/model/exportHtml";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
 import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
-import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
+import { shouldCaptureNodeForMcp } from "../../mcp/model/captureMainForMcp";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({
   current: null as null | ((event: { payload: McpScreenRequest }) => void),

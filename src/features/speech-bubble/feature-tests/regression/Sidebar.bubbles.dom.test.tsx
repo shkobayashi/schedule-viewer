@@ -33,7 +33,7 @@ import {
   MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_REPLACE_SCHEDULE,
 } from "../../../../model/mcpToolNames";
-import type { McpScreenRequest } from "../../../../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../../../mcp/model/mcpScreenBridgeSnap";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({
   current: null as null | ((event: { payload: McpScreenRequest }) => void),

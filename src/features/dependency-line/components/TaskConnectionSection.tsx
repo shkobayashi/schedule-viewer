@@ -1,6 +1,6 @@
 // 責務: タスク詳細の繋がり一覧と編集 UI を表示する。
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { TaskRef } from "../../../model/dependencies";
+import type { TaskRef } from "../../filter/model/dependencies";
 import {
   connectionsForTask,
   normalizeConnectionLabel,

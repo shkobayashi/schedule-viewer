@@ -14,7 +14,7 @@ import {
   createChartSpace,
   type ChartStageRects,
 } from "../../../shared/chart-space/model/chartDateScale";
-import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
+import { shouldCaptureNodeForMcp } from "../../mcp/model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
 import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
@@ -72,7 +72,7 @@ import {
 import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 
 const TASK_A = CHART_BAR_TASK_A;
 const TASK_B = CHART_BAR_TASK_B;

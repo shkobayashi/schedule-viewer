@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StatusOptions } from "./StatusOptions";
 import type { StatusItem } from "../core/catalog/statusCatalog";
-import type { TaskRef } from "../model/dependencies";
+import type { TaskRef } from "../features/filter/model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
 import {
   BULK_COLOR_CLEAR,

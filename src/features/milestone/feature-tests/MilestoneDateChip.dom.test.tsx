@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fmtShort, parseDate } from "../../../shared/date/dates";
 import { documentToJsonString } from "../../../core/schedule/serialize";
-import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import type { ScheduleDocument } from "../../../core/schedule/types";

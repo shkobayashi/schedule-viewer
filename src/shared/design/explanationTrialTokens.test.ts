@@ -22,7 +22,7 @@ describe("explanation trial Konva tokens (#551 increment 4)", () => {
   // feature: VIEW-16, MCP-01
   it("requires connectionArcHaloColor on ExplanationTrialBarsLayer (no f8fafc default)", () => {
     const src = readFileSync(
-      path.join(repoRoot, "components", "ExplanationTrialBarsLayer.tsx"),
+      path.join(repoRoot, "features", "explain", "components", "ExplanationTrialBarsLayer.tsx"),
       "utf8",
     );
     expect(src).not.toContain("#f8fafc");
@@ -39,7 +39,7 @@ describe("explanation trial Konva tokens (#551 increment 4)", () => {
     );
     expect(stageSrc).toContain("connectionArcHaloColor={chart.connectionArcHalo}");
     const layersSrc = readFileSync(
-      path.join(repoRoot, "components", "timeline", "TimelineBodyExplanationLayers.tsx"),
+      path.join(repoRoot, "features", "explain", "components", "TimelineBodyExplanationLayers.tsx"),
       "utf8",
     );
     expect(layersSrc).toContain("connectionArcHaloColor={connectionArcHaloColor}");

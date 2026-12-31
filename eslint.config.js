@@ -187,6 +187,108 @@ const dependencyLineCrossFeatureImportPattern = featureCrossFeatureImportPattern
   "他機能から dependency-line/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
+/** 機能外から import してよい filter モジュール（拡張子なし・パスは features/filter/ 以降） */
+const filterPublicImportPath =
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|io/scheduleFilterFile|components/FilterPanel|components/ActiveFilterBar|components/assigneeFilterOption|hooks/useScheduleFilters|hooks/useScheduleLineage|hooks/useScheduleFilterPersistence)";
+
+/** 他機能から import してよい filter の公開 model のみ */
+const filterPublicModelImportPath =
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies)";
+
+const filterExternalImportPattern = featureExternalImportPattern(
+  "filter",
+  filterPublicImportPath,
+  "features/filter の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const filterCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "filter",
+  filterPublicModelImportPath,
+  "他機能から filter/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+);
+
+/** 機能外から import してよい diff モジュール（拡張子なし・パスは features/diff/ 以降） */
+const diffPublicImportPath =
+  "(?:model/scheduleDiff|model/scheduleDiffEntry|model/scheduleDiffLoad|model/baselineDiffs|model/baselineDiffsLoad|model/baselineDiffsClassification|model/baselineMerge|model/baselineMergeDeferred|model/baselineMergeReview|model/diffNavigation|model/diffStripVisibility|components/DiffStrip)";
+
+/** 他機能から import してよい diff の公開 model のみ */
+const diffPublicModelImportPath =
+  "(?:model/scheduleDiff|model/scheduleDiffEntry|model/scheduleDiffLoad|model/baselineDiffs|model/baselineDiffsLoad|model/baselineDiffsClassification|model/baselineMerge|model/baselineMergeDeferred|model/baselineMergeReview|model/diffNavigation|model/diffStripVisibility)";
+
+const diffExternalImportPattern = featureExternalImportPattern(
+  "diff",
+  diffPublicImportPath,
+  "features/diff の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const diffCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "diff",
+  diffPublicModelImportPath,
+  "他機能から diff/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+);
+
+/** 機能外から import してよい export モジュール（拡張子なし・パスは features/export/ 以降） */
+const exportPublicImportPath =
+  "(?:model/exportHtml|model/exportExcel|model/exportView|model/exportFilename|model/excelExportColumns|model/excelTimeColumns|model/excelExportTypes|io/scheduleExportFile|io/excelExportColumnsStore|components/ExportFormatDialog)";
+
+/** 他機能から import してよい export の公開 model のみ */
+const exportPublicModelImportPath =
+  "(?:model/exportHtml|model/exportExcel|model/exportView|model/exportFilename|model/excelExportColumns|model/excelTimeColumns|model/excelExportTypes)";
+
+const exportExternalImportPattern = featureExternalImportPattern(
+  "export",
+  exportPublicImportPath,
+  "features/export の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const exportCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "export",
+  exportPublicModelImportPath,
+  "他機能から export/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+);
+
+/** 機能外から import してよい explain モジュール（拡張子なし・パスは features/explain/ 以降） */
+const explainPublicImportPath =
+  "(?:model/explainOverlay|model/explainView|model/explainOverlayLayout|model/explainOverlayPatterns|model/explainOverlayTrialVisible|model/explanationMarkColor|model/explanationKonvaCapture|model/timelineExplainLiveAnchorsRef|model/timelineExplanationBandProps|model/timelineExplanationTrialIds|hooks/useScheduleExplain|hooks/useTimelineExplanationLayers|components/ExplanationKonvaVeil|components/TimelineExplanationBalloons|components/TimelineBodyExplanationLayers|components/TimelineMilestoneExplanationBalloons)";
+
+/** 他機能から import してよい explain の公開 model のみ */
+const explainPublicModelImportPath =
+  "(?:model/explainOverlay|model/explainView|model/explainOverlayLayout|model/explainOverlayPatterns|model/explainOverlayTrialVisible|model/explanationMarkColor|model/explanationKonvaCapture|model/timelineExplainLiveAnchorsRef|model/timelineExplanationBandProps|model/timelineExplanationTrialIds)";
+
+const explainExternalImportPattern = featureExternalImportPattern(
+  "explain",
+  explainPublicImportPath,
+  "features/explain の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const explainCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "explain",
+  explainPublicModelImportPath,
+  "他機能から explain/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+);
+
+/** 機能外から import してよい mcp モジュール（拡張子なし・パスは features/mcp/ 以降） */
+const mcpPublicImportPath =
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|hooks/useMcpScreenBridge|hooks/useMcpActionExecutor|io/mcpRegistration|io/readScreenSkill)";
+
+/** 他機能から import してよい mcp の公開 model のみ */
+const mcpPublicModelImportPath =
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor)";
+
+const mcpExternalImportPattern = featureExternalImportPattern(
+  "mcp",
+  mcpPublicImportPath,
+  "features/mcp の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const mcpCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "mcp",
+  mcpPublicModelImportPath,
+  "他機能から mcp/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+);
+
+
+
 /** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
 const sharedOutsideImportMessage =
   "src/shared は src/shared 以外を import しない（internal-spec「コードの境界」）";
@@ -335,6 +437,11 @@ export default tseslint.config(
             summaryBarExternalImportPattern,
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
+            diffExternalImportPattern,
+            exportExternalImportPattern,
+            explainExternalImportPattern,
+            mcpExternalImportPattern,
           ],
         },
       ],
@@ -513,6 +620,11 @@ export default tseslint.config(
             summaryBarExternalImportPattern,
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
+            diffExternalImportPattern,
+            exportExternalImportPattern,
+            explainExternalImportPattern,
+            mcpExternalImportPattern,
           ],
         },
       ],
@@ -555,6 +667,11 @@ export default tseslint.config(
             summaryBarExternalImportPattern,
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
+            diffExternalImportPattern,
+            exportExternalImportPattern,
+            explainExternalImportPattern,
+            mcpExternalImportPattern,
           ],
         },
       ],
@@ -581,6 +698,11 @@ export default tseslint.config(
             summaryBarExternalImportPattern,
             lightningLineExternalImportPattern,
             dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
+            diffExternalImportPattern,
+            exportExternalImportPattern,
+            explainExternalImportPattern,
+            mcpExternalImportPattern,
           ],
         },
       ],
@@ -600,6 +722,11 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -619,6 +746,11 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -638,6 +770,11 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -657,6 +794,11 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -676,6 +818,11 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -695,6 +842,11 @@ export default tseslint.config(
             sidebarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -714,6 +866,11 @@ export default tseslint.config(
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -733,6 +890,131 @@ export default tseslint.config(
             sidebarCrossFeatureImportPattern,
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/filter/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/diff/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/export/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/explain/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/mcp/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
           ],
         },
       ],
@@ -871,6 +1153,11 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -903,6 +1190,11 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],
@@ -941,6 +1233,11 @@ export default tseslint.config(
             summaryBarCrossFeatureImportPattern,
             lightningLineCrossFeatureImportPattern,
             dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
           ],
         },
       ],

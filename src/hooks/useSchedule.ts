@@ -95,7 +95,7 @@ import {
   computeVisibleRows,
   groupCollapseKey,
 } from "../features/row/model/rows";
-import { relaxFiltersForNewTask } from "../model/taskFilters";
+import { relaxFiltersForNewTask } from "../features/filter/model/taskFilters";
 import { findTaskById } from "../model/tasks";
 import { applyTaskNote } from "../core/schedule/taskNote";
 import {
@@ -113,16 +113,16 @@ import {
   displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   explanationViewActive,
-} from "../model/explainView";
+} from "../features/explain/model/explainView";
 import {
   explanationOverlayActive,
   explanationSessionActive,
-} from "../model/explainOverlay";
-import { buildDisplayVisibleRowsWithExplanationTrials } from "../model/explainOverlayPatterns";
+} from "../features/explain/model/explainOverlay";
+import { buildDisplayVisibleRowsWithExplanationTrials } from "../features/explain/model/explainOverlayPatterns";
 import {
   type ExplanationScrollPlan,
   type PlanExplanationScrollInput,
-} from "../model/explainOverlayLayout";
+} from "../features/explain/model/explainOverlayLayout";
 import {
   initialDocumentSnapshot,
 } from "./schedule/documentSnapshot";
@@ -132,9 +132,9 @@ import {
 } from "./schedule/useScheduleDocumentCommit";
 import { pruneSelectionAndLineageForDocument } from "./schedule/scheduleViewPrune";
 import { useScheduleSelection } from "./schedule/useScheduleSelection";
-import { useScheduleExplain } from "./schedule/useScheduleExplain";
-import { useScheduleFilters } from "./schedule/useScheduleFilters";
-import { useScheduleLineage } from "./schedule/useScheduleLineage";
+import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
+import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
+import { useScheduleLineage } from "../features/filter/hooks/useScheduleLineage";
 import {
   resolveScheduleTitleCommit,
   type ScheduleTitleCommitResult,

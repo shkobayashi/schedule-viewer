@@ -10,7 +10,7 @@ import {
   BUILTIN_STATUS_ITEMS,
   type StatusItem,
 } from "../../../core/catalog/statusCatalog";
-import { DEFAULT_FILTERS } from "../../../model/filterChips";
+import { DEFAULT_FILTERS } from "../../filter/model/filterChips";
 
 const baseTask: Task = {
   id: "00000000-0000-4000-8000-000000000001",

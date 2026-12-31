@@ -180,15 +180,16 @@ function withSpeechBubbleCopy(runCase) {
       cpSync(join(repo, rel), join(root, rel));
     }
     for (const rel of [
-      "src/model/exportHtml.test.ts",
-      "src/model/exportExcel.test.ts",
-      "src/model/explainOverlayLayout.test.ts",
+      "src/features/export/model/exportHtml.test.ts",
+      "src/features/export/model/exportExcel.test.ts",
+      "src/features/explain/model/explainOverlayLayout.test.ts",
       "src/hooks/appKeyboard.test.ts",
-      "src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts",
+      "src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts",
       "src/features/speech-bubble/model/chartBubbleRetarget.test.ts",
       "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",
       "src/features/speech-bubble/model/speechBubbleContextMenu.test.ts",
       "src/features/speech-bubble/model/speechBubbleVisibility.test.ts",
+      "src/test/sidebarBubbleExplanationChrome.dom.test.tsx",
     ]) {
       const src = join(repo, rel);
       if (!existsSync(src)) continue;

@@ -96,7 +96,7 @@
       "summary": "確定のひし形は塗り、未確定は中空の輪郭だけにする（帯と書き出しで同じ意味）。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "既存: `src/model/exportHtml.test.ts#renders a hollow tentative milestone and a solid committed one`、ブラウザ回帰 `e2e/browser-regression/specs/links-f4.spec.ts#shows a filled approval diamond and a hollow tentative diamond`、手動 TC-VIEW-04b。",
+      "noMainFtReason": "既存: `src/features/export/model/exportHtml.test.ts#renders a hollow tentative milestone and a solid committed one`、ブラウザ回帰 `e2e/browser-regression/specs/links-f4.spec.ts#shows a filled approval diamond and a hollow tentative diamond`、手動 TC-VIEW-04b。",
       "unitTestNotes": "—"
     },
     {
@@ -105,7 +105,7 @@
       "summary": "対応マイルストンの日付より終了日が後のタスクだけ、バー右を赤枠で囲み行に「超過」を出す。当日終了と未設定は超過にしない。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "既存: `src/model/exportHtml.test.ts#draws the overrun frame when that milestone is left off the band`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#matches overdue borders, overrun frames, and lightning folds to isOverdue and lightningDate for the page today`、手動 TC-VIEW-06。マイルストン `model/*.test.ts` に overrun の `it` は無い。",
+      "noMainFtReason": "既存: `src/features/export/model/exportHtml.test.ts#draws the overrun frame when that milestone is left off the band`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#matches overdue borders, overrun frames, and lightning folds to isOverdue and lightningDate for the page today`、手動 TC-VIEW-06。マイルストン `model/*.test.ts` に overrun の `it` は無い。",
       "unitTestNotes": "`milestonesExceededBy`"
     },
     {
@@ -115,7 +115,7 @@
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
-      "unitTestNotes": "行の絞り込みは `src/model/taskFilters.test.ts` も参照"
+      "unitTestNotes": "行の絞り込みは `src/features/filter/model/taskFilters.test.ts` も参照"
     },
     {
       "id": "FILTER-07-SELECTION-CLEAR",

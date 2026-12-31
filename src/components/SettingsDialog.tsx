@@ -60,9 +60,9 @@ import {
 import {
   installReadScreenSkill,
   uninstallReadScreenSkill,
-} from "../model/readScreenSkill";
+} from "../features/mcp/io/readScreenSkill";
 import { normalizeVersionLabel } from "../model/releaseNotes";
-import { fetchMcpConfigJson } from "../model/mcpRegistration";
+import { fetchMcpConfigJson } from "../features/mcp/io/mcpRegistration";
 import { UpdateOfferNotice } from "./UpdateOfferNotice";
 import type { ApplicationUpdateUiPhase } from "../model/appUpdateUi";
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";

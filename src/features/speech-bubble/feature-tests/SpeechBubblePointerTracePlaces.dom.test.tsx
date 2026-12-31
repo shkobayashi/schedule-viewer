@@ -14,7 +14,7 @@ import {
   setSpeechBubblePointerTraceEnabled,
 } from "../model/speechBubblePointerTrace";
 import type { ScheduleDocument } from "../../../core/schedule/types";
-import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 import {
   CHART_BAR_BUBBLE,
   lastMcpReplyText,

@@ -7,11 +7,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { ActiveFilterBar } from "../components/ActiveFilterBar";
+import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
 import { CommandPalette } from "../components/CommandPalette";
 import { ContextMenu } from "../components/ContextMenu";
 import { DeleteTaskDialog } from "../components/DeleteTaskDialog";
-import { DiffStrip } from "../components/DiffStrip";
+import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { GuideDialog } from "../components/GuideDialog";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
 import { HierarchyNameDialog } from "../components/HierarchyNameDialog";
@@ -32,11 +32,12 @@ import {
   resolveAssigneeRowDisplay,
 } from "../model/assigneeDisplay";
 import { parseCalendarText } from "../model/calendarAppData";
-import { defaultFieldFilterCondition } from "../model/fieldFilters";
+import { defaultFieldFilterCondition } from "../features/filter/model/fieldFilters";
 import type { ChartPointer } from "../model/chartHitTest";
 import { parseDate, todayIso } from "../shared/date/dates";
 import { addDays, isoDate } from "../shared/date/utcDays";
-import { lineageTaskIds, listTasks } from "../model/dependencies";
+import { listTasks } from "../core/schedule/listTasks";
+import { lineageTaskIds } from "../features/filter/model/dependencies";
 import {
   documentHasExplicitLevels,
   levelDefsForEditor,
@@ -49,8 +50,8 @@ import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { computeVisibleRows } from "../features/row/model/rows";
-import { DEFAULT_FILTERS } from "../model/filterChips";
-import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
+import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
 import { pruneSelectedTags, collectTagsFromTasks } from "../core/schedule/taskTags";
 import {
   emptyTaskSelection,

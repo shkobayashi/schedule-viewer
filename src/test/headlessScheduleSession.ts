@@ -1,19 +1,19 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { executeMcpActionTool } from "../hooks/mcpActionExecutor";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
+import { executeMcpActionTool } from "../features/mcp/model/mcpActionExecutor";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import {
   explainOverlayHideSuccessText,
   explainOverlayShowSuccessText,
   parseExplainOverlayRequest,
-} from "../model/explainOverlay";
+} from "../features/explain/model/explainOverlay";
 import {
   explainViewApplySuccessText,
   explainViewClearSuccessText,
   parseExplainViewRequest,
   type ExplanationViewState,
-} from "../model/explainView";
+} from "../features/explain/model/explainView";
 import {
   createDocumentHistory,
   pushDocumentHistory,
@@ -22,13 +22,13 @@ import {
   type DocumentSnapshot,
 } from "../core/schedule/history";
 import { appendMilestone, removeMilestone, validateNewMilestone } from "../features/milestone/model/milestones";
-import type { McpEditPlanOp } from "../model/mcpEditPlan";
+import type { McpEditPlanOp } from "../features/mcp/model/mcpEditPlan";
 import {
   assessMcpOperationGate,
   assessMcpUiBlocking,
   MCP_OPERATION_UI_BUSY,
   type McpUiBlockingInput,
-} from "../model/mcpOperationGate";
+} from "../features/mcp/model/mcpOperationGate";
 import {
   MCP_TOOL_APPLY_EXPLANATION_PATTERN,
   MCP_TOOL_EDIT_PLAN,
@@ -40,7 +40,7 @@ import { removeBubblesForDeletedRows } from "../features/speech-bubble/model/bub
 import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
-import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../model/scheduleDiff";
+import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../features/diff/model/scheduleDiff";
 import { resolveScheduleTitleCommit } from "../model/scheduleTitleEdit";
 import { documentToJsonString } from "../core/schedule/serialize";
 import {

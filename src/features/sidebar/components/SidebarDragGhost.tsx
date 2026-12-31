@@ -7,7 +7,7 @@ import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
-import type { ExplanationSidebarMarkDisplay } from "../../../model/explainOverlayLayout";
+import type { ExplanationSidebarMarkDisplay } from "../../explain/model/explainOverlayLayout";
 import { TaskSidebarRow } from "./SidebarTaskRow";
 import {
   CategorySidebarRow,

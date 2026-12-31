@@ -30,7 +30,7 @@ import {
   SCHEDULE_SAVE_ERROR_DIALOG_TITLE,
   useScheduleSave,
 } from "./scheduleFile/useScheduleSave";
-import { useScheduleFilterPersistence } from "./scheduleFile/useScheduleFilterPersistence";
+import { useScheduleFilterPersistence } from "../features/filter/hooks/useScheduleFilterPersistence";
 import { useWindowUiPersistence } from "./scheduleFile/useWindowUiPersistence";
 import type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
 import { useScheduleStartupRecovery } from "./scheduleFile/useScheduleStartupRecovery";
@@ -42,7 +42,7 @@ import {
   planFileBoundViewOnOpen,
   shouldResetFileBoundViewOnSavePathChange,
 } from "../model/fileBoundViewCarryOver";
-import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence";
+import type { ScheduleFilterViewState } from "../features/filter/model/scheduleFilterPersistence";
 import {
   shouldFlushDeferredWorkspaceFocusReload,
   workspaceFocusReloadOnFocus,

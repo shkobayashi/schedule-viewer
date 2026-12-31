@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BaselineDiffClassification } from "../../../model/baselineDiffsClassification";
+import type { BaselineDiffClassification } from "../../diff/model/baselineDiffsClassification";
 import {
   appendConnectionBaselineClassification,
   mergeBaselineConnections,
