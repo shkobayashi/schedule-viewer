@@ -76,6 +76,7 @@
 | イナズマ線機能 | 機能 [AGENTS.md](../src/features/lightning-line/AGENTS.md)（[ファイル索引](../src/features/lightning-line/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/lightning-line/docs/testing.md)） |
 | 前後（VIEW-08）と繋がり（VIEW-15）の依存線機能 | 機能 [AGENTS.md](../src/features/dependency-line/AGENTS.md)（[ファイル索引](../src/features/dependency-line/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/dependency-line/docs/testing.md)） |
 | 左一覧機能 | 機能 [AGENTS.md](../src/features/sidebar/AGENTS.md)（[ファイル索引](../src/features/sidebar/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/sidebar/docs/testing.md)） |
+| 絞り込み機能 | 機能 [AGENTS.md](../src/features/filter/AGENTS.md)（[ファイル索引](../src/features/filter/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/filter/docs/testing.md)） |
 | 横断の仕組み | [src/shared/AGENTS.md](../src/shared/AGENTS.md)（やりたいことと入口の一覧） |
 | チャート座標系（chart-space） | [AGENTS.md](../src/shared/chart-space/AGENTS.md)（[ファイル索引](../src/shared/chart-space/AGENTS.md#ファイル索引) と各節） |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |

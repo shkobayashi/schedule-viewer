@@ -8,8 +8,8 @@ import type {
   Task,
 } from "../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
-import { collapsedSetFromIds } from "./scheduleFilterPersistence";
+import { defaultScheduleFilterViewState } from "../features/filter/model/scheduleFilterPersistence";
+import { collapsedSetFromIds } from "../features/filter/model/scheduleFilterPersistence";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";

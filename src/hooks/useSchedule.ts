@@ -95,7 +95,7 @@ import {
   computeVisibleRows,
   groupCollapseKey,
 } from "../features/row/model/rows";
-import { relaxFiltersForNewTask } from "../model/taskFilters";
+import { relaxFiltersForNewTask } from "../features/filter/model/taskFilters";
 import { findTaskById } from "../model/tasks";
 import { applyTaskNote } from "../core/schedule/taskNote";
 import {

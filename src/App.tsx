@@ -299,7 +299,7 @@ import type { ScheduleDiffEntry } from "./model/scheduleDiffEntry";
 import {
   collapsedSetFromIds,
   defaultScheduleFilterViewState,
-} from "./model/scheduleFilterPersistence";
+} from "./features/filter/model/scheduleFilterPersistence";
 import type { TaskBarAnchor } from "./model/chartTextMetrics";
 import {
   scrollXToPreserveVisibleBarSpan,

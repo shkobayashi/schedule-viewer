@@ -4,7 +4,7 @@ import {
   groupCollapseKey,
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
-import { brokenIdsForFilter, taskMatchesFilter } from "./taskFilters";
+import { brokenIdsForFilter, taskMatchesFilter } from "../features/filter/model/taskFilters";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { findTaskInDocument, isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
 import type { DiffNavTarget, ScheduleDiffEntry } from "./scheduleDiffEntry";

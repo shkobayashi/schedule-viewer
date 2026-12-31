@@ -4,7 +4,7 @@ import {
   DEFAULT_FILTERS,
   filterChipClearPatch,
   type FilterChipKind,
-} from "../model/filterChips";
+} from "../features/filter/model/filterChips";
 import { removeSelectedTag } from "../core/schedule/taskTags";
 import type {
   Milestone,

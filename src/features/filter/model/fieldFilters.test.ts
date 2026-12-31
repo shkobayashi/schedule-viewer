@@ -11,11 +11,11 @@ import {
   taskMatchesFieldFilters,
 } from "./fieldFilters";
 import { activeFilterChips, activeFilterCount, DEFAULT_FILTERS } from "./filterChips";
-import { buildActiveFilterConditions } from "./screenContext";
+import { buildActiveFilterConditions } from "../../../model/screenContext";
 import { taskMatchesFilter } from "./taskFilters";
-import type { Task } from "../core/schedule/types";
-import type { ScheduleFilters } from "./types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import type { Task } from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 const fields: ScheduleFieldDef[] = [
   { key: "memo", name: "メモ", type: "text" },

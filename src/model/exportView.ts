@@ -1,7 +1,7 @@
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
 import { parseDate } from "../shared/date/dates";
 import { addDays, daysBetween } from "../shared/date/utcDays";
-import { activeFilterChips } from "./filterChips";
+import { activeFilterChips } from "../features/filter/model/filterChips";
 import type {
   Milestone,
   MilestoneGroup,

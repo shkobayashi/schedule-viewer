@@ -8,7 +8,7 @@ import {
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
 } from "./filterChips";
-import type { ScheduleFilters } from "./types";
+import type { ScheduleFilters } from "../../../model/types";
 
 const base: ScheduleFilters = {
   assignee: "all",

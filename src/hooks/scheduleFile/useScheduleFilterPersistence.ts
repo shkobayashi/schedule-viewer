@@ -5,7 +5,7 @@ import {
   deleteScheduleFilterViaTauri,
   readScheduleFilterViaTauri,
   writeScheduleFilterViaTauri,
-} from "../../model/scheduleFilterFile";
+} from "../../features/filter/io/scheduleFilterFile";
 import {
   defaultScheduleFilterViewState,
   isDefaultScheduleFilterViewState,
@@ -16,7 +16,7 @@ import {
   viewStateFromPersistence,
   type PruneFiltersContext,
   type ScheduleFilterViewState,
-} from "../../model/scheduleFilterPersistence";
+} from "../../features/filter/model/scheduleFilterPersistence";
 import type { ScheduleDocument } from "../../core/schedule/types";
 import { isTauri } from "../../model/scheduleFile";
 import { scheduleFilterWrite } from "./browserFileBridge";

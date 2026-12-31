@@ -105,7 +105,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
 | `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
-| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations` |
+| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みの Tauri 呼び出しは `src/features/filter/io/` |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
@@ -126,8 +126,9 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 - [src/features/lightning-line/AGENTS.md](../src/features/lightning-line/AGENTS.md)
 - [src/features/dependency-line/AGENTS.md](../src/features/dependency-line/AGENTS.md)
 - [src/features/sidebar/AGENTS.md](../src/features/sidebar/AGENTS.md)
+- [src/features/filter/AGENTS.md](../src/features/filter/AGENTS.md)
 
-系統（FILTER-08）と `listTasks` は `src/model/dependencies.ts` に残る。前後（VIEW-08）と繋がり（VIEW-15）の描画は `src/features/dependency-line/` にある。
+系統（FILTER-08）は `src/features/filter/model/dependencies.ts` にある。`listTasks` は `src/core/schedule/listTasks.ts` にある。前後（VIEW-08）と繋がり（VIEW-15）の描画は `src/features/dependency-line/` にある。
 
 `src/shared/chart-space/` の生成索引は [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) を見る。`src/shared/` 横断の入口は [src/shared/AGENTS.md](../src/shared/AGENTS.md) を見てよい。
 
@@ -309,7 +310,7 @@ MCP の `--mcp` プロセスは標準入出力だけを話し、`tools/call` を
 | `read_schedule_recovery` | 任意のパス。無ければ呼び出し元ウィンドウのパスの、そのラベルの控え | 10MB | `schedule-recovery.toml` | `scheduleFile.ts` |
 | `write_schedule_recovery` | 本文（`path` を含む）。呼び出し元ラベルのファイルだけ | 10MB | 同上 | 同上 |
 | `delete_schedule_recovery` | パス。呼び出し元ラベルのファイルだけ | — | 同上 | 同上 |
-| `read_schedule_filter` | 任意のパス。無ければ呼び出し元ウィンドウのパスの絞り込み | 64KB | `schedule-filter.toml` | `scheduleFilterFile.ts` |
+| `read_schedule_filter` | 任意のパス。無ければ呼び出し元ウィンドウのパスの絞り込み | 64KB | `schedule-filter.toml` | `src/features/filter/io/scheduleFilterFile.ts` |
 | `write_schedule_filter` | 本文（`path` を含む） | 64KB | 同上 | 同上 |
 | `delete_schedule_filter` | パス | — | 同上 | 同上 |
 | `read_schedule_file_at_path` | パス。控えがあるときだけ本文 | `SCHEDULE_FILE_NOT_FOUND` | 同上 | 同上 |

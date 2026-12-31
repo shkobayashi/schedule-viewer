@@ -5,7 +5,7 @@ import {
   defaultScheduleFilterViewState,
   serializeScheduleFilterPersistence,
   type ScheduleFilterViewState,
-} from "../../model/scheduleFilterPersistence";
+} from "../../features/filter/model/scheduleFilterPersistence";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

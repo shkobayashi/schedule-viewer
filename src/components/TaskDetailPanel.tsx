@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import type { TaskRef } from "../model/dependencies";
+import type { TaskRef } from "../features/filter/model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";

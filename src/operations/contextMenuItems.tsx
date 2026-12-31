@@ -2,7 +2,7 @@ import { Copy, GitBranch, Pencil, StickyNote, Trash2 } from "lucide-react";
 import {
   hasOtherVisibleMilestoneBandGroup,
   hasOtherVisibleMilestoneMark,
-} from "../model/filterChips";
+} from "../features/filter/model/filterChips";
 import {
   findOutlineBranchLevelIndex,
   taskParentLevelIndex,

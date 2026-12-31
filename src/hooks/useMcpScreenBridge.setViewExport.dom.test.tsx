@@ -13,14 +13,14 @@ import {
   useMcpScreenBridge,
   type UseMcpScreenBridgeInput,
 } from "./useMcpScreenBridge";
-import { DEFAULT_FILTERS } from "../model/filterChips";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import { todayIso } from "../shared/date/dates";
 import {
   MCP_TOOL_FILE_ACTION,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
-import { taskMatchesFilter } from "../model/taskFilters";
+import { taskMatchesFilter } from "../features/filter/model/taskFilters";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

@@ -1,6 +1,6 @@
 # 前後（VIEW-08）と繋がり（VIEW-15）の依存線機能（`src/features/dependency-line/`）
 
-前後（VIEW-08）と繋がり（VIEW-15）の両方を扱う本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`Timeline.tsx`、`TimelineChartBodyStage.tsx`）。書き出しのオーケストレータも外に残る（`exportHtml.ts`、`exportExcel.ts`）。HTML / SVG の前後の折れ線組み立ては `model/htmlDependencyLine.ts` にある。系統（FILTER-08）と `listTasks` は `src/model/dependencies.ts` に残る。
+前後（VIEW-08）と繋がり（VIEW-15）の両方を扱う本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`Timeline.tsx`、`TimelineChartBodyStage.tsx`）。書き出しのオーケストレータも外に残る（`exportHtml.ts`、`exportExcel.ts`）。HTML / SVG の前後の折れ線組み立ては `model/htmlDependencyLine.ts` にある。系統（FILTER-08）は `src/features/filter/model/dependencies.ts` にある。`listTasks` は `src/core/schedule/listTasks.ts` にある。
 
 ## 層と依存
 
@@ -14,7 +14,8 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 - **HTML 書き出し入口** — `src/model/exportHtml.ts` が `htmlDependencyLine` を呼び、前後の折れ線と矢印 marker を載せる
 - **Excel 書き出し入口** — `src/model/exportExcel.ts` が `excelConnectorDescriptor` と `excelConnectionCurve` を呼ぶ
 - **当たり判定とライブ端点** — `src/model/chartHitTest.ts`、`src/model/timelineLiveAnchors.ts`
-- **系統と listTasks** — `src/model/dependencies.ts`
+- **系統** — `src/features/filter/model/dependencies.ts`
+- **listTasks** — `src/core/schedule/listTasks.ts`
 - **混合試験** — `src/test/chartConnectionFromChart.test.ts`、`src/test/chartLinkSelectionDrift.dom.test.tsx`、残した `src/model/connections.test.ts`
 - **吹き出し** — `speech-bubble` は本機能の公開 `model/` のみ import してよい（eslint の一覧に従う）
 - **設定と MCP** — 表示設定の入れ物は横断なので、このディレクトリへ移さない

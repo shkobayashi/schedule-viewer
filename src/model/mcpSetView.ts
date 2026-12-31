@@ -1,6 +1,6 @@
 import type { ColorSchemePreference } from "./colorScheme";
-import { parseFieldFiltersFromPersistence } from "./fieldFilters";
-import type { SearchField } from "./scheduleFilterPersistence";
+import { parseFieldFiltersFromPersistence } from "../features/filter/model/fieldFilters";
+import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
 import type { DisplayScalePreference } from "./uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "./viewPreferences";
 import { DEFAULT_SIDEBAR_COLUMNS } from "./viewPreferences";

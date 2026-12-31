@@ -115,7 +115,7 @@
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
-      "unitTestNotes": "行の絞り込みは `src/model/taskFilters.test.ts` も参照"
+      "unitTestNotes": "行の絞り込みは `src/features/filter/model/taskFilters.test.ts` も参照"
     },
     {
       "id": "FILTER-07-SELECTION-CLEAR",

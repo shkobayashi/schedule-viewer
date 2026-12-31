@@ -1,37 +1,39 @@
-import { brokenLinkTaskIds, brokenLinkTaskIdsFromTasks } from "../features/dependency-line/model/dependencyGraph";
+// 責務: タスクが絞り込み条件に合うかを判定する。
+
+import { brokenLinkTaskIds, brokenLinkTaskIdsFromTasks } from "../../dependency-line/model/dependencyGraph";
 import {
   isOutlineBranch,
   isTaskNode,
   scheduleStoresTasksInOutline,
   taskHierarchyLabels,
-} from "../core/schedule/hierarchy";
-import { normalizeTaskNote } from "../core/schedule/taskNote";
+} from "../../../core/schedule/hierarchy";
+import { normalizeTaskNote } from "../../../core/schedule/taskNote";
 import {
   activeFieldFilterCount,
   relaxFieldFiltersForNewTask,
   taskMatchesFieldFilters,
 } from "./fieldFilters";
-import { taskHasAnySelectedTag } from "../core/schedule/taskTags";
-import { BUILTIN_STATUS_ITEMS, isDoneStatus, type StatusItem } from "../core/catalog/statusCatalog";
-import { isOverdue } from "./timeline";
+import { taskHasAnySelectedTag } from "../../../core/schedule/taskTags";
+import { BUILTIN_STATUS_ITEMS, isDoneStatus, type StatusItem } from "../../../core/catalog/statusCatalog";
+import { isOverdue } from "../../../model/timeline";
 import {
   matchesMemberAssigneeFilter,
   matchesUnassignedFilter,
-} from "./assigneeDisplay";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
+} from "../../../model/assigneeDisplay";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type {
   Category,
   OutlineRoot,
   ScheduleDocument,
   ScheduleId,
   Task,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
   type ScheduleFilters,
-} from "./types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export function filtersAreDefault(
   filters: ScheduleFilters,

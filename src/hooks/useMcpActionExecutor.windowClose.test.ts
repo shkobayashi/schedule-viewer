@@ -2,7 +2,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
-import { DEFAULT_FILTERS } from "../model/filterChips";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { documentToJsonString } from "../core/schedule/serialize";
 import type { ScheduleDocument } from "../core/schedule/types";

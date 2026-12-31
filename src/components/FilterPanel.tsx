@@ -55,7 +55,7 @@ import {
   filterPanelMaxOuterHeightPx,
 } from "./filterPanelLayout";
 import { FilterFieldFiltersSection } from "./FilterFieldFiltersSection";
-import type { FieldFilterCondition } from "../model/fieldFilters";
+import type { FieldFilterCondition } from "../features/filter/model/fieldFilters";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const FILTER_TAG_LIST_MAX_ROWS = 6;

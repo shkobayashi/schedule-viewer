@@ -20,7 +20,7 @@ import {
 import {
   defaultScheduleFilterViewState,
   serializeScheduleFilterPersistence,
-} from "../../model/scheduleFilterPersistence";
+} from "../../features/filter/model/scheduleFilterPersistence";
 import { loadRegressionSchedule, readRegressionText } from "../../test/searchErrorKeysFixtures";
 import {
   createScheduleFileFlowInvoke,

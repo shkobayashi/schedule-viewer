@@ -7,7 +7,7 @@ import type {
   ScheduleId,
 } from "../core/schedule/types";
 import type { ScheduleFilters } from "../model/types";
-import { activeFilterCount } from "../model/filterChips";
+import { activeFilterCount } from "../features/filter/model/filterChips";
 import {
   addMilestoneShortcutHint,
   addTaskShortcutHint,
@@ -24,8 +24,8 @@ import {
 } from "../model/shortcuts";
 import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../model/operationLabels";
 import type { GridTier } from "../model/timeline";
-import type { FieldFilterCondition } from "../model/fieldFilters";
-import type { SearchField } from "../model/scheduleFilterPersistence";
+import type { FieldFilterCondition } from "../features/filter/model/fieldFilters";
+import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
 import type { ScheduleTitleCommitResult } from "../model/scheduleTitleEdit";
 import { AppMenu } from "./AppMenu";
 import { FilterPanel } from "./FilterPanel";
@@ -41,7 +41,7 @@ import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type { AssigneeFilterOption } from "./assigneeFilterOption";
 
-export type { SearchField } from "../model/scheduleFilterPersistence";
+export type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
 
 type ToolbarProps = {
   title: string;

@@ -1,26 +1,14 @@
-import { forEachTask } from "../core/schedule/taskTraversal";
-import { type TaskRef } from "../core/schedule/taskRef";
+// 責務: 系統のタスク集合を前後関係と繋がりから求める。
+
+import { forEachTask } from "../../../core/schedule/taskTraversal";
 import type {
   Category,
   ScheduleId,
   Task,
   TaskConnection,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
-export type { TaskRef } from "../core/schedule/taskRef";
-
-export function listTasks(categories: Category[]): TaskRef[] {
-  const tasks: TaskRef[] = [];
-  forEachTask(categories, (task, place) => {
-    tasks.push({
-      id: task.id,
-      name: task.name,
-      category: place.category,
-      group: place.group,
-    });
-  });
-  return tasks;
-}
+export type { TaskRef } from "../../../core/schedule/taskRef";
 
 /**
  * 起点から predecessors を遡った先行と、後続を末端まで辿ったタスク。

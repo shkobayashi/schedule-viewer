@@ -42,7 +42,7 @@ import {
 } from "../model/colorScheme";
 import { collectScheduleDiffEntries, formatScheduleDiff, NO_OPEN_SCHEDULE_FILE_MESSAGE } from "../model/scheduleDiff";
 import { resolveStripAfterExplicitLoad } from "../model/diffStripVisibility";
-import { DEFAULT_FILTERS } from "../model/filterChips";
+import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
 import {
   addTopLevelMenuLabel,
   collectTasksFromDocument,

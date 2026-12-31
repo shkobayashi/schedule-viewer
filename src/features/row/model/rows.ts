@@ -19,7 +19,7 @@ import {
   brokenIdsForFilter,
   showEmptyHierarchyRows,
   taskMatchesFilter,
-} from "../../../model/taskFilters";
+} from "../../filter/model/taskFilters";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type {
   Category,

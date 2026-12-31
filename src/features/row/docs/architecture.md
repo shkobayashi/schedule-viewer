@@ -17,7 +17,7 @@
 次は `src/features/row/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **タイムラインと一覧の組み立て** — `Timeline.tsx` が固定親行を載せる。握りドラッグの状態機械は `hooks/useSidebarRowReorder.ts` で、`App.tsx` がこの hook を呼び `viewportRef` を所有する。`src/features/sidebar/components/Sidebar.tsx` は渡された結果を受け、行のマウントとゴースト・マーカーの描画を担う。固定見出しの段は `hooks/useStickyRowLayout.ts`、選択行の縦スクロールは `App.tsx` が配線する
-- **絞り込み判定** — `src/model/taskFilters.ts`
+- **絞り込み判定** — `src/features/filter/model/taskFilters.ts`
 - **タスク検索と文書操作** — `src/model/tasks.ts`（`findTaskById` を含む）
 - **行の高さトークン** — `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は `LAYOUT_ROW_HEIGHT` である
 - **スケジュール文書の型** — `src/core/schedule/types.ts`
