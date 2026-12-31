@@ -1,5 +1,6 @@
+// 責務: ショートカット一覧ダイアログを描く。
 import { isTauri } from "@tauri-apps/api/core";
-import { ModalDialog } from "../shared/ui/ModalDialog";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 import {
   MODE_KEYBOARD_TABLE_INTRO,
   modeKeyboardReferenceRows,
@@ -9,7 +10,7 @@ import {
   shortcutReferenceColumnGroups,
   type ShortcutReferenceGroup,
   usesCommandKey,
-} from "../model/shortcuts";
+} from "../../../model/shortcuts";
 
 type ShortcutsDialogProps = {
   open: boolean;

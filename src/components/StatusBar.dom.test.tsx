@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { saveHintLabel } from "../model/firstRunGuidance";
+import { saveHintLabel } from "../features/onboarding/model/firstRunGuidance";
 import { StatusBar } from "./StatusBar";
 
 function renderBar(saveHint: string | null) {

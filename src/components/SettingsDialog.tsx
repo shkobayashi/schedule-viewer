@@ -13,7 +13,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
-import { isDesktopFirstRunRuntime } from "../model/firstRunGuidance";
+import { isDesktopFirstRunRuntime } from "../features/onboarding/model/firstRunGuidance";
 import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import packageJson from "../../package.json";
 import { SettingsCalendarSection } from "./SettingsCalendarSection";

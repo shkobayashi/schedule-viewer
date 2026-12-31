@@ -1,3 +1,4 @@
+// 責務: 操作の案内の見出しと本文を返す。
 import { LLM_REQUEST_EXAMPLES } from "./llmRequestExamples";
 
 export type GuideItem = {

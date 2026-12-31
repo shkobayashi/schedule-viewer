@@ -1,3 +1,4 @@
+// 責務: 初回カードの JSON 作成スキル手順の表示記録と例文を扱う。
 /** write-schedule スキル（SKILL.md の name） */
 export const WRITE_SCHEDULE_SKILL_NAME = "write-schedule";
 

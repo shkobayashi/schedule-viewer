@@ -52,10 +52,10 @@ import { SettingsDialog } from "./components/SettingsDialog";
 import { ExportFormatDialog } from "./features/export/components/ExportFormatDialog";
 import { ActiveFilterBar } from "./features/filter/components/ActiveFilterBar";
 import { AppToast } from "./shared/ui/AppToast";
-import { GuideDialog } from "./components/GuideDialog";
-import { FirstRunHintCard } from "./components/FirstRunHintCard";
+import { GuideDialog } from "./features/onboarding/components/GuideDialog";
+import { FirstRunHintCard } from "./features/onboarding/components/FirstRunHintCard";
 import { HierarchyLevelsDialog } from "./components/HierarchyLevelsDialog";
-import { ShortcutsDialog } from "./components/ShortcutsDialog";
+import { ShortcutsDialog } from "./features/onboarding/components/ShortcutsDialog";
 import { CommandPalette } from "./components/CommandPalette";
 import type { CommandPaletteRunTarget } from "./model/commandPalette";
 import { StatusBar } from "./components/StatusBar";
@@ -200,13 +200,13 @@ import { writeColorSchemePreference } from "./features/settings/model/colorSchem
 import {
   desktopFirstRunVisibility,
   isDesktopFirstRunRuntime,
-} from "./model/firstRunGuidance";
-import { useDesktopFirstRunSession } from "./hooks/useDesktopFirstRunSession";
+} from "./features/onboarding/model/firstRunGuidance";
+import { useDesktopFirstRunSession } from "./features/onboarding/hooks/useDesktopFirstRunSession";
 import {
   clearPrepareLlmStepsVisible,
   markPrepareLlmStepsVisible,
   readPrepareLlmStepsVisible,
-} from "./model/firstRunLlmSteps";
+} from "./features/onboarding/model/firstRunLlmSteps";
 import { hasRecentMenuItems } from "./model/recentFilesMenu";
 import { memberMapFromList } from "./features/catalogs/model/assigneeDisplay";
 import { mcpMembersForReadTools } from "./features/mcp/model/screenContext";

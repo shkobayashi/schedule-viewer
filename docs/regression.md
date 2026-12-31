@@ -120,7 +120,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 見出しはサンプルを表示している旨である。項目は「スケジュールを用意する」「操作の案内を読む」「LLM（MCP）とつなぐ」である。「LLM で作る」と「ある JSON を開く」がある。
 
-扱い: 自動:src/components/FirstRunHintCard.dom.test.tsx#shows the sample heading, three items, and two prepare buttons。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/features/onboarding/components/FirstRunHintCard.dom.test.tsx#shows the sample heading, three items, and two prepare buttons。この手順の期待は既存のテストが断言している。
 
 ### RG-S1-2
 
@@ -128,7 +128,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 案内に「最初にやる 3 つ」「開く・保存」「画面の見方」「もう少し知りたいとき」がある。
 
-扱い: 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open。この手順の期待は既存のテストが断言している。
 
 ### RG-S1-3
 

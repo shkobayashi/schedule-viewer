@@ -1,3 +1,4 @@
+// 責務: 初回ガイドのカードを描く。
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -16,7 +17,7 @@ import {
   FIRST_RUN_TRY_LLM_PROMPT,
   FIRST_RUN_TRY_LLM_UNDO_HINT,
 } from "../model/llmRequestExamples";
-import { DialogCloseButton } from "../shared/ui/DialogCloseButton";
+import { DialogCloseButton } from "../../../shared/ui/DialogCloseButton";
 
 type FirstRunHintCardProps = {
   commandKey: boolean;

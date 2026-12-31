@@ -17,7 +17,7 @@
 | ショートカット (Mac / Win) | キー割り当て（`src/model/shortcuts.ts` とメニューに出すヒント。未記載の入口は空） |
 | macOS メニュー | Tauri アプリメニュー（`src/hooks/useMacOSAppMenu.ts`。デスクトップ macOS のみ） |
 | ☰ | ☰ メニュー（`src/components/AppMenu.tsx`。ファイル行と末尾行の dispatch は `dispatchPaletteCommand.ts`） |
-| 操作の案内 | `src/model/guideContent.ts` でその操作に触れる文（要約。ボタン名ではない） |
+| 操作の案内 | `src/features/onboarding/model/guideContent.ts` でその操作に触れる文（要約。ボタン名ではない） |
 | MCP | MCP ツール名（`src/model/mcpToolNames.ts`）。`file_action` などは JSON の `action` を括弧で足す |
 | CLI | `--screen` のツール名（MCP と同じ名前。読み取りで `--window` が要るものは注記） |
 | 機能 ID | [外部仕様の機能](external-spec.md#機能) の ID |
@@ -203,7 +203,7 @@
 
 ## 編集中・モード内のキー（入口のショートカットではない）
 
-利用頻度の低い画面を開くためのキーは付けない。挙動の正本は `src/model/modeKeyboardReference.ts` とショートカット一覧ダイアログの「編集中・モード内」節。
+利用頻度の低い画面を開くためのキーは付けない。挙動の正本は `src/features/onboarding/model/modeKeyboardReference.ts` とショートカット一覧ダイアログの「編集中・モード内」節。
 
 | 場面 | Esc | Enter | Tab | 矢印 |
 | --- | --- | --- | --- | --- |
