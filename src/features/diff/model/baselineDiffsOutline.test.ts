@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import levels2 from "../../examples/hierarchy/levels-2.schedule.json";
+import levels2 from "../../../../examples/hierarchy/levels-2.schedule.json";
 import { assessBaselineMerge } from "./baselineMerge";
 import {
   buildNonConflictingMergedDocument,
@@ -10,8 +10,8 @@ import { formatScheduleDocumentDiffBody } from "./scheduleDiff";
 import type {
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 const TASK_A = "e2000001-0000-4000-8000-000000000001";
 

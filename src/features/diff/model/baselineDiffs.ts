@@ -1,26 +1,28 @@
-import { assigneeIdsEqual, taskAssigneeIds } from "../core/schedule/assigneeIds";
+// 責務: 起点・画面・ファイルの分類と非衝突の合成を行う。
+
+import { assigneeIdsEqual, taskAssigneeIds } from "../../../core/schedule/assigneeIds";
 import {
   appendBubbleBaselineClassification,
   mergeBaselineBubbles,
-} from "../features/speech-bubble/model/baselineDiffsBubbles";
+} from "../../speech-bubble/model/baselineDiffsBubbles";
 import {
   appendConnectionBaselineClassification,
   mergeBaselineConnections,
-} from "../features/dependency-line/model/baselineDiffsConnections";
+} from "../../dependency-line/model/baselineDiffsConnections";
 import {
   anyUsesOutlineBaseline,
   appendOutlineHierarchyClassification,
   buildOutlineNonConflictingMergedDocument,
   outlineTaskPlaceMap,
 } from "./baselineDiffsOutline";
-import { documentUsesOutlineStorage } from "../core/schedule/hierarchy";
-import { normalizeTaskNote } from "../core/schedule/taskNote";
+import { documentUsesOutlineStorage } from "../../../core/schedule/hierarchy";
+import { normalizeTaskNote } from "../../../core/schedule/taskNote";
 import {
   fieldValuesEqualForDiff,
   upgradeTaskDiffClassification,
 } from "./fieldValuesDiff";
-import { taskTagsEqualForDiff } from "../core/schedule/taskTags";
-import { taskTodosEqualForDiff } from "../core/schedule/taskTodos";
+import { taskTagsEqualForDiff } from "../../../core/schedule/taskTags";
+import { taskTodosEqualForDiff } from "../../../core/schedule/taskTodos";
 import {
   SCHEDULE_DIFF_NO_CHANGES,
   formatScheduleDocumentDiffBody,
@@ -33,7 +35,7 @@ import type {
   ScheduleId,
   Task,
   TaskGroup,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 export type {
   BaselineClassificationLine,
@@ -42,7 +44,7 @@ export type {
 export { isBaselineConflictLabel } from "./baselineDiffsClassification";
 import type { BaselineClassificationLine, BaselineDiffClassification } from "./baselineDiffsClassification";
 import { isBaselineConflictLabel } from "./baselineDiffsClassification";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 type ClassificationLine = BaselineClassificationLine;
 
 export function collectBaselineClassificationLines(

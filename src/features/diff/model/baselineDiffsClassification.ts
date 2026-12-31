@@ -1,3 +1,5 @@
+// 責務: ベースライン差分の分類の型と衝突ラベルの判定を置く。
+
 export type BaselineDiffClassification =
   | "画面のみ"
   | "ファイルのみ"

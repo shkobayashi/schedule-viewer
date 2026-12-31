@@ -6,7 +6,7 @@ import type { ExplanationOverlayState } from "../model/explainOverlay";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { StatusItem } from "../core/catalog/statusCatalog";
-import type { DiffSidebarMark } from "../model/diffNavigation";
+import type { DiffSidebarMark } from "../features/diff/model/diffNavigation";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type { SidebarColumnsPreference } from "../model/viewPreferences";
 import type { StickyLayout } from "../features/row/model/stickyRows";

@@ -1,4 +1,6 @@
-import { errorMessage } from "./errors";
+// 責務: 開いているファイルを読み、画面との差分を返す。
+
+import { errorMessage } from "../../../model/errors";
 import {
   NO_OPEN_SCHEDULE_FILE_MESSAGE,
   collectScheduleDiffEntries,
@@ -12,8 +14,8 @@ import {
   readOpenScheduleFileViaTauri,
   resolveScheduleComparisonPath,
   safeScheduleJsonFilename,
-} from "./scheduleFile";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../model/scheduleFile";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type ScheduleDiffLoadResult =
   | { ok: true; text: string; entries: ScheduleDiffEntry[] }
@@ -39,7 +41,7 @@ export async function loadScheduleDiffText(
   try {
     const contents =
       import.meta.env.MODE === "manual-screenshot"
-        ? ((await import("../../scripts/manual-screenshot/tauri-invoke")).manualScreenshotInvoke(
+        ? ((await import("../../../../scripts/manual-screenshot/tauri-invoke")).manualScreenshotInvoke(
             "read_open_schedule_file",
           ) as Promise<string>)
         : readOpenScheduleFileViaTauri();

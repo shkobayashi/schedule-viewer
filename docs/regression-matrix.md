@@ -93,7 +93,7 @@
 | MX-O-13 | 計算 | 書き出し（HTML / SVG / Excel） | 一部自動 | 自動:src/model/exportExcel.test.ts#puts the smoke task name, start date, and Japanese text in the excel payload。自動:src/model/exportHtml.test.ts#refuses export when visible rows exceed 10000。自動:src/model/exportExcel.test.ts#refuses export when visible rows exceed 10000 |
 | MX-O-14 | OS | 設定ファイルを新しいフォルダへ書き出す | 一部手動 | 自動:src-tauri/src/lib.rs#write_workspace_bundle_to_folder_omits_builtin_statuses_and_keeps_field_order。手動のまま:OS のフォルダ選択は mock だけでは足りない。 |
 | MX-O-15 | UI | JSON を表示 | 自動済み | 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#JsonDialog shows the edited task name and save is not invoked |
-| MX-O-16 | 計算 | 差分を表示 | 自動済み | 自動:src/model/scheduleDiff.test.ts#says there is no difference when the documents match |
+| MX-O-16 | 計算 | 差分を表示 | 自動済み | 自動:src/features/diff/model/scheduleDiff.test.ts#says there is no difference when the documents match |
 | MX-O-17 | UI | 差分を表示 | 自動済み | 自動:src/components/settingsHierarchyDiff.dom.test.tsx#shows the old and new end dates in the diff column。自動:e2e/browser-regression/specs/settings-diff.spec.ts#opens the diff from the right-edge handle and shows the old and new end |
 | MX-O-18 | UI | 差分をコピー | 自動済み | 自動:src/components/settingsHierarchyDiff.dom.test.tsx#copies diff text to the clipboard。自動:e2e/browser-regression/specs/settings-diff.spec.ts#places the copy notice off the diff column and scrolls only the list at height 800。自動:e2e/browser-regression/specs/settings-diff.spec.ts#collapses back to the handle and copies with the shortcut without opening the column |
 | MX-O-19 | UI | 未保存の差分を開く（状態バー） | 自動済み | 自動:src/components/settingsHierarchyDiff.dom.test.tsx#shows the old and new end dates in the diff column。自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#the status bar opens the diff from the real file bytes。自動:e2e/browser-regression/specs/settings-diff.spec.ts#opens the diff from the right-edge handle and shows the old and new end |
@@ -212,9 +212,9 @@
 | MX-O-143 | 計算 | 選択中の吹き出しを読む | 自動済み | 自動:src/model/screenContext.test.ts#returns an empty array when nothing is selected。自動:src/model/screenContext.test.ts#selectedBubbles_reportsTargetAndAttach。自動:src/model/screenContext.test.ts#keeps a hidden target row with visible false。自動:src/model/screenContext.test.ts#selectedBubbles_reportsBarTarget。自動:src/model/screenContext.test.ts#selectedBubbles_reportsMilestoneTarget。自動:src/model/screenContext.test.ts#selectedBubbles_reportsPredecessorPeer |
 | MX-O-114 | 計算 | 画面のスケジュール JSON を読む | 自動済み | 自動:src/model/screenContext.test.ts#has no top-level fields property |
 | MX-O-115 | 計算 | 画面のスケジュール JSON を読む | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#current_schedule_returns_the_seeded_document_without_a_members_key |
-| MX-O-116 | 計算 | 差分テキストを読む | 自動済み | 自動:src/model/scheduleDiff.test.ts#says there is no difference when the documents match |
+| MX-O-116 | 計算 | 差分テキストを読む | 自動済み | 自動:src/features/diff/model/scheduleDiff.test.ts#says there is no difference when the documents match |
 | MX-O-117 | 計算 | 差分テキストを読む | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#schedule_diff_after_open_is_no_difference_text |
-| MX-O-118 | 計算 | 起点・画面・ファイルの分類を読む | 自動済み | 自動:src/model/baselineDiffs.test.ts#reports no changes when baseline, screen, and file match |
+| MX-O-118 | 計算 | 起点・画面・ファイルの分類を読む | 自動済み | 自動:src/features/diff/model/baselineDiffs.test.ts#reports no changes when baseline, screen, and file match |
 | MX-O-119 | 計算 | 起点・画面・ファイルの分類を読む | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#baseline_diffs_after_screen_edit_and_file_edit_has_screen_file_and_class_lines |
 | MX-O-120 | UI | メンバー／色／ステータス／拡張項目の一覧操作 | 一部自動 | 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps the member editor open and shows the saved display name on the rows。自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps the status editor open and shows the saved status name。自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps the row fill bound to the renamed color。自動:src/hooks/scheduleFile/externalReloadFlow.dom.test.tsx#TC-SET-02e: closes the member catalog editor on reload without writing the draft |
 | MX-O-121 | UI | メンバー／色／ステータス／拡張項目の一覧操作 | 一部自動 | 自動:e2e/browser-regression/specs/settings-catalog.spec.ts#keeps 200 percent and auto after reload。自動:e2e/browser-regression/specs/settings-catalog.spec.ts#shows catalog status colors, overdue borders, and lightning folds on the bars。自動:e2e/browser-regression/specs/settings-catalog.spec.ts#keeps extension definitions after reload and leaves schedule field values unsaved。手動のまま:編集用拡張の作成と statuses／colors 欠落時の表示は人が残す |
@@ -265,9 +265,9 @@
 | ID | 種類 | 項目 | 区分 | 行き先 |
 | --- | --- | --- | --- | --- |
 | MX-T-1 | 計算 | open_windows | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#open_windows_lists_main_and_schedule_2_with_file_and_folder_and_only_main_front |
-| MX-T-2 | 計算 | schedule_diff | 自動済み | 自動:src/model/scheduleDiff.test.ts#says there is no difference when the documents match |
+| MX-T-2 | 計算 | schedule_diff | 自動済み | 自動:src/features/diff/model/scheduleDiff.test.ts#says there is no difference when the documents match |
 | MX-T-3 | 計算 | schedule_diff | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#schedule_diff_after_open_is_no_difference_text |
-| MX-T-4 | 計算 | baseline_diffs | 自動済み | 自動:src/model/baselineDiffs.test.ts#reports no changes when baseline, screen, and file match |
+| MX-T-4 | 計算 | baseline_diffs | 自動済み | 自動:src/features/diff/model/baselineDiffs.test.ts#reports no changes when baseline, screen, and file match |
 | MX-T-5 | 計算 | baseline_diffs | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#baseline_diffs_after_screen_edit_and_file_edit_has_screen_file_and_class_lines |
 | MX-T-6 | 計算 | selected_task | 自動済み | 自動:src/model/screenContext.test.ts#returns null when selection is not exactly one task |
 | MX-T-7 | 計算 | selected_task | 自動済み | 自動:src/model/screenContext.test.ts#matches single-task payload for one selection。自動:src/model/screenContext.test.ts#returns null when selection is not exactly one task。自動:src/model/bulkTaskEdit.test.ts#returns null when two tasks are selected。自動:src-tauri/tests/mcp_running_app.rs#selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_missing |

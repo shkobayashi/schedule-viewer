@@ -1,25 +1,27 @@
-import { parseDate } from "../shared/date/dates";
+// 責務: 差分の行を押したときの寄せ先と印を決める。
+
+import { parseDate } from "../../../shared/date/dates";
 import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "../features/row/model/rows";
-import { brokenIdsForFilter, taskMatchesFilter } from "../features/filter/model/taskFilters";
-import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
-import { findTaskInDocument, isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
+} from "../../row/model/rows";
+import { brokenIdsForFilter, taskMatchesFilter } from "../../filter/model/taskFilters";
+import { scrollYToShowSelectedTask } from "../../row/model/stickyRows";
+import { findTaskInDocument, isOutlineBranch, isTaskNode } from "../../../core/schedule/hierarchy";
 import type { DiffNavTarget, ScheduleDiffEntry } from "./scheduleDiffEntry";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type {
   Category,
   Milestone,
   OutlineChild,
   OutlineRoot,
   ScheduleId,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import type {
   ScheduleFilters,
   VisibleRow,
-} from "./types";
+} from "../../../model/types";
 
 export type DiffSidebarMark =
   | { type: "task"; id: ScheduleId }

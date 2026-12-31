@@ -1,15 +1,17 @@
+// 責務: 外部更新の確認に出す画面とファイルの差分を組み立てる。
+
 import type { BaselineClassificationLine } from "./baselineDiffs";
 import { headlineForDisplay } from "./baselineMerge";
 import { fieldValueChangeLinesForDiff } from "./fieldValuesDiff";
-import { collectTasksFromDocument } from "../core/schedule/hierarchy";
+import { collectTasksFromDocument } from "../../../core/schedule/hierarchy";
 import { collectScheduleDiffBlocks } from "./scheduleDiff";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type ScheduleId,
   type Task,
-} from "../core/schedule/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type BaselineMergeReviewField = {
   label: string;

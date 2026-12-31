@@ -1,22 +1,24 @@
-import { assigneeIdsEqual, normalizeTaskAssignees, taskAssigneeIds } from "../core/schedule/assigneeIds";
-import { mergeBaselineBubbles } from "../features/speech-bubble/model/baselineDiffsBubbles";
-import { mergeBaselineConnections } from "../features/dependency-line/model/baselineDiffsConnections";
+// 責務: アウトライン階層のベースライン差分と合成を行う。
+
+import { assigneeIdsEqual, normalizeTaskAssignees, taskAssigneeIds } from "../../../core/schedule/assigneeIds";
+import { mergeBaselineBubbles } from "../../speech-bubble/model/baselineDiffsBubbles";
+import { mergeBaselineConnections } from "../../dependency-line/model/baselineDiffsConnections";
 import {
   documentHasLevels,
   documentUsesOutlineStorage,
   isOutlineBranch,
   isTaskNode,
-} from "../core/schedule/hierarchy";
-import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
+} from "../../../core/schedule/hierarchy";
+import { normalizeLevelDefinition } from "../../../core/schedule/levelDefinition";
 import type {
   BaselineClassificationLine,
   BaselineDiffClassification,
 } from "./baselineDiffsClassification";
 import { fieldValuesEqualForDiff } from "./fieldValuesDiff";
 import { upgradeTaskDiffClassification } from "./fieldValuesDiff";
-import { normalizeTaskNote } from "../core/schedule/taskNote";
-import { taskTagsEqualForDiff } from "../core/schedule/taskTags";
-import { taskTodosEqualForDiff } from "../core/schedule/taskTodos";
+import { normalizeTaskNote } from "../../../core/schedule/taskNote";
+import { taskTagsEqualForDiff } from "../../../core/schedule/taskTags";
+import { taskTodosEqualForDiff } from "../../../core/schedule/taskTodos";
 import type {
   Milestone,
   MilestoneGroup,
@@ -26,7 +28,7 @@ import type {
   ScheduleId,
   ScheduleLevelDef,
   Task,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 type BranchMeta = {
   name: string;

@@ -1,8 +1,10 @@
+// 責務: 拡張項目の差分行と分類の上書きを扱う。
+
 import type {
   Task,
   TaskFieldValues,
-} from "../core/schedule/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 const MISSING_LABEL = "（なし）";
 

@@ -55,7 +55,7 @@ import {
 import { SidebarResizer } from "./SidebarResizer";
 import { SidebarDragGhost } from "./SidebarDragGhost";
 import type { StickyLayout } from "../../row/model/stickyRows";
-import type { DiffSidebarMark } from "../../../model/diffNavigation";
+import type { DiffSidebarMark } from "../../diff/model/diffNavigation";
 import type {
   Milestone,
   ScheduleId,

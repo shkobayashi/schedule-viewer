@@ -1,3 +1,5 @@
+// 責務: 差分列の表示と本文の差し替え保留を決める。
+
 import {
   NO_OPEN_SCHEDULE_FILE_MESSAGE,
   SCHEDULE_DIFF_NO_CHANGES,
