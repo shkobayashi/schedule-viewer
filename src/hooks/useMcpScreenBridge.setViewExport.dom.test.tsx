@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { McpActionExecutorContext } from "./mcpActionExecutor";
+import type { McpActionExecutorContext } from "../features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor } from "./useMcpActionExecutor";
 import {
   useMcpScreenBridge,

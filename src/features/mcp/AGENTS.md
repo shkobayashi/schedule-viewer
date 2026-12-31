@@ -1,6 +1,6 @@
 # MCP 機能（`src/features/mcp/`）
 
-MCP の読み取り応答、見える行、画面橋の控え、読み取り用 PNG、登録用 JSON、画面の状態を読むスキルの配置に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。編集計画、`set_view`、`replace_schedule`、操作の実行、橋渡しのフックは、この段階では外に残る。
+MCP の読み取り応答、見える行、画面橋の控え、読み取り用 PNG、編集計画、`set_view`、`replace_schedule`、操作の実行、登録用 JSON、画面の状態を読むスキルの配置に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。橋渡しのフックは、この段階では外に残る。
 
 ## 層と依存
 
@@ -8,13 +8,15 @@ model・io・docs の分担と依存の向きは [docs/architecture.md](docs/arc
 
 ## 外に残る接点
 
-次は種類だけ列挙する。MCP の読み取りや登録の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+次は種類だけ列挙する。MCP の読み取り、編集、操作、登録の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が読み取り用のメンバー並びを呼ぶ
-- **画面橋** — `useMcpScreenBridge.ts` が読み取りの組み立てと PNG を呼ぶ
+- **画面マウント** — `App.tsx` が読み取り、置き換え、操作の実行を呼ぶ
+- **画面橋** — `useMcpScreenBridge.ts` が読み取りの組み立て、置き換え、操作の実行を呼ぶ
+- **操作のフック** — `useMcpActionExecutor.ts` が `set_view` と置き換えと操作の実行を呼ぶ
 - **設定** — `SettingsDialog.tsx` が登録用 JSON とスキルの配置を呼ぶ
-- **説明** — 説明の model が読み取りの見える行を呼ぶ
+- **説明** — 説明の model が読み取りの見える行と編集計画を呼ぶ
 - **吹き出し** — 吹き出しの部品が PNG から外す印を呼ぶ
+- **文書の確定** — `useScheduleDocumentCommit.ts` が編集計画と置き換えを呼ぶ
 
 ## import 境界
 
@@ -31,7 +33,7 @@ model・io・docs の分担と依存の向きは [docs/architecture.md](docs/arc
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/readScreenSkill.ts` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/readScreenSkill.ts` は専用の単体試験を置かない。操作のフックとファイル操作を一緒に見る試験は `src/hooks/mcpActionExecutor.file.test.ts` に残る。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -43,7 +45,14 @@ model・io・docs の分担と依存の向きは [docs/architecture.md](docs/arc
 | [io/mcpRegistration.ts](io/mcpRegistration.ts) | MCP の登録用 JSON を実行ファイルのパスから作る。 |
 | [io/readScreenSkill.ts](io/readScreenSkill.ts) | 画面の状態を読むスキルを Tauri で置くか外す。 |
 | [model/captureMainForMcp.ts](model/captureMainForMcp.ts) | MCP の読み取り用に本体の PNG を取り、説明の印を外す。 |
+| [model/mcpActionExecutor.ts](model/mcpActionExecutor.ts) | MCP の操作ツールを分け、対応する実行へ渡す。 |
+| [model/mcpCalendarAction.ts](model/mcpCalendarAction.ts) | MCP のカレンダー操作を検証し、保存計画を返す。 |
+| [model/mcpCatalogAction.ts](model/mcpCatalogAction.ts) | MCP のカタログ操作の内容を検証する。 |
+| [model/mcpEditPlan.ts](model/mcpEditPlan.ts) | MCP の編集計画を検証し、文書へ適用する。 |
+| [model/mcpOperationGate.ts](model/mcpOperationGate.ts) | MCP 操作の拒否条件と、画面が操作途中かを判定する。 |
 | [model/mcpScreenBridgeSnap.ts](model/mcpScreenBridgeSnap.ts) | 画面橋の控えから読み取り用の欄を組み立てる。 |
+| [model/mcpSetView.ts](model/mcpSetView.ts) | MCP の set_view の要求を検証し、見方の差分を返す。 |
 | [model/mcpVisible.ts](model/mcpVisible.ts) | MCP の読み取りで見える行と範囲を決める。 |
+| [model/replaceSchedule.ts](model/replaceSchedule.ts) | MCP の replace_schedule の入力を検証し、置き換えの可否を返す。 |
 | [model/screenContext.ts](model/screenContext.ts) | MCP の読み取り応答を画面の状態から組み立てる。 |
 <!-- feature-file-index:end -->

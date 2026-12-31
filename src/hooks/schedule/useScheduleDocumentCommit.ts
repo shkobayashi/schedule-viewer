@@ -16,11 +16,11 @@ import {
   type DocumentSnapshot,
 } from "../../core/schedule/history";
 import { speechBubblesOrEmpty } from "../../features/speech-bubble/model/bubbles";
-import { coerceOutlineStorageDocument } from "../../model/mcpEditPlan";
+import { coerceOutlineStorageDocument } from "../../features/mcp/model/mcpEditPlan";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
   type ReplaceScheduleDocumentResult,
-} from "../../model/replaceSchedule";
+} from "../../features/mcp/model/replaceSchedule";
 import { serializeScheduleDocument } from "../../model/scheduleFile";
 import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
 import {

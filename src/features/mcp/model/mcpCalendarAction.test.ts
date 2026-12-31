@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogSelectionClearedMessage } from "./catalogSelectionCleared";
+import { catalogSelectionClearedMessage } from "../../../model/catalogSelectionCleared";
 import {
   executeMcpCalendarAction,
   type McpCalendarActionDeps,
   type McpCalendarActionResult,
 } from "./mcpCalendarAction";
-import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 
 const workspaceBinding = {
   workspacePath: "/proj/ws.json",

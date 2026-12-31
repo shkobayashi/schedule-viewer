@@ -6,7 +6,7 @@ import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
 } from "../features/explain/model/explainOverlayPatterns";
-import { MCP_OPERATION_UI_BUSY } from "../model/mcpOperationGate";
+import { MCP_OPERATION_UI_BUSY } from "../features/mcp/model/mcpOperationGate";
 import { applyMilestoneEdit } from "../features/milestone/model/milestones";
 import { relaxFiltersForNewTask, taskMatchesFilter } from "../features/filter/model/taskFilters";
 import {

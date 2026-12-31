@@ -1,22 +1,23 @@
-import type { ColorSchemePreference } from "./colorScheme";
-import { parseFieldFiltersFromPersistence } from "../features/filter/model/fieldFilters";
-import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
-import type { DisplayScalePreference } from "./uiScale";
-import type { RowDensity, SidebarColumnsPreference } from "./viewPreferences";
-import { DEFAULT_SIDEBAR_COLUMNS } from "./viewPreferences";
+// 責務: MCP の set_view の要求を検証し、見方の差分を返す。
+import type { ColorSchemePreference } from "../../../model/colorScheme";
+import { parseFieldFiltersFromPersistence } from "../../filter/model/fieldFilters";
+import type { SearchField } from "../../filter/model/scheduleFilterPersistence";
+import type { DisplayScalePreference } from "../../../model/uiScale";
+import type { RowDensity, SidebarColumnsPreference } from "../../../model/viewPreferences";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../../../model/viewPreferences";
 import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "../features/row/model/rows";
-import { findTaskInDocument } from "../core/schedule/hierarchy";
-import { speechBubblesOrEmpty } from "../features/speech-bubble/model/bubbles";
+} from "../../row/model/rows";
+import { findTaskInDocument } from "../../../core/schedule/hierarchy";
+import { speechBubblesOrEmpty } from "../../speech-bubble/model/bubbles";
 import type {
   ScheduleDocument,
   ScheduleId,
-} from "../core/schedule/types";
-import type { ScheduleFilters } from "./types";
-import type { GridTier } from "./timeline";
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
+import type { GridTier } from "../../../model/timeline";
 
 export type McpSetViewLineagePatch = {
   taskId: ScheduleId | null;

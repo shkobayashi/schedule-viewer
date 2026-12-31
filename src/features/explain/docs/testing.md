@@ -8,7 +8,7 @@
 
 説明だけを含むわけではない試験は、引き続き機能外に置きます。代表例は次のとおりです。
 
-- `src/hooks/mcpActionExecutor.test.ts` — MCP 操作の試験
+- `src/features/mcp/model/mcpActionExecutor.test.ts` — MCP 操作の試験
 - `src/hooks/useMcpActionExecutor.bubblesHidden.explainView.test.ts` — 説明の見え方と吹き出し非表示
 - `src/features/mcp/model/screenContext.test.ts` — 読み取り組み立ての試験
 - `src/features/mcp/model/captureMainForMcp.test.ts` — PNG 取得の試験

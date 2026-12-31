@@ -3,14 +3,14 @@ import {
   executeMcpActionTool,
   type McpActionExecutorContext,
 } from "./mcpActionExecutor";
-import { MCP_TOOL_APPLY_EXPLANATION_PATTERN } from "../model/mcpToolNames";
+import { MCP_TOOL_APPLY_EXPLANATION_PATTERN } from "../../../model/mcpToolNames";
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
-} from "../features/explain/model/explainOverlayPatterns";
-import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
-import type { ScheduleDocument } from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../explain/model/explainOverlayPatterns";
+import type { ExplanationOverlayState } from "../../explain/model/explainOverlay";
+import type { ScheduleDocument } from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 const documentFixture = (): ScheduleDocument => ({
   schemaVersion: SCHEDULE_SCHEMA_VERSION,

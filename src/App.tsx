@@ -131,7 +131,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
-import { executeMcpCalendarAction } from "./model/mcpCalendarAction";
+import { executeMcpCalendarAction } from "./features/mcp/model/mcpCalendarAction";
 import {
   assessWorkspaceSaveReady,
   planWorkspaceSave,
@@ -169,19 +169,19 @@ import {
   REPLACE_SCHEDULE_APPLIED_TOAST,
   assessMcpReplaceUiBlocking,
   type ReplaceScheduleDocumentResult,
-} from "./model/replaceSchedule";
-import { assessMcpUiBlocking } from "./model/mcpOperationGate";
-import type { McpActionEnvelope } from "./model/mcpOperationGate";
+} from "./features/mcp/model/replaceSchedule";
+import { assessMcpUiBlocking } from "./features/mcp/model/mcpOperationGate";
+import type { McpActionEnvelope } from "./features/mcp/model/mcpOperationGate";
 import {
   catalogContentsFromEnvelope,
   validateMcpCatalogContents,
   type McpCatalogKind,
-} from "./model/mcpCatalogAction";
+} from "./features/mcp/model/mcpCatalogAction";
 import { writeMembersAtPath } from "./model/memberAppData";
 import { writeStatusesAtPath } from "./model/statusAppData";
 import { writeColorsAtPath } from "./model/colorAppData";
 import { writeFieldExtensionAtPath } from "./model/fieldExtensionAppData";
-import type { McpActionResult } from "./hooks/mcpActionExecutor";
+import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor } from "./hooks/useMcpActionExecutor";
 import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
 import { errorMessage } from "./model/errors";
@@ -189,8 +189,8 @@ import {
   acceptOpenedScheduleViaTauri,
   parseScheduleText,
 } from "./model/scheduleFile";
-import type { McpSetViewPatch } from "./model/mcpSetView";
-import { cloneDocumentForMcpEditPlan } from "./model/mcpEditPlan";
+import type { McpSetViewPatch } from "./features/mcp/model/mcpSetView";
+import { cloneDocumentForMcpEditPlan } from "./features/mcp/model/mcpEditPlan";
 import {
   writeRowDensity,
   writeShowLightning,
