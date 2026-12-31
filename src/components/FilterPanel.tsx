@@ -54,7 +54,7 @@ import {
 } from "./filterPanelLayout";
 import { FilterFieldFiltersSection } from "./FilterFieldFiltersSection";
 import type { FieldFilterCondition } from "../model/fieldFilters";
-import type { ScheduleFieldDef } from "../model/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const FILTER_TAG_LIST_MAX_ROWS = 6;
 

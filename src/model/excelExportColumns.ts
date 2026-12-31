@@ -5,7 +5,7 @@ import {
   isDesktopWindowDisplayHydrated,
   patchDesktopWindowDisplay,
 } from "./windowDisplayDesktopBridge";
-import type { ScheduleFieldDef } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ExcelExportColumnId =
   | "assignee"

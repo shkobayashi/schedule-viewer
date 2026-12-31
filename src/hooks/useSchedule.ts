@@ -322,7 +322,7 @@ export function useSchedule(
   onHistoryRedoApplied?: (landed: DocumentSnapshot) => void,
   statuses: readonly StatusItem[] = BUILTIN_STATUS_ITEMS,
   statusCatalogSettled = true,
-  effectiveFieldDefs: readonly import("../model/types").ScheduleFieldDef[] = [],
+  effectiveFieldDefs: readonly import("../core/schedule/types").ScheduleFieldDef[] = [],
   fieldExtensionCatalogSettled = true,
   explainOverlayRuntime?: MutableRefObject<{
     getPlanInput: () => PlanExplanationScrollInput | null;

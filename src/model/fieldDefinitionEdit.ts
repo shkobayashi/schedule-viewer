@@ -9,12 +9,11 @@ import {
 import { mapTasks } from "./tasks";
 import type {
   ScheduleDocument,
-  ScheduleFieldDef,
-  ScheduleFieldType,
   Task,
   TaskFieldValues,
 } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type { ScheduleFieldDef, ScheduleFieldType } from "../core/schedule/types";
 
 function documentForTaskWalk(doc: DocumentSnapshot): ScheduleDocument {
   return { ...doc, schemaVersion: SCHEDULE_SCHEMA_VERSION };

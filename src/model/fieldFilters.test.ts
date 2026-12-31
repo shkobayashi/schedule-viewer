@@ -13,7 +13,8 @@ import {
 import { activeFilterChips, activeFilterCount, DEFAULT_FILTERS } from "./filterChips";
 import { buildActiveFilterConditions } from "./screenContext";
 import { taskMatchesFilter } from "./taskFilters";
-import type { ScheduleFieldDef, ScheduleFilters, Task } from "./types";
+import type { ScheduleFilters, Task } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fields: ScheduleFieldDef[] = [
   { key: "memo", name: "メモ", type: "text" },

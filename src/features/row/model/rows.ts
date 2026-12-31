@@ -24,13 +24,13 @@ import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import {
   type Category,
   type OutlineRoot,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
   type Task,
   type VisibleRow,
 } from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export function categoryCollapseKey(id: ScheduleId): string {
   return `category:${id}`;

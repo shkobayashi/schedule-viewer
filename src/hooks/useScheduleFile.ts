@@ -144,7 +144,7 @@ type UseScheduleFileOptions = {
   knownMemberIds: ReadonlySet<string>;
   memberCatalogSettled: boolean;
   fieldExtensionCatalogSettled: boolean;
-  extraFieldDefs?: import("../model/types").ScheduleFieldDef[];
+  extraFieldDefs?: import("../core/schedule/types").ScheduleFieldDef[];
   sidebarReorderDragging: boolean;
   getCanonicalJson?: () => string;
   getDocumentTitle?: () => string;

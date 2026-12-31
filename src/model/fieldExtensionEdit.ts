@@ -13,8 +13,9 @@ import {
   scheduleDefsFromExtension,
 } from "./fieldExtensionMerge";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
-import type { ScheduleFieldDef } from "./types";
+
 import { normalizeFieldDefinition } from "./taskFields";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function nextFieldExtensionCatalogId(
   existingIds: readonly string[],

@@ -3,11 +3,11 @@ import { collectTasksFromDocument } from "./hierarchy";
 import type {
   OutlineRoot,
   ScheduleDocument,
-  ScheduleFieldDef,
   Task,
   TaskFieldValues,
 } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function fieldDefinitionKeys(
   fields: readonly ScheduleFieldDef[] | undefined,

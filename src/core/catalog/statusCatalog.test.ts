@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   BUILTIN_STATUS_ITEMS,
-  BUILTIN_STATUSES,
   defaultStatusId,
   isDoneStatus,
   labelColorOn,
@@ -10,13 +9,6 @@ import {
   statusLabel,
   type StatusItem,
 } from "./statusCatalog";
-import { validateStatuses } from "../../model/validateStatuses";
-import { barColors, barLabelFill, isOverdue } from "../../model/timeline";
-import { paletteFor } from "../../shared/design/palette";
-import { computeVisibleRows } from "../../features/row/model/rows";
-import { relaxFiltersForNewTask, taskMatchesFilter } from "../../model/taskFilters";
-import { DEFAULT_FILTERS } from "../../model/filterChips";
-import type { Task } from "../../model/types";
 
 const review: StatusItem = {
   id: "review",
@@ -50,26 +42,6 @@ const parked: StatusItem = {
 };
 const custom = [...BUILTIN_STATUS_ITEMS, review, shipped, parked];
 
-function task(
-  status: string,
-  end = "2026-01-05",
-  start = "2026-01-01",
-  progress = 0,
-): Task {
-  return {
-    id: `t-${status}-${end}`,
-    name: status,
-    start,
-    end,
-    assigneeIds: [],
-    status,
-    progress,
-    confidence: "committed",
-    predecessors: [],
-    milestoneId: null,
-  };
-}
-
 describe("built-in statuses", () => {
   // feature: SET-08, VIEW-02
   it("keeps the ids and roles of the old three values", () => {
@@ -78,11 +50,6 @@ describe("built-in statuses", () => {
       ["in-progress", "started"],
       ["done", "done"],
     ]);
-  });
-
-  // feature: SET-08
-  it("validates as a statuses document", () => {
-    expect(validateStatuses(BUILTIN_STATUSES).ok).toBe(true);
   });
 });
 
@@ -116,166 +83,5 @@ describe("status lookups", () => {
   it("picks the label color with the higher contrast", () => {
     expect(labelColorOn("#247A55", "#FFFFFF", "#1F2937")).toBe("#FFFFFF");
     expect(labelColorOn("#E2E6ED", "#FFFFFF", "#1F2937")).toBe("#1F2937");
-  });
-});
-
-describe("overdue and bar colors", () => {
-  const today = "2026-01-07";
-
-  // feature: VIEW-05
-  it("marks only not-started and started overdue after end", () => {
-    expect(isOverdue(task("not-started"), today, custom)).toBe(true);
-    expect(isOverdue(task("in-progress"), today, custom)).toBe(true);
-    expect(isOverdue(task("review"), today, custom)).toBe(true);
-    expect(isOverdue(task("mystery"), today, custom)).toBe(false);
-    expect(isOverdue(task("done"), today, custom)).toBe(false);
-    expect(isOverdue(task("shipped"), today, custom)).toBe(false);
-    expect(isOverdue(task("parked"), today, custom)).toBe(false);
-  });
-
-  // feature: VIEW-05
-  it("does not mark a task ending today overdue", () => {
-    expect(isOverdue(task("review", today), today, custom)).toBe(false);
-  });
-
-  // feature: VIEW-05
-  it("keeps the status fill when overdue and only reddens the border", () => {
-    const chart = paletteFor("light").chart;
-    const normal = barColors(task("review", "2026-01-09"), today, "light", custom);
-    const late = barColors(task("review"), today, "light", custom);
-    expect(late.bg).toBe(normal.bg);
-    expect(late.fill).toBe(normal.fill);
-    expect(normal.bg).toBe("#FFF3C4");
-    expect(late.border).toBe(chart.overdueOther.border);
-  });
-
-  // feature: VIEW-02
-  it("chooses a readable label color from the fill", () => {
-    const chart = paletteFor("light").chart;
-    expect(barLabelFill(task("done"), today, "light", custom)).toBe(
-      chart.barLabelOnFill,
-    );
-    expect(barLabelFill(task("review"), today, "light", custom)).toBe(
-      chart.barLabelMuted,
-    );
-  });
-});
-
-describe("status filter", () => {
-  const today = "2026-01-07";
-  const filters = (status: string) => ({ ...DEFAULT_FILTERS, status });
-
-  // feature: FILTER-04
-  it("drops only done items for not-done", () => {
-    expect(
-      taskMatchesFilter(task("shipped"), filters("not-done"), today, null, undefined, null, custom),
-    ).toBe(false);
-    expect(
-      taskMatchesFilter(task("parked"), filters("not-done"), today, null, undefined, null, custom),
-    ).toBe(true);
-    expect(
-      taskMatchesFilter(task("review"), filters("not-done"), today, null, undefined, null, custom),
-    ).toBe(true);
-  });
-
-  it("matches one id exactly", () => {
-    expect(
-      taskMatchesFilter(task("review"), filters("review"), today, null, undefined, null, custom),
-    ).toBe(true);
-    expect(
-      taskMatchesFilter(task("done"), filters("review"), today, null, undefined, null, custom),
-    ).toBe(false);
-  });
-
-  // feature: FILTER-04
-  it("relaxes a status filter that hides a new task", () => {
-    const relaxed = relaxFiltersForNewTask(
-      filters("review"),
-      task("not-started"),
-      today,
-      null,
-      undefined,
-      custom,
-    );
-    expect(relaxed.status).toBe("all");
-  });
-
-  // feature: FILTER-04
-  it("computes visible rows with the catalog", () => {
-    const categories = [
-      {
-        id: "c",
-        name: "C",
-        groups: [{ id: "g", name: "G", tasks: [task("shipped"), task("review")] }],
-      },
-    ];
-    const rows = computeVisibleRows(
-      categories,
-      filters("not-done"),
-      new Set(),
-      today,
-      null,
-      32,
-      null,
-      custom,
-    );
-    expect(rows.filter((r) => r.type === "task")).toHaveLength(1);
-  });
-});
-
-describe("validateStatuses", () => {
-  // feature: SET-08
-  it("rejects a duplicate id", () => {
-    const result = validateStatuses({
-      schemaVersion: 2,
-      statuses: [BUILTIN_STATUS_ITEMS[0], BUILTIN_STATUS_ITEMS[0]],
-    });
-    expect(result.ok).toBe(false);
-  });
-
-  // feature: SET-08
-  it("rejects a color that is not a 6 digit hex value", () => {
-    const bad = {
-      ...review,
-      color: { ...review.color, light: { bg: "yellow", border: "#B58900" } },
-    };
-    expect(validateStatuses({ schemaVersion: 2, statuses: [bad] }).ok).toBe(false);
-  });
-
-  // feature: SET-08
-  it("rejects an empty list and a missing description", () => {
-    expect(validateStatuses({ schemaVersion: 2, statuses: [] }).ok).toBe(false);
-    const noDescription: Record<string, unknown> = { ...review };
-    delete noDescription.description;
-    expect(
-      validateStatuses({ schemaVersion: 2, statuses: [noDescription] }).ok,
-    ).toBe(false);
-  });
-
-  it("accepts instruction and drops a blank instruction on intake", () => {
-    const result = validateStatuses({
-      schemaVersion: 2,
-      statuses: [{ ...review, instruction: "進捗は 100 にする。" }],
-    });
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.document.statuses[0].instruction).toBe("進捗は 100 にする。");
-    }
-    const blank = validateStatuses({
-      schemaVersion: 2,
-      statuses: [{ ...review, instruction: "   " }],
-    });
-    expect(blank.ok).toBe(true);
-    if (blank.ok) {
-      expect(blank.document.statuses[0].instruction).toBeUndefined();
-    }
-    const empty = validateStatuses({
-      schemaVersion: 2,
-      statuses: [{ ...review, instruction: "" }],
-    });
-    expect(empty.ok).toBe(true);
-    if (empty.ok) {
-      expect(empty.document.statuses[0]).not.toHaveProperty("instruction");
-    }
   });
 });

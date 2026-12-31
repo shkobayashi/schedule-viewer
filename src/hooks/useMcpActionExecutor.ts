@@ -55,8 +55,9 @@ import {
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
 import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
-import type { ScheduleDocument, ScheduleFieldDef, ScheduleId } from "../model/types";
+import type { ScheduleDocument, ScheduleId } from "../model/types";
 import type { ScheduleFilters } from "../model/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type UseMcpActionExecutorInput = {
   getDocument: () => ScheduleDocument;

@@ -35,7 +35,7 @@ import {
 } from "./excelExportColumns";
 import { EXCEL_LEFT_DATE_COLUMN_WIDTH } from "./excelExportDate";
 import { formatFieldValueForExcel } from "./taskFields";
-import type { ScheduleFieldDef } from "./types";
+
 import { formatTaskTodosForExcel } from "./taskTodos";
 import {
   EXCEL_DEFAULT_BODY_ROW_HEIGHT_PX,
@@ -96,6 +96,7 @@ import {
   buildExcelSpeechBubbleExportParts,
 } from "../features/speech-bubble/model/exportSpeechBubble";
 import { exportLabelWidthForBubbles } from "./exportHtml";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ExcelExportRow = {
   kind: "category" | "group" | "task";

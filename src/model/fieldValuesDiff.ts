@@ -1,4 +1,5 @@
-import type { ScheduleFieldDef, Task, TaskFieldValues } from "./types";
+import type { Task, TaskFieldValues } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const MISSING_LABEL = "（なし）";
 

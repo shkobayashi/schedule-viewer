@@ -28,13 +28,13 @@ import type {
   Milestone,
   MilestoneGroup,
   OutlineRoot,
-  ScheduleFieldDef,
   ScheduleFilters,
   ScheduleId,
   ScheduleLevelDef,
   SpeechBubble,
   VisibleRow,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 /** Rust `BridgeRequest` と同じ形（webview へ届くペイロード）。 */
 export type McpScreenRequest = {

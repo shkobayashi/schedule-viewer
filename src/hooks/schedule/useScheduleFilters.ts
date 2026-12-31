@@ -47,13 +47,13 @@ import {
   type Milestone,
   type MilestoneGroup,
   type OutlineRoot,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
 } from "../../model/types";
 import { emptyTaskSelection } from "../../model/taskSelection";
 import { mergeFilterViewCollapsedSet } from "./scheduleFilterViewApply";
+import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 export type UseScheduleFiltersParams = {
   title: string;

@@ -40,7 +40,6 @@ import {
 } from "../model/taskFields";
 import {
   type Milestone,
-  type ScheduleFieldDef,
   type ScheduleId,
   type Task,
   type TaskConfidence,
@@ -53,6 +52,7 @@ import { isDatePopoverTarget } from "../shared/ui/datePopover";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
 import { TaskConnectionSection } from "../features/dependency-line/components/TaskConnectionSection";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type TaskDetailPanelHandle = {
   focusName: () => void;

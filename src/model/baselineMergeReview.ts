@@ -6,10 +6,10 @@ import { collectScheduleDiffBlocks } from "./scheduleDiff";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleId,
   type Task,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type BaselineMergeReviewField = {
   label: string;

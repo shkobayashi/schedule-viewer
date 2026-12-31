@@ -25,11 +25,11 @@ import {
   type Category,
   type OutlineRoot,
   type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
   type Task,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function filtersAreDefault(
   filters: ScheduleFilters,

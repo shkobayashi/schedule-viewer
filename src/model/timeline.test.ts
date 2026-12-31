@@ -2,12 +2,20 @@ import { describe, expect, it } from "vitest";
 import { parseDate } from "../shared/date/dates";
 import { addDays } from "../shared/date/utcDays";
 import {
+  barColors,
+  barLabelFill,
   computeTimelineRange,
   fitPxPerDayToViewport,
   fitViewAfterOpen,
+  isOverdue,
   resolveTimelineOrigin,
 } from "./timeline";
-import type { Milestone, OutlineRoot } from "./types";
+import type { Milestone, OutlineRoot, Task } from "./types";
+import {
+  BUILTIN_STATUS_ITEMS,
+  type StatusItem,
+} from "../core/catalog/statusCatalog";
+import { paletteFor } from "../shared/design/palette";
 
 describe("computeTimelineRange", () => {
   const ms: Milestone = {
@@ -139,3 +147,98 @@ describe("fitPxPerDayToViewport", () => {
     expect(px).toBeCloseTo(800 / 110, 1);
   });
 });
+
+const review: StatusItem = {
+  id: "review",
+  name: "確認待ち",
+  color: {
+    light: { bg: "#FFF3C4", border: "#B58900" },
+    dark: { bg: "#4a4020", border: "#d9b43a" },
+  },
+  role: "started",
+  description: "作業は終わり、確認を待っている。",
+};
+const shipped: StatusItem = {
+  id: "shipped",
+  name: "出荷済み",
+  color: {
+    light: { bg: "#D6F0E0", border: "#2f7d57" },
+    dark: { bg: "#254434", border: "#5fbf8f" },
+  },
+  role: "done",
+  description: "出荷した。",
+};
+const parked: StatusItem = {
+  id: "parked",
+  name: "保留",
+  color: {
+    light: { bg: "#E2E6ED", border: "#7d8799" },
+    dark: { bg: "#454b5c", border: "#8a94a6" },
+  },
+  role: "unmanaged",
+  description: "進捗を追わない。",
+};
+const custom = [...BUILTIN_STATUS_ITEMS, review, shipped, parked];
+
+function task(
+  status: string,
+  end = "2026-01-05",
+  start = "2026-01-01",
+  progress = 0,
+): Task {
+  return {
+    id: `t-${status}-${end}`,
+    name: status,
+    start,
+    end,
+    assigneeIds: [],
+    status,
+    progress,
+    confidence: "committed",
+    predecessors: [],
+    milestoneId: null,
+  };
+}
+
+describe("overdue and bar colors", () => {
+  const today = "2026-01-07";
+
+  // feature: VIEW-05
+  it("marks only not-started and started overdue after end", () => {
+    expect(isOverdue(task("not-started"), today, custom)).toBe(true);
+    expect(isOverdue(task("in-progress"), today, custom)).toBe(true);
+    expect(isOverdue(task("review"), today, custom)).toBe(true);
+    expect(isOverdue(task("mystery"), today, custom)).toBe(false);
+    expect(isOverdue(task("done"), today, custom)).toBe(false);
+    expect(isOverdue(task("shipped"), today, custom)).toBe(false);
+    expect(isOverdue(task("parked"), today, custom)).toBe(false);
+  });
+
+  // feature: VIEW-05
+  it("does not mark a task ending today overdue", () => {
+    expect(isOverdue(task("review", today), today, custom)).toBe(false);
+  });
+
+  // feature: VIEW-05
+  it("keeps the status fill when overdue and only reddens the border", () => {
+    const chart = paletteFor("light").chart;
+    const normal = barColors(task("review", "2026-01-09"), today, "light", custom);
+    const late = barColors(task("review"), today, "light", custom);
+    expect(late.bg).toBe(normal.bg);
+    expect(late.fill).toBe(normal.fill);
+    expect(normal.bg).toBe("#FFF3C4");
+    expect(late.border).toBe(chart.overdueOther.border);
+  });
+
+  // feature: VIEW-02
+  it("chooses a readable label color from the fill", () => {
+    const chart = paletteFor("light").chart;
+    expect(barLabelFill(task("done"), today, "light", custom)).toBe(
+      chart.barLabelOnFill,
+    );
+    expect(barLabelFill(task("review"), today, "light", custom)).toBe(
+      chart.barLabelMuted,
+    );
+  });
+});
+

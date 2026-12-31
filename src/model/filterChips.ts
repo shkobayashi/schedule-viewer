@@ -11,10 +11,10 @@ import {
   UNASSIGNED_LABEL,
   type Milestone,
   type MilestoneGroup,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type FilterChipKind =
   | "assignee"

@@ -63,7 +63,6 @@ import type {
   Category,
   MilestoneGroup,
   ScheduleDocument,
-  ScheduleFieldDef,
   ScheduleFilters,
   ScheduleId,
   Task,
@@ -73,6 +72,7 @@ import {
   type ContextMenuItemHandlers,
 } from "../operations/contextMenuItems";
 import type { ContextMenuTarget } from "../operations/contextMenuTypes";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 function noop(): void {}
 

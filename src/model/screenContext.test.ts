@@ -49,7 +49,6 @@ import {
   UNASSIGNED_FILTER,
   type Category,
   type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type SpeechBubble,
   type Task,
@@ -60,6 +59,7 @@ import {
   CALENDAR_SCHEMA_VERSION,
   type CalendarDocument,
 } from "../core/catalog/calendarTypes";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const filters: ScheduleFilters = {
   assignee: "all",

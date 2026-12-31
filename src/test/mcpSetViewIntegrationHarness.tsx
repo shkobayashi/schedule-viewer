@@ -20,10 +20,10 @@ import {
 } from "../model/taskSelection";
 import type {
   ScheduleDocument,
-  ScheduleFieldDef,
   ScheduleFilters,
   ScheduleId,
 } from "../model/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type McpSetViewIntegrationHandle = {
   runSetView: (envelope: Record<string, unknown>) => Promise<McpActionResult>;

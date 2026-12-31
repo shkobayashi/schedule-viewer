@@ -13,8 +13,9 @@ import {
   setSelectedFieldExtensionCatalogs,
 } from "../model/fieldExtensionAppData";
 import { mergeExtensionFieldDefs } from "../model/fieldExtensionMerge";
-import type { ScheduleFieldDef } from "../model/types";
+
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function useFieldExtensionCatalog() {
   const [settings, setSettings] = useState({

@@ -107,7 +107,6 @@ import {
   type OverdueFilter,
   type RelationFilter,
   type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
@@ -118,6 +117,7 @@ import {
   type TaskTodoItem,
   type VisibleRow,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export const MCP_SCREEN_CONTEXT_MAX_BYTES = 10 * 1024 * 1024;
 

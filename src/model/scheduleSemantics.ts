@@ -5,10 +5,10 @@ import { validateTaskFieldValuesSemantics } from "./taskFields";
 import type {
   OutlineRoot,
   ScheduleDocument,
-  ScheduleFieldDef,
   ScheduleId,
   Task,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ValidationIssue = {
   path: string;

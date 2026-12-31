@@ -42,7 +42,7 @@ function review(
   baseline: ScheduleDocument,
   screen: ScheduleDocument,
   file: ScheduleDocument,
-  fields: import("./types").ScheduleFieldDef[] = [],
+  fields: import("../core/schedule/types").ScheduleFieldDef[] = [],
 ) {
   const lines = collectBaselineClassificationLines(baseline, screen, file);
   return buildBaselineMergeReview(baseline, screen, file, lines, fields);
