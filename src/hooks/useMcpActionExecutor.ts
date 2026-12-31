@@ -40,12 +40,14 @@ import {
 } from "../core/schedule/taskFields";
 import type { ScheduleExportFormat } from "../features/export/model/exportHtml";
 import {
-  readExcelExportColumns,
-  readExcelExportFieldColumns,
   resolveFileActionExportColumns,
   type ExcelExportColumnsPreference,
   type ExcelExportFieldColumnsPreference,
 } from "../features/export/model/excelExportColumns";
+import {
+  readExcelExportColumns,
+  readExcelExportFieldColumns,
+} from "../features/export/io/excelExportColumnsStore";
 import { installJsonSkills, uninstallJsonSkills } from "../model/jsonSkills";
 import { writeAutoUpdateEnabled } from "../model/autoUpdate";
 import {

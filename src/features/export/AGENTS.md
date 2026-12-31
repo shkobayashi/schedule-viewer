@@ -1,19 +1,18 @@
 # 書き出し機能（`src/features/export/`）
 
-HTML と SVG と Excel の書き出し組み立て、提案ファイル名、Excel の左の列の選びに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。形式のダイアログは当面 `src/components/ExportFormatDialog.tsx` に残る。保存の呼び出しは当面 model に残し、io への分割は後の段で行う。
+HTML と SVG と Excel の書き出し組み立て、提案ファイル名、Excel の左の列の選び、保存と列の読み書き、形式のダイアログに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。
 
 ## 層と依存
 
-model・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`operations/`・`io/`・`components/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+model・io・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。書き出しの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が書き出しを呼ぶ
-- **形式のダイアログ** — `src/components/ExportFormatDialog.tsx`
+- **画面マウント** — `App.tsx` が書き出しと形式のダイアログを呼ぶ
 - **JSON の提案名** — `src/model/scheduleFile.ts` が `exportFilename` を呼ぶ
-- **MCP** — `useMcpActionExecutor.ts` が書き出しを呼ぶ
+- **MCP** — `useMcpActionExecutor.ts` が列の読みと判定を呼ぶ
 - **Excel の図形** — bar、summary-bar、milestone、lightning-line、dependency-line、speech-bubble の公開 model を本機能が呼ぶ
 
 ## import 境界
@@ -31,7 +30,7 @@ model・docs の分担と依存の向きは [docs/architecture.md](docs/architec
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`exportFilename.ts`、`excelExportDate.ts`、`excelExportTypes.ts`、`excelTimeColumns.ts`、`excelSheetColors.ts` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`exportFilename.ts`、`excelExportDate.ts`、`excelExportTypes.ts`、`excelTimeColumns.ts`、`excelSheetColors.ts`、`io/scheduleExportFile.ts`、`io/excelExportColumnsStore.ts`、`components/ExportFormatDialog.tsx` は専用の単体試験を置かない。`excelExportColumns.desktop.test.ts` はデスクトップの列保存の試験で、対応する本番は `io/excelExportColumnsStore.ts` である。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -40,15 +39,18 @@ model・docs の分担と依存の向きは [docs/architecture.md](docs/architec
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [components/ExportFormatDialog.tsx](components/ExportFormatDialog.tsx) | 書き出しの形式と Excel の左の列を選ぶ。 |
+| [io/excelExportColumnsStore.ts](io/excelExportColumnsStore.ts) | Excel の左の列の選びを読み書きする。 |
+| [io/scheduleExportFile.ts](io/scheduleExportFile.ts) | HTML と SVG と Excel の書き出しを保存する。 |
 | [model/excelDateColumnBorder.ts](model/excelDateColumnBorder.ts) | Excel の日付列に付ける縦罫線の色を返す。 |
-| [model/excelExportColumns.ts](model/excelExportColumns.ts) | Excel の左の列の選び方と保存を扱う。 |
+| [model/excelExportColumns.ts](model/excelExportColumns.ts) | Excel の左の列の選び方を扱う。 |
 | [model/excelExportDate.ts](model/excelExportDate.ts) | Excel の左の日付列の幅を置く。 |
 | [model/excelExportTypes.ts](model/excelExportTypes.ts) | Excel の図形と吹き出しの型を置く。 |
 | [model/excelLayout.ts](model/excelLayout.ts) | Excel の本文行と見出し行の高さを返す。 |
 | [model/excelSheetColors.ts](model/excelSheetColors.ts) | Excel シートの休日色と罫線色とタスク名の色を置く。 |
 | [model/excelTimeColumns.ts](model/excelTimeColumns.ts) | Excel の日付列を表示単位ごとに組み立てる。 |
-| [model/exportExcel.ts](model/exportExcel.ts) | Excel の書き出しペイロードを組み立て、保存する。 |
+| [model/exportExcel.ts](model/exportExcel.ts) | Excel の書き出しペイロードを組み立てる。 |
 | [model/exportFilename.ts](model/exportFilename.ts) | 書き出しと JSON の提案ファイル名を作る。 |
-| [model/exportHtml.ts](model/exportHtml.ts) | HTML と SVG の書き出しを組み立て、保存する。 |
+| [model/exportHtml.ts](model/exportHtml.ts) | HTML と SVG の書き出しを組み立てる。 |
 | [model/exportView.ts](model/exportView.ts) | 書き出しに載せるマイルストンと期間と絞り込みの文言を決める。 |
 <!-- feature-file-index:end -->

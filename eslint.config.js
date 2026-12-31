@@ -229,7 +229,7 @@ const diffCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい export モジュール（拡張子なし・パスは features/export/ 以降） */
 const exportPublicImportPath =
-  "(?:model/exportHtml|model/exportExcel|model/exportView|model/exportFilename|model/excelExportColumns|model/excelTimeColumns|model/excelExportTypes)";
+  "(?:model/exportHtml|model/exportExcel|model/exportView|model/exportFilename|model/excelExportColumns|model/excelTimeColumns|model/excelExportTypes|io/scheduleExportFile|io/excelExportColumnsStore|components/ExportFormatDialog)";
 
 /** 他機能から import してよい export の公開 model のみ */
 const exportPublicModelImportPath =

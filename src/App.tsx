@@ -49,7 +49,7 @@ import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
 import { Timeline } from "./components/Timeline";
 import { SettingsDialog } from "./components/SettingsDialog";
-import { ExportFormatDialog } from "./components/ExportFormatDialog";
+import { ExportFormatDialog } from "./features/export/components/ExportFormatDialog";
 import { ActiveFilterBar } from "./features/filter/components/ActiveFilterBar";
 import { AppToast } from "./shared/ui/AppToast";
 import { GuideDialog } from "./components/GuideDialog";
@@ -338,18 +338,23 @@ import {
 import { AddConnectionDialog } from "./features/dependency-line/components/AddConnectionDialog";
 import { milestoneLinkedByAnyTask } from "./features/milestone/model/milestones";
 import {
-  exportSchedule,
-  exportScheduleToPath,
   ScheduleExportTooLargeError,
   type ScheduleExportFormat,
 } from "./features/export/model/exportHtml";
-import { exportScheduleExcel, exportScheduleExcelToPath } from "./features/export/model/exportExcel";
 import {
-  readExcelExportColumns,
-  readExcelExportFieldColumns,
+  exportSchedule,
+  exportScheduleExcel,
+  exportScheduleExcelToPath,
+  exportScheduleToPath,
+} from "./features/export/io/scheduleExportFile";
+import {
   type ExcelExportColumnsPreference,
   type ExcelExportFieldColumnsPreference,
 } from "./features/export/model/excelExportColumns";
+import {
+  readExcelExportColumns,
+  readExcelExportFieldColumns,
+} from "./features/export/io/excelExportColumnsStore";
 import {
   describeActiveFilters,
   exportTimelineRange,

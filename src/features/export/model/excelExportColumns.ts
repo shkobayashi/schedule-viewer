@@ -1,11 +1,5 @@
-// 責務: Excel の左の列の選び方と保存を扱う。
-import { isTauri } from "@tauri-apps/api/core";
+// 責務: Excel の左の列の選び方を扱う。
 import type { ScheduleExportFormat } from "./exportHtml";
-import {
-  getDesktopWindowDisplayCache,
-  isDesktopWindowDisplayHydrated,
-  patchDesktopWindowDisplay,
-} from "../../../model/windowDisplayDesktopBridge";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type ExcelExportColumnId =
@@ -65,7 +59,7 @@ export const DEFAULT_EXCEL_EXPORT_COLUMNS: ExcelExportColumnsPreference = {
   note: true,
 };
 
-function parseExcelExportColumns(
+export function parseExcelExportColumns(
   raw: string | null,
 ): ExcelExportColumnsPreference {
   if (!raw) return { ...DEFAULT_EXCEL_EXPORT_COLUMNS };
@@ -83,35 +77,7 @@ function parseExcelExportColumns(
   }
 }
 
-export function readExcelExportColumns(): ExcelExportColumnsPreference {
-  const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) {
-    return { ...cache.excelColumns };
-  }
-  try {
-    return parseExcelExportColumns(
-      localStorage.getItem(EXCEL_EXPORT_COLUMNS_LS_KEY),
-    );
-  } catch {
-    return { ...DEFAULT_EXCEL_EXPORT_COLUMNS };
-  }
-}
-
-export function writeExcelExportColumns(
-  value: ExcelExportColumnsPreference,
-): void {
-  if (isTauri() && isDesktopWindowDisplayHydrated()) {
-    patchDesktopWindowDisplay({ excelColumns: value });
-    return;
-  }
-  try {
-    localStorage.setItem(EXCEL_EXPORT_COLUMNS_LS_KEY, JSON.stringify(value));
-  } catch {
-    // ignore
-  }
-}
-
-function defaultExcelExportFieldColumns(
+export function defaultExcelExportFieldColumns(
   fieldKeys: readonly string[],
 ): ExcelExportFieldColumnsPreference {
   const next: ExcelExportFieldColumnsPreference = {};
@@ -121,7 +87,7 @@ function defaultExcelExportFieldColumns(
   return next;
 }
 
-function parseExcelExportFieldColumns(
+export function parseExcelExportFieldColumns(
   raw: string | null,
   fieldKeys: readonly string[],
 ): ExcelExportFieldColumnsPreference {
@@ -137,52 +103,6 @@ function parseExcelExportFieldColumns(
     return next;
   } catch {
     return next;
-  }
-}
-
-export function readExcelExportFieldColumns(
-  fieldDefs: readonly Pick<ScheduleFieldDef, "key">[],
-): ExcelExportFieldColumnsPreference {
-  const keys = fieldDefs.map((field) => field.key);
-  const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) {
-    const next = defaultExcelExportFieldColumns(keys);
-    for (const key of keys) {
-      if (typeof cache.excelFieldColumns[key] === "boolean") {
-        next[key] = cache.excelFieldColumns[key]!;
-      }
-    }
-    return next;
-  }
-  try {
-    return parseExcelExportFieldColumns(
-      localStorage.getItem(EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY),
-      keys,
-    );
-  } catch {
-    return defaultExcelExportFieldColumns(keys);
-  }
-}
-
-export function writeExcelExportFieldColumns(
-  value: ExcelExportFieldColumnsPreference,
-): void {
-  if (isTauri() && isDesktopWindowDisplayHydrated()) {
-    const cache = getDesktopWindowDisplayCache();
-    const merged = mergeExcelExportFieldColumnsPreference(
-      cache?.excelFieldColumns ?? {},
-      value,
-    );
-    patchDesktopWindowDisplay({ excelFieldColumns: merged });
-    return;
-  }
-  try {
-    localStorage.setItem(
-      EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY,
-      JSON.stringify(value),
-    );
-  } catch {
-    // ignore
   }
 }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { writeExcelExportFieldColumns } from "./excelExportColumns";
+import { writeExcelExportFieldColumns } from "./excelExportColumnsStore";
 import {
   DEFAULT_WINDOW_DISPLAY_STATE,
   getDesktopWindowDisplayCache,

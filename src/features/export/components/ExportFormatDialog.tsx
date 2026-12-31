@@ -1,21 +1,24 @@
+// 責務: 書き出しの形式と Excel の左の列を選ぶ。
 import { useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import type { ScheduleExportFormat } from "../features/export/model/exportHtml";
+import type { ScheduleExportFormat } from "../model/exportHtml";
 import {
   EXCEL_EXPORT_COLUMN_LABELS,
   EXCEL_EXPORT_COLUMN_ORDER,
   excelFieldHeaderLabel,
   excelDuplicateFieldNames,
+  type ExcelExportColumnsPreference,
+  type ExcelExportFieldColumnsPreference,
+} from "../model/excelExportColumns";
+import {
   readExcelExportColumns,
   readExcelExportFieldColumns,
   writeExcelExportColumns,
   writeExcelExportFieldColumns,
-  type ExcelExportColumnsPreference,
-  type ExcelExportFieldColumnsPreference,
-} from "../features/export/model/excelExportColumns";
+} from "../io/excelExportColumnsStore";
 
-import { ModalDialog } from "../shared/ui/ModalDialog";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 type ExportFormatDialogProps = {
   fieldDefs: readonly ScheduleFieldDef[];
