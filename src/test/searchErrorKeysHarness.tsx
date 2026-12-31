@@ -58,8 +58,8 @@ import {
   moveSelectionByArrow,
   selectTaskClick,
   type TaskSelectionState,
-} from "../model/taskSelection";
-import { reorderTaskInGroup } from "../model/tasks";
+} from "../features/task-edit/model/taskSelection";
+import { reorderTaskInGroup } from "../features/task-edit/model/tasks";
 import type {
   Category,
   MilestoneGroup,

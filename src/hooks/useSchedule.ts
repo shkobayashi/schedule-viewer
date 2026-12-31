@@ -96,7 +96,7 @@ import {
   groupCollapseKey,
 } from "../features/row/model/rows";
 import { relaxFiltersForNewTask } from "../features/filter/model/taskFilters";
-import { findTaskById } from "../model/tasks";
+import { findTaskById } from "../features/task-edit/model/tasks";
 import { applyTaskNote } from "../core/schedule/taskNote";
 import {
   setTaskTodosInOutline,
@@ -138,7 +138,7 @@ import { useScheduleLineage } from "../features/filter/hooks/useScheduleLineage"
 import {
   resolveScheduleTitleCommit,
   type ScheduleTitleCommitResult,
-} from "../model/scheduleTitleEdit";
+} from "../features/task-edit/model/scheduleTitleEdit";
 import {
   appendMilestone,
   applyMilestoneEdit,
@@ -176,7 +176,7 @@ import {
   validateNewTask,
   validateTaskEdit,
   type TaskEditPatch,
-} from "../model/tasks";
+} from "../features/task-edit/model/tasks";
 import {
   categoryIndex,
   categoryInsertMarkerY,
@@ -210,12 +210,12 @@ import {
   applyBulkTaskEdit,
   applyBulkTaskEditOutline,
   type BulkTaskDraft,
-} from "../model/bulkTaskEdit";
+} from "../features/task-edit/model/bulkTaskEdit";
 import {
   emptyTaskSelection,
   removeDeletedTasksFromSelection,
   singleTaskSelection,
-} from "../model/taskSelection";
+} from "../features/task-edit/model/taskSelection";
 
 type EditingHierarchy =
   | { kind: "category" | "group" | "outline"; id: ScheduleId };

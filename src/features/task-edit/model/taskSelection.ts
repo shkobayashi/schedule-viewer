@@ -1,10 +1,11 @@
+// 責務: タスク選択のクリック、範囲、矢印移動を決める。
 import type {
   Category,
   ScheduleId,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
-import { findTaskInDocument } from "../core/schedule/hierarchy";
-import type { OutlineRoot } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
+import { findTaskInDocument } from "../../../core/schedule/hierarchy";
+import type { OutlineRoot } from "../../../core/schedule/types";
 
 export type TaskSelectionState = {
   ids: readonly ScheduleId[];

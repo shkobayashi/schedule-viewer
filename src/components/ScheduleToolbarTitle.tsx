@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { Pencil } from "lucide-react";
-import type { ScheduleTitleCommitResult } from "../model/scheduleTitleEdit";
+import type { ScheduleTitleCommitResult } from "../features/task-edit/model/scheduleTitleEdit";
 
 export type ScheduleToolbarTitleHandle = {
   startEdit: () => void;

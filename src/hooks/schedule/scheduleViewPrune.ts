@@ -4,7 +4,7 @@ import type { DocumentSnapshot } from "../../core/schedule/history";
 import {
   pruneTaskSelection,
   type TaskSelectionState,
-} from "../../model/taskSelection";
+} from "../../features/task-edit/model/taskSelection";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleId,

@@ -10,7 +10,7 @@ import type {
   TaskConnection,
 } from "../../../core/schedule/types";
 import { AddConnectionDialog } from "./AddConnectionDialog";
-import { taskRelationLabel } from "../../../components/TaskEditDialog";
+import { taskRelationLabel } from "../../task-edit/model/taskRelationLabel";
 
 type TaskConnectionSectionProps = {
   taskId: ScheduleId;

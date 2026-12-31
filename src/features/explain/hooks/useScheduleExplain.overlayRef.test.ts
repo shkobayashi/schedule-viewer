@@ -7,7 +7,7 @@ import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilte
 import { mcpReadPayloadFieldsFromSnap } from "../../mcp/model/mcpScreenBridgeSnap";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../../../model/viewPreferences";
 import { sampleScheduleDocument } from "../../../sample/schedule";
-import { emptyTaskSelection } from "../../../model/taskSelection";
+import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
 import { useScheduleExplain } from "./useScheduleExplain";
 
 function documentSnapshot(): DocumentSnapshot {

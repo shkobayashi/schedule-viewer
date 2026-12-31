@@ -11,7 +11,7 @@ import {
   visibleGroupSpans,
 } from "./groupOrder";
 import { categoryCollapseKey, computeVisibleRows, groupCollapseKey } from "./rows";
-import { reorderGroups } from "../../../model/tasks";
+import { reorderGroups } from "../../task-edit/model/tasks";
 import type {
   Category,
   Task,

@@ -1,15 +1,16 @@
-import { isIsoDateString } from "../shared/date/dates";
-import type { MemberId } from "../core/catalog/memberTypes";
+// 責務: タスクの追加・編集・削除と文書内の検索を扱う。
+import { isIsoDateString } from "../../../shared/date/dates";
+import type { MemberId } from "../../../core/catalog/memberTypes";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "../core/schedule/scheduleSemantics";
-import { applyTaskColorId } from "../core/schedule/taskColorId";
-import { applyTaskNote } from "../core/schedule/taskNote";
-import { resolveTaskEditProgress } from "../core/schedule/taskTodos";
-import { applyTaskTags } from "../core/schedule/taskTags";
-import { cloneCategories } from "../core/schedule/cloneCategories";
-import { forEachTask, mapTasks } from "../core/schedule/taskTraversal";
+} from "../../../core/schedule/scheduleSemantics";
+import { applyTaskColorId } from "../../../core/schedule/taskColorId";
+import { applyTaskNote } from "../../../core/schedule/taskNote";
+import { resolveTaskEditProgress } from "../../../core/schedule/taskTodos";
+import { applyTaskTags } from "../../../core/schedule/taskTags";
+import { cloneCategories } from "../../../core/schedule/cloneCategories";
+import { forEachTask, mapTasks } from "../../../core/schedule/taskTraversal";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
@@ -20,10 +21,10 @@ import {
   type Task,
   type TaskConfidence,
   type TaskStatus,
-} from "../core/schedule/types";
-import { formatValidationErrors } from "../core/validation/validationMessages";
+} from "../../../core/schedule/types";
+import { formatValidationErrors } from "../../../core/validation/validationMessages";
 
-export { forEachTask, mapTasks } from "../core/schedule/taskTraversal";
+export { forEachTask, mapTasks } from "../../../core/schedule/taskTraversal";
 
 export function createScheduleId(): ScheduleId {
   return crypto.randomUUID();

@@ -3,7 +3,7 @@ import { chartDayIndexAtViewportX, isoDateAtChartX } from "../../../shared/chart
 import { addDays, isoDate } from "../../../shared/date/utcDays";
 import { isOutlineBranch, isTaskNode } from "../../../core/schedule/hierarchy";
 import { layoutStickyHeaders } from "../../row/model/stickyRows";
-import { findTaskOwner } from "../../../model/tasks";
+import { findTaskOwner } from "../../task-edit/model/tasks";
 import {
   categoryCollapseKey,
   groupCollapseKey,

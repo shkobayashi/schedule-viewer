@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { applyBulkTaskEdit } from "../model/bulkTaskEdit";
+import { applyBulkTaskEdit } from "../features/task-edit/model/bulkTaskEdit";
 import {
   removeConnectionByPair,
   tryAddConnection,
@@ -8,12 +8,12 @@ import {
 } from "../features/dependency-line/model/connectionGraph";
 import { brokenLinkTaskIdsFromTasks } from "../features/dependency-line/model/dependencyGraph";
 import { collectTasksFromDocument, hierarchyLayoutContext } from "../core/schedule/hierarchy";
-import { categoriesAfterDuplicate } from "../model/tasks";
+import { categoriesAfterDuplicate } from "../features/task-edit/model/tasks";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
 import type { ScheduleId } from "../core/schedule/types";
 import type { ScheduleFilters } from "../model/types";
-import type { TaskEditPatch } from "../model/tasks";
+import type { TaskEditPatch } from "../features/task-edit/model/tasks";
 import { openHeadlessSchedule, type HeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";
 

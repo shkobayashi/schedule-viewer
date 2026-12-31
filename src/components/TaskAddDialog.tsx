@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseDate } from "../shared/date/dates";
 import { addDays, isoDate } from "../shared/date/utcDays";
-import { validateNewTask } from "../model/tasks";
+import { validateNewTask } from "../features/task-edit/model/tasks";
 import { ModalDialog } from "../shared/ui/ModalDialog";
 import { DateInput } from "../shared/ui/DateInput";
 import type {

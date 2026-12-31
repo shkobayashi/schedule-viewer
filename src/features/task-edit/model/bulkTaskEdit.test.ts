@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { applyBulkTaskEdit, applyBulkTaskEditOutline } from "./bulkTaskEdit";
 import { findTaskById } from "./tasks";
-import { findTaskInOutline } from "./outlineTasks";
+import { findTaskInOutline } from "../../../model/outlineTasks";
 import { primarySelectedTaskId } from "./taskSelection";
 import type {
   Category,
   Milestone,
   OutlineRoot,
   Task,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 function task(id: string, overrides: Partial<Task> = {}): Task {
   return {

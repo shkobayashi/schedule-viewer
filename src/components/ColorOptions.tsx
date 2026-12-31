@@ -4,7 +4,7 @@ import {
   type ColorItem,
 } from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
-import { BULK_COLOR_CLEAR } from "../model/bulkTaskEdit";
+import { BULK_COLOR_CLEAR } from "../features/task-edit/model/bulkTaskEdit";
 
 /** 詳細と複製で「色なし」を選ぶ `<option>` の value。一括の「変更しない」とは別である。 */
 export const COLOR_NONE_VALUE = "";

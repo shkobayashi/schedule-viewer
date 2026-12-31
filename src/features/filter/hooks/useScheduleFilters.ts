@@ -55,7 +55,7 @@ import {
   UNASSIGNED_FILTER,
   type ScheduleFilters,
 } from "../../../model/types";
-import { emptyTaskSelection } from "../../../model/taskSelection";
+import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
 import { mergeFilterViewCollapsedSet } from "./scheduleFilterViewApply";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
@@ -75,7 +75,7 @@ export type UseScheduleFiltersParams = {
   explanationView: ExplanationViewState | null;
   clearExplanationOnHumanViewChange: () => void;
   setTaskSelection: Dispatch<
-    SetStateAction<import("../../../model/taskSelection").TaskSelectionState>
+    SetStateAction<import("../../task-edit/model/taskSelection").TaskSelectionState>
   >;
   clearSpeechBubbleSelection: () => void;
 };

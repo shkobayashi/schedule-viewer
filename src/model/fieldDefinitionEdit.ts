@@ -6,7 +6,7 @@ import {
   normalizeFieldDefinition,
   normalizeStoredFieldValue,
 } from "../core/schedule/taskFields";
-import { mapTasks } from "./tasks";
+import { mapTasks } from "../features/task-edit/model/tasks";
 import type {
   ScheduleDocument,
   Task,

@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
-import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
+import { emptyTaskSelection, type TaskSelectionState } from "../features/task-edit/model/taskSelection";
 import type {
   ScheduleDocument,
   ScheduleId,

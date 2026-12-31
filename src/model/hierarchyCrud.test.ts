@@ -11,7 +11,7 @@ import {
   moveTaskToGroup,
   removeCategory,
   removeGroup,
-} from "./tasks";
+} from "../features/task-edit/model/tasks";
 import type {
   Category,
   ScheduleDocument,

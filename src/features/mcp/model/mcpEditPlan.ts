@@ -31,7 +31,7 @@ import {
   reorderCategories,
   reorderGroups,
   reorderTaskInGroup,
-} from "../../../model/tasks";
+} from "../../task-edit/model/tasks";
 import {
   canDeleteOutlineBranch,
   removeOutlineBranch,
@@ -69,7 +69,7 @@ import {
   connectionLinkExistsInDocument,
   predecessorLinkExistsInDocument,
 } from "../../speech-bubble/model/bubbleLinkTarget";
-import { collectScheduleIds, uniqueScheduleId } from "../../../model/tasks";
+import { collectScheduleIds, uniqueScheduleId } from "../../task-edit/model/tasks";
 import { cloneConnections } from "../../dependency-line/model/connectionGraph";
 import type {
   BubbleAttach,
