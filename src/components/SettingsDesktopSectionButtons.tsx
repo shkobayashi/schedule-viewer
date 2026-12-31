@@ -1,5 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { isDesktopFirstRunRuntime } from "../model/firstRunGuidance";
+import { isDesktopFirstRunRuntime } from "../features/onboarding/model/firstRunGuidance";
 
 type SettingsDesktopSection = "updates" | "mcp";
 

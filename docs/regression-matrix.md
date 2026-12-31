@@ -18,7 +18,7 @@
 | --- | --- | --- | --- | --- |
 | MX-H-1 | 集約 | できること | 対象外 | 理由:総見出し。子の見出しで確認する。この行だけでは合格にしない |
 | MX-H-2 | UI | インストールと起動 | 自動済み | 自動:src/components/browserDesktopChrome.dom.test.tsx#hides the first-run card after dismiss across a remount |
-| MX-H-3 | 計算 | インストールと起動 | 自動済み | 自動:src/model/firstRunGuidance.test.ts#keeps the screenshot shim on the desktop path and the browser off it |
+| MX-H-3 | 計算 | インストールと起動 | 自動済み | 自動:src/features/onboarding/model/firstRunGuidance.test.ts#keeps the screenshot shim on the desktop path and the browser off it |
 | MX-H-4 | 見た目 | 画面の見かた | 手動のまま | 手動:RG-S2-6。手動のまま:色が地に溶けて読めるかは人が判断する |
 | MX-H-5 | UI | 画面の見かた | 自動済み | 自動:e2e/browser-regression/specs/smoke-view-nav.spec.ts#shows the smoke fixture title and task names (VIEW-01) |
 | MX-H-6 | UI | ファイルを開く・保存する | 自動済み | 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02) |
@@ -110,8 +110,8 @@
 | MX-O-30 | 計算 | 開いているウィンドウ一覧を読む | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#open_windows_lists_main_and_schedule_2_with_file_and_folder_and_only_main_front |
 | MX-O-31 | UI | コマンドパレットを開く／閉じる | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#opens and closes the command palette without the guide |
 | MX-O-32 | UI | コマンドパレットを開く／閉じる | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#opens and closes the command palette without the guide |
-| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open |
-| MX-O-34 | UI | 操作の案内を開く | 自動済み | 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open |
+| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open |
+| MX-O-34 | UI | 操作の案内を開く | 自動済み | 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open |
 | MX-O-35 | UI | ショートカット一覧を開く | 一部自動 | 手動:RG-F2-2。自動:e2e/browser-regression/specs/layout-f2.spec.ts#folds the shortcut list into one column at 480 by 640 |
 | MX-O-36 | UI | ショートカット一覧を開く | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#opens the shortcut list from keys and the menu but not from search |
 | MX-O-37 | UI | タスク名／ノートで検索 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#keeps only tasks whose name contains the query |

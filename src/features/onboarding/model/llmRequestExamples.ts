@@ -1,3 +1,4 @@
+// 責務: 案内と初回カードに出す LLM 依頼の例文を返す。
 /** 初回案内カード「LLM に頼んでみる」のコピー用（Issue #478 軸） */
 export const FIRST_RUN_TRY_LLM_PROMPT = "選んでいるタスクを 2 日後ろにずらして";
 

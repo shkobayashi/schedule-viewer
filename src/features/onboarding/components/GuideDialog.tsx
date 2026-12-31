@@ -1,6 +1,7 @@
+// 責務: 操作の案内ダイアログを描く。
 import { isTauri } from "@tauri-apps/api/core";
 import { GUIDE_SECTIONS, visibleGuideItems } from "../model/guideContent";
-import { ModalDialog } from "../shared/ui/ModalDialog";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type GuideDialogProps = {
   open: boolean;

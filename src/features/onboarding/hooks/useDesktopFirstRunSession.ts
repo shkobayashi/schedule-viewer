@@ -1,3 +1,4 @@
+// 責務: 初回ガイドの閉じる、チェック、保存ヒントの状態を保持する。
 import { useCallback, useState } from "react";
 import {
   dismissFirstRunHint,

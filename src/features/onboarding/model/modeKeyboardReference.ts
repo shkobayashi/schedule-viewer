@@ -1,3 +1,4 @@
+// 責務: 編集中とモード内のキー説明の表を返す。
 export type ModeKeyboardReferenceRow = {
   /** docs・テスト用の機能 ID（利用者向け文言には出さない） */
   featureId?: string;

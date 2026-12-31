@@ -86,7 +86,7 @@ test("a missing test file fails", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/missing-regression.test.ts#does not exist",
     );
     assert.failWith(run(root), "missing-regression.test.ts");
@@ -249,7 +249,7 @@ test("#[ignore] on an 自動 reference fails", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src-tauri/tests/fixture_ignore.rs#ignored_sample",
     );
     assert.failWith(run(root), "#[ignore]");
@@ -264,7 +264,7 @@ test("it.skip on an 自動 reference fails", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-skip.test.ts#skipped_sample",
     );
     assert.failWith(run(root), "skip 付き");
@@ -285,7 +285,7 @@ describe.skip("suite", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-describe-skip.test.ts#only_in_skip",
     );
     assert.failWith(run(root), "skip 付き");
@@ -311,7 +311,7 @@ describe("b", () => { it("fp_target", () => {}); });
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-skip-false-positive.test.ts#fp_target",
     );
     const result = run(root);
@@ -335,7 +335,7 @@ test("test.skip on auto reference fails", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-test-skip.test.ts#test_skip_sample",
     );
     assert.failWith(run(root), "skip 付き");
@@ -358,7 +358,7 @@ test("indented #[ignore] on auto reference fails", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src-tauri/tests/fixture_indented_ignore.rs#indented_ignore_sample",
     );
     assert.failWith(run(root), "#[ignore]");
@@ -382,7 +382,7 @@ fn active_neighbor() {}
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src-tauri/tests/fixture_ignore_neighbor.rs#active_neighbor",
     );
     const result = run(root);
@@ -404,7 +404,7 @@ it("after_skip_line", () => {});
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-single-line-describe-skip.test.ts#after_skip_line",
     );
     const ok = run(root);
@@ -433,7 +433,7 @@ it("string_describe_target", () => {});
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-string-describe-skip.test.ts#string_describe_target",
     );
     assert.equal(run(root).status, 0);
@@ -454,7 +454,7 @@ it("block_comment_target", () => {});
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-block-comment-skip.test.ts#block_comment_target",
     );
     assert.equal(run(root).status, 0);
@@ -471,7 +471,7 @@ test("same name skipped in another file does not fail", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-other-file-active.test.ts#other_file_target",
     );
     assert.equal(run(root).status, 0);
@@ -486,7 +486,7 @@ test("Rust comment-only fn name is not treated as a definition", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open |",
+      "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open |",
       "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src-tauri/tests/fixture_comment_only_fn.rs#comment_only_fn |",
     );
     assert.failWith(run(root), "comment_only_fn");
@@ -507,7 +507,7 @@ it("something_else", () => {});
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-unrelated-title-string.test.ts#存在しない試験名",
     );
     assert.failWith(run(root), "存在しない試験名");
@@ -527,7 +527,7 @@ it.each(ftMatrixCases([["each_ft_matrix_title", 1]]))("%s", () => {});
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-each-ft-matrix.test.ts#each_ft_matrix_title",
     );
     assert.equal(run(root).status, 0);
@@ -554,7 +554,7 @@ test.each([["each_test_title", 2]])("%s", () => {});
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-each-it.test.ts#each_it_title",
     );
     assert.equal(run(root).status, 0);
@@ -590,7 +590,7 @@ describe.skip("s", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-each-skip-each.test.ts#each_skip_each_title",
     );
     assert.failWith(run(root), "skip 付き");
@@ -622,7 +622,7 @@ fn rust_active_after_block_comment() {}
     replace(
       root,
       "docs/regression-matrix.md",
-      "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open |",
+      "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open |",
       "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src-tauri/tests/fixture_block_comment_ignore.rs#rust_after_block_comment |",
     );
     assert.failWith(run(root), "#[ignore]");
@@ -651,7 +651,7 @@ fn split_ignore_attr_sample() {}
     replace(
       root,
       "docs/regression-matrix.md",
-      "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open |",
+      "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open |",
       "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src-tauri/tests/fixture_split_ignore_attr.rs#split_ignore_attr_sample |",
     );
     assert.failWith(run(root), "#[ignore]");
@@ -669,7 +669,7 @@ test("multiline Rust #[ignore] attributes fail auto refs", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open |",
+      "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open |",
       "| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src-tauri/tests/fixture_multiline_ignore.rs#multiline_ignore_sample |",
     );
     assert.failWith(run(root), "#[ignore]");
@@ -684,7 +684,7 @@ test("same-line it definition is detected", () => {
     replace(
       root,
       "docs/regression-matrix.md",
-      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open",
       "自動:src/model/fixture-same-line-it.test.ts#same_line_target",
     );
     assert.equal(run(root).status, 0);

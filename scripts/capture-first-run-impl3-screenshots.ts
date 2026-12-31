@@ -11,7 +11,7 @@ import {
   clearScheduleViewerLocalStorageEvaluateSource,
   SCHEDULE_VIEWER_LS_PREFIX,
 } from "../src/model/devFreshStart.ts";
-import { FIRST_RUN_PREPARE_LLM_STEPS_LS_KEY } from "../src/model/firstRunLlmSteps.ts";
+import { FIRST_RUN_PREPARE_LLM_STEPS_LS_KEY } from "../src/features/onboarding/model/firstRunLlmSteps.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join("/cursor/stores/self", "first-run-impl3");

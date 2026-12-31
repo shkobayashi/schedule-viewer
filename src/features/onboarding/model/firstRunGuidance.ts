@@ -1,3 +1,4 @@
+// 責務: 初回ガイドのチェック、閉じた記録、保存ヒント、表示可否を扱う。
 const LS_HINT_DISMISSED = "schedule-viewer/first-run/hint-dismissed";
 const LS_SAVE_HINT_COMPLETED = "schedule-viewer/first-run/save-hint-completed";
 const LS_CHECKLIST = "schedule-viewer/first-run/checklist";
