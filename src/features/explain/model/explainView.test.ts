@@ -11,9 +11,14 @@ import {
   resolveExplanationMilestoneBand,
   type ExplanationViewState,
 } from "./explainView";
-import { categoryCollapseKey } from "../../row/model/rows";
+import {
+  categoryCollapseKey,
+  groupCollapseKey,
+  hierarchyCollapseKey,
+} from "../../row/model/rows";
 import type {
   Category,
+  OutlineRoot,
   ScheduleId,
 } from "../../../core/schedule/types";
 
@@ -437,5 +442,225 @@ describe("parseExplainViewRequest milestones", () => {
     expect(band.visibleGroupIds.has("mg1")).toBe(true);
     expect(band.visibleGroupIds.has("mg2")).toBe(false);
     expect(band.milestones.map((m) => m.id)).toEqual(["ms1"]);
+  });
+});
+
+const outline: OutlineRoot = [
+  {
+    id: "h1",
+    name: "見出し",
+    children: [categories[0].groups[0].tasks[0]],
+  },
+];
+
+const outlineDoc = { ...doc, outline };
+
+describe("parseExplainViewRequest remaining branches", () => {
+  // feature: VIEW-16, MCP-01
+  it.each([
+    {
+      name: "clear false and clear true",
+      reject: { clear: false },
+      rejectMessage: "説明に使えない項目があります。",
+      accept: { clear: true },
+      acceptKind: "clear" as const,
+    },
+    {
+      name: "taskIds type and known task",
+      reject: { taskIds: "t1" },
+      rejectMessage: "taskIds は文字列の配列にしてください。",
+      accept: { taskIds: ["t1"] },
+      acceptKind: "apply" as const,
+    },
+    {
+      name: "milestoneGroupIds type, empty, unknown, and known group",
+      reject: { milestoneGroupIds: [] },
+      rejectMessage:
+        "説明のための絞り込みに、マイルストンの帯の行を 1 件以上指定してください。",
+      accept: { milestoneGroupIds: ["mg1"] },
+      acceptKind: "apply" as const,
+    },
+    {
+      name: "milestoneIds type, empty, hidden, and known star",
+      reject: { milestoneIds: ["ms1"] },
+      rejectDoc: { ...doc, hiddenMilestoneGroupIds: ["mg1"] },
+      rejectMessage:
+        "説明で示すマイルストンが、帯の線をオフにして見えていません。",
+      accept: { milestoneIds: ["ms1"] },
+      acceptKind: "apply" as const,
+    },
+    {
+      name: "collapsed group id known and unknown",
+      reject: { collapsedGroupIds: ["missing"] },
+      rejectMessage: "説明に指定した折りたたみが見つかりません。",
+      accept: { collapsedGroupIds: ["g1"] },
+      acceptKind: "apply" as const,
+    },
+    {
+      name: "collapsed outline heading known and unknown",
+      reject: { collapsedOutlineHeadingIds: ["missing"] },
+      rejectDoc: outlineDoc,
+      rejectMessage: "説明に指定した折りたたみが見つかりません。",
+      accept: { collapsedOutlineHeadingIds: ["h1"] },
+      acceptDoc: outlineDoc,
+      acceptKind: "apply" as const,
+    },
+    {
+      name: "collapsed bubble ids type and known bubble",
+      reject: { collapsedBubbleIds: [""] },
+      rejectMessage: "collapsedBubbleIds は文字列の配列にしてください。",
+      accept: { collapsedBubbleIds: [] },
+      acceptKind: "apply" as const,
+    },
+  ])("$name", ({ reject, rejectDoc, rejectMessage, accept, acceptDoc, acceptKind }) => {
+    expect(parseExplainViewRequest(reject, rejectDoc ?? doc, null)).toEqual({
+      ok: false,
+      message: rejectMessage,
+    });
+    const parsed = parseExplainViewRequest(accept, acceptDoc ?? doc, null);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.kind).toBe(acceptKind);
+  });
+
+  // feature: VIEW-16, MCP-01
+  it.each([
+    {
+      name: "milestoneGroupIds not an array",
+      envelope: { milestoneGroupIds: "mg1" },
+      message: "milestoneGroupIds は文字列の配列にしてください。",
+    },
+    {
+      name: "unknown milestone group",
+      envelope: { milestoneGroupIds: ["missing"] },
+      message: "説明に指定したマイルストンの帯の行が見つかりません。",
+    },
+    {
+      name: "milestoneIds not an array",
+      envelope: { milestoneIds: "ms1" },
+      message: "milestoneIds は文字列の配列にしてください。",
+    },
+    {
+      name: "empty milestoneIds",
+      envelope: { milestoneIds: [] },
+      message: "説明のための絞り込みに、マイルストンを 1 件以上指定してください。",
+    },
+    {
+      name: "unknown milestone",
+      envelope: { milestoneIds: ["missing"] },
+      message: "説明に指定したマイルストンが見つかりません。",
+    },
+    {
+      name: "collapsedCategoryIds not an array",
+      envelope: { collapsedCategoryIds: "c1" },
+      message: "collapsedCategoryIds は文字列の配列にしてください。",
+    },
+    {
+      name: "collapsedGroupIds not an array",
+      envelope: { collapsedGroupIds: "g1" },
+      message: "collapsedGroupIds は文字列の配列にしてください。",
+    },
+    {
+      name: "collapsedOutlineHeadingIds not an array",
+      envelope: { collapsedOutlineHeadingIds: "h1" },
+      message: "collapsedOutlineHeadingIds は文字列の配列にしてください。",
+    },
+    {
+      name: "collapsedBubbleIds not an array",
+      envelope: { collapsedBubbleIds: "b1" },
+      message: "collapsedBubbleIds は文字列の配列にしてください。",
+    },
+  ])("rejects $name and still accepts the known milestone group", ({ envelope, message }) => {
+    expect(parseExplainViewRequest(envelope, doc, null)).toEqual({
+      ok: false,
+      message,
+    });
+    const parsed = parseExplainViewRequest({ milestoneGroupIds: ["mg1"] }, doc, null);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok || parsed.kind !== "apply") return;
+    expect([...parsed.state.milestoneGroupIds ?? []]).toEqual(["mg1"]);
+  });
+
+  // feature: VIEW-16, MCP-01
+  it("keeps selection when task ids stay the same and clears it when the set changes", () => {
+    const previous: ExplanationViewState = {
+      taskIds: new Set(["t1"]),
+      collapseOverride: null,
+      collapsedBubbleOverride: null,
+      milestoneGroupIds: null,
+      milestoneIds: null,
+    };
+    const same = parseExplainViewRequest({ taskIds: ["t1"] }, doc, previous);
+    expect(same.ok).toBe(true);
+    if (!same.ok || same.kind !== "apply") return;
+    expect(same.clearSelection).toBe(false);
+    expect(same.state.collapseOverride).toBe(null);
+
+    const changed = parseExplainViewRequest({ taskIds: ["t2"] }, doc, previous);
+    expect(changed.ok).toBe(true);
+    if (!changed.ok || changed.kind !== "apply") return;
+    expect(changed.clearSelection).toBe(true);
+  });
+
+  // feature: VIEW-16, MCP-01
+  it("records group and heading collapse keys and reports clear text for both states", () => {
+    const group = parseExplainViewRequest({ collapsedGroupIds: ["g1"] }, doc, null);
+    expect(group.ok).toBe(true);
+    if (!group.ok || group.kind !== "apply") return;
+    expect(group.state.collapseOverride?.has(groupCollapseKey("g1"))).toBe(true);
+    expect(group.state.collapseOverride?.has(groupCollapseKey("missing"))).toBe(false);
+
+    const heading = parseExplainViewRequest(
+      { collapsedOutlineHeadingIds: ["h1"] },
+      outlineDoc,
+      null,
+    );
+    expect(heading.ok).toBe(true);
+    if (!heading.ok || heading.kind !== "apply") return;
+    expect(heading.state.collapseOverride?.has(hierarchyCollapseKey("h1"))).toBe(true);
+    expect(heading.state.collapseOverride?.has(hierarchyCollapseKey("missing"))).toBe(
+      false,
+    );
+
+    expect(explainViewClearSuccessText(true)).toBe("説明を消しました。");
+    expect(explainViewClearSuccessText(false)).toBe("説明は掛かっていません。");
+  });
+
+  // feature: VIEW-16, MCP-01
+  it("keeps the filtered milestone group and drops the other group", () => {
+    const band = resolveExplanationMilestoneBand(
+      {
+        milestoneGroups: [
+          { id: "mg1", name: "A" },
+          { id: "mg2", name: "B" },
+        ],
+        milestones: [
+          {
+            id: "ms1",
+            name: "S1",
+            date: "2026-01-01",
+            confidence: "committed",
+            groupId: "mg1",
+          },
+          {
+            id: "ms2",
+            name: "S2",
+            date: "2026-01-02",
+            confidence: "committed",
+            groupId: "mg2",
+          },
+        ],
+      },
+      {
+        taskIds: null,
+        collapseOverride: null,
+        collapsedBubbleOverride: null,
+        milestoneGroupIds: new Set(["mg1"]),
+        milestoneIds: null,
+      },
+      new Set(),
+    );
+    expect([...band.visibleGroupIds]).toEqual(["mg1"]);
+    expect(band.milestones.map((milestone) => milestone.id)).toEqual(["ms1"]);
   });
 });

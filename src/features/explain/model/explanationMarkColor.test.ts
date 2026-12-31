@@ -29,6 +29,12 @@ describe("parseExplanationMarkColor", () => {
     expect(parseExplanationMarkColor("")).toBe(null);
     expect(parseExplanationMarkColor(1)).toBe(null);
   });
+
+  // feature: VIEW-16, MCP-01
+  it("returns null when color is omitted and the normalized hex when it is set", () => {
+    expect(parseExplanationMarkColor(undefined)).toBe(null);
+    expect(parseExplanationMarkColor("#0a0")).toBe("#00aa00");
+  });
 });
 
 describe("explanationMarkRingDashStyle", () => {
@@ -53,5 +59,9 @@ describe("explanationMarkHaloStroke", () => {
       explanationMarkRelativeLuminance("#2563eb") <
         explanationMarkRelativeLuminance("#facc15"),
     ).toBe(true);
+    expect(explanationMarkHaloStroke("#000000")).toBe("#ffffff");
+    expect(explanationMarkHaloStroke("#ffffff")).toBe("#000000");
+    expect(explanationMarkRelativeLuminance("#000000")).toBe(0);
+    expect(explanationMarkRelativeLuminance("#ffffff")).toBe(1);
   });
 });
