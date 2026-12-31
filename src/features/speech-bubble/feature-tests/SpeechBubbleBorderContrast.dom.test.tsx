@@ -7,7 +7,7 @@ import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import {
   applyResolvedColorScheme,
   COLOR_SCHEME_LS_KEY,
-} from "../../../model/colorScheme";
+} from "../../settings/model/colorScheme";
 import { contrastRatio } from "../../../shared/design/contrast";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { paletteFor } from "../../../shared/design/palette";

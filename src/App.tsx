@@ -196,7 +196,7 @@ import {
   writeShowLightning,
   writeSidebarColumns,
 } from "./model/viewPreferences";
-import { writeColorSchemePreference } from "./model/colorScheme";
+import { writeColorSchemePreference } from "./features/settings/model/colorScheme";
 import {
   desktopFirstRunVisibility,
   isDesktopFirstRunRuntime,
@@ -416,7 +416,7 @@ import {
   resolveColorScheme,
   subscribeSystemColorScheme,
   type ColorSchemePreference,
-} from "./model/colorScheme";
+} from "./features/settings/model/colorScheme";
 import type { ResolvedColorScheme } from "./shared/design/palette";
 import {
   readDisplayScalePreference,

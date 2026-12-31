@@ -29,7 +29,7 @@ import {
   parseColorSchemePreference,
   writeColorSchemePreference,
   type ColorSchemePreference,
-} from "../model/colorScheme";
+} from "../features/settings/model/colorScheme";
 import {
   DISPLAY_SCALE_OPTIONS,
   parseDisplayScalePreference,
