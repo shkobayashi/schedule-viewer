@@ -1,3 +1,4 @@
+// 責務: 階層の段定義を編集するダイアログを描く。
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   HIERARCHY_DIALOG_SAVE_MISMATCH_MESSAGE,
@@ -7,11 +8,11 @@ import {
   MIN_LEVEL_COUNT,
   normalizeLevelDraft,
   reorderLevelDraft,
-} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
-import type { ScheduleLevelDef } from "../core/schedule/types";
-import type { DocumentSnapshot } from "../core/schedule/history";
-import { ModalDialog } from "../shared/ui/ModalDialog";
-import { UiButton } from "../shared/ui/UiButton";
+} from "../model/hierarchyLevelEdit";
+import type { ScheduleLevelDef } from "../../../core/schedule/types";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
+import { UiButton } from "../../../shared/ui/UiButton";
 
 const MEANING_HINT =
   "この段に何を置くかだけを書く。隣の段にも置けそうなときだけ、分かれ目を一文足す。";

@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: 見出し削除の確認ダイアログを出す。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type DeleteHierarchyDialogProps = {
   label: string;
