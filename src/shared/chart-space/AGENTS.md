@@ -58,7 +58,7 @@ ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出�
 
 ## 層と依存
 
-`model/` は純粋な型・定数・計算のみを置く。機能の `hooks/`・`components/`・`operations/` は import しない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+`model/` は純粋な型・定数・計算のみを置く。機能の `hooks/`・`components/`・`operations/` は import しない。`src/shared/` の外のアプリのモジュールも import しない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## ファイル索引
 
