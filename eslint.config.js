@@ -287,6 +287,108 @@ const mcpCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "他機能から mcp/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
 );
 
+/** 機能外から import してよい task-edit モジュール（拡張子なし・パスは features/task-edit/ 以降） */
+const taskEditPublicImportPath =
+  "(?:model/bulkTaskEdit|model/scheduleTitleEdit|model/taskRelationLabel|model/taskSelection|model/tasks|components/AssigneeListField|components/ColorOptions|components/ColorSelectField|components/DeleteTaskDialog|components/ScheduleToolbarTitle|components/TaskAddDialog|components/TaskNoteDialog)";
+
+/** 他機能から import してよい task-edit の公開 model のみ */
+const taskEditPublicModelImportPath =
+  "(?:model/bulkTaskEdit|model/scheduleTitleEdit|model/taskRelationLabel|model/taskSelection|model/tasks)";
+
+/** 機能外から import してよい hierarchy-edit モジュール（拡張子なし・パスは features/hierarchy-edit/ 以降） */
+const hierarchyEditPublicImportPath =
+  "(?:model/hierarchyLevelEdit|model/hierarchyRowKind|model/outlineCrud|model/outlineTasks|components/DeleteHierarchyDialog|components/HierarchyLevelsDialog|components/HierarchyNameDialog|components/OutlineHeadingAddDialog)";
+
+/** 他機能から import してよい hierarchy-edit の公開 model のみ */
+const hierarchyEditPublicModelImportPath =
+  "(?:model/hierarchyLevelEdit|model/hierarchyRowKind|model/outlineCrud|model/outlineTasks)";
+
+/** 機能外から import してよい catalogs モジュール（拡張子なし・パスは features/catalogs/ 以降） */
+const catalogsPublicImportPath =
+  "(?:model/assigneeDisplay|model/calendarCatalogId|model/calendarEdit|model/catalogEditorCopy|model/catalogMismatch|model/catalogSelectionCleared|model/chartCatalogDisplay|model/colorEdit|model/fieldDefinitionEdit|model/fieldExtensionCatalogText|model/fieldExtensionEdit|model/memberEdit|model/settingsCalendarSectionCopy|model/settingsCatalogSectionCopy|model/statusDisplay|model/statusEdit|model/stripUtf8Bom|io/calendarAppData|io/catalogAppDataLoader|io/colorAppData|io/fieldExtensionAppData|io/memberAppData|io/statusAppData|hooks/useAppCalendar|hooks/useColorCatalog|hooks/useColorCatalogEditorOverlay|hooks/useFieldExtensionCatalog|hooks/useFieldExtensionEditorOverlay|hooks/useMemberCatalog|hooks/useMemberCatalogEditorOverlay|hooks/useStatusCatalog|hooks/useStatusCatalogEditorOverlay|components/ColorCatalogEditorOverlay|components/ColorCatalogEditorPanel|components/FieldExtensionEditorOverlay|components/MemberCatalogEditorOverlay|components/MemberCatalogEditorPanel|components/StatusCatalogEditorOverlay|components/StatusCatalogEditorPanel)";
+
+/** 他機能から import してよい catalogs の公開 model のみ */
+const catalogsPublicModelImportPath =
+  "(?:model/assigneeDisplay|model/calendarCatalogId|model/calendarEdit|model/catalogEditorCopy|model/catalogMismatch|model/catalogSelectionCleared|model/chartCatalogDisplay|model/colorEdit|model/fieldDefinitionEdit|model/fieldExtensionCatalogText|model/fieldExtensionEdit|model/memberEdit|model/settingsCalendarSectionCopy|model/settingsCatalogSectionCopy|model/statusDisplay|model/statusEdit|model/stripUtf8Bom)";
+
+/** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
+const settingsPublicImportPath =
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sidebarWidth|model/uiScale|model/viewPreferences|io/sidebarWidth|io/uiScale|io/viewPreferences)";
+
+/** 他機能から import してよい settings の公開 model のみ */
+const settingsPublicModelImportPath =
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sidebarWidth|model/uiScale|model/viewPreferences)";
+
+/** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
+const appUpdatePublicImportPath = "(?:io/applicationUpdate)";
+
+/** 他機能から import してよい app-update の公開 model のみ。model は置かない */
+const appUpdatePublicModelImportPath = "(?:model/__no_public_model__)";
+
+/** 機能外から import してよい onboarding モジュール（拡張子なし・パスは features/onboarding/ 以降） */
+const onboardingPublicImportPath =
+  "(?:model/firstRunGuidance|model/firstRunLlmSteps|model/guideContent|hooks/useDesktopFirstRunSession|components/FirstRunHintCard|components/GuideDialog|components/ShortcutsDialog)";
+
+/** 他機能から import してよい onboarding の公開 model のみ */
+const onboardingPublicModelImportPath =
+  "(?:model/firstRunGuidance|model/firstRunLlmSteps|model/guideContent)";
+
+const taskEditExternalImportPattern = featureExternalImportPattern("task-edit", taskEditPublicImportPath, "features/task-edit の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const taskEditCrossFeatureImportPattern = featureCrossFeatureImportPattern("task-edit", taskEditPublicModelImportPath, "他機能から task-edit/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+const hierarchyEditExternalImportPattern = featureExternalImportPattern("hierarchy-edit", hierarchyEditPublicImportPath, "features/hierarchy-edit の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const hierarchyEditCrossFeatureImportPattern = featureCrossFeatureImportPattern("hierarchy-edit", hierarchyEditPublicModelImportPath, "他機能から hierarchy-edit/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+const catalogsExternalImportPattern = featureExternalImportPattern("catalogs", catalogsPublicImportPath, "features/catalogs の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const catalogsCrossFeatureImportPattern = featureCrossFeatureImportPattern("catalogs", catalogsPublicModelImportPath, "他機能から catalogs/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+const settingsExternalImportPattern = featureExternalImportPattern("settings", settingsPublicImportPath, "features/settings の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const settingsCrossFeatureImportPattern = featureCrossFeatureImportPattern("settings", settingsPublicModelImportPath, "他機能から settings/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+const appUpdateExternalImportPattern = featureExternalImportPattern("app-update", appUpdatePublicImportPath, "features/app-update の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const appUpdateCrossFeatureImportPattern = featureCrossFeatureImportPattern("app-update", appUpdatePublicModelImportPath, "他機能から app-update/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+const onboardingExternalImportPattern = featureExternalImportPattern("onboarding", onboardingPublicImportPath, "features/onboarding の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const onboardingCrossFeatureImportPattern = featureCrossFeatureImportPattern("onboarding", onboardingPublicModelImportPath, "他機能から onboarding/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+
+/** 組み立て側が読む 4a 機能の公開モジュール制限 */
+const stage4aExternalImportPatterns = [
+  taskEditExternalImportPattern,
+  hierarchyEditExternalImportPattern,
+  catalogsExternalImportPattern,
+  settingsExternalImportPattern,
+  appUpdateExternalImportPattern,
+  onboardingExternalImportPattern,
+];
+
+/** 他機能が読む 4a 機能の公開 model 制限 */
+const stage4aCrossFeatureImportPatterns = [
+  taskEditCrossFeatureImportPattern,
+  hierarchyEditCrossFeatureImportPattern,
+  catalogsCrossFeatureImportPattern,
+  settingsCrossFeatureImportPattern,
+  appUpdateCrossFeatureImportPattern,
+  onboardingCrossFeatureImportPattern,
+];
+
+/** 段階 3 までに載せた機能のクロス制限。4a 機能ブロックが相手の公開 model だけを読むために使う */
+const priorCrossFeatureImportPatterns = [
+  speechBubbleCrossFeatureImportPattern,
+  milestoneCrossFeatureImportPattern,
+  rowCrossFeatureImportPattern,
+  barCrossFeatureImportPattern,
+  sidebarCrossFeatureImportPattern,
+  summaryBarCrossFeatureImportPattern,
+  lightningLineCrossFeatureImportPattern,
+  dependencyLineCrossFeatureImportPattern,
+  filterCrossFeatureImportPattern,
+  diffCrossFeatureImportPattern,
+  exportCrossFeatureImportPattern,
+  explainCrossFeatureImportPattern,
+  mcpCrossFeatureImportPattern,
+];
+
+function stage4aCrossFeatureImportPatternsExcept(featureSlug) {
+  return stage4aCrossFeatureImportPatterns.filter(
+    (pattern) => !pattern.regex.includes(`${featureSlug}/`),
+  );
+}
+
 
 
 /** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
@@ -442,6 +544,7 @@ export default tseslint.config(
             exportExternalImportPattern,
             explainExternalImportPattern,
             mcpExternalImportPattern,
+            ...stage4aExternalImportPatterns,
           ],
         },
       ],
@@ -625,6 +728,7 @@ export default tseslint.config(
             exportExternalImportPattern,
             explainExternalImportPattern,
             mcpExternalImportPattern,
+            ...stage4aExternalImportPatterns,
           ],
         },
       ],
@@ -672,6 +776,7 @@ export default tseslint.config(
             exportExternalImportPattern,
             explainExternalImportPattern,
             mcpExternalImportPattern,
+            ...stage4aExternalImportPatterns,
           ],
         },
       ],
@@ -703,6 +808,7 @@ export default tseslint.config(
             exportExternalImportPattern,
             explainExternalImportPattern,
             mcpExternalImportPattern,
+            ...stage4aExternalImportPatterns,
           ],
         },
       ],
@@ -727,6 +833,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -751,6 +858,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -775,6 +883,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -799,6 +908,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -823,6 +933,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -847,6 +958,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -871,6 +983,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -895,6 +1008,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -919,6 +1033,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -943,6 +1058,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -967,6 +1083,7 @@ export default tseslint.config(
             diffCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -991,6 +1108,7 @@ export default tseslint.config(
             diffCrossFeatureImportPattern,
             exportCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1015,6 +1133,91 @@ export default tseslint.config(
             diffCrossFeatureImportPattern,
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/task-edit/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatternsExcept("task-edit"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/hierarchy-edit/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatternsExcept("hierarchy-edit"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/catalogs/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatternsExcept("catalogs"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/settings/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatternsExcept("settings"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/app-update/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatternsExcept("app-update"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/onboarding/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatternsExcept("onboarding"),
           ],
         },
       ],
@@ -1158,6 +1361,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1195,6 +1399,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1238,6 +1443,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
           ],
         },
       ],
