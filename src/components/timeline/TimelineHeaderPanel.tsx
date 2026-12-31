@@ -3,7 +3,7 @@ import { Layer, Stage } from "react-konva";
 import type Konva from "konva";
 import { ExplanationKonvaVeilLayer } from "../ExplanationKonvaVeil";
 import { TimelineExplanationBalloons } from "../TimelineExplanationBalloons";
-import type { ResolvedColorScheme } from "../../model/palette";
+import type { ResolvedColorScheme } from "../../shared/design/palette";
 import type {
   ExplanationBalloonLayout,
   ExplanationMarkHole,

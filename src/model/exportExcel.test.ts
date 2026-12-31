@@ -28,7 +28,7 @@ import {
 } from "../features/milestone/model/milestoneBandY";
 import { assigneeExcelCellLabel, memberMapFromList } from "./assigneeDisplay";
 import { parseDate } from "./dates";
-import { paletteFor } from "./palette";
+import { paletteFor } from "../shared/design/palette";
 import type { SpeechBubble, VisibleRow } from "./types";
 
 function baseInput(): ScheduleExcelInput {

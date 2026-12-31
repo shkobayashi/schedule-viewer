@@ -1,7 +1,7 @@
 // 責務: マイルストン帯の日付チップを、帯上のアンカーに合わせて DOM で重ねる。
 
-import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
-import type { ChartPalette } from "../../../model/palette";
+import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
+import type { ChartPalette } from "../../../shared/design/palette";
 import { ChartDomOverlay } from "../../../shared/chart-space/components/ChartDomOverlay";
 import { CHART_LAYER_BAND_HOVER } from "../../../shared/chart-space/model/chartLayers";
 import {

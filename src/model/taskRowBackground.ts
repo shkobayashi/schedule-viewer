@@ -1,7 +1,7 @@
 import type { ColorItem } from "./colorCatalog";
 import { rowFillForColorId } from "./colorCatalog";
-import type { ResolvedColorScheme } from "./palette";
-import { paletteFor } from "./palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
+import { paletteFor } from "../shared/design/palette";
 import type { VisibleRow } from "./types";
 
 /** 左一覧とチャートの行の地。タスクで色が無いときは見出し種別の既定色。 */

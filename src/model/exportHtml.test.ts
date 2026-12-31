@@ -11,7 +11,7 @@ import {
   type ScheduleExcelInput,
 } from "./exportExcel";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
-import { paletteFor } from "./palette";
+import { paletteFor } from "../shared/design/palette";
 import type { VisibleRow } from "./types";
 import { layoutMilestoneBand, milestoneMarkGuideGeometry } from "../features/milestone/model/milestoneBandLayout";
 import {

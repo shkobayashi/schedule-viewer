@@ -2,7 +2,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { parseDate } from "../../../model/dates";
-import { paletteFor } from "../../../model/palette";
+import { paletteFor } from "../../../shared/design/palette";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
 import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
 import { DAY_MS } from "../../../shared/date/utcDays";

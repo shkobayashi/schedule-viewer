@@ -12,7 +12,7 @@ import {
   type BulkTaskDraft,
 } from "../model/bulkTaskEdit";
 import type { ColorItem } from "../model/colorCatalog";
-import type { ResolvedColorScheme } from "../model/palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import { ColorSelectField } from "./ColorSelectField";
 import {
   colorSelectOptionsForBulk,

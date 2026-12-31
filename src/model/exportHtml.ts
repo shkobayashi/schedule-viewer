@@ -65,7 +65,7 @@ import {
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
 } from "./monthHeader";
-import { paletteFor, type ResolvedColorScheme } from "./palette";
+import { paletteFor, type ResolvedColorScheme } from "../shared/design/palette";
 
 export type ScheduleExportInput = {
   title: string;
@@ -168,7 +168,7 @@ function assertExportFits(input: ScheduleExportInput): void {
     );
   }
 }
-import { CSS_FONT_FAMILY } from "./fontStack";
+import { CSS_FONT_FAMILY } from "../shared/design/fontStack";
 
 const FONT = CSS_FONT_FAMILY;
 

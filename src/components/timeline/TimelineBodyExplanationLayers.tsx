@@ -3,7 +3,7 @@ import type {
   ExplanationTrialBarLayout,
   ExplanationTrialPredecessorArc,
 } from "../../model/explainOverlayPatterns";
-import type { ResolvedColorScheme } from "../../model/palette";
+import type { ResolvedColorScheme } from "../../shared/design/palette";
 import { ExplanationKonvaVeilLayer } from "../ExplanationKonvaVeil";
 import { ExplanationTrialBarsLayer } from "../ExplanationTrialBarsLayer";
 import { TimelineExplanationBalloons } from "../TimelineExplanationBalloons";

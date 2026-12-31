@@ -2,7 +2,7 @@ import {
   applyCssPalette,
   paletteFor,
   type ResolvedColorScheme,
-} from "./palette";
+} from "../shared/design/palette";
 
 export type ColorSchemePreference = "system" | ResolvedColorScheme;
 

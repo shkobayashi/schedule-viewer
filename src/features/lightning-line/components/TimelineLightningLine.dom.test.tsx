@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { paletteFor } from "../../../model/palette";
+import { paletteFor } from "../../../shared/design/palette";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
 import { TimelineLightningLine } from "./TimelineLightningLine";
 

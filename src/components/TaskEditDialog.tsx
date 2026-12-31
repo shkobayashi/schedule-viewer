@@ -4,7 +4,7 @@ import {
   colorSelectOptionsForTask,
 } from "./ColorOptions";
 import { ColorSelectField } from "./ColorSelectField";
-import type { ResolvedColorScheme } from "../model/palette";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import { defaultStatusId, type StatusItem } from "../model/statusCatalog";
 import type { ColorItem } from "../model/colorCatalog";
 import { useEffect, useMemo, useRef, useState } from "react";

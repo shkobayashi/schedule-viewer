@@ -11,8 +11,8 @@ import {
   layoutConnectionArcLabelsInOrder,
 } from "../model/connectionArcLabelLayout";
 import { duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
-import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
-import type { ChartPalette } from "../../../model/palette";
+import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
+import type { ChartPalette } from "../../../shared/design/palette";
 import type { PreparedTimelineConnectionArc } from "../model/timelinePreparedConnectionArcs";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { Member, MemberId } from "../../../model/memberTypes";
