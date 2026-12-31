@@ -1,5 +1,6 @@
-import type { ChartPalette } from "../shared/design/palette";
-import type { GridTier } from "./timeline";
+// 責務: Excel の日付列に付ける縦罫線の色を返す。
+import type { ChartPalette } from "../../../shared/design/palette";
+import type { GridTier } from "../../../model/timeline";
 import type { ExcelTimeColumn } from "./excelTimeColumns";
 import { EXCEL_SHEET_BORDER_RGB } from "./excelSheetColors";
 

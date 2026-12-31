@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import type { ScheduleExportFormat } from "../model/exportHtml";
+import type { ScheduleExportFormat } from "../features/export/model/exportHtml";
 import {
   EXCEL_EXPORT_COLUMN_LABELS,
   EXCEL_EXPORT_COLUMN_ORDER,
@@ -12,7 +12,7 @@ import {
   writeExcelExportFieldColumns,
   type ExcelExportColumnsPreference,
   type ExcelExportFieldColumnsPreference,
-} from "../model/excelExportColumns";
+} from "../features/export/model/excelExportColumns";
 
 import { ModalDialog } from "../shared/ui/ModalDialog";
 import type { ScheduleFieldDef } from "../core/schedule/types";

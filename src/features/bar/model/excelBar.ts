@@ -6,8 +6,8 @@ import { hatchStripeColor } from "../../../model/hatch";
 import { barColors } from "../../../model/timeline";
 import type { Task } from "../../../core/schedule/types";
 import type { GridTier } from "../../../model/timeline";
-import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
-import { columnIndexForDate } from "../../../model/excelTimeColumns";
+import type { ExcelTimeColumn } from "../../export/model/excelTimeColumns";
+import { columnIndexForDate } from "../../export/model/excelTimeColumns";
 
 const DAY_MS = 86400000;
 

@@ -11,25 +11,25 @@ import {
   type ScheduleExcelInput,
 } from "./exportExcel";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
-import { paletteFor } from "../shared/design/palette";
-import type { VisibleRow } from "./types";
-import { layoutMilestoneBand, milestoneMarkGuideGeometry } from "../features/milestone/model/milestoneBandLayout";
+import { paletteFor } from "../../../shared/design/palette";
+import type { VisibleRow } from "../../../model/types";
+import { layoutMilestoneBand, milestoneMarkGuideGeometry } from "../../milestone/model/milestoneBandLayout";
 import {
   milestoneBandStageYFromAccumulated,
   milestoneGroupLocalYFromLane,
-} from "../features/milestone/model/milestoneBandY";
-import { hatchPatternId } from "./hatch";
+} from "../../milestone/model/milestoneBandY";
+import { hatchPatternId } from "../../../model/hatch";
 import {
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   monthHeaderLabelWidth,
-} from "./monthHeader";
-import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
-import { parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
+} from "../../../model/monthHeader";
+import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
+import { parseDate } from "../../../shared/date/dates";
+import { daysBetween } from "../../../shared/date/utcDays";
 import type {
   SpeechBubble,
   Task,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
   name: "見えるタスク",

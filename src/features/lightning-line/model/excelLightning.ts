@@ -1,7 +1,7 @@
 // 責務: Excel 書き出しで、イナズマ線がオンのときの今日の縦線を組み立てる。
 import { dateAreaLeftPx } from "../../bar/model/excelBar";
 import { parseDate } from "../../../shared/date/dates";
-import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
+import type { ExcelTimeColumn } from "../../export/model/excelTimeColumns";
 import { paletteFor } from "../../../shared/design/palette";
 import type { GridTier } from "../../../model/timeline";
 

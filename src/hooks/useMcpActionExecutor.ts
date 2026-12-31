@@ -38,14 +38,14 @@ import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,
 } from "../core/schedule/taskFields";
-import type { ScheduleExportFormat } from "../model/exportHtml";
+import type { ScheduleExportFormat } from "../features/export/model/exportHtml";
 import {
   readExcelExportColumns,
   readExcelExportFieldColumns,
   resolveFileActionExportColumns,
   type ExcelExportColumnsPreference,
   type ExcelExportFieldColumnsPreference,
-} from "../model/excelExportColumns";
+} from "../features/export/model/excelExportColumns";
 import { installJsonSkills, uninstallJsonSkills } from "../model/jsonSkills";
 import { writeAutoUpdateEnabled } from "../model/autoUpdate";
 import {

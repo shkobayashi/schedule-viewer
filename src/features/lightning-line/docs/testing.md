@@ -13,8 +13,8 @@
 イナズマ線だけを深く試すわけではないが、イナズマ線を含む経路を確認する試験は、引き続きホスト側や書き出し側に置きます。
 
 - `src/components/timeline/timelineT5Modules.test.ts` — `buildTimelineLightningPolyline` の export
-- `src/model/exportHtml.test.ts` — HTML 書き出しのイナズマ線（表示と非表示も見る）
-- `src/model/exportExcel.test.ts` — Excel 書き出しの今日の縦線
+- `src/features/export/model/exportHtml.test.ts` — HTML 書き出しのイナズマ線（表示と非表示も見る）
+- `src/features/export/model/exportExcel.test.ts` — Excel 書き出しの今日の縦線
 - `src/sample/anchorSample.test.ts` — サンプル日の折れ位置
 - ブラウザ回帰（`e2e/browser-regression/`）— チャート上のイナズマ線表示
 

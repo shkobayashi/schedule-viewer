@@ -10,8 +10,8 @@ import {
 import {
   EXCEL_DATE_COLUMN_WIDTH_MONTH_PX,
   EXCEL_DATE_COLUMN_WIDTH_PX,
-} from "../../../model/exportExcel";
-import { buildExcelTimeColumns } from "../../../model/excelTimeColumns";
+} from "../../export/model/exportExcel";
+import { buildExcelTimeColumns } from "../../export/model/excelTimeColumns";
 import { parseDate } from "../../../shared/date/dates";
 
 describe("excelBar", () => {

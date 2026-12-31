@@ -1,6 +1,7 @@
+// 責務: Excel の書き出しペイロードを組み立て、保存する。
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { isoDate } from "../shared/date/utcDays";
-import { assigneeExcelCellLabel } from "./assigneeDisplay";
+import { isoDate } from "../../../shared/date/utcDays";
+import { assigneeExcelCellLabel } from "../../../model/assigneeDisplay";
 import {
   EXPORT_MAX_ROWS,
   exportHierarchyHeadingIndent,
@@ -9,20 +10,20 @@ import {
   type ScheduleExportInput,
 } from "./exportHtml";
 import { scheduleXlsxFilename } from "./exportFilename";
-import { isOverdue, taskBarExclusiveEnd } from "./timeline";
-import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../core/catalog/statusCatalog";
-import { excelRowFillForColorId } from "../core/catalog/colorCatalog";
-import { excelConnectionCurvesForExport } from "../features/dependency-line/model/excelConnectionCurve";
+import { isOverdue, taskBarExclusiveEnd } from "../../../model/timeline";
+import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../../../core/catalog/statusCatalog";
+import { excelRowFillForColorId } from "../../../core/catalog/colorCatalog";
+import { excelConnectionCurvesForExport } from "../../dependency-line/model/excelConnectionCurve";
 import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
   Task,
   TaskConnection,
-} from "../core/schedule/types";
-import type { GridTier } from "./timeline";
-import { paletteFor } from "../shared/design/palette";
-import { normalizeTaskNote } from "../core/schedule/taskNote";
+} from "../../../core/schedule/types";
+import type { GridTier } from "../../../model/timeline";
+import { paletteFor } from "../../../shared/design/palette";
+import { normalizeTaskNote } from "../../../core/schedule/taskNote";
 import {
   EXCEL_EXPORT_COLUMN_ORDER,
   excelDateColumnIndices,
@@ -34,9 +35,9 @@ import {
   type ExcelLeftColumnLayoutInput,
 } from "./excelExportColumns";
 import { EXCEL_LEFT_DATE_COLUMN_WIDTH } from "./excelExportDate";
-import { formatFieldValueForExcel } from "../core/schedule/taskFields";
+import { formatFieldValueForExcel } from "../../../core/schedule/taskFields";
 
-import { formatTaskTodosForExcel } from "../core/schedule/taskTodos";
+import { formatTaskTodosForExcel } from "../../../core/schedule/taskTodos";
 import {
   EXCEL_DEFAULT_BODY_ROW_HEIGHT_PX,
   excelHeaderRowHeightPx,
@@ -47,7 +48,7 @@ import {
   dateAreaRightPx,
   excelBarShapePlacement,
   excelTaskBarFillStyle,
-} from "../features/bar/model/excelBar";
+} from "../../bar/model/excelBar";
 import {
   excelDateColumnsWithBorders,
   type ExcelTimeColumnWithBorder,
@@ -61,10 +62,10 @@ import {
   excelSummaryBarDecorations,
   type ExcelExportSummaryCap,
   type ExcelExportSummaryGapLine,
-} from "../features/summary-bar/model/excelSummaryBar";
-import { excelConnectorDescriptor } from "../features/dependency-line/model/excelConnector";
-import { excelTodayLineDescriptor } from "../features/lightning-line/model/excelLightning";
-import { excelMilestoneExport } from "../features/milestone/model/excelMilestone";
+} from "../../summary-bar/model/excelSummaryBar";
+import { excelConnectorDescriptor } from "../../dependency-line/model/excelConnector";
+import { excelTodayLineDescriptor } from "../../lightning-line/model/excelLightning";
+import { excelMilestoneExport } from "../../milestone/model/excelMilestone";
 import {
   buildExcelTimeColumns,
   type ExcelTimeColumn,
@@ -73,8 +74,8 @@ import {
 export const EXCEL_DATE_COLUMN_WIDTH_PX = 48;
 export const EXCEL_DATE_COLUMN_WIDTH_MONTH_PX = 96;
 export const EXCEL_ROW_HEIGHT_PX = EXCEL_DEFAULT_BODY_ROW_HEIGHT_PX;
-export { EXCEL_BAR_HEIGHT_PX } from "../features/bar/model/excelBar";
-export { barPixelsInDateColumns } from "../features/bar/model/excelBar";
+export { EXCEL_BAR_HEIGHT_PX } from "../../bar/model/excelBar";
+export { barPixelsInDateColumns } from "../../bar/model/excelBar";
 export { buildExcelTimeColumns } from "./excelTimeColumns";
 export type { ExcelTimeColumn } from "./excelTimeColumns";
 export const EXCEL_MAX_DATE_COLUMNS = 2_000;
@@ -91,12 +92,12 @@ export type {
   ExcelExportSpeechBubbleLeader,
   ExcelExportSpeechBubbleShape,
 } from "./excelExportTypes";
-import { visibleRowId } from "../features/speech-bubble/model/bubbleLayout";
+import { visibleRowId } from "../../speech-bubble/model/bubbleLayout";
 import {
   buildExcelSpeechBubbleExportParts,
-} from "../features/speech-bubble/model/exportSpeechBubble";
+} from "../../speech-bubble/model/exportSpeechBubble";
 import { exportLabelWidthForBubbles } from "./exportHtml";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type ExcelExportRow = {
   kind: "category" | "group" | "task";

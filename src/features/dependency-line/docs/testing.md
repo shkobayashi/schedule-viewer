@@ -19,8 +19,8 @@
 - `src/test/chartConnectionFromChart.test.ts` — チャートから繋がりを1組足す混合試験
 - `src/test/chartLinkSelectionDrift.dom.test.tsx` — 線を引くモードと選択のずれ
 - `src/components/timeline/timelinePointerLayers.test.ts` — `TimelinePredecessorLinks` と `TimelineLinkPreviewArrow` の export
-- `src/model/exportHtml.test.ts` — HTML と SVG の前後の折れ線（表示と、片方の行を外したあとの非表示も見る）
-- `src/model/exportExcel.test.ts` — Excel 書き出しの前後コネクタ
+- `src/features/export/model/exportHtml.test.ts` — HTML と SVG の前後の折れ線（表示と、片方の行を外したあとの非表示も見る）
+- `src/features/export/model/exportExcel.test.ts` — Excel 書き出しの前後コネクタ
 - `src/model/chartHitTest` 関連の試験 — 系統モードの当たり
 - ブラウザ回帰（`e2e/browser-regression/`）— チャート上の前後の依存線と繋がり円弧
 

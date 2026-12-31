@@ -5,7 +5,7 @@ import {
   getDesktopWindowDisplayCache,
   resetDesktopWindowDisplayCacheForTests,
   setDesktopWindowDisplayCache,
-} from "./windowDisplayState";
+} from "../../../model/windowDisplayState";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,

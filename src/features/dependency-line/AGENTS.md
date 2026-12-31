@@ -11,8 +11,8 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 次は種類だけ列挙する。依存線の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `Timeline.tsx` が座標列と系統ジェスチャを扱い、`TimelineChartBodyStage.tsx` が `TimelinePredecessorLinks` と `TimelineConnectionArcs` を載せる
-- **HTML 書き出し入口** — `src/model/exportHtml.ts` が `htmlDependencyLine` を呼び、前後の折れ線と矢印 marker を載せる
-- **Excel 書き出し入口** — `src/model/exportExcel.ts` が `excelConnectorDescriptor` と `excelConnectionCurve` を呼ぶ
+- **HTML 書き出し入口** — `src/features/export/model/exportHtml.ts` が `htmlDependencyLine` を呼び、前後の折れ線と矢印 marker を載せる
+- **Excel 書き出し入口** — `src/features/export/model/exportExcel.ts` が `excelConnectorDescriptor` と `excelConnectionCurve` を呼ぶ
 - **当たり判定とライブ端点** — `src/model/chartHitTest.ts`、`src/model/timelineLiveAnchors.ts`
 - **系統** — `src/features/filter/model/dependencies.ts`
 - **listTasks** — `src/core/schedule/listTasks.ts`

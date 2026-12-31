@@ -1,3 +1,4 @@
+// 責務: 書き出しと JSON の提案ファイル名を作る。
 const FORBIDDEN = /[\\/:*?"<>|]/;
 const WINDOWS_RESERVED = new Set([
   "CON",

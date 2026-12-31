@@ -1,11 +1,12 @@
+// 責務: Excel の左の列の選び方と保存を扱う。
 import { isTauri } from "@tauri-apps/api/core";
 import type { ScheduleExportFormat } from "./exportHtml";
 import {
   getDesktopWindowDisplayCache,
   isDesktopWindowDisplayHydrated,
   patchDesktopWindowDisplay,
-} from "./windowDisplayDesktopBridge";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../model/windowDisplayDesktopBridge";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type ExcelExportColumnId =
   | "assignee"

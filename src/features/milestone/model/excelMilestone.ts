@@ -4,8 +4,8 @@ import type {
   Milestone,
   MilestoneGroup,
 } from "../../../core/schedule/types";
-import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
-import { columnIndexForDate } from "../../../model/excelTimeColumns";
+import type { ExcelTimeColumn } from "../../export/model/excelTimeColumns";
+import { columnIndexForDate } from "../../export/model/excelTimeColumns";
 
 export type ExcelMilestoneRowExport = {
   name: string;

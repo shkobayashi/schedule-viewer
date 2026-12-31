@@ -342,19 +342,19 @@ import {
   exportScheduleToPath,
   ScheduleExportTooLargeError,
   type ScheduleExportFormat,
-} from "./model/exportHtml";
-import { exportScheduleExcel, exportScheduleExcelToPath } from "./model/exportExcel";
+} from "./features/export/model/exportHtml";
+import { exportScheduleExcel, exportScheduleExcelToPath } from "./features/export/model/exportExcel";
 import {
   readExcelExportColumns,
   readExcelExportFieldColumns,
   type ExcelExportColumnsPreference,
   type ExcelExportFieldColumnsPreference,
-} from "./model/excelExportColumns";
+} from "./features/export/model/excelExportColumns";
 import {
   describeActiveFilters,
   exportTimelineRange,
   milestonesForExport,
-} from "./model/exportView";
+} from "./features/export/model/exportView";
 import { parseDate, todayIso } from "./shared/date/dates";
 import { addDays } from "./shared/date/utcDays";
 import { isoDateAtChartX } from "./shared/chart-space/model/chartScrollMap";

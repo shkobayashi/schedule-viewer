@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isoDate } from "../shared/date/utcDays";
+import { isoDate } from "../../../shared/date/utcDays";
 import {
   describeActiveFilters,
   exportTimelineRange,
@@ -8,12 +8,12 @@ import {
 import type {
   Milestone,
   Task,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   type ScheduleFilters,
   type VisibleRow,
-} from "./types";
+} from "../../../model/types";
 
 const filters: ScheduleFilters = {
   assignee: "all",

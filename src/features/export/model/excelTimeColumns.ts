@@ -1,17 +1,18 @@
+// 責務: Excel の日付列を表示単位ごとに組み立てる。
 import {
   addUtcMonths,
   fmtShort,
   parseDate,
   utcMonthStart,
-} from "../shared/date/dates";
+} from "../../../shared/date/dates";
 import {
   addDays,
   isoDate,
-} from "../shared/date/utcDays";
-import { isNonWorkingDay } from "../core/catalog/nonWorkingDay";
-import { formatYearMonth } from "./monthHeader";
-import type { CalendarDocument } from "../core/catalog/calendarTypes";
-import type { GridTier } from "./timeline";
+} from "../../../shared/date/utcDays";
+import { isNonWorkingDay } from "../../../core/catalog/nonWorkingDay";
+import { formatYearMonth } from "../../../model/monthHeader";
+import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
+import type { GridTier } from "../../../model/timeline";
 
 export type ExcelTimeColumn = {
   startIso: string;

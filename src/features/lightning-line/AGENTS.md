@@ -11,8 +11,8 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 次は種類だけ列挙する。イナズマ線の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `Timeline.tsx` が座標列を作り、`TimelineChartBodyStage.tsx` が `TimelineLightningLine` を載せる
-- **HTML 書き出し入口** — `src/model/exportHtml.ts` が `htmlLightning` を呼び、イナズマ線の HTML / SVG を payload に載せる
-- **Excel 書き出し入口** — `src/model/exportExcel.ts` が `excelTodayLineDescriptor` を呼ぶ
+- **HTML 書き出し入口** — `src/features/export/model/exportHtml.ts` が `htmlLightning` を呼び、イナズマ線の HTML / SVG を payload に載せる
+- **Excel 書き出し入口** — `src/features/export/model/exportExcel.ts` が `excelTodayLineDescriptor` を呼ぶ
 - **設定と MCP** — `showLightningLine` の入れ物は横断なので、このディレクトリへ移さない
 
 ## import 境界
