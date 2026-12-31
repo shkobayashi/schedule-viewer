@@ -378,6 +378,9 @@ describe("outlineTasks insert and update", () => {
     },
   ])("$name", ({ outline, taskId, remaining }) => {
     expect(findTaskInOutline(outline, TASK_A)?.name).toBe("調査A");
+    if (taskId !== MISSING) {
+      expect(findTaskInOutline(outline, taskId)?.id).toBe(taskId);
+    }
     const next = removeTaskFromOutline(outline, taskId);
     expect(taskIds(next)).toEqual(remaining);
     if (taskId !== MISSING) {
@@ -464,7 +467,10 @@ describe("outlineTasks edit graph", () => {
       expectedA: { predecessors: [] },
       expectedB: { predecessors: [TASK_C, TASK_A] },
     },
-  ])("$name", ({ outline, patch: edit, expectedA, expectedB }) => {
+  ])("$name", ({ name, outline, patch: edit, expectedA, expectedB }) => {
+    if (name === "removes the edited task from a former successor") {
+      expect(findTaskInOutline(outline, TASK_B)?.predecessors).toEqual([TASK_A]);
+    }
     const next = applyTaskEditInOutline(
       outline,
       TASK_A,
