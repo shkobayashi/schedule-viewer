@@ -3,7 +3,7 @@ import {
   lineageTaskIdsFromTasks,
   lineageTaskIdsFromTasksWithConnections,
 } from "../../model/dependencies";
-import { collectTasksFromDocument, findTaskInDocument } from "../../model/hierarchy";
+import { collectTasksFromDocument, findTaskInDocument } from "../../core/schedule/hierarchy";
 import type { DocumentSnapshot } from "../../model/history";
 import {
   SCHEDULE_SCHEMA_VERSION,

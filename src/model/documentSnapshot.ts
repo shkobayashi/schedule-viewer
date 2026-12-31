@@ -1,4 +1,4 @@
-import { cloneOutlineRoot } from "./hierarchy";
+import { cloneOutlineRoot } from "../core/schedule/hierarchy";
 import { cloneBubbles } from "../features/speech-bubble/model/bubbles";
 import { cloneConnections } from "../features/dependency-line/model/connectionGraph";
 import { cloneCategories } from "./tasks";

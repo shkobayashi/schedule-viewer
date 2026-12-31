@@ -5,7 +5,7 @@ import {
   isOutlineBranch,
   isTaskNode,
   type OutlineRoot,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import { mcpLevelsFromDocument } from "./hierarchyLevelEdit";
 import {
   buildActiveFilterConditions,

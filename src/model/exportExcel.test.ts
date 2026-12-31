@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
-import { collectTasksFromDocument } from "./hierarchy";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
 import {
   barPixelsInDateColumns,
   buildExcelExportPayload,

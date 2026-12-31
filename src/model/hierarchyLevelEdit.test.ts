@@ -17,7 +17,7 @@ import {
   shouldSkipLevelEditorCommit,
 } from "./hierarchyLevelEdit";
 import { validateSchedule } from "./validateSchedule";
-import { isOutlineBranch } from "./hierarchy";
+import { isOutlineBranch } from "../core/schedule/hierarchy";
 import type { DocumentSnapshot } from "./history";
 import type {
   Category,

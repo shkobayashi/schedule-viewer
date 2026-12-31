@@ -13,8 +13,8 @@ import {
   normalizeScheduleDocument,
   normalizeTaskWithTodos,
   formatTaskTodosForExcel,
-} from "./taskTodos";
-import { isOutlineBranch, isTaskNode } from "./hierarchy";
+} from "../core/schedule/taskTodos";
+import { isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
 
 function task(overrides: Partial<Task> = {}): Task {
   return {

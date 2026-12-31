@@ -23,7 +23,7 @@ import {
   type MilestoneFilterListState,
   type MilestoneFilterOption,
 } from "../features/milestone/model/milestoneField";
-import { filterTagsByQuery } from "../model/taskTags";
+import { filterTagsByQuery } from "../core/schedule/taskTags";
 import type {
   Milestone,
   MilestoneGroup,

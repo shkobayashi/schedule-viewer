@@ -37,7 +37,7 @@ import { assessHierarchySave } from "../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import type { ScheduleExportFormat } from "../model/exportHtml";
 import {
   readExcelExportColumns,

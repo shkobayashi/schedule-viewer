@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { assessHierarchyAlignment } from "./hierarchy";
-import { isOutlineBranch } from "./hierarchy";
+import { assessHierarchyAlignment } from "../core/schedule/hierarchy";
+import { isOutlineBranch } from "../core/schedule/hierarchy";
 import {
   appendOutlineChildBranch,
   appendOutlineHeadingAtLevel,

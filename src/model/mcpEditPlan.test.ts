@@ -23,7 +23,7 @@ import type {
   ScheduleFilters,
   VisibleRow,
 } from "./types";
-import { cloneOutlineRoot, findTaskInDocument } from "./hierarchy";
+import { cloneOutlineRoot, findTaskInDocument } from "../core/schedule/hierarchy";
 import { parseScheduleText } from "./scheduleFile";
 import { documentToJsonString } from "./serialize";
 import {

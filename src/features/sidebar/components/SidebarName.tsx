@@ -1,6 +1,6 @@
 // 責務: 行の名前、階層の進捗、タスクの TODO 件数を描く。
 import { useLayoutEffect, useRef, useState } from "react";
-import { taskTodoCountLabel } from "../../../model/taskTodos";
+import { taskTodoCountLabel } from "../../../core/schedule/taskTodos";
 import type { Task } from "../../../core/schedule/types";
 
 export function HierarchyNameWithRollup({

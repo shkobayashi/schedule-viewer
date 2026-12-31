@@ -1,7 +1,7 @@
 import {
   assessHierarchyAlignment,
   LEGACY_THREE_LEVEL_COUNT,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import type { DocumentSnapshot } from "./documentSnapshot";
 import type {
   Category,

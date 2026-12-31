@@ -2,17 +2,17 @@
 
 import { brokenLinkTaskIdsFromTasks } from "../../dependency-line/model/dependencyGraph";
 import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
+import { hierarchyRowKind } from "../../../model/hierarchyRowKind";
 import {
-  hierarchyRowKind,
   isOutlineBranch,
   isTaskNode,
   tasksUnderOutlineBranch,
-} from "../../../model/hierarchy";
+} from "../../../core/schedule/hierarchy";
 import {
   averageTaskProgress,
   categoryRollupPercent,
   groupRollupPercent,
-} from "../../../model/progressRollup";
+} from "../../../core/schedule/progressRollup";
 import { summarizeSpans } from "../../../features/summary-bar/model/summary";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
 import {

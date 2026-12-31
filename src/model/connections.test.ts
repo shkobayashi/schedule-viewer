@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collectTasksFromDocument } from "./hierarchy";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
 import { cloneSnapshot, type DocumentSnapshot } from "./history";
 import { documentToJsonString } from "./serialize";
 import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";

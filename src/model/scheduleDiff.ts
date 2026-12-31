@@ -1,11 +1,11 @@
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import { assigneeIdsEqual, formatAssigneeIdsForDiff, taskAssigneeIds } from "./assigneeIds";
+import { assigneeIdsEqual, formatAssigneeIdsForDiff, taskAssigneeIds } from "../core/schedule/assigneeIds";
 import {
   documentUsesOutlineStorage,
   isOutlineBranch,
   isTaskNode,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   levelDefsEqual,
   normalizeLevelDefinition,
@@ -27,12 +27,12 @@ import {
   fieldValueChangeLinesForDiff,
   fieldValueSnapshotLinesForDiff,
 } from "./fieldValuesDiff";
-import { normalizeTaskNote } from "./taskNote";
-import { formatTaskTagsForDiff, taskTagsEqualForDiff } from "./taskTags";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
+import { formatTaskTagsForDiff, taskTagsEqualForDiff } from "../core/schedule/taskTags";
 import {
   formatTaskTodosForDiff,
   taskTodosEqualForDiff,
-} from "./taskTodos";
+} from "../core/schedule/taskTodos";
 import type {
   Category,
   Milestone,

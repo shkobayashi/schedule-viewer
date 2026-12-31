@@ -5,7 +5,7 @@ import {
   hierarchyLayoutContext,
   isTaskNode,
   scheduleStoresTasksInOutline,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   tryMcpSetPredecessors,
   tryMcpSetTaskDates,

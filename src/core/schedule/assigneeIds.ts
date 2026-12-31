@@ -1,10 +1,10 @@
 import { isTaskNode } from "./hierarchy";
-import type { MemberId } from "../core/catalog/memberTypes";
+import type { MemberId } from "../catalog/memberTypes";
 import type {
   OutlineRoot,
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
+} from "./types";
 
 /** JSON の assigneeId。空は null、一人は文字列、二人以上は配列。 */
 export type AssigneeIdJson = MemberId | MemberId[] | null;

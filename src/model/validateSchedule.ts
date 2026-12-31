@@ -17,9 +17,9 @@ import {
   type ValidationIssue,
 } from "./scheduleSemantics";
 import { validateConnections } from "../features/dependency-line/model/connectionGraph";
-import { normalizeScheduleFieldsForValidation } from "./taskFields";
-import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "./assigneeIds";
-import { normalizeScheduleDocument } from "./taskTodos";
+import { normalizeScheduleFieldsForValidation } from "../core/schedule/taskFields";
+import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "../core/schedule/assigneeIds";
+import { normalizeScheduleDocument } from "../core/schedule/taskTodos";
 import type { ScheduleDocument } from "../core/schedule/types";
 import {
   formatAjvErrors,

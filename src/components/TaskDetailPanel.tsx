@@ -33,11 +33,11 @@ import { validateTaskEdit } from "../model/tasks";
 import {
   hasTaskTodos,
   taskTodoCountLabel,
-} from "../model/taskTodos";
+} from "../core/schedule/taskTodos";
 import {
   fieldValueDisplayString,
   normalizeStoredFieldValue,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import type {
   Milestone,
   ScheduleId,

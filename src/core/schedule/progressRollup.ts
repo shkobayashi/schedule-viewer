@@ -2,7 +2,7 @@ import type {
   Category,
   Task,
   TaskGroup,
-} from "../core/schedule/types";
+} from "./types";
 
 /** 集計用の1タスクの進捗。完了は 100、それ以外は進捗欄の数字。 */
 export function taskProgressForRollup(task: Task): number {

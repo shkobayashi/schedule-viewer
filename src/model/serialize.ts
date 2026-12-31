@@ -1,11 +1,11 @@
 import type { DocumentSnapshot } from "./documentSnapshot";
-import { assigneeIdToJson, taskAssigneeIds } from "./assigneeIds";
-import { documentHasLevels } from "./hierarchy";
+import { assigneeIdToJson, taskAssigneeIds } from "../core/schedule/assigneeIds";
+import { documentHasLevels } from "../core/schedule/hierarchy";
 import { normalizeLevelDefinition } from "./hierarchyLevelEdit";
-import { taskFieldValuesForSerialization } from "./taskFields";
-import { normalizeTaskNote } from "./taskNote";
-import { normalizeTaskTags } from "./taskTags";
-import { normalizeTaskTodos, progressFromTodoItems } from "./taskTodos";
+import { taskFieldValuesForSerialization } from "../core/schedule/taskFields";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
+import { normalizeTaskTags } from "../core/schedule/taskTags";
+import { normalizeTaskTodos, progressFromTodoItems } from "../core/schedule/taskTodos";
 import type {
   Category,
   Milestone,

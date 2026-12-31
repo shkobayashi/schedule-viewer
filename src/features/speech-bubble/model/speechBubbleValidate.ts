@@ -6,7 +6,7 @@ import {
   connectionLinkExistsInDocument,
   predecessorLinkExistsInDocument,
 } from "./bubbleLinkTarget";
-import { isOutlineBranch } from "../../../model/hierarchy";
+import { isOutlineBranch } from "../../../core/schedule/hierarchy";
 import type { ValidationIssue } from "../../../model/scheduleSemantics";
 import type {
   BubbleAnchor,

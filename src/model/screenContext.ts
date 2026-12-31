@@ -1,5 +1,5 @@
 import type { SearchField } from "./scheduleFilterPersistence";
-import { assigneeIdToJson, taskAssigneeIds } from "./assigneeIds";
+import { assigneeIdToJson, taskAssigneeIds } from "../core/schedule/assigneeIds";
 import {
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
@@ -22,7 +22,7 @@ import {
   findTaskInDocument,
   isOutlineBranch,
   taskHierarchyLabels,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   categoryCollapseKey,
   groupCollapseKey,
@@ -59,7 +59,7 @@ import {
   listTasksMatchingFilterInDocument,
   type FilteredTaskRef,
 } from "./taskFilters";
-import { hasTaskTodos } from "./taskTodos";
+import { hasTaskTodos } from "../core/schedule/taskTodos";
 import {
   estimateSidebarBubbleMeasuredHeight,
   sidebarBubbleLayoutEnvForVisibleRows,

@@ -16,7 +16,7 @@ import {
   defaultFieldValuesForNewTask,
   countTasksWithFieldValue,
 } from "./fieldDefinitionEdit";
-import { collectTasksFromDocument } from "./hierarchy";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
 import type {
   ScheduleDocument,
   Task,

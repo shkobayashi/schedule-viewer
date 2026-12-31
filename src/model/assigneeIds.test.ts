@@ -7,7 +7,7 @@ import {
   formatAssigneeIdsForDiff,
   normalizeAssigneesInDocument,
   validateAssigneeIdsSemantics,
-} from "./assigneeIds";
+} from "../core/schedule/assigneeIds";
 import { validateSchedule } from "./validateSchedule";
 import { documentToJson, documentToJsonString } from "./serialize";
 import {

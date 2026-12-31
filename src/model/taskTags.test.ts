@@ -7,7 +7,7 @@ import {
   formatTaskTagsForDiff,
   normalizeTaskTags,
   pruneSelectedTags,
-} from "./taskTags";
+} from "../core/schedule/taskTags";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,

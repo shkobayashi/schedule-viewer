@@ -1,7 +1,7 @@
 import type {
   Category,
   Task,
-} from "../core/schedule/types";
+} from "./types";
 import { forEachTask } from "./taskTraversal";
 
 /** 保存用にタグを整形する。空白のみは捨て、重複は先のものを残す。0 件なら undefined。 */

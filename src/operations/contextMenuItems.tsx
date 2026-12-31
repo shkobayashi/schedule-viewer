@@ -20,7 +20,7 @@ import {
   canDeleteCategory,
   canDeleteGroup,
 } from "../model/tasks";
-import { findTaskInDocument } from "../model/hierarchy";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
 import {
   speechBubblePickerColor,
   type SpeechBubbleFontSizePatch,

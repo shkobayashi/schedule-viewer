@@ -1,13 +1,13 @@
-import { cloneOutlineRoot, isOutlineBranch, isTaskNode } from "./hierarchy";
+import { cloneOutlineRoot, isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
 } from "./scheduleSemantics";
 import { formatValidationErrors } from "./validateSchedule";
-import { applyTaskColorId } from "./taskColorId";
-import { applyTaskNote } from "./taskNote";
-import { resolveTaskEditProgress } from "./taskTodos";
-import { applyTaskTags } from "./taskTags";
+import { applyTaskColorId } from "../core/schedule/taskColorId";
+import { applyTaskNote } from "../core/schedule/taskNote";
+import { resolveTaskEditProgress } from "../core/schedule/taskTodos";
+import { applyTaskTags } from "../core/schedule/taskTags";
 import type {
   Milestone,
   OutlineBranch,
@@ -19,9 +19,9 @@ import type {
 } from "../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import type { TaskEditPatch } from "./tasks";
-import { mapAllTasksInOutline } from "./outlineTaskMap";
+import { mapAllTasksInOutline } from "../core/schedule/outlineTaskMap";
 
-export { mapAllTasksInOutline } from "./outlineTaskMap";
+export { mapAllTasksInOutline } from "../core/schedule/outlineTaskMap";
 
 export function collectOutlineIds(outline: OutlineRoot): Set<ScheduleId> {
   const ids = new Set<ScheduleId>();

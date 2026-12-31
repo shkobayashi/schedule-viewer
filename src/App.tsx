@@ -278,7 +278,7 @@ import {
   findTaskInDocument,
   listTaskRefsFromDocument,
   HIERARCHY_MISMATCH_MESSAGE,
-} from "./model/hierarchy";
+} from "./core/schedule/hierarchy";
 import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
 import { useWindowDisplayPersistence } from "./hooks/useWindowDisplayPersistence";
 import {

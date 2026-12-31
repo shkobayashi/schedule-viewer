@@ -4,7 +4,7 @@ import {
   findTaskInDocument,
   hierarchyLayoutContext,
   scheduleStoresTasksInOutline,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import { parseScheduleText } from "./scheduleFile";
 import {
   findOutlineTaskOwner,

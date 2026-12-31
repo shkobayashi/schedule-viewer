@@ -6,10 +6,10 @@ import {
   assessHierarchyAlignment,
   hierarchyLayoutContext,
   HIERARCHY_MISMATCH_MESSAGE,
-  hierarchyRowKind,
   levelBannerText,
   scheduleStoresTasksInOutline,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
+import { hierarchyRowKind } from "./hierarchyRowKind";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { documentToJson, scheduleToJson } from "./serialize";
 import type {

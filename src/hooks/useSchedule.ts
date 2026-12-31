@@ -57,7 +57,7 @@ import {
   levelBannerText,
   scheduleStoresTasksInOutline,
   taskParentBranchesInOutline,
-} from "../model/hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   applyLevelEditorCommit,
   documentHasExplicitLevels,
@@ -97,17 +97,17 @@ import {
 } from "../features/row/model/rows";
 import { relaxFiltersForNewTask } from "../model/taskFilters";
 import { findTaskById } from "../model/tasks";
-import { applyTaskNote } from "../model/taskNote";
+import { applyTaskNote } from "../core/schedule/taskNote";
 import {
   setTaskTodosInOutline,
   setTaskTodosOnCategories,
-} from "../model/taskTodos";
+} from "../core/schedule/taskTodos";
 import {
   fieldDefByKey,
   parseTaskFieldInput,
   setTaskFieldValueInOutline,
   setTaskFieldValueOnCategories,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import {
   explainTaskIdsForFilter,
   displayedCollapsedBubbleSet,

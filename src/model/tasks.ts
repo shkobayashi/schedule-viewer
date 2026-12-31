@@ -4,11 +4,11 @@ import {
   validateDependencyCycles,
   validatePredecessorRefs,
 } from "./scheduleSemantics";
-import { applyTaskColorId } from "./taskColorId";
-import { applyTaskNote } from "./taskNote";
-import { resolveTaskEditProgress } from "./taskTodos";
-import { applyTaskTags } from "./taskTags";
-import { forEachTask, mapTasks } from "./taskTraversal";
+import { applyTaskColorId } from "../core/schedule/taskColorId";
+import { applyTaskNote } from "../core/schedule/taskNote";
+import { resolveTaskEditProgress } from "../core/schedule/taskTodos";
+import { applyTaskTags } from "../core/schedule/taskTags";
+import { forEachTask, mapTasks } from "../core/schedule/taskTraversal";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
@@ -22,7 +22,7 @@ import {
 } from "../core/schedule/types";
 import { formatValidationErrors } from "./validationMessages";
 
-export { forEachTask, mapTasks } from "./taskTraversal";
+export { forEachTask, mapTasks } from "../core/schedule/taskTraversal";
 
 export function createScheduleId(): ScheduleId {
   return crypto.randomUUID();

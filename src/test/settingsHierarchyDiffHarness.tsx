@@ -51,7 +51,7 @@ import {
   hierarchyLayoutContext,
   legacyCategoryParentSelectOptions,
   levelBannerText,
-} from "../model/hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   applyLevelEditorCommit,
   documentHasExplicitLevels,
@@ -69,7 +69,7 @@ import {
   parseTaskFieldInput,
   setTaskFieldValueInOutline,
   setTaskFieldValueOnCategories,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import { computeVisibleRows } from "../features/row/model/rows";
 import {
   appendLegacyHeadingFromToolbar,

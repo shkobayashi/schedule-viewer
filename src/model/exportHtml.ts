@@ -36,7 +36,7 @@ import type { SummarySpan } from "../features/summary-bar/model/summary";
 import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "./timeline";
 import { renderHtmlLightning } from "../features/lightning-line/model/htmlLightning";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
-import { hasTaskNote, normalizeTaskNote } from "./taskNote";
+import { hasTaskNote, normalizeTaskNote } from "../core/schedule/taskNote";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
 import {
   HIERARCHY_GUIDE_RAIL_WIDTH_PX,

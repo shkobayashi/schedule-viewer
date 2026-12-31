@@ -1,11 +1,11 @@
-import { collectTasksFromDocument } from "./hierarchy";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
 import type { DocumentSnapshot } from "./history";
 import { mapAllTasksInOutline } from "./outlineTasks";
 import {
   assessRequiredFieldValuesSave,
   normalizeFieldDefinition,
   normalizeStoredFieldValue,
-} from "./taskFields";
+} from "../core/schedule/taskFields";
 import { mapTasks } from "./tasks";
 import type {
   ScheduleDocument,

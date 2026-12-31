@@ -2,7 +2,7 @@ import {
   cloneOutlineRoot,
   isOutlineBranch,
   tasksUnderOutlineBranch,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import type {
   OutlineBranch,
   OutlineChild,

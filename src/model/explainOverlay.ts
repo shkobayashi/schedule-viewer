@@ -1,6 +1,6 @@
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import { findTaskInDocument } from "./hierarchy";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
 import { rowIndexForBubbleTarget } from "../features/speech-bubble/model/bubbleLayout";
 import {
   findTaskRowInVisible,
