@@ -42,9 +42,11 @@
 
 各機能の本番コード、単体試験（UT）、機能試験（FT）、機能向け文書は **`src/features/<feature>/` にまとめる。** 入口はそのディレクトリ直下の `AGENTS.md` であり、話題ごとの詳細は `docs/` に置く。
 
-機能を `src/features/<feature>/` へ移すとき、次の種類は機能ディレクトリの外に置く。共有の文書型は [src/core/schedule/types.ts](../src/core/schedule/types.ts)。スケジュールの検証。マイグレーションは [src/core/schedule/scheduleMigrate.ts](../src/core/schedule/scheduleMigrate.ts)。階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則は `src/core/schedule/`。複数機能が使うチャート横断の幾何。エクスポートのオーケストレータ（`exportHtml.ts`、`exportExcel.ts`）。共有の操作 ID とメニュー。画面組み立てのホスト（`App.tsx`、`Timeline.tsx` など）。
+機能を `src/features/<feature>/` へ移すとき、次の種類は機能ディレクトリの外に置く。共有の文書型は [src/core/schedule/types.ts](../src/core/schedule/types.ts)。スケジュールの検証。マイグレーションは [src/core/schedule/scheduleMigrate.ts](../src/core/schedule/scheduleMigrate.ts)。階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則は `src/core/schedule/`。複数機能が使うチャート横断の幾何。共有の操作 ID とメニュー。画面組み立てのホスト（`App.tsx`、`Timeline.tsx` など）。
 
-共有の `src/model/` は、機能の公開 model/ モジュールを import してよい。層の正の一覧は [internal-spec.md](internal-spec.md) の「コードの境界」のとおりである。一つの機能が別機能を import するときは、相手の公開 model/ のみとする。`hooks/` や `components/` の機能をまたぐ import は禁止する。
+HTML と Excel の組み立ては `src/features/export/model/` にある。
+
+共有の `src/model/` は、機能の公開 model/ モジュールを import してよい。層の正の一覧は [internal-spec.md](internal-spec.md) の「コードの境界」のとおりである。一つの機能が別機能を import するときは、相手の公開 model/ のみとする。`hooks/`、`components/`、`io/` の機能をまたぐ import は禁止する。
 
 **公開境界（外から import してよいモジュール）の正本は [eslint.config.js](../eslint.config.js) である。** 許可リストは、すでに機能外のコードが import しているモジュールから組み立て、[eslint.config.js](../eslint.config.js) に書く。手書きの export 一覧やバレル `index.ts` は置かない。機能外との接点は、機能 `AGENTS.md` に種類だけ列挙する（パスやファイル名の網羅表は本稿では書かない）。
 
