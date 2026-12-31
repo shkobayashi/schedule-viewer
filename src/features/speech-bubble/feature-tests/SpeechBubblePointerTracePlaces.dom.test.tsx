@@ -13,7 +13,7 @@ import {
   resetSpeechBubblePointerTraceForTests,
   setSpeechBubblePointerTraceEnabled,
 } from "../model/speechBubblePointerTrace";
-import type { ScheduleDocument } from "../../../model/types";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 import {
   CHART_BAR_BUBBLE,

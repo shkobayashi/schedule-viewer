@@ -1,4 +1,4 @@
-import type { ScheduleId } from "../../model/types";
+import type { ScheduleId } from "../../core/schedule/types";
 
 export type LineageToggleState = {
   lineageTaskId: ScheduleId | null;

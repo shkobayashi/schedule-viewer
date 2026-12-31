@@ -3,7 +3,7 @@ import { isoDate } from "../../../shared/date/utcDays";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import * as fixture from "../../../shared/chart-space/chartSpaceFixture";
 import { layoutMilestoneBand, MILESTONE_LABEL_GAP } from "./milestoneBandLayout";
-import type { Milestone } from "../../../model/types";
+import type { Milestone } from "../../../core/schedule/types";
 import { layoutMilestoneHoverLabel, resolveMilestoneHover } from "./milestoneHoverLabel";
 
 const MS_A = "00000000-0000-4000-8000-0000000000a1";

@@ -1,6 +1,6 @@
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
-import type { ColorItem } from "./colorCatalog";
-import { rowFillForColorId } from "./colorCatalog";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import { rowFillForColorId } from "../core/catalog/colorCatalog";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
   scheduleHtmlFilename,
@@ -36,8 +36,8 @@ import type { SummarySpan } from "../features/summary-bar/model/summary";
 import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "./timeline";
 import { renderHtmlLightning } from "../features/lightning-line/model/htmlLightning";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
-import { hasTaskNote, normalizeTaskNote } from "./taskNote";
-import type { Member, MemberId } from "./memberTypes";
+import { hasTaskNote, normalizeTaskNote } from "../core/schedule/taskNote";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import {
   HIERARCHY_GUIDE_RAIL_WIDTH_PX,
   exportLabelRowBorderStartPx,
@@ -52,15 +52,15 @@ import type {
   SpeechBubble,
   Task,
   TaskConnection,
-  VisibleRow,
-} from "./types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 import {
   renderExportSpeechBubblesHtml,
   renderExportSpeechBubblesSvg,
 } from "../features/speech-bubble/model/exportSpeechBubble";
-import type { CalendarDocument } from "./calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import { hatchPatternId, hatchPatternMarkup } from "./hatch";
-import { nonWorkingDayClipRects } from "./nonWorkingDay";
+import { nonWorkingDayClipRects } from "../core/catalog/nonWorkingDay";
 import {
   formatYearMonth,
   MONTH_HEADER_LABEL_GAP_BASE_PX,

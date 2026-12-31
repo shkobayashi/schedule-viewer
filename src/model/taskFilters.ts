@@ -4,32 +4,34 @@ import {
   isTaskNode,
   scheduleStoresTasksInOutline,
   taskHierarchyLabels,
-} from "./hierarchy";
-import { normalizeTaskNote } from "./taskNote";
+} from "../core/schedule/hierarchy";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
 import {
   activeFieldFilterCount,
   relaxFieldFiltersForNewTask,
   taskMatchesFieldFilters,
 } from "./fieldFilters";
-import { taskHasAnySelectedTag } from "./taskTags";
-import { BUILTIN_STATUS_ITEMS, isDoneStatus, type StatusItem } from "./statusCatalog";
+import { taskHasAnySelectedTag } from "../core/schedule/taskTags";
+import { BUILTIN_STATUS_ITEMS, isDoneStatus, type StatusItem } from "../core/catalog/statusCatalog";
 import { isOverdue } from "./timeline";
 import {
   matchesMemberAssigneeFilter,
   matchesUnassignedFilter,
 } from "./assigneeDisplay";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
+import type {
+  Category,
+  OutlineRoot,
+  ScheduleDocument,
+  ScheduleId,
+  Task,
+} from "../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
-  type Category,
-  type OutlineRoot,
-  type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleFilters,
-  type ScheduleId,
-  type Task,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function filtersAreDefault(
   filters: ScheduleFilters,

@@ -10,9 +10,14 @@ import {
   MCP_TOOL_SET_VIEW,
 } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { documentToJsonString } from "../../../model/serialize";
-import type { ScheduleDocument, ScheduleId, SpeechBubble, Task } from "../../../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
+import { documentToJsonString } from "../../../core/schedule/serialize";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+  SpeechBubble,
+  Task,
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_TASK_A,

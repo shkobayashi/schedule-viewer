@@ -3,18 +3,18 @@ import { membersToJson } from "./memberEdit";
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "./validateMembers";
+} from "../core/catalog/validateMembers";
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "./validateStatuses";
+} from "../core/catalog/validateStatuses";
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "./validateColors";
+} from "../core/catalog/validateColors";
 import { parseFieldExtensionCatalogText } from "./fieldExtensionAppData";
-import type { ColorsDocument } from "./colorCatalog";
-import type { StatusesDocument } from "./statusCatalog";
+import type { ColorsDocument } from "../core/catalog/colorCatalog";
+import type { StatusesDocument } from "../core/catalog/statusCatalog";
 
 export type McpCatalogKind = "members" | "colors" | "statuses" | "fields";
 

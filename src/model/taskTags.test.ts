@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { migrateScheduleV6ToV7 } from "./scheduleMigrate";
-import { validateScheduleSemantics } from "./scheduleSemantics";
+import { migrateScheduleV6ToV7 } from "../core/schedule/scheduleMigrate";
+import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
 import {
   collectTagsInDocumentOrder,
   filterTagsByQuery,
   formatTaskTagsForDiff,
   normalizeTaskTags,
   pruneSelectedTags,
-} from "./taskTags";
-import { SCHEDULE_SCHEMA_VERSION, type Category, type ScheduleDocument, type Task } from "./types";
+} from "../core/schedule/taskTags";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type Category,
+  type ScheduleDocument,
+  type Task,
+} from "../core/schedule/types";
 
 function task(tags?: string[]): Task {
   return {

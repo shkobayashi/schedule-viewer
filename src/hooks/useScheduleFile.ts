@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { DocumentSnapshot } from "../model/history";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import type {
   Category,
   Milestone,
@@ -10,7 +10,7 @@ import type {
   ScheduleLevelDef,
   SpeechBubble,
   TaskConnection,
-} from "../model/types";
+} from "../core/schedule/types";
 import { errorMessage } from "../model/errors";
 import {
   acceptOpenedScheduleViaTauri,
@@ -93,7 +93,7 @@ import {
   WORKSPACE_DESKTOP_ONLY_MESSAGE,
   type WorkspaceOpened,
 } from "../model/workspaceLoad";
-import type { WorkspaceWindowBinding } from "../model/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import type { RecentFilesStore } from "../model/recentFiles";
 
 export type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
@@ -144,7 +144,7 @@ type UseScheduleFileOptions = {
   knownMemberIds: ReadonlySet<string>;
   memberCatalogSettled: boolean;
   fieldExtensionCatalogSettled: boolean;
-  extraFieldDefs?: import("../model/types").ScheduleFieldDef[];
+  extraFieldDefs?: import("../core/schedule/types").ScheduleFieldDef[];
   sidebarReorderDragging: boolean;
   getCanonicalJson?: () => string;
   getDocumentTitle?: () => string;

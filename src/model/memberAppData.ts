@@ -1,10 +1,10 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { MemberCatalogInfo } from "./memberTypes";
-import type { MembersDocument } from "./memberTypes";
+import type { MemberCatalogInfo } from "../core/catalog/memberTypes";
+import type { MembersDocument } from "../core/catalog/memberTypes";
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "./validateMembers";
+} from "../core/catalog/validateMembers";
 import {
   createCatalogAppDataAccess,
   createCatalogSeedOnce,

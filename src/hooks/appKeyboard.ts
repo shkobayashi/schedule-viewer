@@ -35,7 +35,7 @@ import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
 } from "../features/speech-bubble/model/speechBubbleSelection";
-import type { ScheduleId } from "../model/types";
+import type { ScheduleId } from "../core/schedule/types";
 
 export type AppKeyTarget = {
   tagName: string;

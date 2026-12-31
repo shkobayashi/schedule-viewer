@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApplyOpenedFileOptions } from "./applyOpenedFileOptions";
-import type { ScheduleDocument } from "../../model/types";
+import type { ScheduleDocument } from "../../core/schedule/types";
 import { errorMessage } from "../../model/errors";
 import {
   actionIgnoresDraft,
@@ -30,7 +30,7 @@ import {
   readJsonFileLimitedViaTauri,
   WORKSPACE_STARTUP_FAILED_MESSAGE,
 } from "../../model/workspaceLoad";
-import type { WorkspaceWindowBinding } from "../../model/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../../core/catalog/workspaceTypes";
 import { applyAfterAccept } from "./recoveryApply";
 
 type RecoveryConflictPayload = {

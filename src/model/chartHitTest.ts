@@ -4,7 +4,7 @@ import {
   type LinkPolyline,
 } from "../features/dependency-line/model/dependencyLineGeometry";
 import { MILESTONE_LABEL_GAP, milestoneLabelWidth } from "../features/milestone/model/milestoneBandLayout";
-import type { ScheduleId } from "./types";
+import type { ScheduleId } from "../core/schedule/types";
 
 export {
   clientOffsetInRect,

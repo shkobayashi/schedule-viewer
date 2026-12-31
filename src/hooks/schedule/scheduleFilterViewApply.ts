@@ -1,5 +1,5 @@
 import { collapsedSetFromIds } from "../../model/scheduleFilterPersistence";
-import type { ScheduleId } from "../../model/types";
+import type { ScheduleId } from "../../core/schedule/types";
 
 export function mergeFilterViewCollapsedSet(
   prev: ReadonlySet<string>,

@@ -7,7 +7,7 @@ import {
 } from "../model/milestoneHoverLabel";
 import type { MilestoneBandLayout } from "../model/milestoneBandLayout";
 import { resolveMilestoneDateChipHover } from "../model/milestoneDateChip";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 function milestoneOnBandLayout(
   milestoneId: ScheduleId,

@@ -1,15 +1,15 @@
 import type { BaselineClassificationLine } from "./baselineDiffs";
 import { headlineForDisplay } from "./baselineMerge";
 import { fieldValueChangeLinesForDiff } from "./fieldValuesDiff";
-import { collectTasksFromDocument } from "./hierarchy";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
 import { collectScheduleDiffBlocks } from "./scheduleDiff";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
-  type ScheduleFieldDef,
   type ScheduleId,
   type Task,
-} from "./types";
+} from "../core/schedule/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type BaselineMergeReviewField = {
   label: string;

@@ -1,20 +1,19 @@
-import { collectTasksFromDocument } from "./hierarchy";
-import type { DocumentSnapshot } from "./history";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
+import type { DocumentSnapshot } from "../core/schedule/history";
 import { mapAllTasksInOutline } from "./outlineTasks";
 import {
   assessRequiredFieldValuesSave,
   normalizeFieldDefinition,
   normalizeStoredFieldValue,
-} from "./taskFields";
+} from "../core/schedule/taskFields";
 import { mapTasks } from "./tasks";
 import type {
   ScheduleDocument,
-  ScheduleFieldDef,
-  ScheduleFieldType,
   Task,
   TaskFieldValues,
-} from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+import type { ScheduleFieldDef, ScheduleFieldType } from "../core/schedule/types";
 
 function documentForTaskWalk(doc: DocumentSnapshot): ScheduleDocument {
   return { ...doc, schemaVersion: SCHEDULE_SCHEMA_VERSION };

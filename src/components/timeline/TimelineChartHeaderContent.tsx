@@ -10,14 +10,14 @@ import {
   addDays,
   isoDate,
 } from "../../shared/date/utcDays";
-import type { CalendarDocument } from "../../model/calendarTypes";
+import type { CalendarDocument } from "../../core/catalog/calendarTypes";
 import { KONVA_FONT_FAMILY } from "../../shared/design/fontStack";
 import {
   formatYearMonth,
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
 } from "../../model/monthHeader";
-import { nonWorkingDayClipRects } from "../../model/nonWorkingDay";
+import { nonWorkingDayClipRects } from "../../core/catalog/nonWorkingDay";
 import type { ChartPalette } from "../../shared/design/palette";
 import { timelineHeaderScrollAnchorDay } from "../../model/timelineHeaderScrollAnchor";
 

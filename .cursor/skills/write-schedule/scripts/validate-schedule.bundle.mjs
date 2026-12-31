@@ -308,7 +308,7 @@ var require_equal = __commonJS({
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// src/model/generated/scheduleValidator.js
+// src/core/validation/generated/scheduleValidator.js
 var import_ucs2length = __toESM(require_ucs2length(), 1);
 var import_formats = __toESM(require_formats(), 1);
 var import_equal = __toESM(require_equal(), 1);
@@ -3199,7 +3199,7 @@ function parseDate(s) {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
-// src/model/uuidV5.ts
+// src/core/schedule/uuidV5.ts
 var HIERARCHY_ID_NAMESPACE = "8c1e5b2a-85f0-4d3a-9e11-6b0c4a7d2e15";
 function uuidV5(namespace, name) {
   const ns = parseUuid(namespace);
@@ -3281,7 +3281,7 @@ function sha1(message) {
   return out;
 }
 
-// src/model/scheduleMigrate.ts
+// src/core/schedule/scheduleMigrate.ts
 function migrateTaskEndV1ToV2(end) {
   if (!isIsoDateString(end)) return end;
   return isoDate(addDays(parseDate(end), -1));
@@ -3722,7 +3722,7 @@ function parseSpeechBubbleColor(value) {
   return parseExplanationMarkColor(value);
 }
 
-// src/model/hierarchy.ts
+// src/core/schedule/hierarchy.ts
 var LEGACY_THREE_LEVEL_DEFS = [
   { name: "\u30AB\u30C6\u30B4\u30EA", meaning: "\u6700\u4E0A\u6BB5\u306E\u898B\u51FA\u3057\u3002" },
   { name: "\u30B0\u30EB\u30FC\u30D7", meaning: "\u30BF\u30B9\u30AF\u306E\u4E00\u3064\u4E0A\u306E\u898B\u51FA\u3057\u3002" },
@@ -4103,7 +4103,7 @@ function validateBubbles(doc) {
   return issues;
 }
 
-// src/model/statusCatalog.ts
+// src/core/catalog/statusCatalog.ts
 var STATUSES_SCHEMA_VERSION = 2;
 var BUILTIN_STATUS_ITEMS = [
   {
@@ -4175,7 +4175,7 @@ function normalizeSpeechBubblesInDocument(doc) {
   return anyChanged ? { ...withAttach, bubbles } : withAttach;
 }
 
-// src/model/assigneeIds.ts
+// src/core/schedule/assigneeIds.ts
 function assigneeIdsFromJson(value) {
   if (value == null) return [];
   if (typeof value === "string") return [value];
@@ -4359,7 +4359,7 @@ function validateAssigneeIdInputSemantics(data2) {
   return issues;
 }
 
-// src/model/taskFields.ts
+// src/core/schedule/taskFields.ts
 function hasNewline(value) {
   return /[\r\n]/.test(value);
 }
@@ -4528,7 +4528,7 @@ function normalizeTaskFieldValuesRecord(task) {
   return task;
 }
 
-// src/model/scheduleSemantics.ts
+// src/core/schedule/scheduleSemantics.ts
 function nonEmptyName(value, label, path) {
   if (value.trim().length === 0) {
     return { path, message: `${label}\u306F\u7A7A\u767D\u306B\u3067\u304D\u307E\u305B\u3093` };
@@ -5066,7 +5066,7 @@ function validatePredecessorRefs(doc) {
   return issues;
 }
 
-// src/model/taskTodos.ts
+// src/core/schedule/taskTodos.ts
 function progressFromTodoItems(items) {
   if (items.length === 0) return 0;
   const done = items.filter((item) => item.done).length;
@@ -5121,7 +5121,7 @@ function normalizeScheduleDocument(doc) {
   };
 }
 
-// src/model/validationMessages.ts
+// src/core/validation/validationMessages.ts
 var AJV_JA = {
   "must be integer": "\u6574\u6570\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   "must be string": "\u6587\u5B57\u5217\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",

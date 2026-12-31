@@ -4,12 +4,12 @@ import { lineageTaskIdsFromTasks } from "./dependencies";
 import {
   collectTasksFromDocument,
   findTaskInDocument,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import { outlineAfterDuplicate, tryAddPredecessorLinkInOutline } from "./outlineTasks";
 import { buildSelectedTasksPayload } from "./screenContext";
 import { pruneTaskSelection, singleTaskSelection } from "./taskSelection";
-import type { ScheduleDocument } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type { ScheduleDocument } from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 function outlineDocument(): ScheduleDocument {
   const cloned = JSON.parse(JSON.stringify(levels2Sample)) as ScheduleDocument;

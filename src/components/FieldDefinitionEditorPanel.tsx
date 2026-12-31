@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef } from "react";
-import type { ScheduleFieldType } from "../model/types";
+
 import {
   fieldDefinitionCloseIssues,
   fieldDefinitionCloseSummary,
@@ -11,9 +11,10 @@ import {
   removeFieldDefinitionDraft,
   type FieldDefinitionDraft,
 } from "../model/fieldDefinitionEdit";
-import type { DocumentSnapshot } from "../model/history";
-import { isValidPluginOrItemId } from "../model/fieldExtensionMerge";
+import type { DocumentSnapshot } from "../core/schedule/history";
+import { isValidPluginOrItemId } from "../core/catalog/fieldExtensionMerge";
 import { DateInput } from "../shared/ui/DateInput";
+import type { ScheduleFieldType } from "../core/schedule/types";
 
 const TASK_FIELD_NONE_VALUE = "__none__";
 

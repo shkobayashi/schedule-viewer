@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renameCategory, renameGroup } from "./tasks";
-import type { Category } from "./types";
+import type { Category } from "../core/schedule/types";
 
 const CAT_A = "c1000001-0000-4000-8000-000000000001";
 const CAT_B = "c1000001-0000-4000-8000-000000000002";

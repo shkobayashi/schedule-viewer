@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { collectTasksFromDocument } from "./hierarchy";
-import { cloneSnapshot, type DocumentSnapshot } from "./history";
-import { documentToJsonString } from "./serialize";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
+import { cloneSnapshot, type DocumentSnapshot } from "../core/schedule/history";
+import { documentToJsonString } from "../core/schedule/serialize";
 import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";
 import { validateSchedule } from "./validateSchedule";
 import { removeTask } from "./tasks";
 import { removeTaskFromOutline } from "./outlineTasks";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type TaskConnection } from "./types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+  type TaskConnection,
+} from "../core/schedule/types";
 import { sampleScheduleDocument } from "../sample/schedule";
 import connectionsExample from "../../examples/connections/schedule.json";
 

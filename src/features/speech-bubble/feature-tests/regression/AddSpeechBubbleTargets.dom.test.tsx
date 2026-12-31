@@ -4,9 +4,12 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MCP_TOOL_SET_VIEW } from "../../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../../model/scheduleFile";
-import { documentToJsonString } from "../../../../model/serialize";
-import type { ScheduleDocument, Task } from "../../../../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../../../../model/types";
+import { documentToJsonString } from "../../../../core/schedule/serialize";
+import type {
+  ScheduleDocument,
+  Task,
+} from "../../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../../core/schedule/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

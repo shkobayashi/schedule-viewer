@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   formatFieldExtensionsValidationErrors,
   validateFieldExtensions,
-} from "../src/model/validateFieldExtensions";
+} from "../src/core/catalog/validateFieldExtensions";
 
 const file = process.argv[2];
 if (!file) {

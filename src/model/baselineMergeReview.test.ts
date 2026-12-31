@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import levels2 from "../../examples/hierarchy/levels-2.schedule.json";
 import { collectBaselineClassificationLines } from "./baselineDiffs";
 import { buildBaselineMergeReview, buildBaselineMergeConflictReview } from "./baselineMergeReview";
-import type { Category, ScheduleDocument, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type {
+  Category,
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";
@@ -42,7 +46,7 @@ function review(
   baseline: ScheduleDocument,
   screen: ScheduleDocument,
   file: ScheduleDocument,
-  fields: import("./types").ScheduleFieldDef[] = [],
+  fields: import("../core/schedule/types").ScheduleFieldDef[] = [],
 ) {
   const lines = collectBaselineClassificationLines(baseline, screen, file);
   return buildBaselineMergeReview(baseline, screen, file, lines, fields);

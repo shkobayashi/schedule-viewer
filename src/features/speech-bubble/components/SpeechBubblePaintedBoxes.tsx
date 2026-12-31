@@ -16,7 +16,10 @@ import {
   speechBubbleTextTypography,
 } from "../model/bubbles";
 import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDown";
-import type { ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 export type SpeechBubblePaintedLayout = {
   bubble: SpeechBubble;

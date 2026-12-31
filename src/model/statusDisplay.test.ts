@@ -4,7 +4,7 @@ import {
   statusColumnChars,
   statusSidebarColumnLabel,
 } from "./statusDisplay";
-import { BUILTIN_STATUS_ITEMS } from "./statusCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 
 describe("statusColumnChars", () => {
   // feature: VIEW-13

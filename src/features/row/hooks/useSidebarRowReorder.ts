@@ -35,8 +35,8 @@ import type {
   Category,
   OutlineRoot,
   ScheduleId,
-  VisibleRow,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type SidebarRowDragGhost = {
   kind: "category" | "group" | "task";

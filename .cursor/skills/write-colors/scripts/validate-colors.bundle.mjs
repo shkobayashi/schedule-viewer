@@ -59,7 +59,7 @@ var require_ucs2length = __commonJS({
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// src/model/generated/colorsValidator.js
+// src/core/validation/generated/colorsValidator.js
 var import_ucs2length = __toESM(require_ucs2length(), 1);
 function __standaloneValue(mod, path) {
   const read = (root) => path.reduce((current, key) => current?.[key], root);
@@ -441,10 +441,10 @@ function validate20(data2, { instancePath = "", parentData, parentDataProperty, 
 }
 validate20.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
-// src/model/colorCatalog.ts
+// src/core/catalog/colorCatalog.ts
 var COLORS_SCHEMA_VERSION = 1;
 
-// src/model/validationMessages.ts
+// src/core/validation/validationMessages.ts
 var AJV_JA = {
   "must be integer": "\u6574\u6570\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   "must be string": "\u6587\u5B57\u5217\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -579,7 +579,7 @@ function formatValidationErrors(errors) {
   return errors.map((issue) => `${issue.path}: ${issue.message}`).join("\n");
 }
 
-// src/model/validateColors.ts
+// src/core/catalog/validateColors.ts
 function validateColorsSemantics(doc) {
   const issues = [];
   const ids = /* @__PURE__ */ new Set();

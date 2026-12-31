@@ -2,35 +2,37 @@
 
 import { brokenLinkTaskIdsFromTasks } from "../../dependency-line/model/dependencyGraph";
 import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
+import { hierarchyRowKind } from "../../../model/hierarchyRowKind";
 import {
-  hierarchyRowKind,
   isOutlineBranch,
   isTaskNode,
   tasksUnderOutlineBranch,
-} from "../../../model/hierarchy";
+} from "../../../core/schedule/hierarchy";
 import {
   averageTaskProgress,
   categoryRollupPercent,
   groupRollupPercent,
-} from "../../../model/progressRollup";
+} from "../../../core/schedule/progressRollup";
 import { summarizeSpans } from "../../../features/summary-bar/model/summary";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../model/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   brokenIdsForFilter,
   showEmptyHierarchyRows,
   taskMatchesFilter,
 } from "../../../model/taskFilters";
-import type { Member, MemberId } from "../../../model/memberTypes";
-import {
-  type Category,
-  type OutlineRoot,
-  type ScheduleFieldDef,
-  type ScheduleFilters,
-  type ScheduleId,
-  type ScheduleLevelDef,
-  type Task,
-  type VisibleRow,
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import type {
+  Category,
+  OutlineRoot,
+  ScheduleId,
+  ScheduleLevelDef,
+  Task,
+} from "../../../core/schedule/types";
+import type {
+  ScheduleFilters,
+  VisibleRow,
 } from "../../../model/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export function categoryCollapseKey(id: ScheduleId): string {
   return `category:${id}`;

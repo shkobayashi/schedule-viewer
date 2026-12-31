@@ -7,7 +7,7 @@ import {
   readOpenScheduleFileViaTauri,
   safeScheduleJsonFilename,
 } from "./scheduleFile";
-import type { ScheduleFieldDef } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type BaselineDiffsLoadResult =
   | { ok: true; text: string }

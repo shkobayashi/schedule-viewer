@@ -1,5 +1,5 @@
 import { StatusOptions } from "./StatusOptions";
-import type { StatusItem } from "../model/statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import {
   useCallback,
   useEffect,
@@ -23,14 +23,16 @@ import {
   type MilestoneFilterListState,
   type MilestoneFilterOption,
 } from "../features/milestone/model/milestoneField";
-import { filterTagsByQuery } from "../model/taskTags";
+import { filterTagsByQuery } from "../core/schedule/taskTags";
+import type {
+  Milestone,
+  MilestoneGroup,
+  ScheduleId,
+} from "../core/schedule/types";
 import {
   UNASSIGNED_FILTER,
   UNASSIGNED_LABEL,
   type ConfidenceFilter,
-  type Milestone,
-  type MilestoneGroup,
-  type ScheduleId,
   type OverdueFilter,
   type RelationFilter,
   type ScheduleFilters,
@@ -54,7 +56,7 @@ import {
 } from "./filterPanelLayout";
 import { FilterFieldFiltersSection } from "./FilterFieldFiltersSection";
 import type { FieldFilterCondition } from "../model/fieldFilters";
-import type { ScheduleFieldDef } from "../model/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const FILTER_TAG_LIST_MAX_ROWS = 6;
 

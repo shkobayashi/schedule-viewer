@@ -18,9 +18,11 @@ import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
 import type { StickyLayout } from "../../row/model/stickyRows";
 import type {
   Category,
-  ScheduleFilters,
   SpeechBubble,
   Task,
+} from "../../../core/schedule/types";
+import type {
+  ScheduleFilters,
   VisibleRow,
 } from "../../../model/types";
 

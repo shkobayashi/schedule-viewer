@@ -33,8 +33,8 @@ import {
   workspaceMemberError,
   workspaceMembersForDisplay,
 } from "../model/workspaceLoad";
-import type { ColorItem } from "../model/colorCatalog";
-import { rowFillForColorId } from "../model/colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import { rowFillForColorId } from "../core/catalog/colorCatalog";
 import {
   applyResolvedColorScheme,
   resolveColorScheme,
@@ -51,7 +51,7 @@ import {
   hierarchyLayoutContext,
   legacyCategoryParentSelectOptions,
   levelBannerText,
-} from "../model/hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   applyLevelEditorCommit,
   documentHasExplicitLevels,
@@ -69,7 +69,7 @@ import {
   parseTaskFieldInput,
   setTaskFieldValueInOutline,
   setTaskFieldValueOnCategories,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import { computeVisibleRows } from "../features/row/model/rows";
 import {
   appendLegacyHeadingFromToolbar,
@@ -83,7 +83,10 @@ import {
   selectTaskClick,
   type TaskSelectionState,
 } from "../model/taskSelection";
-import type { ScheduleDocument, ScheduleId } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
 import { resolveUiScale, type DisplayScalePreference } from "../model/uiScale";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../model/viewPreferences";
 import {
@@ -91,7 +94,7 @@ import {
   type ContextMenuItemHandlers,
 } from "../operations/contextMenuItems";
 import type { ContextMenuTarget } from "../operations/contextMenuTypes";
-import type { WorkspaceWindowBinding } from "../model/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 const SAME_ONLY: BaselineMergeAssessment = {
   kind: "sameOnly",

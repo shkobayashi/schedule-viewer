@@ -1,18 +1,18 @@
-import type { StatusItem } from "../model/statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import {
   activeFilterChips,
   DEFAULT_FILTERS,
   filterChipClearPatch,
   type FilterChipKind,
 } from "../model/filterChips";
-import { removeSelectedTag } from "../model/taskTags";
+import { removeSelectedTag } from "../core/schedule/taskTags";
 import type {
   Milestone,
   MilestoneGroup,
-  ScheduleFieldDef,
-  ScheduleFilters,
   ScheduleId,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 type ActiveFilterBarProps = {
   filters: ScheduleFilters;

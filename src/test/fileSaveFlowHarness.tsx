@@ -24,7 +24,7 @@ import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import { successorIds } from "../features/dependency-line/model/dependencyGraph";
 import { listTasks } from "../model/dependencies";
-import { findTaskInDocument, levelBannerText } from "../model/hierarchy";
+import { findTaskInDocument, levelBannerText } from "../core/schedule/hierarchy";
 import {
   documentHasExplicitLevels,
   levelDefsForEditor,
@@ -36,11 +36,14 @@ import {
   type DiffStripView,
 } from "../model/diffStripVisibility";
 import { parseScheduleText } from "../model/scheduleFile";
-import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
-import { documentToJsonString } from "../model/serialize";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
+import { documentToJsonString } from "../core/schedule/serialize";
 import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
 import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
-import type { ScheduleDocument, ScheduleId } from "../model/types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
 import { loadRegressionMembers } from "./searchErrorKeysFixtures";
 
 export type FileSaveFlowHandle = {
@@ -85,12 +88,12 @@ export const FileSaveFlowHarness = forwardRef<
   const applyMergedDocumentRef = useRef<
     (
       document: ScheduleDocument,
-    ) => { before: import("../model/history").DocumentSnapshot; after: import("../model/history").DocumentSnapshot } | null
+    ) => { before: import("../core/schedule/history").DocumentSnapshot; after: import("../core/schedule/history").DocumentSnapshot } | null
   >(() => null);
-  const onHistoryUndoRef = useRef<(landed: import("../model/history").DocumentSnapshot) => void>(
+  const onHistoryUndoRef = useRef<(landed: import("../core/schedule/history").DocumentSnapshot) => void>(
     () => {},
   );
-  const onHistoryRedoRef = useRef<(landed: import("../model/history").DocumentSnapshot) => void>(
+  const onHistoryRedoRef = useRef<(landed: import("../core/schedule/history").DocumentSnapshot) => void>(
     () => {},
   );
 

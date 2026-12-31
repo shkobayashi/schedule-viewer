@@ -16,7 +16,10 @@ import {
   stepMilestoneFieldActiveIndex,
   type MilestoneFieldOption,
 } from "../model/milestoneField";
-import type { Milestone, ScheduleId } from "../../../model/types";
+import type {
+  Milestone,
+  ScheduleId,
+} from "../../../core/schedule/types";
 
 type MilestoneFieldProps = {
   id: string;

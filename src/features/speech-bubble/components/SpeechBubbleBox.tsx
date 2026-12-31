@@ -30,7 +30,7 @@ import {
   speechBubblePointerModifiers,
   speechBubbleSelectionAction,
 } from "../model/speechBubbleSelection";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type SpeechBubbleBoxMarker =
   | "data-chart-bar-bubble"

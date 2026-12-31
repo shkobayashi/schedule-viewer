@@ -14,7 +14,7 @@ import {
   undoDocumentHistory,
   type DocumentHistory,
   type DocumentSnapshot,
-} from "../../model/history";
+} from "../../core/schedule/history";
 import { speechBubblesOrEmpty } from "../../features/speech-bubble/model/bubbles";
 import { coerceOutlineStorageDocument } from "../../model/mcpEditPlan";
 import {
@@ -33,10 +33,9 @@ import type {
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
-  ScheduleFieldDef,
-  ScheduleFilters,
   ScheduleId,
-} from "../../model/types";
+} from "../../core/schedule/types";
+import type { ScheduleFilters } from "../../model/types";
 import type { SearchField } from "../../model/scheduleFilterPersistence";
 import type { ExplanationOverlayState } from "../../model/explainOverlay";
 import type { ExplanationViewState } from "../../model/explainView";
@@ -47,6 +46,7 @@ import {
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
 } from "../../model/filterChips";
+import type { ScheduleFieldDef } from "../../core/schedule/types";
 
 export type ScheduleDocumentCommitBridge = {
   setTitle: (title: string) => void;

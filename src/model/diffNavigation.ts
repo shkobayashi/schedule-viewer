@@ -6,16 +6,18 @@ import {
 } from "../features/row/model/rows";
 import { brokenIdsForFilter, taskMatchesFilter } from "./taskFilters";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
-import { findTaskInDocument, isOutlineBranch, isTaskNode } from "./hierarchy";
+import { findTaskInDocument, isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
 import type { DiffNavTarget, ScheduleDiffEntry } from "./scheduleDiffEntry";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type {
   Category,
   Milestone,
   OutlineChild,
   OutlineRoot,
-  ScheduleFilters,
   ScheduleId,
+} from "../core/schedule/types";
+import type {
+  ScheduleFilters,
   VisibleRow,
 } from "./types";
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Line, Rect } from "react-konva";
-import { rowFillForColorId, type ColorItem } from "../../model/colorCatalog";
-import type { CalendarDocument } from "../../model/calendarTypes";
+import { rowFillForColorId, type ColorItem } from "../../core/catalog/colorCatalog";
+import type { CalendarDocument } from "../../core/catalog/calendarTypes";
 import type { ChartPalette, ResolvedColorScheme } from "../../shared/design/palette";
 import type { VisibleRow } from "../../model/types";
 import { buildTimelineBodyColumnNodes } from "./TimelineBodyGrid";

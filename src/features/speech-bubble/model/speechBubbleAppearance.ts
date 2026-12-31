@@ -3,7 +3,10 @@
 import { parseExplanationMarkColor } from "../../../model/explanationMarkColor";
 import { paletteFor } from "../../../shared/design/palette";
 import type { ResolvedColorScheme } from "../../../shared/design/resolvedColorScheme";
-import type { SpeechBubble, SpeechBubbleFontSize } from "../../../model/types";
+import type {
+  SpeechBubble,
+  SpeechBubbleFontSize,
+} from "../../../core/schedule/types";
 
 export const SPEECH_BUBBLE_FONT_SIZE_SM_PX = 10;
 export const SPEECH_BUBBLE_FONT_SIZE_MD_PX = 12;

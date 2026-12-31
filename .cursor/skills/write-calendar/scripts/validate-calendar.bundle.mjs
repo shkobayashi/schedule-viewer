@@ -308,7 +308,7 @@ var require_ucs2length = __commonJS({
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// src/model/generated/calendarValidator.js
+// src/core/validation/generated/calendarValidator.js
 var import_equal = __toESM(require_equal(), 1);
 var import_formats = __toESM(require_formats(), 1);
 var import_ucs2length = __toESM(require_ucs2length(), 1);
@@ -616,7 +616,7 @@ function parseDate(s) {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
-// src/model/calendarSemantics.ts
+// src/core/catalog/calendarSemantics.ts
 function validateDatedEntries(entries, basePath, label) {
   const issues = [];
   const seen = /* @__PURE__ */ new Set();
@@ -660,10 +660,10 @@ function validateCalendarSemantics(doc) {
   return issues;
 }
 
-// src/model/calendarTypes.ts
+// src/core/catalog/calendarTypes.ts
 var CALENDAR_SCHEMA_VERSION = 1;
 
-// src/model/validationMessages.ts
+// src/core/validation/validationMessages.ts
 var AJV_JA = {
   "must be integer": "\u6574\u6570\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   "must be string": "\u6587\u5B57\u5217\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -798,7 +798,7 @@ function formatValidationErrors(errors) {
   return errors.map((issue) => `${issue.path}: ${issue.message}`).join("\n");
 }
 
-// src/model/validateCalendar.ts
+// src/core/catalog/validateCalendar.ts
 function validateCalendar(data2) {
   if (!calendarValidator_default(data2)) {
     return {

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "../src/model/validateColors";
+} from "../src/core/catalog/validateColors";
 
 const file = process.argv[2];
 if (!file) {

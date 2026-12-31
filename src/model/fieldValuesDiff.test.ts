@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { ScheduleFieldDef, Task } from "./types";
+import type { Task } from "../core/schedule/types";
 import {
   fieldValueChangeLinesForDiff,
   fieldValueSnapshotLinesForDiff,
   fieldValuesEqualForDiff,
   orderedFieldValueKeysForDiff,
 } from "./fieldValuesDiff";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fields: ScheduleFieldDef[] = [
   { key: "z_key", name: "Z", type: "number" },

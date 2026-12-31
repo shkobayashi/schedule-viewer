@@ -1,4 +1,4 @@
-import validateSchema from "./generated/scheduleValidator.js";
+import validateSchema from "../core/validation/generated/scheduleValidator.js";
 import {
   fillMissingMilestoneConfidence,
   migrateScheduleToV2,
@@ -8,24 +8,24 @@ import {
   migrateScheduleV6ToV7,
   migrateScheduleV7ToV8,
   migrateScheduleV8ToV9,
-} from "./scheduleMigrate";
+} from "../core/schedule/scheduleMigrate";
 import { normalizeSpeechBubblesInDocument, validateBubbles } from "../features/speech-bubble/model/bubbles";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
   validateScheduleSemantics,
   type ValidationIssue,
-} from "./scheduleSemantics";
+} from "../core/schedule/scheduleSemantics";
 import { validateConnections } from "../features/dependency-line/model/connectionGraph";
-import { normalizeScheduleFieldsForValidation } from "./taskFields";
-import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "./assigneeIds";
-import { normalizeScheduleDocument } from "./taskTodos";
-import type { ScheduleDocument } from "./types";
+import { normalizeScheduleFieldsForValidation } from "../core/schedule/taskFields";
+import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "../core/schedule/assigneeIds";
+import { normalizeScheduleDocument } from "../core/schedule/taskTodos";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,
   humanizeInstancePath,
-} from "./validationMessages";
+} from "../core/validation/validationMessages";
 
 export type ValidateScheduleResult =
   | { ok: true; document: ScheduleDocument }

@@ -9,9 +9,13 @@ import {
   groupCollapseKey,
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
-import { findTaskInDocument } from "./hierarchy";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
 import { speechBubblesOrEmpty } from "../features/speech-bubble/model/bubbles";
-import type { ScheduleDocument, ScheduleFilters, ScheduleId } from "./types";
+import type {
+  ScheduleDocument,
+  ScheduleId,
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "./types";
 import type { GridTier } from "./timeline";
 
 export type McpSetViewLineagePatch = {

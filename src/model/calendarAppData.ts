@@ -1,9 +1,9 @@
 import { isTauri } from "@tauri-apps/api/core";
-import type { CalendarDocument } from "./calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import {
   formatCalendarValidationErrors,
   validateCalendar,
-} from "./validateCalendar";
+} from "../core/catalog/validateCalendar";
 import { stripUtf8Bom } from "./memberAppData";
 import {
   createCatalogAppDataAccess,

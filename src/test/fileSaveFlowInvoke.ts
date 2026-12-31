@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import { hashTextSha256 } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import type { RecentFilesStore } from "../model/recentFiles";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   createScheduleFileFlowInvoke,
   FLOW_SCHEDULE_PATH,

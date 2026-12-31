@@ -1,15 +1,15 @@
 import { cloneBubbles } from "../../features/speech-bubble/model/bubbles";
-import { cloneCategories } from "../../model/tasks";
+import { cloneCategories } from "../../core/schedule/cloneCategories";
 import { cloneConnections } from "../../features/dependency-line/model/connectionGraph";
-import { cloneOutlineRoot } from "../../model/hierarchy";
-import type { DocumentSnapshot } from "../../model/history";
-import { SCHEDULE_SCHEMA_VERSION } from "../../model/types";
+import { cloneOutlineRoot } from "../../core/schedule/hierarchy";
+import type { DocumentSnapshot } from "../../core/schedule/history";
+import { SCHEDULE_SCHEMA_VERSION } from "../../core/schedule/types";
 import type {
   Category,
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
-} from "../../model/types";
+} from "../../core/schedule/types";
 
 export function snapshotFromDocument(doc: ScheduleDocument): DocumentSnapshot {
   return {

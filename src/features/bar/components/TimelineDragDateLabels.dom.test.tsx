@@ -2,7 +2,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { paletteFor } from "../../../shared/design/palette";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
 import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
 import type { DragDatePreview } from "../model/dragDates";

@@ -1,4 +1,4 @@
-import type { Member, MemberCatalogInfo } from "../model/memberTypes";
+import type { Member, MemberCatalogInfo } from "../core/catalog/memberTypes";
 import { memberCatalogEditorCopy } from "../model/catalogEditorCopy";
 import type {
   DiscardPrompt,

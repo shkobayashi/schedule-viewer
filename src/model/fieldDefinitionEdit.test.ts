@@ -16,9 +16,13 @@ import {
   defaultFieldValuesForNewTask,
   countTasksWithFieldValue,
 } from "./fieldDefinitionEdit";
-import { collectTasksFromDocument } from "./hierarchy";
-import type { ScheduleDocument, ScheduleFieldDef, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
+import type {
+  ScheduleDocument,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const fieldDefs: ScheduleFieldDef[] = [
   { key: "memo", name: "メモ", type: "text" },

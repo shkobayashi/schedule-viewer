@@ -12,9 +12,9 @@ import { ftMatrixCases } from "../test/ftMatrixCases";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { documentToJsonString } from "../../../model/serialize";
-import type { ScheduleDocument } from "../../../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
+import { documentToJsonString } from "../../../core/schedule/serialize";
+import type { ScheduleDocument } from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

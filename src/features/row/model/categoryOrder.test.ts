@@ -10,7 +10,11 @@ import {
 } from "./categoryOrder";
 import { categoryCollapseKey, computeVisibleRows } from "./rows";
 import { reorderCategories } from "../../../model/tasks";
-import type { Category, ScheduleFilters, Task } from "../../../model/types";
+import type {
+  Category,
+  Task,
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
 
 const CAT_A = "00000000-0000-4000-8000-000000000001";
 const CAT_B = "00000000-0000-4000-8000-000000000002";

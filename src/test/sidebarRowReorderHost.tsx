@@ -3,11 +3,11 @@ import { Sidebar } from "../features/sidebar/components/Sidebar";
 import { useSidebarRowReorder } from "../features/row/hooks/useSidebarRowReorder";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
-import type { ColorItem } from "../model/colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../shared/design/palette";
-import type { StatusItem } from "../model/statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import type { DiffSidebarMark } from "../model/diffNavigation";
-import type { Member, MemberId } from "../model/memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import type { SidebarColumnsPreference } from "../model/viewPreferences";
 import type { StickyLayout } from "../features/row/model/stickyRows";
 import type {
@@ -15,8 +15,8 @@ import type {
   Milestone,
   OutlineRoot,
   ScheduleId,
-  VisibleRow,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { VisibleRow } from "../model/types";
 
 export type SidebarRowReorderHostProps = {
   categories: Category[];

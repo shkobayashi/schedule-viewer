@@ -28,8 +28,8 @@ import type {
   ScheduleId,
   SpeechBubble,
   TaskConnection,
-  VisibleRow,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type ChartLinkBubbleLayoutEnv = {
   /** ライブ経路では points の x がチャート表示座標（scrollX 適用済み）。 */

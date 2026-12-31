@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   formatCalendarValidationErrors,
   validateCalendar,
-} from "../src/model/validateCalendar";
+} from "../src/core/catalog/validateCalendar";
 
 const file = process.argv[2];
 if (!file) {

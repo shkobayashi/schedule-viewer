@@ -9,7 +9,10 @@ import {
   type McpCalendarActionDeps,
 } from "../model/mcpCalendarAction";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument } from "../model/types";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+} from "../core/schedule/types";
 
 const sampleDocument = (): ScheduleDocument =>
   structuredClone(loadRegressionSchedule("smoke.schedule.json"));

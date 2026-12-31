@@ -1,13 +1,12 @@
-import type { StatusItem } from "../model/statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import type {
   Milestone,
   MilestoneGroup,
-  ScheduleFieldDef,
-  ScheduleFilters,
   ScheduleId,
-} from "../model/types";
+} from "../core/schedule/types";
+import type { ScheduleFilters } from "../model/types";
 import { activeFilterCount } from "../model/filterChips";
 import {
   addMilestoneShortcutHint,
@@ -38,6 +37,7 @@ import { anchorBelowRect, menuViewportShift } from "../shared/ui/anchoredMenu";
 import { focusMenuEdge } from "../shared/ui/menuFocus";
 import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
 import type { AssigneeFilterOption } from "./assigneeFilterOption";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type { AssigneeFilterOption } from "./assigneeFilterOption";
 

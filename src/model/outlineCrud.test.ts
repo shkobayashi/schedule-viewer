@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { assessHierarchyAlignment } from "./hierarchy";
-import { isOutlineBranch } from "./hierarchy";
+import { assessHierarchyAlignment } from "../core/schedule/hierarchy";
+import { isOutlineBranch } from "../core/schedule/hierarchy";
 import {
   appendOutlineChildBranch,
   appendOutlineHeadingAtLevel,
@@ -13,9 +13,13 @@ import {
   removeOutlineBranch,
   renameOutlineBranch,
 } from "./outlineCrud";
-import { validateScheduleSemantics } from "./scheduleSemantics";
-import type { OutlineRoot, ScheduleDocument, ScheduleLevelDef } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
+import type {
+  OutlineRoot,
+  ScheduleDocument,
+  ScheduleLevelDef,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const levels2: ScheduleLevelDef[] = [
   { name: "まとまり", meaning: "m" },

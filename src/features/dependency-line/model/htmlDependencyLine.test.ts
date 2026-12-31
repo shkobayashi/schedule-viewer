@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../shared/date/dates";
 import type { DependencyLink } from "./dependencyGraph";
-import type { Task, VisibleRow } from "../../../model/types";
+import type { Task } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import {
   renderHtmlDependencyLinks,
   renderHtmlDependencyMarkers,

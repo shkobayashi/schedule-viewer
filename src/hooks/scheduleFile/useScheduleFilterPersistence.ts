@@ -17,7 +17,7 @@ import {
   type PruneFiltersContext,
   type ScheduleFilterViewState,
 } from "../../model/scheduleFilterPersistence";
-import type { ScheduleDocument } from "../../model/types";
+import type { ScheduleDocument } from "../../core/schedule/types";
 import { isTauri } from "../../model/scheduleFile";
 import { scheduleFilterWrite } from "./browserFileBridge";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";

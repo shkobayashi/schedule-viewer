@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { milestoneIdsWithTrialMoveFromLayouts } from "./timelineExplanationTrialIds";
-import type { ScheduleId } from "./types";
+import type { ScheduleId } from "../core/schedule/types";
 
 describe("milestoneIdsWithTrialMoveFromLayouts", () => {
   // feature: MCP-01

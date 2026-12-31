@@ -1,5 +1,5 @@
-import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument } from "../model/types";
+import { documentToJsonString } from "../core/schedule/serialize";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   createFileSaveFlowInvoke,
   FLOW_SCHEDULE_PATH,

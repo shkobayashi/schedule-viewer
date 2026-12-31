@@ -35,7 +35,11 @@ import {
   type SpeechBubbleBorderWidthLevel,
 } from "../model/speechBubbleBorderWidth";
 import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
-import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
+import type {
+  BubbleAttach,
+  ScheduleId,
+  SpeechBubble,
+} from "../../../core/schedule/types";
 
 
 export type SpeechBubbleHost = {

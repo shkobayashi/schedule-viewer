@@ -42,7 +42,7 @@
 
 各機能の本番コード、単体試験（UT）、機能試験（FT）、機能向け文書は **`src/features/<feature>/` にまとめる。** 入口はそのディレクトリ直下の `AGENTS.md` であり、話題ごとの詳細は `docs/` に置く。
 
-機能を `src/features/<feature>/` へ移すとき、次の種類は機能ディレクトリの外に置く。共有の文書型は [src/model/types.ts](../src/model/types.ts)。スケジュールの検証とマイグレーション。複数機能が使うチャート横断の幾何。エクスポートのオーケストレータ（`exportHtml.ts`、`exportExcel.ts`）。共有の操作 ID とメニュー。画面組み立てのホスト（`App.tsx`、`Timeline.tsx` など）。
+機能を `src/features/<feature>/` へ移すとき、次の種類は機能ディレクトリの外に置く。共有の文書型は [src/core/schedule/types.ts](../src/core/schedule/types.ts)。スケジュールの検証。マイグレーションは [src/core/schedule/scheduleMigrate.ts](../src/core/schedule/scheduleMigrate.ts)。階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則は `src/core/schedule/`。複数機能が使うチャート横断の幾何。エクスポートのオーケストレータ（`exportHtml.ts`、`exportExcel.ts`）。共有の操作 ID とメニュー。画面組み立てのホスト（`App.tsx`、`Timeline.tsx` など）。
 
 共有の `src/model/` は、機能の公開 model/ モジュールを import してよい。層の正の一覧は [internal-spec.md](internal-spec.md) の「コードの境界」のとおりである。一つの機能が別機能を import するときは、相手の公開 model/ のみとする。`hooks/` や `components/` の機能をまたぐ import は禁止する。
 

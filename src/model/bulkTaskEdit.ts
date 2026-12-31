@@ -1,5 +1,5 @@
-import { assigneeIdsEqual } from "./assigneeIds";
-import { applyTaskColorId } from "./taskColorId";
+import { assigneeIdsEqual } from "../core/schedule/assigneeIds";
+import { applyTaskColorId } from "../core/schedule/taskColorId";
 import { tryAddPredecessorLink } from "../features/dependency-line/model/dependencyGraph";
 import {
   findTaskInOutline,
@@ -10,11 +10,11 @@ import { findTaskById } from "./tasks";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "./scheduleSemantics";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
+} from "../core/schedule/scheduleSemantics";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import { formatValidationErrors } from "./validateSchedule";
-import type { MemberId } from "./memberTypes";
-import { applyTaskTags } from "./taskTags";
+import type { MemberId } from "../core/catalog/memberTypes";
+import { applyTaskTags } from "../core/schedule/taskTags";
 import { mapTasks } from "./tasks";
 import type {
   Category,
@@ -25,7 +25,7 @@ import type {
   Task,
   TaskConfidence,
   TaskStatus,
-} from "./types";
+} from "../core/schedule/types";
 
 export type BulkFieldAssignee = readonly MemberId[] | "unchanged";
 export type BulkFieldMilestone = ScheduleId | null | "unchanged";

@@ -1,20 +1,20 @@
 import type { SearchField } from "./scheduleFilterPersistence";
-import { assigneeIdToJson, taskAssigneeIds } from "./assigneeIds";
+import { assigneeIdToJson, taskAssigneeIds } from "../core/schedule/assigneeIds";
 import {
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
 } from "./assigneeDisplay";
-import type { ColorItem } from "./colorCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
 import { formatMilestoneOptionLabel } from "../features/milestone/model/milestoneField";
-import type { Member, MemberId } from "./memberTypes";
+import type { Member, MemberId } from "../core/catalog/memberTypes";
 import {
   BUILTIN_STATUS_ITEMS,
   normalizeStatusItem,
   statusLabel,
   type StatusItem,
-} from "./statusCatalog";
-import type { WorkspaceMemberState } from "./workspaceTypes";
-import type { CalendarDocument, Weekday } from "./calendarTypes";
+} from "../core/catalog/statusCatalog";
+import type { WorkspaceMemberState } from "../core/catalog/workspaceTypes";
+import type { CalendarDocument, Weekday } from "../core/catalog/calendarTypes";
 import type { ColorSchemePreference } from "./colorScheme";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import {
@@ -22,7 +22,7 @@ import {
   findTaskInDocument,
   isOutlineBranch,
   taskHierarchyLabels,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   categoryCollapseKey,
   groupCollapseKey,
@@ -59,7 +59,7 @@ import {
   listTasksMatchingFilterInDocument,
   type FilteredTaskRef,
 } from "./taskFilters";
-import { hasTaskTodos } from "./taskTodos";
+import { hasTaskTodos } from "../core/schedule/taskTodos";
 import {
   estimateSidebarBubbleMeasuredHeight,
   sidebarBubbleLayoutEnvForVisibleRows,
@@ -95,29 +95,31 @@ import {
 import { visibleSpeechBubbleIdSet } from "../features/speech-bubble/model/speechBubbleVisibility";
 import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import {
-  NO_MILESTONE_FILTER,
-  UNASSIGNED_FILTER,
-  UNASSIGNED_LABEL,
   SCHEDULE_SCHEMA_VERSION,
   type Category,
-  type ConfidenceFilter,
   type Milestone,
   type MilestoneGroup,
   type OutlineRoot,
-  type OverdueFilter,
-  type RelationFilter,
   type ScheduleDocument,
-  type ScheduleFieldDef,
-  type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
   type SpeechBubble,
-  type StatusFilter,
   type Task,
   type TaskFieldValues,
   type TaskTodoItem,
+} from "../core/schedule/types";
+import {
+  NO_MILESTONE_FILTER,
+  UNASSIGNED_FILTER,
+  UNASSIGNED_LABEL,
+  type ConfidenceFilter,
+  type OverdueFilter,
+  type RelationFilter,
+  type ScheduleFilters,
+  type StatusFilter,
   type VisibleRow,
 } from "./types";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export const MCP_SCREEN_CONTEXT_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -1261,7 +1263,7 @@ export type SelectedBubblesMcpPayload = {
 
 export type ChartMilestoneBubbleVisibilityInput = {
   milestoneBandLayout: MilestoneBandLayout;
-  milestones: readonly import("./types").Milestone[];
+  milestones: readonly import("../core/schedule/types").Milestone[];
   milestoneBandHeight: number;
   scrollX: number;
   viewportWidth: number;

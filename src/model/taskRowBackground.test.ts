@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { rowFillForColorId, type ColorItem } from "./colorCatalog";
+import { rowFillForColorId, type ColorItem } from "../core/catalog/colorCatalog";
 import { paletteFor } from "../shared/design/palette";
 import {
   hierarchyRowBackgroundFill,
   taskRowBackgroundFill,
   visibleRowBackgroundFill,
 } from "./taskRowBackground";
-import type { Task, VisibleRow } from "./types";
+import type { Task } from "../core/schedule/types";
+import type { VisibleRow } from "./types";
 
 const colors: ColorItem[] = [
   {

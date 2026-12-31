@@ -8,9 +8,9 @@ import {
   addDays,
   isoDate,
 } from "../shared/date/utcDays";
-import { isNonWorkingDay } from "./nonWorkingDay";
+import { isNonWorkingDay } from "../core/catalog/nonWorkingDay";
 import { formatYearMonth } from "./monthHeader";
-import type { CalendarDocument } from "./calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import type { GridTier } from "./timeline";
 
 export type ExcelTimeColumn = {

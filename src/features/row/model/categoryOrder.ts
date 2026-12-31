@@ -1,6 +1,10 @@
 // 責務: カテゴリの並べ替え可否、挿入位置、縦範囲を扱う。
 
-import type { Category, ScheduleId, VisibleRow } from "../../../model/types";
+import type {
+  Category,
+  ScheduleId,
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export type CategorySpan = {
   id: ScheduleId;

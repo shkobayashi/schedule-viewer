@@ -1,4 +1,4 @@
-import { assigneeIdsEqual, normalizeTaskAssignees, taskAssigneeIds } from "./assigneeIds";
+import { assigneeIdsEqual, normalizeTaskAssignees, taskAssigneeIds } from "../core/schedule/assigneeIds";
 import { mergeBaselineBubbles } from "../features/speech-bubble/model/baselineDiffsBubbles";
 import { mergeBaselineConnections } from "../features/dependency-line/model/baselineDiffsConnections";
 import {
@@ -6,17 +6,17 @@ import {
   documentUsesOutlineStorage,
   isOutlineBranch,
   isTaskNode,
-} from "./hierarchy";
-import { normalizeLevelDefinition } from "./hierarchyLevelEdit";
+} from "../core/schedule/hierarchy";
+import { normalizeLevelDefinition } from "../core/schedule/levelDefinition";
 import type {
   BaselineClassificationLine,
   BaselineDiffClassification,
 } from "./baselineDiffsClassification";
 import { fieldValuesEqualForDiff } from "./fieldValuesDiff";
 import { upgradeTaskDiffClassification } from "./fieldValuesDiff";
-import { normalizeTaskNote } from "./taskNote";
-import { taskTagsEqualForDiff } from "./taskTags";
-import { taskTodosEqualForDiff } from "./taskTodos";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
+import { taskTagsEqualForDiff } from "../core/schedule/taskTags";
+import { taskTodosEqualForDiff } from "../core/schedule/taskTodos";
 import type {
   Milestone,
   MilestoneGroup,
@@ -26,7 +26,7 @@ import type {
   ScheduleId,
   ScheduleLevelDef,
   Task,
-} from "./types";
+} from "../core/schedule/types";
 
 type BranchMeta = {
   name: string;

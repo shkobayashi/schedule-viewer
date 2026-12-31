@@ -1,4 +1,4 @@
-import type { StatusItem } from "./statusCatalog";
+import type { StatusItem } from "../core/catalog/statusCatalog";
 import { sameStatusItems } from "./statusEdit";
 
 export type StatusCatalogExternalChange =

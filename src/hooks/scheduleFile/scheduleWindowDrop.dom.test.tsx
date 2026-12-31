@@ -8,7 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../../features/speech-bubble/model/bubbles";
 import { parseScheduleText } from "../../model/scheduleFile";
-import type { ScheduleDocument } from "../../model/types";
+import type { ScheduleDocument } from "../../core/schedule/types";
 import {
   expandSidebarUntilTask,
   flushMicrotasks,

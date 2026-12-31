@@ -4,7 +4,7 @@ import {
   CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   wasCatalogSelectionCleared,
 } from "../model/catalogSelectionCleared";
-import type { CalendarDocument } from "../model/calendarTypes";
+import type { CalendarDocument } from "../core/catalog/calendarTypes";
 import {
   deleteCalendarCatalog,
   importCalendarCatalog,

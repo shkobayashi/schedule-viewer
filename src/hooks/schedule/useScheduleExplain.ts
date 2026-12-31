@@ -26,8 +26,9 @@ import {
   type ExplanationScrollPlan,
 } from "../../model/explainOverlayLayout";
 import { emptyTaskSelection } from "../../model/taskSelection";
-import type { DocumentSnapshot } from "../../model/history";
-import type { ScheduleId, VisibleRow } from "../../model/types";
+import type { DocumentSnapshot } from "../../core/schedule/history";
+import type { ScheduleId } from "../../core/schedule/types";
+import type { VisibleRow } from "../../model/types";
 import { shouldClearExplanationOnHumanViewChange } from "./scheduleExplainSession";
 
 export type UseScheduleExplainParams = {

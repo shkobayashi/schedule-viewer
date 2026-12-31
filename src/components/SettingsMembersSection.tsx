@@ -6,7 +6,7 @@ import {
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "../model/validateMembers";
+} from "../core/catalog/validateMembers";
 import { memberSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 

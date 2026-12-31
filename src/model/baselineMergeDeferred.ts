@@ -2,7 +2,7 @@ import {
   cloneSnapshot,
   snapshotsEqual,
   type DocumentSnapshot,
-} from "./history";
+} from "../core/schedule/history";
 
 export type BaselineMergeDeferredTracking = {
   diskContents: string;

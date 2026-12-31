@@ -6,8 +6,8 @@ import {
   connectionLinkExistsInDocument,
   predecessorLinkExistsInDocument,
 } from "./bubbleLinkTarget";
-import { isOutlineBranch } from "../../../model/hierarchy";
-import type { ValidationIssue } from "../../../model/scheduleSemantics";
+import { isOutlineBranch } from "../../../core/schedule/hierarchy";
+import type { ValidationIssue } from "../../../core/schedule/scheduleSemantics";
 import type {
   BubbleAnchor,
   OutlineBranch,
@@ -16,7 +16,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import {
   parseSpeechBubbleColor,
   SPEECH_BUBBLE_FONT_SIZES,

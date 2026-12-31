@@ -6,7 +6,7 @@ import { captureMcpInProgressGeneration } from "../../../model/mcpInProgressInva
 import { chartDaysToPx } from "../../../shared/chart-space/model/chartDateScale";
 import { dragMoveDeltaDays, type DragBarGeometry } from "../model/dragDates";
 import { shouldApplyTimelineDragCommit } from "../model/timelineDragCommit";
-import type { ScheduleId } from "../../../model/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type UseTimelineTaskBarMoveOptions = {
   taskId: ScheduleId;

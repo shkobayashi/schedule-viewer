@@ -12,7 +12,7 @@ import {
 import { speechBubbleDxDyPreservingBoxScreenPosition } from "./bubbleLayout";
 import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
 import type { SidebarBubblePaintLayout } from "./bubbleLayout";
-import type { SpeechBubble } from "../../../model/types";
+import type { SpeechBubble } from "../../../core/schedule/types";
 import { chartBarBubbleLayoutEnvFromTimeline } from "./chartBarBubbleLayout";
 import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
 import {

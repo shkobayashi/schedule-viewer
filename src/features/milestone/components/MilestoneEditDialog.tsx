@@ -6,7 +6,7 @@ import type {
   MilestoneGroup,
   ScheduleId,
   TaskConfidence,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import { ModalDialog } from "../../../shared/ui/ModalDialog";
 import { DateInput } from "../../../shared/ui/DateInput";
 

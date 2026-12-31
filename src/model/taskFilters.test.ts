@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { relaxFiltersForNewTask, taskMatchesFilter } from "./taskFilters";
+import type { Task } from "../core/schedule/types";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
   type ScheduleFilters,
-  type Task,
 } from "./types";
+import {
+  BUILTIN_STATUS_ITEMS,
+  type StatusItem,
+} from "../core/catalog/statusCatalog";
+import { DEFAULT_FILTERS } from "./filterChips";
 
 const baseTask: Task = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -451,5 +456,97 @@ describe("relaxFiltersForNewTask", () => {
         new Set([copy.id]),
       ).tags,
     ).toEqual(["共有", "説明"]);
+  });
+});
+
+const review: StatusItem = {
+  id: "review",
+  name: "確認待ち",
+  color: {
+    light: { bg: "#FFF3C4", border: "#B58900" },
+    dark: { bg: "#4a4020", border: "#d9b43a" },
+  },
+  role: "started",
+  description: "作業は終わり、確認を待っている。",
+};
+const shipped: StatusItem = {
+  id: "shipped",
+  name: "出荷済み",
+  color: {
+    light: { bg: "#D6F0E0", border: "#2f7d57" },
+    dark: { bg: "#254434", border: "#5fbf8f" },
+  },
+  role: "done",
+  description: "出荷した。",
+};
+const parked: StatusItem = {
+  id: "parked",
+  name: "保留",
+  color: {
+    light: { bg: "#E2E6ED", border: "#7d8799" },
+    dark: { bg: "#454b5c", border: "#8a94a6" },
+  },
+  role: "unmanaged",
+  description: "進捗を追わない。",
+};
+const custom = [...BUILTIN_STATUS_ITEMS, review, shipped, parked];
+
+function task(
+  status: string,
+  end = "2026-01-05",
+  start = "2026-01-01",
+  progress = 0,
+): Task {
+  return {
+    id: `t-${status}-${end}`,
+    name: status,
+    start,
+    end,
+    assigneeIds: [],
+    status,
+    progress,
+    confidence: "committed",
+    predecessors: [],
+    milestoneId: null,
+  };
+}
+
+describe("status filter", () => {
+  const today = "2026-01-07";
+  const filters = (status: string) => ({ ...DEFAULT_FILTERS, status });
+
+  // feature: FILTER-04
+  it("drops only done items for not-done", () => {
+    expect(
+      taskMatchesFilter(task("shipped"), filters("not-done"), today, null, undefined, null, custom),
+    ).toBe(false);
+    expect(
+      taskMatchesFilter(task("parked"), filters("not-done"), today, null, undefined, null, custom),
+    ).toBe(true);
+    expect(
+      taskMatchesFilter(task("review"), filters("not-done"), today, null, undefined, null, custom),
+    ).toBe(true);
+  });
+
+  it("matches one id exactly", () => {
+    expect(
+      taskMatchesFilter(task("review"), filters("review"), today, null, undefined, null, custom),
+    ).toBe(true);
+    expect(
+      taskMatchesFilter(task("done"), filters("review"), today, null, undefined, null, custom),
+    ).toBe(false);
+  });
+
+  // feature: FILTER-04
+  it("relaxes a status filter that hides a new task", () => {
+    const relaxed = relaxFiltersForNewTask(
+      filters("review"),
+      task("not-started"),
+      today,
+      null,
+      undefined,
+      custom,
+    );
+    expect(relaxed.status).toBe("all");
   });
 });

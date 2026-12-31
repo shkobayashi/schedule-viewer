@@ -7,7 +7,7 @@ import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 
 export const DEFAULT_MILESTONE_GROUP_NAME = "マイルストン";
 

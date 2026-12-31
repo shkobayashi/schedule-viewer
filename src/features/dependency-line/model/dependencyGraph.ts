@@ -3,14 +3,14 @@ import {
   validateDependencyCycles,
   validatePredecessorRefs,
   type ValidationIssue,
-} from "../../../model/scheduleSemantics";
-import { forEachTask, mapTasks } from "../../../model/taskTraversal";
+} from "../../../core/schedule/scheduleSemantics";
+import { forEachTask, mapTasks } from "../../../core/schedule/taskTraversal";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
   type ScheduleId,
   type Task,
-} from "../../../model/types";
+} from "../../../core/schedule/types";
 import { formatValidationErrors } from "../../../model/validateSchedule";
 
 export type DependencyLink = {

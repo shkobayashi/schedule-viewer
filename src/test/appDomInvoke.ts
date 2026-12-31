@@ -1,6 +1,6 @@
 import { dirname } from "node:path";
 import { vi } from "vitest";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
 import { parseWorkspaceText } from "../model/workspaceJson";
 import { resolveWorkspaceRelativePath } from "../model/workspacePath";
 import { createFileSaveFlowInvoke, type FileSaveFlowInvoke } from "./fileSaveFlowInvoke";

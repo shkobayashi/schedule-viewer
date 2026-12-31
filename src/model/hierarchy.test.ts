@@ -6,15 +6,21 @@ import {
   assessHierarchyAlignment,
   hierarchyLayoutContext,
   HIERARCHY_MISMATCH_MESSAGE,
-  hierarchyRowKind,
   levelBannerText,
   scheduleStoresTasksInOutline,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
+import { hierarchyRowKind } from "./hierarchyRowKind";
 import { computeVisibleRows } from "../features/row/model/rows";
-import { documentToJson, scheduleToJson } from "./serialize";
-import type { Category, OutlineRoot, ScheduleDocument, ScheduleLevelDef, Task } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "./types";
-import { validateScheduleSemantics } from "./scheduleSemantics";
+import { documentToJson, scheduleToJson } from "../core/schedule/serialize";
+import type {
+  Category,
+  OutlineRoot,
+  ScheduleDocument,
+  ScheduleLevelDef,
+  Task,
+} from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
 import { validateSchedule } from "./validateSchedule";
 
 const MS_GROUP = "a1000001-0000-4000-8000-000000000001";

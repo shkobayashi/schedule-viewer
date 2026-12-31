@@ -3,8 +3,8 @@
  * 手動: TC-SET-02m（メンバー）、TC-SET-08e（ステータス）、TC-SET-09h（色）。
  */
 import { describe, expect, it } from "vitest";
-import { BUILTIN_STATUS_ITEMS } from "./statusCatalog";
-import { starterColorCatalogDocument } from "./colorCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
+import { starterColorCatalogDocument } from "../core/catalog/colorCatalog";
 import {
   memberDescriptionErrorAt,
   memberDraftError,

@@ -2,7 +2,11 @@
 
 import { useCallback, useState } from "react";
 import { validateNewMilestone } from "../model/milestones";
-import type { MilestoneGroup, ScheduleId, TaskConfidence } from "../../../model/types";
+import type {
+  MilestoneGroup,
+  ScheduleId,
+  TaskConfidence,
+} from "../../../core/schedule/types";
 import { ModalDialog } from "../../../shared/ui/ModalDialog";
 import { DateInput } from "../../../shared/ui/DateInput";
 

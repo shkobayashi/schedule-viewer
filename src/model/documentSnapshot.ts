@@ -1,27 +1,8 @@
-import { cloneOutlineRoot } from "./hierarchy";
+import { cloneOutlineRoot } from "../core/schedule/hierarchy";
 import { cloneBubbles } from "../features/speech-bubble/model/bubbles";
 import { cloneConnections } from "../features/dependency-line/model/connectionGraph";
-import { cloneCategories } from "./tasks";
-import type {
-  Category,
-  Milestone,
-  MilestoneGroup,
-  OutlineRoot,
-  ScheduleLevelDef,
-  SpeechBubble,
-  TaskConnection,
-} from "./types";
-
-export type DocumentSnapshot = {
-  title: string;
-  categories: Category[];
-  milestoneGroups: MilestoneGroup[];
-  milestones: Milestone[];
-  connections?: TaskConnection[];
-  bubbles?: SpeechBubble[];
-  levels?: ScheduleLevelDef[];
-  outline?: OutlineRoot;
-};
+import { cloneCategories } from "../core/schedule/cloneCategories";
+import type { DocumentSnapshot } from "../core/schedule/documentSnapshot";
 
 export function cloneSnapshot(snapshot: DocumentSnapshot): DocumentSnapshot {
   return {

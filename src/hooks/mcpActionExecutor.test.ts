@@ -9,8 +9,8 @@ import {
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
 } from "../model/explainOverlayPatterns";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
-import type { ScheduleDocument } from "../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
+import type { ScheduleDocument } from "../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
 const documentFixture = (): ScheduleDocument => ({
   schemaVersion: SCHEDULE_SCHEMA_VERSION,

@@ -2,8 +2,8 @@ import { stripUtf8Bom } from "./memberAppData";
 import {
   formatWorkspaceValidationErrors,
   validateWorkspace,
-} from "./validateWorkspace";
-import type { WorkspaceDocument, WorkspaceResolvedPaths } from "./workspaceTypes";
+} from "../core/catalog/validateWorkspace";
+import type { WorkspaceDocument, WorkspaceResolvedPaths } from "../core/catalog/workspaceTypes";
 import { resolveWorkspaceRelativePath } from "./workspacePath";
 import { scheduleJsonFilename } from "./scheduleFile";
 

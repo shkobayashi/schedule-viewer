@@ -1,14 +1,15 @@
 import { isIsoDateString } from "../shared/date/dates";
-import type { MemberId } from "./memberTypes";
+import type { MemberId } from "../core/catalog/memberTypes";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "./scheduleSemantics";
-import { applyTaskColorId } from "./taskColorId";
-import { applyTaskNote } from "./taskNote";
-import { resolveTaskEditProgress } from "./taskTodos";
-import { applyTaskTags } from "./taskTags";
-import { forEachTask, mapTasks } from "./taskTraversal";
+} from "../core/schedule/scheduleSemantics";
+import { applyTaskColorId } from "../core/schedule/taskColorId";
+import { applyTaskNote } from "../core/schedule/taskNote";
+import { resolveTaskEditProgress } from "../core/schedule/taskTodos";
+import { applyTaskTags } from "../core/schedule/taskTags";
+import { cloneCategories } from "../core/schedule/cloneCategories";
+import { forEachTask, mapTasks } from "../core/schedule/taskTraversal";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,
@@ -19,10 +20,10 @@ import {
   type Task,
   type TaskConfidence,
   type TaskStatus,
-} from "./types";
-import { formatValidationErrors } from "./validationMessages";
+} from "../core/schedule/types";
+import { formatValidationErrors } from "../core/validation/validationMessages";
 
-export { forEachTask, mapTasks } from "./taskTraversal";
+export { forEachTask, mapTasks } from "../core/schedule/taskTraversal";
 
 export function createScheduleId(): ScheduleId {
   return crypto.randomUUID();
@@ -464,21 +465,6 @@ export function categoriesAfterDuplicate(
     newId,
     patch,
   );
-}
-
-export function cloneCategories(categories: Category[]): Category[] {
-  return categories.map((category) => ({
-    id: category.id,
-    name: category.name,
-    groups: category.groups.map((group) => ({
-      id: group.id,
-      name: group.name,
-      tasks: group.tasks.map((task) => ({
-        ...task,
-        predecessors: [...task.predecessors],
-      })),
-    })),
-  }));
 }
 
 export type HierarchyRenameResult = {

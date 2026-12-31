@@ -21,7 +21,7 @@
 
 ## スケジュール JSON（schemaVersion 9）
 
-正本は [schedule.schema.json](schedule.schema.json)。追加の意味規則は [src/model/scheduleSemantics.ts](../src/model/scheduleSemantics.ts) にある。
+正本は [schedule.schema.json](schedule.schema.json)。追加の意味規則は [src/core/schedule/scheduleSemantics.ts](../src/core/schedule/scheduleSemantics.ts) にある。
 
 ルートは `schemaVersion`、`title`、`milestoneGroups`、`milestones` を必ず持つ。タスクの入れ子は `categories` か、任意の `levels` と `outline` の組み合わせで書く。知らないプロパティは拒否する。
 
@@ -87,7 +87,7 @@
 
 開けるのは schemaVersion 3、4、5、6、7、8、9 である。
 
-- schemaVersion 1 の終了日は、その日を含まない書き方（最終日の翌日）だった。読み込むと終了日を1日戻して schemaVersion 2 にする（[src/model/scheduleMigrate.ts](../src/model/scheduleMigrate.ts)）。そのあと schemaVersion 2 として拒否するので、結果として開けない
+- schemaVersion 1 の終了日は、その日を含まない書き方（最終日の翌日）だった。読み込むと終了日を1日戻して schemaVersion 2 にする（[src/core/schedule/scheduleMigrate.ts](../src/core/schedule/scheduleMigrate.ts)）。そのあと schemaVersion 2 として拒否するので、結果として開けない
 - schemaVersion 2 は、担当が名前（`assignee`）の形式なので拒否する。メッセージは、`assigneeId` と `confidence` を使う schemaVersion 9 へ更新するよう求める
 - schemaVersion 3 は開ける。確度が無いタスクは `committed` として読み、schemaVersion 4 にしたうえで、次と同じく schemaVersion 9 にする。既に `confidence` があるタスクはその値のまま検証する
 - schemaVersion 4 は開ける。カテゴリとグループに `id` が無いので、名前から決まる UUID を付けて schemaVersion 5 にし、続けて schemaVersion 9 にする。同じファイルを開き直しても、その ID は変わらない。タスクやマイルストンの ID とぶつかったときだけ、別の ID にする
@@ -118,7 +118,7 @@
 
 ## 色の一覧 JSON（schemaVersion 1）
 
-正本は [colors.schema.json](colors.schema.json)。意味規則は [src/model/validateColors.ts](../src/model/validateColors.ts) にある。タスクの行とチャートの地を塗るための一覧である。スケジュール JSON には載せない。タスクが持つのは `colorId` だけで、色の値は書かない。
+正本は [colors.schema.json](colors.schema.json)。意味規則は [src/core/catalog/validateColors.ts](../src/core/catalog/validateColors.ts) にある。タスクの行とチャートの地を塗るための一覧である。スケジュール JSON には載せない。タスクが持つのは `colorId` だけで、色の値は書かない。
 
 ```json
 {
@@ -147,7 +147,7 @@
 
 ## 拡張項目 JSON（schemaVersion 1）
 
-正本は [field-extensions.schema.json](field-extensions.schema.json)。意味規則は [src/model/validateFieldExtensions.ts](../src/model/validateFieldExtensions.ts) にある。追加項目の定義はここに書き、スケジュール JSON には載せない。`id` がプラグイン ID である。空白と `_` はプラグイン ID と項目 ID に使えない。値のキーは `プラグインID_項目ID` である。
+正本は [field-extensions.schema.json](field-extensions.schema.json)。意味規則は [src/core/catalog/validateFieldExtensions.ts](../src/core/catalog/validateFieldExtensions.ts) にある。追加項目の定義はここに書き、スケジュール JSON には載せない。`id` がプラグイン ID である。空白と `_` はプラグイン ID と項目 ID に使えない。値のキーは `プラグインID_項目ID` である。
 
 ```json
 {
@@ -162,7 +162,7 @@
 
 ## メンバー JSON（schemaVersion 1）
 
-正本は [members.schema.json](members.schema.json)。意味規則は [src/model/membersSemantics.ts](../src/model/membersSemantics.ts) にある。
+正本は [members.schema.json](members.schema.json)。意味規則は [src/core/catalog/membersSemantics.ts](../src/core/catalog/membersSemantics.ts) にある。
 
 ```json
 {
@@ -182,7 +182,7 @@
 
 ## ステータス一覧 JSON（schemaVersion 2）
 
-正本は [statuses.schema.json](statuses.schema.json)。意味規則は [src/model/validateStatuses.ts](../src/model/validateStatuses.ts) にある。タスクの `status` が書く `id` の意味、色、扱いを、チームで共有する一覧に置く。スケジュール JSON には含めない。schemaVersion 1 は取り込み時に 2 へ移す。移し方は [src/model/statusesMigrate.ts](../src/model/statusesMigrate.ts) と同じである。
+正本は [statuses.schema.json](statuses.schema.json)。意味規則は [src/core/catalog/validateStatuses.ts](../src/core/catalog/validateStatuses.ts) にある。タスクの `status` が書く `id` の意味、色、扱いを、チームで共有する一覧に置く。スケジュール JSON には含めない。schemaVersion 1 は取り込み時に 2 へ移す。移し方は [src/core/catalog/statusesMigrate.ts](../src/core/catalog/statusesMigrate.ts) と同じである。
 
 ### schemaVersion 1 から 2 への移し方
 
@@ -228,7 +228,7 @@
 
 ## 稼働日カレンダー JSON（schemaVersion 1）
 
-正本は [calendar.schema.json](calendar.schema.json)。意味規則は [src/model/calendarSemantics.ts](../src/model/calendarSemantics.ts)、日の判定は [src/model/nonWorkingDay.ts](../src/model/nonWorkingDay.ts) にある。
+正本は [calendar.schema.json](calendar.schema.json)。意味規則は [src/core/catalog/calendarSemantics.ts](../src/core/catalog/calendarSemantics.ts)、日の判定は [src/core/catalog/nonWorkingDay.ts](../src/core/catalog/nonWorkingDay.ts) にある。
 
 ```json
 {
@@ -255,7 +255,7 @@
 
 ## 保存時の出力
 
-アプリが書くスケジュール JSON は [src/model/serialize.ts](../src/model/serialize.ts) のキー順で、2スペースのインデントである（[src/model/scheduleFile.ts](../src/model/scheduleFile.ts) の `serializeScheduleDocument`）。
+アプリが書くスケジュール JSON は [src/core/schedule/serialize.ts](../src/core/schedule/serialize.ts) のキー順で、2スペースのインデントである（[src/model/scheduleFile.ts](../src/model/scheduleFile.ts) の `serializeScheduleDocument`）。
 
 キーの順は `schemaVersion`、`title`、`milestoneGroups`、`milestones` のあと、繋がりがあるときだけ `connections` を置き、吹き出しがあるときだけ `bubbles` を置き、階層の定義が無いときは `categories`、あるときは `levels` と `outline` である。吹き出しの各要素は `id`、`target`、`attach`、`dx`、`dy`、`width`、`text` の順で、地や文字色・太字・サイズ・寄せがあるときだけ `fill`、`textColor`、`bold`、`fontSize`、`textAlign` を `text` の直後に付ける（キー順は `fill`、`textColor`、`bold`、`fontSize`、`textAlign`）。マイルストングループは `id`、`name`。マイルストンは `id`、`name`、`date`、`confidence`、`groupId` の順である。カテゴリは `id`、`name`、`groups`、グループは `id`、`name`、`tasks` の順である。タスクは `id`、`name`、`start`、`end`、`assigneeId`、`status`、`progress`、`confidence`、`predecessors`、`milestoneId` の順で、項目があるときだけ `todos` を付け、タグがあるときだけ `tags` を付け、値があるときだけ `fieldValues` を付け、ノートがあるときだけ最後に `note` を付ける。`fieldValues` のキー順は、使用中の拡張項目の定義の並びに合わせる。空白だけのノートは書かない。保存時は各タグの前後の空白を除き、空は捨て、重複は先のものを残す。
 

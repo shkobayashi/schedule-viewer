@@ -13,7 +13,7 @@ import type { TaskRef } from "../model/dependencies";
 import { AssigneeListField } from "./AssigneeListField";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import type { Member } from "../model/memberTypes";
+import type { Member } from "../core/catalog/memberTypes";
 import { StatusOptions } from "./StatusOptions";
 import {
   COLOR_NONE_VALUE,
@@ -21,9 +21,9 @@ import {
 } from "./ColorOptions";
 import { ColorSelectField } from "./ColorSelectField";
 import type { ResolvedColorScheme } from "../shared/design/palette";
-import type { StatusItem } from "../model/statusCatalog";
-import type { ColorItem } from "../model/colorCatalog";
-import type { MemberId } from "../model/memberTypes";
+import type { StatusItem } from "../core/catalog/statusCatalog";
+import type { ColorItem } from "../core/catalog/colorCatalog";
+import type { MemberId } from "../core/catalog/memberTypes";
 import {
   captureMcpInProgressGeneration,
   isMcpInProgressCommitStale,
@@ -33,26 +33,26 @@ import { validateTaskEdit } from "../model/tasks";
 import {
   hasTaskTodos,
   taskTodoCountLabel,
-} from "../model/taskTodos";
+} from "../core/schedule/taskTodos";
 import {
   fieldValueDisplayString,
   normalizeStoredFieldValue,
-} from "../model/taskFields";
-import {
-  type Milestone,
-  type ScheduleFieldDef,
-  type ScheduleId,
-  type Task,
-  type TaskConfidence,
-  type TaskConnection,
-  type TaskStatus,
-  type TaskTodoItem,
-} from "../model/types";
+} from "../core/schedule/taskFields";
+import type {
+  Milestone,
+  ScheduleId,
+  Task,
+  TaskConfidence,
+  TaskConnection,
+  TaskStatus,
+  TaskTodoItem,
+} from "../core/schedule/types";
 import { DateInput } from "../shared/ui/DateInput";
 import { isDatePopoverTarget } from "../shared/ui/datePopover";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
 import { TaskConnectionSection } from "../features/dependency-line/components/TaskConnectionSection";
+import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type TaskDetailPanelHandle = {
   focusName: () => void;
