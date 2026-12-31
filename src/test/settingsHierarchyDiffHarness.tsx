@@ -87,7 +87,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
 } from "../core/schedule/types";
-import { resolveUiScale, type DisplayScalePreference } from "../model/uiScale";
+import { resolveUiScale, type DisplayScalePreference } from "../features/settings/model/uiScale";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
 import {
   buildContextMenuItems,

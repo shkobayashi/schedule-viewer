@@ -1,33 +1,11 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  DISPLAY_SCALE_LS_KEY,
   DISPLAY_SCALE_OPTIONS,
   parseDisplayScalePreference,
-  readDisplayScalePreference,
   resolveUiScale,
   stepDisplayScale,
   uiScaleForViewport,
-  writeDisplayScalePreference,
 } from "./uiScale";
-
-const memory = new Map<string, string>();
-
-function installLocalStorage() {
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => memory.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      memory.set(key, value);
-    },
-    removeItem: (key: string) => {
-      memory.delete(key);
-    },
-  });
-}
-
-afterEach(() => {
-  memory.clear();
-  vi.unstubAllGlobals();
-});
 
 describe("uiScaleForViewport", () => {
   // feature: SET-01
@@ -112,18 +90,5 @@ describe("stepDisplayScale", () => {
     expect(stepDisplayScale("auto", 1.261, "out")).toBe(1.25);
     expect(stepDisplayScale("auto", 1.246, "in")).toBe(1.5);
     expect(stepDisplayScale("auto", 1.246, "out")).toBe(1);
-  });
-});
-
-describe("display scale persistence", () => {
-  // feature: SET-01
-  it("stores fixed ratios and persists auto", () => {
-    installLocalStorage();
-    writeDisplayScalePreference(1.25);
-    expect(memory.get(DISPLAY_SCALE_LS_KEY)).toBe("1.25");
-    expect(readDisplayScalePreference()).toBe(1.25);
-    writeDisplayScalePreference("auto");
-    expect(memory.get(DISPLAY_SCALE_LS_KEY)).toBe("auto");
-    expect(readDisplayScalePreference()).toBe("auto");
   });
 });

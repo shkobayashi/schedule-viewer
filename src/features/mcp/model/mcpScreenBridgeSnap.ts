@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
 import type { ColorSchemePreference } from "../../settings/model/colorScheme";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
-import type { DisplayScalePreference } from "../../../model/uiScale";
+import type { DisplayScalePreference } from "../../settings/model/uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "../../settings/model/viewPreferences";
 import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";

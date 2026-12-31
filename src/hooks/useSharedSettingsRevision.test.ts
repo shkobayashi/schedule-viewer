@@ -8,7 +8,7 @@ import {
   SHARED_SETTINGS_REVISION_EVENT,
   type SharedSettingsRevisionPayload,
 } from "../model/sharedSettingsRevision";
-import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
+import { DISPLAY_SCALE_LS_KEY } from "../features/settings/model/uiScale";
 import {
   ROW_DENSITY_LS_KEY,
   SHOW_LIGHTNING_LS_KEY,

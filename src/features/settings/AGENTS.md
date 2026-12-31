@@ -1,6 +1,6 @@
 # 設定機能（`src/features/settings/`）
 
-配色の好み、ファイルに結びつく見方の引き継ぎ、行の密度、吹き出しの枠、イナズマ線、左一覧の列に触れる純粋関数と読み書き、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`SettingsDialog.tsx`）。表示サイズ、一覧の幅、JSON スキル、設定変更の通知は、いまは `src/model/` に残る。
+配色の好み、ファイルに結びつく見方の引き継ぎ、行の密度、吹き出しの枠、イナズマ線、左一覧の列、表示サイズに触れる純粋関数と読み書き、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`SettingsDialog.tsx`）。一覧の幅、JSON スキル、設定変更の通知は、いまは `src/model/` に残る。
 
 ## 層と依存
 
@@ -11,17 +11,18 @@
 次は種類だけ列挙する。設定の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `App.tsx` が配色と表示の好みの読み書きと適用を呼ぶ。設定ダイアログは外に残る
+- **キーボード** — `useAppKeyboard.ts` が表示サイズの書き込みを呼ぶ
 - **ファイルを開く** — `useScheduleFile.ts` と `applyOpenedFileOptions.ts` が見方の引き継ぎ計画を呼ぶ
-- **他機能** — mcp、sidebar、speech-bubble が表示の好みの型と定数を呼び、mcp が配色の型を呼び、speech-bubble の試験が配色の適用を呼ぶ
+- **他機能** — mcp、sidebar、speech-bubble が表示の好みの型と定数を呼び、mcp が配色と表示サイズの型を呼び、speech-bubble の試験が配色の適用と表示サイズの保存キーを呼ぶ
 - **設定変更の通知** — `useSharedSettingsRevision.ts` が配色の保存キーを読む
 
 ## import 境界
 
-機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/settings/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。`io/` は `App.tsx` と設定ダイアログが読み書きのために読む。
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/settings/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。`io/` は `App.tsx`、設定ダイアログ、`useAppKeyboard.ts` が読み書きのために読む。
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/viewPreferences.ts` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/viewPreferences.ts` は専用の単体試験を置かない。`io/uiScale.desktop.test.ts` はデスクトップ版の表示サイズ保存の試験で、対応する本番は `io/uiScale.ts` である。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -30,8 +31,10 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [io/uiScale.ts](io/uiScale.ts) | 表示サイズの読み書きを扱う。 |
 | [io/viewPreferences.ts](io/viewPreferences.ts) | 行の密度、吹き出しの枠、イナズマ線、左一覧の列の読み書きを扱う。 |
 | [model/colorScheme.ts](model/colorScheme.ts) | 配色の好みの読み書きと、画面への適用を扱う。 |
 | [model/fileBoundViewCarryOver.ts](model/fileBoundViewCarryOver.ts) | ファイルに結びつく見方を、同じパスのときだけ引き継ぐ計画を返す。 |
+| [model/uiScale.ts](model/uiScale.ts) | 表示サイズの型、保存値の読み取り、倍率の計算を扱う。 |
 | [model/viewPreferences.ts](model/viewPreferences.ts) | 行の密度、吹き出しの枠、イナズマ線、左一覧の列の型と保存値の読み取りを扱う。 |
 <!-- feature-file-index:end -->

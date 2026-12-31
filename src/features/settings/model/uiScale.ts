@@ -1,11 +1,4 @@
-import { isTauri } from "@tauri-apps/api/core";
-import {
-  getDesktopWindowDisplayCache,
-  isDesktopWindowDisplayHydrated,
-  patchDesktopWindowDisplay,
-} from "./windowDisplayDesktopBridge";
-import type { WindowDisplayScale } from "./windowDisplayTypes";
-
+// 責務: 表示サイズの型、保存値の読み取り、倍率の計算を扱う。
 /** 手動の表示サイズの下限。自動は 1 未満にならない。 */
 export const UI_SCALE_MIN = 0.5;
 export const UI_SCALE_MAX = 2;
@@ -63,39 +56,6 @@ export function parseDisplayScalePreference(
   return 1;
 }
 
-export function readDisplayScalePreference(): DisplayScalePreference {
-  const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) {
-    return cache.displayScale;
-  }
-  try {
-    return parseDisplayScalePreference(
-      localStorage.getItem(DISPLAY_SCALE_LS_KEY),
-    );
-  } catch {
-    return 1;
-  }
-}
-
-export function writeDisplayScalePreference(
-  preference: DisplayScalePreference,
-): void {
-  if (isTauri() && isDesktopWindowDisplayHydrated()) {
-    patchDesktopWindowDisplay({
-      displayScale: preference as WindowDisplayScale,
-    });
-    return;
-  }
-  try {
-    localStorage.setItem(
-      DISPLAY_SCALE_LS_KEY,
-      preference === "auto" ? "auto" : String(preference),
-    );
-  } catch {
-    // ignore quota / private mode
-  }
-}
-
 const FIXED_DISPLAY_SCALES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
 function roundedScale(value: number): number {
@@ -144,13 +104,4 @@ export function resolveUiScale(
     return uiScaleForViewport(width, height);
   }
   return clampUiScale(preference);
-}
-
-export function readUiScale(): number {
-  if (typeof window === "undefined") return 1;
-  return resolveUiScale(
-    window.innerWidth,
-    window.innerHeight,
-    readDisplayScalePreference(),
-  );
 }
