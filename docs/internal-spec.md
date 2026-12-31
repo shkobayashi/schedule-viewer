@@ -78,156 +78,42 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 
 ## モジュール一覧
 
-### コンポーネント
+手書きのファイル一覧は置かない。置き場の責務は次の表、層と import の向きは本書「[コードの境界](#コードの境界436-ステップ-8)」を正とする。React から Tauri までの流れと、`src-tauri`・`scripts` のファイル単位の説明は「[全体構成](#全体構成)」の表を見る。
 
-| ファイル | 役割 |
+| 場所 | 責務 |
 | --- | --- |
-| `AppMenu.tsx` | ☰ メニュー |
-| `ContextMenu.tsx` | タスク、マイルストン、左のマイルストングループ名の行、カテゴリ、グループ、チャートの空きの右クリックメニューの枠。項目の組み立ては `src/operations/contextMenuItems.tsx`（操作 ID は `operationIds.ts`、ラベルは `operationLabelLink.ts`）。区切り、危険色の削除、Lucide アイコン、ショートカット表示。タスクは編集、複製、確度、ノート、系統、削除。マイルストングループ行は非表示と、条件付きのこの行だけ表示。カテゴリは名前の変更、下へのカテゴリ追加、グループ追加、条件付きの削除。グループは名前の変更、下へのグループ追加、条件付きの削除。マイルストンは編集、確度の切り替え、削除。日付ヘッダー、マイルストン帯の空き、チャート本体の空きは「マイルストンを追加」だけ。`#root` に出す。位置はクリック座標と `offsetWidth` / `offsetHeight` から `anchoredMenu.ts` の `menuShiftForRectWithObstacles`（詳細パネルと開いた差分列を避ける）で一度だけ決める |
-| `TaskDetailPanel.tsx` | 選択が1件のときの右パネル。`applyTaskPatch` で項目ごとに履歴。`fields` があるときは追加項目を `setTaskFieldValue` で1キーずつ更新する。必須で値が空のときだけラベルに「空欄」を付ける。フォーカス中は外部反映を止める。保存は呼び出し時点の文書を土台に、利用者が変えた項目だけ上書きする。開始日と終了日は日付欄を変えたときだけ含める。日付のカレンダーへフォーカスが移っても、パネル内の編集として扱う。色の一覧を読めているウィンドウでは `displayColors` と解決済み配色を渡し、ステータスの直後に `ColorSelectField` で「色」を出す。一覧にある色は名前の左に小さな角丸の四角で示す |
-| `DateInput.tsx` | 日付欄。カレンダーは欄の下に空きが足りないとき上に開き、`datePopover.ts` が `anchoredMenu.ts` の `menuShiftForRect` で画面内に収める |
-| `BulkTaskDetailPanel.tsx` | 選択が2件以上のときの右パネル。共通値の表示と下書き。「件数に適用」で `applyBulkTaskDraft` を一度だけ呼ぶ。下書きがあるあいだは外部反映を止める。色の一覧を読めているウィンドウでは `displayColors` と解決済み配色を渡し、一括用の `ColorSelectField` で「色」を出す |
-| `features/milestone/components/MilestoneField.tsx` | 詳細パネルとタスク複製ダイアログの「対応マイルストン」。`features/milestone/model/milestoneField.ts` で候補と強調行を組み立てる |
-| `DiffStrip.tsx` | チャート右の差分列。畳んだ取っ手と、開いた変更の一覧。空の結果だけ閉じる |
-| `StatusBar.tsx` | 画面下端。未保存のクリックで差分列を開く |
-| `Toolbar.tsx` | `ScheduleToolbarTitle`、検索、絞り込みパネル、吹き出し、系統、線を引く、追加、マイルストン追加、削除、取り消し、やり直し、今日と日・週・月・全体、操作の案内、ショートカット一覧 |
-| `ScheduleToolbarTitle.tsx` | 見出しのタイトル表示、鉛筆による EDIT-20 のその場編集、鉛筆の右の EDIT-21「階層編集」入口。パレットの要求番号だけで編集を始める |
-| `HierarchyLevelsDialog.tsx` | EDIT-21。段ごとの名前・意味・指示、見出し段の上下と削除、段の追加、不一致時の alert、閉じるで `useSchedule.commitLevelDefinitions` |
-| `FieldExtensionEditorOverlay.tsx` | SET-10。主画面の覆い。拡張 JSON の定義を `fieldDefinitionEdit.ts` の下書きで直し、保存で拡張ファイルだけを上書きする |
-| `CatalogEditorOverlay.tsx` | SET-02 / SET-08 / SET-09 の覆いの共通 DOM。`catalogEditorCopy` と render prop で各 Panel を載せる |
-| `CatalogEditorPanelFooter.tsx` | 三種 Panel 共通のフッター（足す・保存・編集を戻す・JSON を書き出す） |
-| `SettingsCatalogSection.tsx` | SET-02 / SET-08 / SET-09 の設定節共通 UI。取り込み、一覧の選択と外す、上書き確認、項目を編集の入口 |
-| `SettingsColorsSection.tsx` | SET-09。`SettingsCatalogSection` に色の説明と `validateColors` を渡す |
-| `SettingsMembersSection.tsx` | SET-02。`SettingsCatalogSection` にメンバー用の説明と `validateMembers` を渡す |
-| `SettingsStatusesSection.tsx` | SET-08。`SettingsCatalogSection` にステータス用の説明と `validateStatuses` を渡す |
-| `MemberCatalogEditorOverlay.tsx` | SET-02。`CatalogEditorOverlay` に `memberCatalogEditorCopy` と `MemberCatalogEditorPanel` を渡す |
-| `MemberCatalogEditorPanel.tsx` | 覆いの一覧と右欄。削除確認などは覆いが持つ |
-| `FieldDefinitionEditorPanel.tsx` | 覆いの一覧と右欄。削除確認は覆いが持つ |
-| `ActiveFilterBar.tsx` | 効いている絞り込みと系統の札 |
-| `FilterPanel.tsx` | 絞り込みの選択欄。欄が窓に収まらないときはパネル内だけ縦スクロールする。タグ、マイルストン、追加項目は候補を絞る入力欄で、候補一覧は `body` に固定配置する。`fields` があるときは `FilterFieldFiltersSection` で、選んだ追加項目だけ条件行を出す |
-| `GuideDialog.tsx` | 操作の案内（`guideContent.ts` の文） |
-| `ShortcutsDialog.tsx` | ショートカット一覧 |
-| `CommandPalette.tsx` | ⌘/Ctrl+K のコマンドパレット |
-| `features/sidebar/components/Sidebar.tsx` | 左の行、階層の細い縦線（`hierarchyGuide.ts` が見えている行から本数を決める）、マイルストングループ名の行の右クリック、折りたたみ、切れた名前の全文、タスク行のクリック選択とホバー帯、左端の握りのマウントと、並べ替え中の半透明の行または塊の描画。一覧の上のホイールは `src/features/sidebar/hooks/useSidebarWheel` が扱う。握りドラッグの開始・プレビュー・確定・取り消しは `App.tsx` が `src/features/row/hooks/useSidebarRowReorder.ts` を呼び、`src/features/sidebar/components/Sidebar.tsx` は渡された結果から握りと半透明塊を描く。説明用半透明は `.explanation-sidebar-veil`（DOM）。示すタスク行は `sidebar-row--explanation-mark` で枠線と `z-index` のみ（y は計算しない）。印に `color` があるときは inline の outline と下敷き、無いときは `kind` 用 CSS。行レイヤの縦位置は `contentYToViewportY` を使う。行の組み立ては本ファイル。見える行と内容の高さと列幅の文字数は `src/features/sidebar/model/` の `visibleRows.ts` と `columnChars.ts` が返す。カテゴリ行・グループ行・見出し行は `src/features/sidebar/components/` の `SidebarHeadingRow.tsx`。タスク行は `src/features/sidebar/components/` の `SidebarTaskRow.tsx`。並べ替えゴーストは `src/features/sidebar/components/` の `SidebarDragGhost.tsx`。名前は `src/features/sidebar/components/` の `SidebarName.tsx`。一覧幅のリサイズは `src/features/sidebar/components/` の `SidebarResizer.tsx`。握り・折りたたみ三角・ステータス列・階層の縦線・ノートボタンは、見出し行とタスク行がそれぞれのファイルから読む |
-| `features/sidebar/model/visibleRows.ts` | 左一覧で描画する見える行の切り出し（窓の上下は `viewportYToContentY`）と、行レイヤの内容の高さ（`src/features/sidebar/model/`） |
-| `features/sidebar/model/columnChars.ts` | 左一覧の担当列とステータス列の表示幅用の文字数（`src/features/sidebar/model/`） |
-| `features/sidebar/components/SidebarName.tsx` | 左一覧の行名、階層行の進捗表示、タスク行の TODO 件数（`src/features/sidebar/components/`） |
-| `features/sidebar/components/RowGrip.tsx` | 左一覧の行左端の握り（`src/features/sidebar/components/`） |
-| `features/sidebar/components/CollapseButton.tsx` | 階層行の折りたたみ三角と展開・折りたたみの読み上げ名（`src/features/sidebar/components/`） |
-| `features/sidebar/components/SidebarResizer.tsx` | 左一覧の幅境界の描画と hook の取り付け（`src/features/sidebar/components/`） |
-| `features/sidebar/components/StatusSidebarCell.tsx` | ステータス列の表示名、または一覧に無い id の札（`src/features/sidebar/components/`） |
-| `features/sidebar/components/SidebarHeadingRow.tsx` | カテゴリ行、グループ行、見出し行（`src/features/sidebar/components/`） |
-| `features/sidebar/components/SidebarTaskRow.tsx` | タスク行（`src/features/sidebar/components/`） |
-| `features/sidebar/components/SidebarDragGhost.tsx` | 並べ替え中の半透明の行または塊（`src/features/sidebar/components/`） |
-| `Timeline.tsx` | チャート全体の配線（T5 後おおよそ 738 行）。日付ヘッダー Stage は `TimelineHeaderPanel`、本体 Konva Stage は `TimelineChartBodyStage`。ポインターの当たりは `useTimelinePointer`。親バー・タスクバー・選択時リサイズは T2。ドラッグ日付チップ・前後の線・接続アーク・系統プレビューと pan／系統ジェスチャは T3。説明は T4（各 Stage 最上段の `ExplanationKonvaVeilLayer.tsx`、VIEW-16 の短い文の吹き出しは `TimelineExplanationBalloons.tsx`）。`.timeline-body` 内で `TimelineChartBodyStage` の直後・`TimelineBodyExplanationBalloons` の直前に、保存した吹き出し用のホストを重ねる（部品は `src/features/speech-bubble/`）。背景・固定親行・イナズマ・本体ガイド・スペース pan・マイルストンホバーは T5 |
-| `TimelineChartBodyStage.tsx` | チャート本体の Konva `Stage` と Layer 束（T5） |
-| `TimelineBodyBackground.tsx` | `buildTimelineBodyBackgroundContent` — 行の色塗り・グリッド・横罫（T5） |
-| `features/row/components/TimelineStickyParentRows.tsx` | `buildTimelineStickyParentRowContent` — スクロール固定の親行（T5） |
-| `TimelineHeaderPanel.tsx` | チャート上部の日付ヘッダー Stage（T1）。`buildTimelineChartHeaderContent` の Layer と説明ベール |
-| `TimelineChartHeaderContent.tsx` | `buildTimelineChartHeaderContent` — 日・週・月ヘッダーの Konva ノード（T1） |
-| `TimelineBodyGrid.tsx` | `buildTimelineBodyColumnNodes` — チャート本体と固定行の背景グリッド（T1） |
-| `features/summary-bar/components/TimelineSummaryBar.tsx` | カテゴリ・グループ・見出し行の親バー（T2） |
-| `features/lightning-line/components/TimelineLightningLine.tsx` | チャート上のイナズマ線（T5） |
-| `features/bar/components/TimelineTaskBar.tsx` | タスクバーの Konva（移動・未選択時の端ドラッグ・ラベル・系統モードの押下）（T2） |
-| `features/bar/components/TimelineResizeHandles.tsx` | 選択タスクの見えるリサイズハンドル（T2） |
-| `features/bar/components/timelineBarResizeHit.ts` | 端ドラッグ用の Konva `hitFunc` とクリック伝播止め（T2） |
-| `features/bar/components/TimelineDragDateLabels.tsx` | 棒ドラッグ中の開始・終了日チップ（T3） |
-| `features/dependency-line/components/TimelinePredecessorLinks.tsx` | 前後関係の矢印と系統プレビュー矢印（T3） |
-| `features/dependency-line/components/TimelineConnectionArcs.tsx` | タスク間接続アークとラベル（T3） |
-| `TimelineBodyExplanationLayers.tsx` | 本体 Stage 内の説明ベール・試し棒 Layer（T4） |
-| `TimelineMilestoneExplanationBalloons.tsx` | マイルストン帯上の説明吹き出し DOM（T4） |
-| `ExplanationKonvaVeilLayer.tsx` | 説明セッションの Konva ベールと抜き。日付ヘッダー、マイルストン帯、チャート本体の Stage に載せる。MCP 読み取り PNG では `explanationKonvaCapture.ts` 経由で Layer を一時的に隠す |
-| `features/milestone/components/MilestoneBand.tsx` | マイルストンのひし形 |
-| `*Dialog.tsx` | [外部仕様](external-spec.md#ダイアログ) の各ダイアログ |
-| `ModalDialog.tsx` | 共通の枠。見出し右に × の閉じる（読み上げ名「閉じる」、ツールチップ Esc）。Escape、フォーカスの保持、背面の操作禁止。`#root` の `inert` は `useLayoutEffect` で付け外しし、閉じたあとの描画の前に外す |
-| `features/sidebar/components/TaskNoteButton.tsx` | ノートの有無で色を分けるボタン |
+| `src/main.tsx` | React のマウント |
+| `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
+| `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI |
+| `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用 |
+| `src/model/` | 型、検証、行、座標、履歴、書き出しなど、未移行の純粋関数と一部 I/O |
+| `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
+| `src/design/` | アプリシェル用の CSS と UI トークン（半径・余白・タイポ・影・モーション） |
+| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations` |
+| `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |
+| `src/shared/date/` | UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
+| `src/sample/` | 起動時のサンプル。同梱テンプレートの日付を開いた日までの暦日差だけずらす |
+| `src-tauri/` | ダイアログ、一時ファイルを使った安全な置き換え、アプリデータ、内容ハッシュ、MCP 待ち受けなどデスクトップの Rust 側 |
+| `scripts/` | 検証器の生成、サンプル検査、バージョン同期、操作マニュアルの GitHub Pages 用サイトビルドなど |
 
-吹き出し（保存した注釈）の実装は `src/features/speech-bubble/` に置く。機能内の置き場所と操作は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と、その表が指す `docs/` を参照する。アプリ全体から触るのはホスト用部品と model の公開計算に限る。層の向きは本書「コードの境界」の表に従う。
+`src/components/`・`src/hooks/`・`src/model/` に残る個々のファイルの役割一覧は、ここでは作らない。ファイルを `src/features/` へ移すときに、その機能の AGENTS.md に生成される「ファイル索引」へ載せる。
 
-マイルストンの実装は `src/features/milestone/` に置く。機能内の置き場所と操作は [src/features/milestone/AGENTS.md](../src/features/milestone/AGENTS.md) と、その表が指す `docs/` を参照する。
+移行済みの機能は、各機能の AGENTS.md に生成される「ファイル索引」を見る。
 
-行（可視判定、並べ替え位置、固定段）の実装は `src/features/row/` に置く。左一覧の行の描画は `src/features/sidebar/` に置く。機能内の置き場所と操作は [src/features/row/AGENTS.md](../src/features/row/AGENTS.md) と、その表が指す `docs/` を参照する。
+- [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md)
+- [src/features/milestone/AGENTS.md](../src/features/milestone/AGENTS.md)
+- [src/features/row/AGENTS.md](../src/features/row/AGENTS.md)
+- [src/features/bar/AGENTS.md](../src/features/bar/AGENTS.md)
+- [src/features/summary-bar/AGENTS.md](../src/features/summary-bar/AGENTS.md)
+- [src/features/lightning-line/AGENTS.md](../src/features/lightning-line/AGENTS.md)
+- [src/features/dependency-line/AGENTS.md](../src/features/dependency-line/AGENTS.md)
+- [src/features/sidebar/AGENTS.md](../src/features/sidebar/AGENTS.md)
 
-タスク棒の実装は `src/features/bar/` に置く。機能内の置き場所と操作は [src/features/bar/AGENTS.md](../src/features/bar/AGENTS.md) と、その表が指す `docs/` を参照する。
+系統（FILTER-08）と `listTasks` は `src/model/dependencies.ts` に残る。前後（VIEW-08）と繋がり（VIEW-15）の描画は `src/features/dependency-line/` にある。
 
-親バーの実装は `src/features/summary-bar/` に置く。機能内の置き場所と操作は [src/features/summary-bar/AGENTS.md](../src/features/summary-bar/AGENTS.md) と、その表が指す `docs/` を参照する。
+`src/shared/chart-space/` の生成索引は [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) を見る。`src/shared/` 横断の入口は [src/shared/AGENTS.md](../src/shared/AGENTS.md) を見てよい。
 
-イナズマ線の実装は `src/features/lightning-line/` に置く。機能内の置き場所と操作は [src/features/lightning-line/AGENTS.md](../src/features/lightning-line/AGENTS.md) と、その表が指す `docs/` を参照する。
-
-前後（VIEW-08）と繋がり（VIEW-15）の依存線の実装は `src/features/dependency-line/` に置く。機能内の置き場所と操作は [src/features/dependency-line/AGENTS.md](../src/features/dependency-line/AGENTS.md) と、その表が指す `docs/` を参照する。系統（FILTER-08）と `listTasks` は `src/model/dependencies.ts` に残る。
-
-左一覧の実装は `src/features/sidebar/` に置く。左一覧の行の描画はここが担う。可視判定、並べ替え位置、固定段は `src/features/row/` に置く。機能内の置き場所と操作は [src/features/sidebar/AGENTS.md](../src/features/sidebar/AGENTS.md) と、その表が指す `docs/` を参照する。
-
-### フック
-
-どれも React の状態か副作用を持つ。
-
-| フック | 持つもの |
-| --- | --- |
-| `useSchedule` | `useSchedule` が文書 React 状態と表示用フックを組み立てる。編集対象、複製元、一括下書き、タスクとカテゴリの並べ替えのプレビュー、`visibleRows`（文書の行）と `displayVisibleRows`（試しの新規タスク行だけ `buildDisplayVisibleRowsWithExplanationTrials` で挿した画面用の行）。書き出し・保存・差分・並べ替えの確定は文書行だけを使う。選択・絞り込み・折りたたみ・系統・説明のための見え方と半透明は `src/hooks/schedule/useScheduleSelection.ts`、`useScheduleFilters.ts`、`useScheduleLineage.ts`、`useScheduleExplain.ts`。文書変更後の選択と系統 id の整理は `scheduleViewPrune.ts`。文書の確定（履歴付き `commitDocument`）、取り消し・やり直し、`replaceScheduleDocument`・`applyMergedDocument`・`replaceDocument`・`reloadDocumentFromDisk` は `useScheduleDocumentCommit.ts` |
-| `useScheduleDocumentCommit` | `documentRef`、履歴、`commitDocument` / `commitCategories` / `commitMilestones`、canonical JSON、MCP 置換、マージ反映、別ファイルへの置換、ディスク再読み込み、取り消し・やり直し。React の setter は `useSchedule` から渡す bridge で更新する |
-| `useScheduleSelection` | `taskSelection` と `selectTask` / `selectTaskWithClick` / `selectTaskFromContextMenu` / `navigateTaskSelection` / `clearSelection` |
-| `useScheduleFilters` | 絞り込み、`searchField`、折りたたみ、吹き出しの畳み（`collapsedBubbleIds`）、マイルストン帯の非表示 id、フィルタ永続化の `setFilterViewState` / `getFilterViewState` / `applyPartialFilterViewState`、担当者候補、タグと追加項目条件の整理 effect。人が絞り込み・行の折りたたみ・吹き出しの畳み（`toggleSpeechBubbleCollapsed`）を変えたときは `clearExplanationOnHumanViewChange` で説明を消してから人の集合を更新する。説明中の吹き出し畳み切り替えは、消す前の `displayedCollapsedBubbleIdSet` を見て、画面上の畳みと逆になるよう人の `collapsedBubbleIds` を足すか外す。説明が無いときは従来どおりトグルする。折りたたみの永続化反映で階層キーを残す処理は `scheduleFilterViewApply.ts` |
-| `useScheduleLineage` | 系統の表示対象 id、`lineageIds`、`toggleLineage` / `showLineage` / `showLineageWithConnections` / `clearLineage`。トグル遷移は `scheduleLineageToggle.ts` |
-| `useScheduleExplain` | `explanationView` と `explanationOverlay`、`clearExplanationSession`、`runExplainViewAction` / `runExplainOverlayAction`。利用者の見方変更で説明を片付ける判定は `scheduleExplainSession.ts` |
-| `useMacOSAppMenu` | macOS のデスクトップ版だけ、画面上部のアプリメニューを組み立てる |
-| `useScheduleFile` | パス、未保存の基準、開く、履歴から開く、ドロップで開く、閉じる確認。保存、控え、外部更新、起動復旧は `src/hooks/scheduleFile/` に分け、戻り値はここがまとめる |
-| `useRecentFiles` | `recent-files.json` の読み直しと消去。ウィンドウが前面になったときも読み直す |
-| `useAppKeyboard` | ウィンドウのキー。押した結果の判断は `appKeyboard.ts` |
-| `useTimelinePointer` | チャートとマイルストン帯のホバー、線を引くときの追随。当たりは `chartHitTest.ts`。クライアント座標のオフセットは `clientOffsetInRect`（正本は `src/shared/chart-space/model/chartClientMap.ts`、`chartHitTest.ts` が再 export）。線ジェスチャのバー当たりも同じオフセット。配置時とポインタ評価時に `stageRects.band` と `stageRects.body` を書く。 |
-| `features/bar/hooks/useTimelineDragDates` | 棒ドラッグ中の日付チップ用プレビュー列と障害矩形（T3） |
-| `useTimelineChartPan` | チャート本体のマウスパン（T3） |
-| `features/dependency-line/hooks/useTimelineLinkGesture` | 系統モードの押下・スクロール・対象クリック（T3）。`resolveLinkModeGesture` と `shouldFireTimelineLinkPointerClick` を使う |
-| `useTimelineExplanationLayers` | 説明オーバーレイの幾何、試しマイルストン／棒／前後アーク、MCP 用 liveAnchors ref の同期（T4） |
-| `useTimelineSpacePanArm` | スペースキーでチャート pan を中ボタン相当として扱う（T5） |
-| `features/milestone/hooks/useTimelineMilestoneHover` | マイルストン帯ホバーから本体上のラベル用 state（T5） |
-| `features/row/hooks/useStickyRowLayout` | 可視行と縦スクロールから固定見出しの段を組み立てる |
-| `features/sidebar/hooks/useSidebarWidthResize` | 左一覧の幅境界のドラッグ、キー、ダブルクリック |
-| `features/sidebar/hooks/useSidebarWheel` | 一覧の上のホイールを `onWheelRows` へ渡す |
-| `features/row/hooks/useSidebarRowReorder` | 左一覧の握りドラッグによる行の並べ替え開始、プレビュー、確定、取り消し |
-| `useTimelineView` | 1日あたりの幅、スクロール、ホイール。キーの `scrollBy` は `useAppKeyboard` から呼ぶ |
-| `useToday` | 今日の日付。日付が変わると更新する |
-| `useMemberCatalog` | カタログの読み込みと選択 |
-| `useCatalogEditorOverlayCore` | SET-02 / SET-08 / SET-09 の覆いに共通する編集セッション。開閉、世代番号、claim の待ち合わせ、破棄確認、設定ファイルモードの同期、外部取り込み・外しへの反応。種別差は呼び出し側の設定で渡す |
-| `useMemberCatalogEditorOverlay` | SET-02 の覆い。`useCatalogEditorOverlayCore` にメンバー用の read・claim・`write_members_at_path`・`overlayReactionToMemberCatalogChange` を渡す |
-| `useStatusCatalog` | ステータス一覧の読み込みと選択。無いときは組み込みの三件 |
-| `useStatusCatalogEditorOverlay` | SET-08 の覆い。`useCatalogEditorOverlayCore` にステータス用の read・claim・`write_statuses_at_path`・`overlayReactionToCatalogChange` を渡す |
-| `useColorCatalogEditorOverlay` | SET-09 の覆い。`useCatalogEditorOverlayCore` に色の一覧用の read・claim・`write_colors_at_path`・`overlayReactionToColorCatalogChange` を渡す |
-| `useAppCalendar` | カレンダーの読み込み |
-| `useMcpScreenBridge` | デスクトップ版だけ。自ウィンドウ宛の `mcp-screen-request` だけを受け、読み取り 7 ツール（`open_windows` は橋渡しで組み立てない）と前面向け操作ツールを組み立てる。操作ツールは `assessMcpOperationGate` と `mcpActionExecutor` を通す（`current_schedule` は `scheduleCurrentJson` を返す。`window` は橋渡しで外れる。文書の `levels`、使用中のステータス `statuses`、使用中の色 `colors`（`displayColors`）、使用中のメンバー `mcpMembers`（`displayMembers`）、追加項目定義 `fields`、見方 `view`（折りたたみ集合、`explanation`、 `visible` の日付と行、表示サイズ、行の密度、イナズマ線、追加列、配色、カレンダー、`milestoneGuideLines`）とタスクの `visibility` を `screenContext` に渡す。`milestoneGuideLines` は `App.tsx` の `milestoneGuideLineIds` と帯の `centerYById` を snap して `buildMcpViewForReadTools` で組み立てる。`explain_view` は `explainView.ts` で検証し（タスク id、マイルストン帯の行 id、星 id、行の折りたたみ、任意の `collapsedBubbleIds`、文書に無い吹き出し id は拒否、`resolveExplanationMilestoneBand`）、`useSchedule.runExplainViewAction` で `explanationView`（メモリ上の一時畳みを含む）を更新し、帯レイアウトは `milestonesForBandLayout` と `visibleMilestoneGroupIds` に載せる。画面上の吹き出し畳みは `displayedCollapsedBubbleSet`、読み取りの `view.collapsedBubbles` と `view.explanation.baseCollapsedBubbles` は `buildMcpViewForReadTools` で組み立てる。`explain_overlay` は `explainOverlay.ts` で検証し（各印は `taskId`・`date`・`milestoneId`・`milestoneGroupId`・`bubbleId` のいずれか一つ。任意 `color` は `#rgb` / `#rrggbb` のみ）、`explainOverlayLayout.ts` で印の吹き出しとスクロールを計算し、`src/features/bar/model/taskBarLayout.ts` の棒矩形を抜きに使い、印の `bubbleId` は `src/features/speech-bubble/model/bubbleLayout.ts` の保存吹き出し矩形へ DOM 枠（`bodyBubbleFrames`）だけを付け左行枠と棒の抜きは付けない、`explanationMarkColor.ts` で色の正規化と枠の下敷きを決め、`useSchedule.runExplainOverlayAction` で `explanationOverlay`（半透明、`summary`、`marks`、`patterns`）を更新する。`ExplanationKonvaVeilLayer.tsx` が Konva でベールと抜きを描き、`ExplanationTrialBarsLayer.tsx` が試しの棒を描き、`features/milestone/components/ExplanationTrialMilestonesLayer.tsx` が試しの星を描き、`TimelineExplanationBalloons.tsx` が DOM で吹き出しを描く。読み取り 3 ツールは `captureMainForMcp.ts` が `data-explanation-overlay` を除いた `.main` を PNG にし、Konva の説明 Layer は取得前後で隠す。読み取りの `view.visible.rows` とチャート・左一覧は `App.tsx` の画面用行（試し行挿入後）を渡し、PNG 取得の直前だけ文書行に切り替え、同じ `try` / `finally` で必ず画面行へ戻す。`.main` の絵が取れないときも読み取り自体は成功とし、JSON の `screenCapture.message` に「今の画面の絵を取れませんでした。」または「絵が大きすぎるため、絵だけ渡せません。」を載せる。`apply_explanation_pattern` は `explainOverlayPatterns.ts` の `applyExplanationPatternToDocument` で `explanationOverlay.patterns` の1件を文書へ反映し、`mcpActionExecutor` から `replaceScheduleDocument` と `scheduleDiffLoad` で `edit_plan` と同じ差分を返す。成功時は試しの計画と半透明を消す。`replace_schedule` は `replaceSchedule.ts` で門（起動未完了・起動復旧ダイアログ・`assessMcpReplaceUiBlocking` の操作中。SYNC-01 の衝突確認だけ開いているときは除く）と引数を検証し、`assessReplaceScheduleLevelCount` で渡した JSON の段数と入れ子を見てから `useSchedule.replaceScheduleDocument` で履歴付き置き換えのあと `scheduleDiffLoad` で差分テキストを返す。衝突確認のあいだに置き換えたときは `useScheduleExternalReload` の `completeReplaceDuringConflictReload` で確認を閉じ、帯用の追跡を残す。編集拒否は `isError`、保存形式が同じときは差分だけ成功。set_view の同期の見方、explain_view、explain_overlay、edit_plan、history、replace_schedule の成功応答は、React の状態を flushSync で反映したあとに返す。 |
-
-### モデル
-
-純粋関数が大半である。副作用があるのは、`scheduleFile.ts`、`memberAppData.ts`、`statusAppData.ts`、`colorAppData.ts`、`calendarAppData.ts`、`exportHtml.ts` の保存、`colorScheme.ts` と `autoUpdate.ts` の localStorage（アプリ全体）、およびデスクトップ版の表示設定の Tauri 書き込み（`uiScale.ts`、`viewPreferences.ts`、`sidebarWidth.ts`、`excelExportColumns.ts` が経路を持つ。ブラウザ版はこれらの localStorage）だけである。
-
-| 関心 | ファイル |
-| --- | --- |
-| 型 | `types.ts`、`memberTypes.ts`、`calendarTypes.ts` |
-| 検証 | `validateSchedule.ts`、`validateMembers.ts`、`validateCalendar.ts`、`*Semantics.ts`、`scheduleMigrate.ts`、`uuidV5.ts`、`validationMessages.ts`、`generated/` |
-| 行と前後関係 | `features/row/model/rows.ts`、`features/row/model/stickyRows.ts`、`features/row/model/taskOrder.ts`、`features/row/model/categoryOrder.ts`、`features/row/model/groupOrder.ts`、`features/row/model/reorderDragBlock.ts`、`features/row/model/outlineTaskOrder.ts`、`dependencies.ts`、`features/dependency-line/model/dependencyGraph.ts`、`features/summary-bar/model/summary.ts`、`progressRollup.ts`、`taskTodos.ts`、`tasks.ts` |
-| 時間軸 | `timeline.ts`、`timelineVisibleDays.ts`、`timelineHeaderScrollAnchor.ts`（T1）、`features/bar/model/timelineVisibleBarObstacles.ts`（T0）、`features/bar/model/timelineDragCommit.ts`（T0）、`features/dependency-line/model/timelineLinkPointerClick.ts`（T0）、`mcpInProgressInvalidation.ts`（T0）、`timelineLiveAnchors.ts` / `features/bar/model/timelineDragDatePreviews.ts` / `features/dependency-line/model/timelinePreparedConnectionArcs.ts` / `features/dependency-line/model/timelineLinkPolylines.ts` / `features/dependency-line/model/timelineLinkPreviewPoints.ts` / `features/dependency-line/model/dependencyLineGeometry.ts` / `features/dependency-line/model/connectionArcLabelLayout.ts`（T3）、`timelineExplanationTrialIds.ts` / `timelineExplanationBandProps.ts` / `timelineExplainLiveAnchorsRef.ts`（T4）、`features/lightning-line/model/lightningPolyline.ts` / `features/bar/model/timelineDragDateChipMetrics`（T5）、`dates.ts`、`monthHeader.ts`、`nonWorkingDay.ts`、`chartHitTest.ts` |
-| 担当とノート | `assigneeIds.ts`（JSON との変換と意味規則）、`assigneeDisplay.ts`、`taskNote.ts` |
-| マイルストン | `features/milestone/model/milestones.ts`、`features/milestone/model/milestoneBandLayout.ts`、`features/milestone/model/milestoneField.ts`、`features/milestone/model/milestoneHoverLabel.ts`、`features/milestone/model/excelMilestone.ts`、`features/milestone/model/timelineBodyGuideMilestones.ts`（本体ガイドの `filterTimelineBodyGuideLineMilestones` は T5） |
-| 対応マイルストン欄と絞り込みのマイルストン欄 | `features/milestone/model/milestoneField.ts` の `buildMilestoneFieldList`、`buildMilestoneFilterList`、`initialMilestoneFieldActiveIndex`、`initialMilestoneFilterActiveIndex` |
-| 履歴と保存形式 | `history.ts`、`serialize.ts` |
-| 画面と開いているファイルの差分 | `scheduleDiff.ts`、`scheduleDiffEntry.ts`、`diffNavigation.ts`、`scheduleDiffLoad.ts`、`diffStripVisibility.ts` |
-| 起点・画面・ファイルの差分と分類 | `baselineDiffs.ts`、`baselineDiffsOutline.ts`（`levels` と `outline` の分類と合成）、`baselineDiffsLoad.ts` |
-| 外部更新時の非衝突合成と判定 | `baselineMerge.ts`（`assessBaselineMerge`、`buildNonConflictingMergedDocument` は `baselineDiffs.ts`。合成の検証は `documentToJson`） |
-| 外部更新確認の一覧表示 | `baselineMergeReview.ts`（`buildBaselineMergeReview`、`buildBaselineMergeConflictReview`。`collectScheduleDiffBlocks` と衝突一覧の追加項目に使用中の定義を渡す） |
-| 反映の取り消しで帯を戻す判定 | `baselineMergeDeferred.ts` |
-| MCP bridge の snap 写像 | `mcpScreenBridgeSnap.ts`（`McpScreenRequest`、`useMcpScreenBridge` が渡す snap から `screenContext` の読み取り用引数へ写す picker） |
-| MCP 用の画面スナップショット | `screenContext.ts`（`filtered_tasks` / `selected_task` / `selected_tasks` / `current_schedule`。タスク系の応答の先頭は `levels`、続けて `statuses`（バーの色を含む）、続けて `colors`、続けて `members`、続けて `fields`、続けて `view`（折りたたみ、`explanation`、表示サイズ、行の密度、イナズマ線、追加列、配色、稼働日カレンダー）。`view` の外側に、半透明が on のときだけ `explanationOverlay`（`translucent`、`summary`、各印と、色を付けた印だけ `color`、`visible`、任意の `patterns`）。`members` は `memberEntriesForMcp` で `id`・`name` と、空でないときだけ `description`。タスクには `colorId` があるときだけ `colorId`、値があるときだけ `fieldValues`）、`explainView.ts`（`explain_view` の JSON と `explanationView`）、`explainOverlay.ts`（`explain_overlay` の JSON と `explanationOverlay`）、`explainOverlayPatterns.ts`（試しの計画の検証、棒矩形、文書への反映）、`explainOverlayLayout.ts`（吹き出し配置とスクロール）、`features/bar/model/taskBarLayout.ts`（棒矩形）、`explanationKonvaCapture.ts`（PNG 用 Konva 非表示）、`captureMainForMcp.ts`（読み取り PNG から説明用 DOM と Konva を除く）、`fieldValuesDiff.ts`（差分テキストの追加項目行）、`hierarchyLevelEdit.ts`（階層ダイアログの確定、保存前の `assessHierarchySave`、`replace_schedule` 前の `assessReplaceScheduleLevelCount`）、`scheduleDiffLoad.ts`（`schedule_diff`。使用中の定義を渡して FILE-07 の追加項目行を出す）、`baselineDiffsLoad.ts`（`baseline_diffs`）、`replaceSchedule.ts`（`replace_schedule` の門と差分上限、`replaceScheduleDocument` の却下理由 `startup_recovery` / `ui_busy` から MCP 拒否文へ写す）、`mcpOperationGate.ts`（前面操作の門。`REPLACE_SCHEDULE_UI_BUSY` など拒否文の定数）、`mcpRegistration.ts` |
-| 絞り込みで残るタスクの列挙 | `taskFilters.ts` の `listTasksMatchingFilter` |
-| ファイルの入出力と、外部更新・控えの判定 | `scheduleExternalReload.ts`、`scheduleRecovery.ts`、`scheduleFile.ts` |
-| 最近開いたファイルの一覧とメニュー文言 | `recentFiles.ts` |
-| アプリデータ | `catalogAppDataLoader.ts`（メンバー・ステータス・色の一覧の共通 loader。`memberAppData.ts`・`statusAppData.ts`・`colorAppData.ts` は parse・validate・claim/release と種別ごとの Tauri 呼び出し）、`catalogEditorCopy.ts`・`catalogEditorUi.ts`（カタログ編集覆いと Panel フッターの文言と UI 判定。C3）、`settingsCatalogSectionCopy.ts`（設定の色・メンバー・ステータス節の文言と UI フラグ。C4）、`memberAppData.ts`、`statusAppData.ts`、`colorAppData.ts`、`calendarAppData.ts` |
-| 書き出し | `exportHtml.ts`、`exportExcel.ts`、`exportView.ts`、`exportFilename.ts` |
-| 見た目の寸法と配色 | `layoutSizes.ts`、`uiScale.ts`、`sidebarWidth.ts`、`colorScheme.ts`、`palette.ts`（UI 色と `applyCssPalette`；吹き出しの枠と尾線は `speechBubbleBorder`（CSS は `--speech-bubble-border`）で、全体の `--border` とは別）、`design/uiTokens.ts`（半径・余白・タイポ・影・モーション）、`design/appChrome.css`（Raycast シェル） |
-| キーボードショートカット | `shortcuts.ts` |
-| 操作の正式名とツールバー略称 | `operationLabels.ts`（`OPERATION_FORMAL`、`TOOLBAR_SHORT`） |
-| ☰ と macOS ファイルメニューの共通行 | `appMenuStructure.ts`（`SHARED_FILE_MENU_ROWS`、`macMenuAccelerator`） |
-| コマンドパレット行のショートカット表示 | `commandPaletteShortcuts.ts` |
-| 操作の案内の文 | `guideContent.ts` |
+パスだけの生成一覧は作らない。
 
 ## 状態
 
