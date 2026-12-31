@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildTimelineMilestoneBandExplanationProps } from "./timelineExplanationBandProps";
-import type { ResolvedColorScheme } from "../shared/design/palette";
-import type { ScheduleId } from "../core/schedule/types";
+import type { ResolvedColorScheme } from "../../../shared/design/palette";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 const scheme = "light" as ResolvedColorScheme;
 

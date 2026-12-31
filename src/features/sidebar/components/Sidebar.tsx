@@ -34,16 +34,16 @@ import {
   explanationSidebarMarkByMilestoneGroup,
   explanationSidebarMarkByTask,
   type ExplanationSidebarMarkDisplay,
-} from "../../../model/explainOverlayLayout";
+} from "../../explain/model/explainOverlayLayout";
 import {
   explanationMarkHaloStroke,
   explanationMarkRingDashStyle,
-} from "../../../model/explanationMarkColor";
+} from "../../explain/model/explanationMarkColor";
 import {
   explanationOverlayActive,
   type ExplanationOverlayState,
-} from "../../../model/explainOverlay";
-import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
+} from "../../explain/model/explainOverlay";
+import { isExplanationTrialVisibleRow } from "../../explain/model/explainOverlayPatterns";
 import { paletteFor } from "../../../shared/design/palette";
 import { NameLabel } from "./SidebarName";
 import { TaskSidebarRow } from "./SidebarTaskRow";

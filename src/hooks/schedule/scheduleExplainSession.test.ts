@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseExplainOverlayRequest } from "../../model/explainOverlay";
+import { parseExplainOverlayRequest } from "../../features/explain/model/explainOverlay";
 import { shouldClearExplanationOnHumanViewChange } from "./scheduleExplainSession";
 
 const bubbleBaseContext = {

@@ -31,8 +31,8 @@ import {
   displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   resolveExplanationMilestoneBand,
-} from "../../../model/explainView";
-import type { ExplanationViewState } from "../../../model/explainView";
+} from "../../explain/model/explainView";
+import type { ExplanationViewState } from "../../explain/model/explainView";
 import {
   duplicateMemberNames,
   memberMapFromList,

@@ -1,7 +1,8 @@
+// 責務: マイルストン帯へ渡す説明用の props を組み立てる。
 import type { ExplanationMarkHole } from "./explainOverlayLayout";
 import type { ExplanationTrialMilestoneLayout } from "./explainOverlayPatterns";
-import type { ResolvedColorScheme } from "../shared/design/palette";
-import type { ScheduleId } from "../core/schedule/types";
+import type { ResolvedColorScheme } from "../../../shared/design/palette";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type TimelineMilestoneBandExplanationProps = {
   explanationVeilHoles: readonly ExplanationMarkHole[] | undefined;

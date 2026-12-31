@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import { beforeAll, expect, vi } from "vitest";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import type {
   Category,
   Milestone,

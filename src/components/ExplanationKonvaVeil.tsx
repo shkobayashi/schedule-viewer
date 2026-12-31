@@ -1,14 +1,14 @@
 import { useEffect, useRef } from "react";
 import { Group, Layer, Rect } from "react-konva";
 import type Konva from "konva";
-import { registerExplanationKonvaCapture } from "../model/explanationKonvaCapture";
+import { registerExplanationKonvaCapture } from "../features/explain/model/explanationKonvaCapture";
 import {
   explanationMarkHaloStroke,
   explanationMarkRingDashStyle,
-} from "../model/explanationMarkColor";
+} from "../features/explain/model/explanationMarkColor";
 import { EXPLANATION_TRIAL_STROKE_WIDTH } from "../shared/design/uiTokens";
 import { paletteFor, type ResolvedColorScheme } from "../shared/design/palette";
-import type { ExplanationMarkHole } from "../model/explainOverlayLayout";
+import type { ExplanationMarkHole } from "../features/explain/model/explainOverlayLayout";
 
 type ExplanationKonvaVeilLayerProps = {
   width: number;

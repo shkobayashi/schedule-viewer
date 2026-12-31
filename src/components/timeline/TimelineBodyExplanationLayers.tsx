@@ -1,8 +1,8 @@
-import type { ExplanationOverlayGeometry } from "../../model/explainOverlayLayout";
+import type { ExplanationOverlayGeometry } from "../../features/explain/model/explainOverlayLayout";
 import type {
   ExplanationTrialBarLayout,
   ExplanationTrialPredecessorArc,
-} from "../../model/explainOverlayPatterns";
+} from "../../features/explain/model/explainOverlayPatterns";
 import type { ResolvedColorScheme } from "../../shared/design/palette";
 import { ExplanationKonvaVeilLayer } from "../ExplanationKonvaVeil";
 import { ExplanationTrialBarsLayer } from "../ExplanationTrialBarsLayer";

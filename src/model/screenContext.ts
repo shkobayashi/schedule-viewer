@@ -37,14 +37,14 @@ import {
   orderedExplainMilestoneIdsForRead,
   orderedExplainTaskIdsForRead,
   type ExplanationViewState,
-} from "./explainView";
+} from "../features/explain/model/explainView";
 import {
   buildMcpExplanationOverlay,
   explanationOverlayActive,
   type BuildMcpExplanationOverlayInput,
   type ExplanationOverlayState,
   type McpExplanationOverlayPayload,
-} from "./explainOverlay";
+} from "../features/explain/model/explainOverlay";
 import {
   buildMcpViewVisible,
   mcpTaskVisibility,
@@ -644,7 +644,7 @@ export function mcpMembersForReadTools(input: {
   return input.appMembers ? [...input.appMembers] : [];
 }
 
-export type { McpExplanationOverlayPayload } from "./explainOverlay";
+export type { McpExplanationOverlayPayload } from "../features/explain/model/explainOverlay";
 
 export type FilteredTasksMcpPayload = {
   levels: McpLevelEntry[];

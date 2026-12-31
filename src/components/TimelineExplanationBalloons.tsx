@@ -1,11 +1,11 @@
 import type {
   ExplanationBalloonLayout,
   ExplanationBubbleFrameLayout,
-} from "../model/explainOverlayLayout";
+} from "../features/explain/model/explainOverlayLayout";
 import {
   explanationMarkHaloStroke,
   explanationMarkRingDashStyle,
-} from "../model/explanationMarkColor";
+} from "../features/explain/model/explanationMarkColor";
 
 type TimelineExplanationBalloonsProps = {
   balloons: readonly ExplanationBalloonLayout[];

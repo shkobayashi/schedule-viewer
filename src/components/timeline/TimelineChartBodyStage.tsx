@@ -9,12 +9,12 @@ import {
 } from "../../model/chartHitTest";
 import { nearestLinkHit } from "../../features/dependency-line/model/dependencyLineGeometry";
 import type { DragBarGeometry, DragDatePreview } from "../../features/bar/model/dragDates";
-import type { ExplanationOverlayGeometry } from "../../model/explainOverlayLayout";
+import type { ExplanationOverlayGeometry } from "../../features/explain/model/explainOverlayLayout";
 import {
   isExplanationTrialVisibleRow,
   type ExplanationTrialBarLayout,
   type ExplanationTrialPredecessorArc,
-} from "../../model/explainOverlayPatterns";
+} from "../../features/explain/model/explainOverlayPatterns";
 import { MILESTONE_GUIDE_DASH } from "../../features/milestone/model/milestoneBandLayout";
 import { milestonesExceededBy } from "../../features/milestone/model/milestones";
 import type { StatusItem } from "../../core/catalog/statusCatalog";

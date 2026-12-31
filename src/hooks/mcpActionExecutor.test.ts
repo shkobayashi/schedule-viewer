@@ -7,8 +7,8 @@ import { MCP_TOOL_APPLY_EXPLANATION_PATTERN } from "../model/mcpToolNames";
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
-} from "../model/explainOverlayPatterns";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
+} from "../features/explain/model/explainOverlayPatterns";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import type { ScheduleDocument } from "../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 

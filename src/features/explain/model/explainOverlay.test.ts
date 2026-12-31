@@ -10,14 +10,14 @@ import {
 import {
   estimateSidebarBubbleMeasuredHeight,
   layoutSidebarBubblePaint,
-} from "../features/speech-bubble/model/bubbleLayout";
+} from "../../speech-bubble/model/bubbleLayout";
 import { explanationMarkVisibleInViewport } from "./explainOverlayLayout";
-import { parseDate } from "../shared/date/dates";
+import { parseDate } from "../../../shared/date/dates";
 import type {
   Category,
   Milestone,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 const taskRow = (
   id: string,

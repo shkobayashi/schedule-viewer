@@ -24,9 +24,9 @@ import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
   parseApplyExplanationPatternRequest,
-} from "../model/explainOverlayPatterns";
-import { explanationOverlayActive } from "../model/explainOverlay";
-import type { ExplanationOverlayState } from "../model/explainOverlay";
+} from "../features/explain/model/explainOverlayPatterns";
+import { explanationOverlayActive } from "../features/explain/model/explainOverlay";
+import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
 import type {
   ScheduleDocument,
   ScheduleLevelDef,

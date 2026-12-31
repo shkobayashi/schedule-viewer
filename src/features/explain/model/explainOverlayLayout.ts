@@ -1,54 +1,55 @@
-import { duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
-import { parseDate } from "../shared/date/dates";
-import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
+// 責務: 説明の抜きと吹き出しとスクロールの位置を計算する。
+import { duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
+import { parseDate } from "../../../shared/date/dates";
+import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
 import {
   contentXToViewportX,
   viewportXToContentX,
-} from "../shared/chart-space/model/chartScrollMap";
-import { scrollXToRevealTask } from "./chartScroll";
-import { scrollYToRevealTask } from "../features/row/model/stickyRows";
-import { layoutStickyHeaders } from "../features/row/model/stickyRows";
-import { taskBarWidthPx } from "./timeline";
+} from "../../../shared/chart-space/model/chartScrollMap";
+import { scrollXToRevealTask } from "../../../model/chartScroll";
+import { scrollYToRevealTask } from "../../row/model/stickyRows";
+import { layoutStickyHeaders } from "../../row/model/stickyRows";
+import { taskBarWidthPx } from "../../../model/timeline";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,
   taskBarRectInBody,
-} from "../features/bar/model/taskBarLayout";
+} from "../../bar/model/taskBarLayout";
 import {
   dateColumnRectInHeader,
   milestoneBandBlockRectInBand,
   milestoneDiamondRectInBand,
-} from "./taskBarLayout";
+} from "../../../model/taskBarLayout";
 import {
   layoutVisibleSidebarBubblePaints,
   sidebarBubbleDisplayBox,
   resolveSidebarBubbleMeasuredHeight,
   rowIndexForBubbleTarget,
-} from "../features/speech-bubble/model/bubbleLayout";
-import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
+} from "../../speech-bubble/model/bubbleLayout";
+import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
 import {
   milestoneGroupLocalYFromLane,
   milestoneGroupLocalYToBandStageY,
-} from "../features/milestone/model/milestoneBandY";
-import type { StickyDraw } from "../features/row/model/stickyRows";
+} from "../../milestone/model/milestoneBandY";
+import type { StickyDraw } from "../../row/model/stickyRows";
 import {
   collectTaskBarLabelObstacles,
   estimateChartTextWidth,
   type TaskBarAnchor,
   type TextObstacleRect,
-} from "./chartTextMetrics";
+} from "../../../model/chartTextMetrics";
 import type { ExplanationMark, ExplanationMarkKind } from "./explainOverlayTypes";
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 import { trialMarkBarRect } from "./explainOverlayPatterns";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
   Category,
   OutlineRoot,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export function buildTaskBarAnchorsForOverlay(input: {
   visibleRows: readonly VisibleRow[];

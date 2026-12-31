@@ -5,7 +5,7 @@ import { tryAddPredecessorLink } from "../features/dependency-line/model/depende
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
-} from "../model/explainOverlayPatterns";
+} from "../features/explain/model/explainOverlayPatterns";
 import { MCP_OPERATION_UI_BUSY } from "../model/mcpOperationGate";
 import { applyMilestoneEdit } from "../features/milestone/model/milestones";
 import { relaxFiltersForNewTask, taskMatchesFilter } from "../features/filter/model/taskFilters";

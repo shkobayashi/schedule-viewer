@@ -17,19 +17,19 @@ import {
   trialMarkBarRect,
 } from "./explainOverlayPatterns";
 import { parseExplainOverlayRequest } from "./explainOverlay";
-import { tasksInOutlineParent } from "./outlineTasks";
-import { taskBarAnchorInBody, taskBarRectInBody } from "../features/bar/model/taskBarLayout";
-import { milestoneDiamondRectInBand } from "./taskBarLayout";
-import { serializeScheduleDocument } from "./scheduleFile";
-import type { TaskBarAnchor } from "./chartTextMetrics";
+import { tasksInOutlineParent } from "../../../model/outlineTasks";
+import { taskBarAnchorInBody, taskBarRectInBody } from "../../bar/model/taskBarLayout";
+import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
+import { serializeScheduleDocument } from "../../../model/scheduleFile";
+import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
 import type {
   Category,
   Milestone,
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
-import type { VisibleRow } from "./types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 
 function patternStub(

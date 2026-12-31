@@ -113,16 +113,16 @@ import {
   displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   explanationViewActive,
-} from "../model/explainView";
+} from "../features/explain/model/explainView";
 import {
   explanationOverlayActive,
   explanationSessionActive,
-} from "../model/explainOverlay";
-import { buildDisplayVisibleRowsWithExplanationTrials } from "../model/explainOverlayPatterns";
+} from "../features/explain/model/explainOverlay";
+import { buildDisplayVisibleRowsWithExplanationTrials } from "../features/explain/model/explainOverlayPatterns";
 import {
   type ExplanationScrollPlan,
   type PlanExplanationScrollInput,
-} from "../model/explainOverlayLayout";
+} from "../features/explain/model/explainOverlayLayout";
 import {
   initialDocumentSnapshot,
 } from "./schedule/documentSnapshot";
