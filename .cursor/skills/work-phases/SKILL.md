@@ -8,7 +8,7 @@ description: >-
 
 # 段階で進める
 
-計画からマージ可能な状態まで、段階とセッションの切り方を揃える。ツール名やボット名を必須にしない。Cursor Cloud Agent の git 禁止事項は [docs/development.md](../../../docs/development.md)「Cursor Cloud Agent」を見る。
+計画からマージ可能な状態まで、段階とセッションの切り方を揃える。ツール名やボット名を必須にしない。Cursor Cloud Agent の git 禁止事項は [docs/development.md](../../../docs/development.md)「Cursor Cloud Agent」を見る。段階の記録の同時更新は、下の「記録」に従う。
 
 ## 段階
 
