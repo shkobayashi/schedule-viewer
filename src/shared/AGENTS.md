@@ -16,6 +16,9 @@
 | 閉じるボタン | ダイアログとコマンドパレットの × を同じ読み上げ名と Esc 表示にする。 | `DialogCloseButton` | `src/shared/ui/DialogCloseButton.tsx` |
 | ボタン | ダイアログのボタンの見た目を揃える。 | `UiButton` | `src/shared/ui/UiButton.tsx` |
 | 背景の操作止め | ダイアログやパレットが開いているあいだ `#root` を inert にする。 | `acquireBackgroundInert` | `src/shared/ui/backgroundInert.ts` |
+| メニューの位置 | メニューをアンカーの下へ置き、画面の端や右側のパネルと重ならないようずらす。 | `anchorBelowRect`、`menuShiftForRect`、`menuViewportShift`、`menuShiftForRectWithObstacles`、`collectContextMenuObstacles` | `src/shared/ui/anchoredMenu.ts` |
+| メニューのフォーカス | メニュー項目を端へ移し、↑↓ と Home/End で動かす。 | `menuItems`、`focusMenuEdge`、`moveMenuFocus` | `src/shared/ui/menuFocus.ts` |
+| 知らせの帯 | 短い知らせを画面の帯として出す。押せる帯にもできる。 | `AppToast` | `src/shared/ui/AppToast.tsx` |
 | チャートの座標の型 | 内容座標、表示座標、Stage 相対、Konva 絶対座標、クライアント座標を型で区別する。 | `ChartContentPoint`、`ChartViewportPoint`、`ChartStagePoint`、`KonvaAbsolutePoint`、`ClientPoint` | `src/shared/chart-space/model/chartCoordinates.ts` |
 | 日付と横位置 | 暦日とチャートの横位置、一日幅と px の換算を行う。 | `dateToContentX`、`dateToViewportX`、`viewportXToDate`、`chartPxToDays`、`chartDaysToPx` | `src/shared/chart-space/model/chartDateScale.ts` |
 | チャート空間をまとめて使う | いまの原点・一日幅・スクロール・倍率から、日付と座標の変換をまとめて持つ。 | `createChartSpace`、`ChartSpace`、`ChartStageRects` | `src/shared/chart-space/model/chartDateScale.ts` |

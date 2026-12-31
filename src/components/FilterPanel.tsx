@@ -36,7 +36,7 @@ import {
   type ScheduleFilters,
   type StatusFilter,
 } from "../model/types";
-import { anchorBelowRect, menuShiftForRect } from "./anchoredMenu";
+import { anchorBelowRect, menuShiftForRect } from "../shared/ui/anchoredMenu";
 import type { AssigneeFilterOption } from "./assigneeFilterOption";
 import {
   FilterComboDropdown,
