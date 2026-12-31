@@ -222,7 +222,17 @@ const coreOutsideImportMessage =
   "src/core は src/core と src/shared 以外を import しない（internal-spec「コードの境界」）";
 
 /**
- * src/core 直下と schedule / catalog / validation 直下。
+ * src/core 直下。`../shared` は shared。`../core` は core。
+ * `../` で core と shared を出る。
+ */
+const coreRootOutsideImportPattern = {
+  regex:
+    "^(?:\\.\\./)(?!(?:shared|core)(?:/|$))|^(?:\\.\\./){2,}|^src/(?!(?:core|shared)(?:/|$))",
+  message: coreOutsideImportMessage,
+};
+
+/**
+ * schedule / catalog / validation 直下。
  * `../../shared` は shared。`../../` で core と shared を出る。
  */
 const coreOutsideImportPattern = {
@@ -434,8 +444,18 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/core/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [coreRootOutsideImportPattern],
+        },
+      ],
+    },
+  },
+  {
     files: [
-      "src/core/*.{ts,tsx}",
       "src/core/schedule/**/*.{ts,tsx}",
       "src/core/catalog/**/*.{ts,tsx}",
       "src/core/validation/*.{ts,tsx}",
