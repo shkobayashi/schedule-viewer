@@ -1,5 +1,5 @@
-import { assigneeIdsEqual } from "./assigneeIds";
-import { applyTaskColorId } from "./taskColorId";
+import { assigneeIdsEqual } from "../core/schedule/assigneeIds";
+import { applyTaskColorId } from "../core/schedule/taskColorId";
 import { tryAddPredecessorLink } from "../features/dependency-line/model/dependencyGraph";
 import {
   findTaskInOutline,
@@ -14,7 +14,7 @@ import {
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import { formatValidationErrors } from "./validateSchedule";
 import type { MemberId } from "../core/catalog/memberTypes";
-import { applyTaskTags } from "./taskTags";
+import { applyTaskTags } from "../core/schedule/taskTags";
 import { mapTasks } from "./tasks";
 import type {
   Category,

@@ -14,7 +14,7 @@ import {
 } from "../core/catalog/fieldExtensionMerge";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 
-import { normalizeFieldDefinition } from "./taskFields";
+import { normalizeFieldDefinition } from "../core/schedule/taskFields";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export function nextFieldExtensionCatalogId(

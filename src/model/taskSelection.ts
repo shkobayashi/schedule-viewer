@@ -3,7 +3,7 @@ import type {
   ScheduleId,
 } from "../core/schedule/types";
 import type { VisibleRow } from "./types";
-import { findTaskInDocument } from "./hierarchy";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
 import type { OutlineRoot } from "../core/schedule/types";
 
 export type TaskSelectionState = {

@@ -51,7 +51,7 @@ import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { DEFAULT_FILTERS } from "../model/filterChips";
 import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
-import { pruneSelectedTags, collectTagsFromTasks } from "../model/taskTags";
+import { pruneSelectedTags, collectTagsFromTasks } from "../core/schedule/taskTags";
 import {
   emptyTaskSelection,
   moveSelectionByArrow,

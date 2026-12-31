@@ -13,7 +13,7 @@ import { assessHierarchySave } from "../../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,
-} from "../../model/taskFields";
+} from "../../core/schedule/taskFields";
 
 import { withSaveFlight } from "./saveFlight";
 import type { ScheduleFieldDef } from "../../core/schedule/types";

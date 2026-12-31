@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import levels5Sample from "../../examples/hierarchy/levels-5.schedule.json";
-import { hierarchyLayoutContext } from "./hierarchy";
+import { hierarchyLayoutContext } from "../core/schedule/hierarchy";
 import type {
   Category,
   ScheduleDocument,

@@ -10,7 +10,7 @@ import {
   appendAssigneeId,
   moveAssigneeId,
   removeAssigneeAt,
-} from "../model/assigneeIds";
+} from "../core/schedule/assigneeIds";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
 
 type AssigneeListFieldProps = {

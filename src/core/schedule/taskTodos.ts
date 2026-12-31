@@ -7,7 +7,7 @@ import type {
   ScheduleId,
   Task,
   TaskTodoItem,
-} from "../core/schedule/types";
+} from "./types";
 import { mapAllTasksInOutline } from "./outlineTaskMap";
 import { mapTasks } from "./taskTraversal";
 

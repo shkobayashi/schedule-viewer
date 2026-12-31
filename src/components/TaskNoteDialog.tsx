@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { normalizeTaskNote } from "../model/taskNote";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
 import { ModalDialog } from "../shared/ui/ModalDialog";
 import type { Task } from "../core/schedule/types";
 

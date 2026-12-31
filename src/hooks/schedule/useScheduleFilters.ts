@@ -37,8 +37,8 @@ import {
   memberOptionLabel,
 } from "../../model/assigneeDisplay";
 import type { Member } from "../../core/catalog/memberTypes";
-import { collectTagsFromTasks, pruneSelectedTags } from "../../model/taskTags";
-import { collectTasksFromDocument } from "../../model/hierarchy";
+import { collectTagsFromTasks, pruneSelectedTags } from "../../core/schedule/taskTags";
+import { collectTasksFromDocument } from "../../core/schedule/hierarchy";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,

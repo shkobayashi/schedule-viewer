@@ -10,10 +10,9 @@ import {
   type ScheduleLevelDef,
   type Task,
   type TaskGroup,
-} from "../core/schedule/types";
-import type { HierarchyRowKind } from "./types";
+} from "./types";
 
-export type { HierarchyRowKind, OutlineBranch, OutlineChild, OutlineRoot, ScheduleLevelDef };
+export type { OutlineBranch, OutlineChild, OutlineRoot, ScheduleLevelDef };
 
 export const HIERARCHY_MISMATCH_MESSAGE =
   "階層の定義と入れ子の数が違います。";
@@ -136,16 +135,6 @@ function branchDepthMatches(
     if (!result.aligned) return result;
   }
   return { aligned: true };
-}
-
-export function hierarchyRowKind(
-  levelIndex: number,
-  levelCount: number,
-): HierarchyRowKind {
-  if (levelCount <= 1) return "middle";
-  if (levelIndex === 0) return "top";
-  if (levelIndex === levelCount - 2) return "taskParent";
-  return "middle";
 }
 
 export function hierarchyLevelLabel(

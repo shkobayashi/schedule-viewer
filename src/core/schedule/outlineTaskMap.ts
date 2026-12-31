@@ -3,7 +3,7 @@ import type {
   OutlineChild,
   OutlineRoot,
   Task,
-} from "../core/schedule/types";
+} from "./types";
 
 function mapOutlineChildForAll(
   node: OutlineChild,

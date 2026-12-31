@@ -1,7 +1,7 @@
 import { isIsoDateString } from "../shared/date/dates";
-import { validateAssigneeIdsSemantics, taskAssigneeIds } from "./assigneeIds";
-import { collectTasksFromDocument, isOutlineBranch, isTaskNode } from "./hierarchy";
-import { validateTaskFieldValuesSemantics } from "./taskFields";
+import { validateAssigneeIdsSemantics, taskAssigneeIds } from "../core/schedule/assigneeIds";
+import { collectTasksFromDocument, isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
+import { validateTaskFieldValuesSemantics } from "../core/schedule/taskFields";
 import type {
   OutlineRoot,
   ScheduleDocument,

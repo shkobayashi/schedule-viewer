@@ -1,13 +1,13 @@
-import { isIsoDateString } from "../shared/date/dates";
+import { isIsoDateString } from "../../shared/date/dates";
 import { collectTasksFromDocument } from "./hierarchy";
 import type {
   OutlineRoot,
   ScheduleDocument,
   Task,
   TaskFieldValues,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "./types";
+import type { ScheduleFieldDef } from "./types";
 
 export function fieldDefinitionKeys(
   fields: readonly ScheduleFieldDef[] | undefined,
@@ -324,11 +324,11 @@ export function applyTaskFieldValue(
 }
 
 export function setTaskFieldValueOnCategories(
-  categories: import("../core/schedule/types").Category[],
+  categories: import("./types").Category[],
   taskId: string,
   def: ScheduleFieldDef,
   value: string | number | undefined,
-): import("../core/schedule/types").Category[] {
+): import("./types").Category[] {
   return categories.map((category) => ({
     ...category,
     groups: category.groups.map((group) => ({

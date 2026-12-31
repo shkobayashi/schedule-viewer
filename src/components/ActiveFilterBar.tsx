@@ -5,7 +5,7 @@ import {
   filterChipClearPatch,
   type FilterChipKind,
 } from "../model/filterChips";
-import { removeSelectedTag } from "../model/taskTags";
+import { removeSelectedTag } from "../core/schedule/taskTags";
 import type {
   Milestone,
   MilestoneGroup,

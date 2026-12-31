@@ -12,7 +12,7 @@ import {
   parseTaskFieldInput,
   setTaskFieldValueOnCategories,
   validateTaskFieldValuesSemantics,
-} from "./taskFields";
+} from "../core/schedule/taskFields";
 import { defaultFieldValuesForNewTask } from "./fieldDefinitionEdit";
 import type {
   ScheduleDocument,

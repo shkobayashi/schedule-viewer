@@ -4,7 +4,7 @@ import {
   applyTaskNote,
   hasTaskNote,
   normalizeTaskNote,
-} from "./taskNote";
+} from "../core/schedule/taskNote";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

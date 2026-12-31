@@ -5,7 +5,7 @@ import {
   resolveBubbleAnchorRowId,
   speechBubblesById,
 } from "./bubbleGraph";
-import { isOutlineBranch } from "../../../model/hierarchy";
+import { isOutlineBranch } from "../../../core/schedule/hierarchy";
 import type {
   OutlineChild,
   OutlineRoot,

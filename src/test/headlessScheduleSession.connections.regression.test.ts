@@ -7,7 +7,7 @@ import {
   tryUpdateConnectionLabel,
 } from "../features/dependency-line/model/connectionGraph";
 import { brokenLinkTaskIdsFromTasks } from "../features/dependency-line/model/dependencyGraph";
-import { collectTasksFromDocument, hierarchyLayoutContext } from "../model/hierarchy";
+import { collectTasksFromDocument, hierarchyLayoutContext } from "../core/schedule/hierarchy";
 import { categoriesAfterDuplicate } from "../model/tasks";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";

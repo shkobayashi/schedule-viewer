@@ -3,7 +3,7 @@ import { mapAllTasksInOutline } from "./outlineTaskMap";
 import type {
   OutlineRoot,
   Task,
-} from "../core/schedule/types";
+} from "./types";
 
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",

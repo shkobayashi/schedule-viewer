@@ -1,5 +1,5 @@
-import { forEachTask } from "./taskTraversal";
-import { type TaskRef } from "./taskRef";
+import { forEachTask } from "../core/schedule/taskTraversal";
+import { type TaskRef } from "../core/schedule/taskRef";
 import type {
   Category,
   ScheduleId,
@@ -7,7 +7,7 @@ import type {
   TaskConnection,
 } from "../core/schedule/types";
 
-export type { TaskRef } from "./taskRef";
+export type { TaskRef } from "../core/schedule/taskRef";
 
 export function listTasks(categories: Category[]): TaskRef[] {
   const tasks: TaskRef[] = [];

@@ -2,7 +2,7 @@ import {
   collectTasksFromDocument,
   findTaskInDocument,
   isOutlineBranch,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import {
   categoryCollapseKey,
   groupCollapseKey,

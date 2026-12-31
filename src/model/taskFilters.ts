@@ -4,14 +4,14 @@ import {
   isTaskNode,
   scheduleStoresTasksInOutline,
   taskHierarchyLabels,
-} from "./hierarchy";
-import { normalizeTaskNote } from "./taskNote";
+} from "../core/schedule/hierarchy";
+import { normalizeTaskNote } from "../core/schedule/taskNote";
 import {
   activeFieldFilterCount,
   relaxFieldFiltersForNewTask,
   taskMatchesFieldFilters,
 } from "./fieldFilters";
-import { taskHasAnySelectedTag } from "./taskTags";
+import { taskHasAnySelectedTag } from "../core/schedule/taskTags";
 import { BUILTIN_STATUS_ITEMS, isDoneStatus, type StatusItem } from "../core/catalog/statusCatalog";
 import { isOverdue } from "./timeline";
 import {

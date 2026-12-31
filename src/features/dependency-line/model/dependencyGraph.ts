@@ -4,7 +4,7 @@ import {
   validatePredecessorRefs,
   type ValidationIssue,
 } from "../../../model/scheduleSemantics";
-import { forEachTask, mapTasks } from "../../../model/taskTraversal";
+import { forEachTask, mapTasks } from "../../../core/schedule/taskTraversal";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type Category,

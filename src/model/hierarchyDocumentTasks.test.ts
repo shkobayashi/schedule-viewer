@@ -4,7 +4,7 @@ import { lineageTaskIdsFromTasks } from "./dependencies";
 import {
   collectTasksFromDocument,
   findTaskInDocument,
-} from "./hierarchy";
+} from "../core/schedule/hierarchy";
 import { outlineAfterDuplicate, tryAddPredecessorLinkInOutline } from "./outlineTasks";
 import { buildSelectedTasksPayload } from "./screenContext";
 import { pruneTaskSelection, singleTaskSelection } from "./taskSelection";

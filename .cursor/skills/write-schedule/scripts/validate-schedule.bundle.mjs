@@ -3722,7 +3722,7 @@ function parseSpeechBubbleColor(value) {
   return parseExplanationMarkColor(value);
 }
 
-// src/model/hierarchy.ts
+// src/core/schedule/hierarchy.ts
 var LEGACY_THREE_LEVEL_DEFS = [
   { name: "\u30AB\u30C6\u30B4\u30EA", meaning: "\u6700\u4E0A\u6BB5\u306E\u898B\u51FA\u3057\u3002" },
   { name: "\u30B0\u30EB\u30FC\u30D7", meaning: "\u30BF\u30B9\u30AF\u306E\u4E00\u3064\u4E0A\u306E\u898B\u51FA\u3057\u3002" },
@@ -4175,7 +4175,7 @@ function normalizeSpeechBubblesInDocument(doc) {
   return anyChanged ? { ...withAttach, bubbles } : withAttach;
 }
 
-// src/model/assigneeIds.ts
+// src/core/schedule/assigneeIds.ts
 function assigneeIdsFromJson(value) {
   if (value == null) return [];
   if (typeof value === "string") return [value];
@@ -4359,7 +4359,7 @@ function validateAssigneeIdInputSemantics(data2) {
   return issues;
 }
 
-// src/model/taskFields.ts
+// src/core/schedule/taskFields.ts
 function hasNewline(value) {
   return /[\r\n]/.test(value);
 }
@@ -5066,7 +5066,7 @@ function validatePredecessorRefs(doc) {
   return issues;
 }
 
-// src/model/taskTodos.ts
+// src/core/schedule/taskTodos.ts
 function progressFromTodoItems(items) {
   if (items.length === 0) return 0;
   const done = items.filter((item) => item.done).length;

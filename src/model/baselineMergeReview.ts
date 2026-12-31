@@ -1,7 +1,7 @@
 import type { BaselineClassificationLine } from "./baselineDiffs";
 import { headlineForDisplay } from "./baselineMerge";
 import { fieldValueChangeLinesForDiff } from "./fieldValuesDiff";
-import { collectTasksFromDocument } from "./hierarchy";
+import { collectTasksFromDocument } from "../core/schedule/hierarchy";
 import { collectScheduleDiffBlocks } from "./scheduleDiff";
 import {
   SCHEDULE_SCHEMA_VERSION,

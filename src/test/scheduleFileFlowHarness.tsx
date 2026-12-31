@@ -29,7 +29,7 @@ import { useFieldExtensionEditorOverlay } from "../hooks/useFieldExtensionEditor
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { listTasks } from "../model/dependencies";
-import { findTaskInDocument } from "../model/hierarchy";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
 import { documentToJsonString } from "../model/serialize";
 import {
   emptyTaskSelection,

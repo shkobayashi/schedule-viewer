@@ -9,7 +9,7 @@ import {
   groupCollapseKey,
   hierarchyCollapseKey,
 } from "../features/row/model/rows";
-import { findTaskInDocument } from "./hierarchy";
+import { findTaskInDocument } from "../core/schedule/hierarchy";
 import { speechBubblesOrEmpty } from "../features/speech-bubble/model/bubbles";
 import type {
   ScheduleDocument,

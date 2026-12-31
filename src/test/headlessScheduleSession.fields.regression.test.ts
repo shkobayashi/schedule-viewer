@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseTaskFieldInput,
   setTaskFieldValueOnCategories,
-} from "../model/taskFields";
+} from "../core/schedule/taskFields";
 import { findTaskById } from "../model/tasks";
 
 import { openHeadlessSchedule } from "./headlessScheduleSession";

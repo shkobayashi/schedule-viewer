@@ -24,7 +24,7 @@ import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import { successorIds } from "../features/dependency-line/model/dependencyGraph";
 import { listTasks } from "../model/dependencies";
-import { findTaskInDocument, levelBannerText } from "../model/hierarchy";
+import { findTaskInDocument, levelBannerText } from "../core/schedule/hierarchy";
 import {
   documentHasExplicitLevels,
   levelDefsForEditor,
