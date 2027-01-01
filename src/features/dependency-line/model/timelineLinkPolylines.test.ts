@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { DependencyLink } from "./dependencyGraph";
 import { buildTimelineLinkPolylines } from "./timelineLinkPolylines";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import type {
   ScheduleId,
   Task,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const taskA: Task = {
   id: "00000000-0000-4000-8000-000000000001",

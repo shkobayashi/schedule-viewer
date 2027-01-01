@@ -17,10 +17,8 @@ import type {
   SpeechBubble,
   Task,
 } from "../../../core/schedule/types";
-import type {
-  ScheduleFilters,
-  VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const TASK_B = "e1000001-0000-4000-8000-000000000002";

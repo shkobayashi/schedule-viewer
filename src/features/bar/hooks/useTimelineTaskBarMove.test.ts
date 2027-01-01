@@ -2,7 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import type Konva from "konva";
-import { setMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
+import { setMcpInProgressGeneration } from "../../mcp/model/mcpInProgressInvalidation";
 import type { DragBarGeometry } from "../model/dragDates";
 import type { ScheduleId } from "../../../core/schedule/types";
 import { useTimelineTaskBarMove } from "./useTimelineTaskBarMove";

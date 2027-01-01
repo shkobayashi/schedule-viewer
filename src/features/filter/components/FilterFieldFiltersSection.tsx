@@ -16,7 +16,7 @@ import {
   isFieldFilterActive,
   type FieldFilterCondition,
 } from "../model/fieldFilters";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../model/scheduleFilters";
 import { FilterComboDropdown } from "./filterComboDropdown";
 import {
   filterSearchListMaxHeightPx,

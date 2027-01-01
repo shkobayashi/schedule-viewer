@@ -1,7 +1,7 @@
 import {
   isValidReleaseVersion,
   updaterEndpointForVersion,
-} from "../src/model/releaseVersion.ts";
+} from "../src/features/app-update/model/releaseVersion.ts";
 import { readFileSync } from "node:fs";
 import { readAllProjectVersions } from "./project-version-files.ts";
 

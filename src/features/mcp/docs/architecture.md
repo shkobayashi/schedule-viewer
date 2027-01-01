@@ -19,10 +19,10 @@ MCP 機能は次の層に分かれます。変更は、その仕事を受け持�
 - **画面マウント** — `App.tsx`
 - **設定** — `src/app/layout/SettingsDialog.tsx`
 - **文書の確定** — `src/features/document/hooks/useScheduleDocumentCommit.ts`
-- **ツール名** — `src/model/mcpToolNames.ts`
-- **進行中の世代** — `src/model/mcpInProgressInvalidation.ts`
-- **新しいウィンドウの診断** — `src/model/mcpOpenNewWindowDiagnostic.ts`
-- **MCP の注意** — `docs/feature-notes/mcp-and-skills.md`
+- **ツール名** — `src/features/mcp/model/mcpToolNames.ts`
+- **進行中の世代** — `src/features/mcp/model/mcpInProgressInvalidation.ts`
+- **新しいウィンドウの診断** — `src/features/mcp/io/mcpOpenNewWindowDiagnostic.ts`
+- **MCP の注意** — `src/features/mcp/docs/mcp-and-skills.md`
 
 画面橋のフックは `mcp_reply`、`mcp_screen_listener_ready`、`mcp_harness_gui_trace` を呼びます。操作のフックは、Excel の列の読み、スケジュールファイルの読みと保存、窓の生成・前面・ドロップ読みを画面の組み立てから受け取ります。画面橋のフックは、スケジュールファイルの読みを画面の組み立てから受け取ります。カレンダー操作の model は、設定ファイル保存スロットの収集を画面の組み立てから受け取ります。操作のフックは、自動更新のオンオフの書き込みをアプリ更新の model から読みます。閉じる待ちは `src/features/window/model/windowCloseCoordination.ts` を読み、登録解除は組み立て側が window の io から渡します。
 

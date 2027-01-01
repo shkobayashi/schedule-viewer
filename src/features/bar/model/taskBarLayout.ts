@@ -1,9 +1,9 @@
 // 責務: チャート本体座標でタスク棒の矩形とリンク用アンカーを TaskBar と同じ式で求める。
 import { parseDate } from "../../../shared/date/dates";
-import { taskBarWidthPx } from "../../../model/timeline";
-import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
+import { taskBarWidthPx } from "../../../core/schedule/timeline";
+import type { TaskBarAnchor } from "./chartTextMetrics";
 import type { Task } from "../../../core/schedule/types";
-import type { TaskBarBodyRect } from "../../../model/taskBarLayout";
+import type { TaskBarBodyRect } from "../../../shared/chart-space/model/taskBarLayout";
 
 export type TaskBarAnchorInBody = Pick<TaskBarAnchor, "x" | "right" | "y">;
 

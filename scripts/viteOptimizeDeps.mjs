@@ -18,7 +18,8 @@ function isBareRuntimeSpecifier(specifier) {
 
 /**
  * Collect bare runtime import specifiers from `src/` production sources.
- * Skips every directory whose basename is `test` (e.g. `src/test`, feature `test` harness dirs)
+ * Skips every directory whose basename is `test` or `test-support`
+ * (e.g. feature `test` harness dirs, `src/test-support`)
  * and production-excluded test file suffixes (`*.test.ts`, `*.dom.test.ts`, etc.).
  * @returns {Set<string>}
  */
@@ -31,7 +32,7 @@ export function scanRuntimeBareSpecifiersFromSrc() {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const absolute = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (entry.name === "test") {
+        if (entry.name === "test" || entry.name === "test-support") {
           continue;
         }
         walk(absolute);

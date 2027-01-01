@@ -19,10 +19,8 @@ import type {
   ScheduleDocument,
   Task,
 } from "../../../core/schedule/types";
-import type {
-  ScheduleFilters,
-  VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import { cloneOutlineRoot, findTaskInDocument } from "../../../core/schedule/hierarchy";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";

@@ -13,7 +13,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 - **画面マウント** — `App.tsx`（`viewportRef` の所有、`useSidebarRowReorder` の呼び出し、hook の戻りを `Sidebar` へ渡す配線）
 - **可視行、固定段、並べ替え位置、握りドラッグの状態機械** — `src/features/row/` の `useSidebarRowReorder`。握りドラッグの描画は `Sidebar.tsx` が、渡された props で握り・非表示行・ゴーストを描く
 - **一覧の幅の計算と保存** — 計算は `src/features/settings/model/sidebarWidth.ts`。保存は `App.tsx` が `src/features/settings/io/sidebarWidth.ts` を呼ぶ。本機能は model だけを読む
-- **階層の縦線の本数** — `src/model/hierarchyGuide.ts`。描画は本機能の `components/HierarchyGuideRail.tsx`
+- **階層の縦線の本数** — 本機能の `model/hierarchyGuide.ts`。描画は本機能の `components/HierarchyGuideRail.tsx`
 - **担当とステータスの文言** — `src/features/catalogs/model/assigneeDisplay.ts` と `src/features/catalogs/model/statusDisplay.ts`
 - **吹き出しの重ね** — `src/features/speech-bubble/` のまま
 - **マイルストン帯の高さと超過判定** — `src/features/milestone/`
@@ -36,7 +36,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）、`hooks/useSidebarWidthResize.ts`（`hooks/useSidebarWidthResize.dom.test.tsx`）、`hooks/useSidebarWheel.ts`（`hooks/useSidebarWheel.dom.test.tsx`）である。`Sidebar` の DOM 試験は `src/test/sidebarDomTestHelpers.tsx` 経由で `Sidebar` を描き、並べ替えは `src/test/sidebarRowReorderHost.tsx` が実 hook の `useSidebarRowReorder` を呼ぶ。幅 hook とホイール hook の DOM 試験は `renderHook` で hook を直接呼ぶ。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`、DOM は `foo.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）、`model/visibleRows.ts`（`model/visibleRows.test.ts`）、`model/columnChars.ts`（`model/columnChars.test.ts`）、`hooks/useSidebarWidthResize.ts`（`hooks/useSidebarWidthResize.dom.test.tsx`）、`hooks/useSidebarWheel.ts`（`hooks/useSidebarWheel.dom.test.tsx`）である。`Sidebar` の DOM 試験は `src/test-support/sidebarDomTestHelpers.tsx` 経由で `Sidebar` を描き、並べ替えは `src/test-support/sidebarRowReorderHost.tsx` が実 hook の `useSidebarRowReorder` を呼ぶ。幅 hook とホイール hook の DOM 試験は `renderHook` で hook を直接呼ぶ。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
 
 主 FT は `src/features/sidebar/feature-tests/` 直下には無い。仕様単位カタログの正本は [spec-units.json](docs/spec-units.json)（`src/features/sidebar/docs/spec-units.json`、18 単位）である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:feature-ft-map` である。`ft-map.md` は上記から `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。
 
@@ -69,5 +69,6 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [hooks/useSidebarWheel.ts](hooks/useSidebarWheel.ts) | 一覧の上のホイールを onWheelRows へ渡す。 |
 | [hooks/useSidebarWidthResize.ts](hooks/useSidebarWidthResize.ts) | 一覧幅の境界のドラッグ、キー、ダブルクリックを扱う。 |
 | [model/columnChars.ts](model/columnChars.ts) | 左一覧の担当列とステータス列の表示幅用の文字数を、行全体から数える。 |
+| [model/hierarchyGuide.ts](model/hierarchyGuide.ts) | 階層行の縦線の本数と、折りたたみや絞り込みのあとの案内を返す。 |
 | [model/visibleRows.ts](model/visibleRows.ts) | 左一覧で描画する見える行の切り出しと、行レイヤの内容の高さを返す。 |
 <!-- feature-file-index:end -->

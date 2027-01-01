@@ -13,7 +13,7 @@ import type {
   OutlineRoot,
   Task,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const timelineStart = parseDate("2026-01-01");
 

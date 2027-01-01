@@ -19,14 +19,14 @@ import type {
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
-import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
+import { milestoneDiamondRectInBand } from "../../../shared/chart-space/model/taskBarLayout";
 import type {
   BubbleAttach,
   Milestone,
   ScheduleId,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const CHART_MILESTONE_SNAP_SIDES: readonly BubbleAttach["side"][] = [
   "top",

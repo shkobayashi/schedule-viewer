@@ -2,7 +2,7 @@
 import React, { useRef } from "react";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MCP_TOOL_SET_VIEW } from "../../../../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../../../mcp/model/mcpToolNames";
 import { bubbleAttachPointOnBox } from "../../model/bubbleLayout";
 import { documentToJsonString } from "../../../../core/schedule/serialize";
 import type {
@@ -17,19 +17,19 @@ import { SCHEDULE_SCHEMA_VERSION } from "../../../../core/schedule/types";
 import {
   hitTaskAnchor,
   hitTaskResizeEdge,
-} from "../../../../model/chartHitTest";
+} from "../../../bar/model/chartHitTest";
 import { isBrokenLink } from "../../../dependency-line/model/dependencyGraph";
 import {
   nearestLinkHit,
   pointOnPolylineAtRatio,
 } from "../../../dependency-line/model/dependencyLineGeometry";
-import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../../../model/layoutSizes";
+import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../../settings/model/layoutSizes";
 import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
 } from "../../../dependency-line/model/timelineLinkPolylines";
 import { prepareTimelineConnectionArcs } from "../../../dependency-line/model/timelinePreparedConnectionArcs";
-import type { TimelineLiveAnchor } from "../../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../../bar/model/timelineLiveAnchors";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -39,7 +39,7 @@ import {
   pressKey,
   realContextMenu,
   realPrimaryClick,
-} from "../../../../test/appDomMount";
+} from "../../../../test-support/appDomMount";
 import {
   CHART_BAR_TASK_A,
   readCurrentScheduleDocument,
@@ -58,9 +58,9 @@ import {
   CHART_MS_ID,
   CHART_MS_TASK,
 } from "../../test/chartMilestoneBubblesAppHarness";
-import { seedRegressionCatalogs } from "../../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../../test/searchErrorKeysFixtures";
+import { seedRegressionCatalogs } from "../../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../../mcp/model/mcpScreenBridgeSnap";
 
 type KonvaHandler = (e: {

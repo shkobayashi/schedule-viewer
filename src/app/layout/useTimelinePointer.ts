@@ -6,19 +6,21 @@ import {
   type MutableRefObject,
   type RefObject,
 } from "react";
-import { clientToStage } from "../../shared/chart-space/model/chartClientMap";
+import {
+  clientOffsetInRect,
+  clientPointInRect,
+  clientToStage,
+} from "../../shared/chart-space/model/chartClientMap";
 import type { ChartStageRects } from "../../shared/chart-space/model/chartDateScale";
 import {
   chartHoverEquals,
-  clientOffsetInRect,
-  clientPointInRect,
   hitMilestoneDiamond,
   previewEndEquals,
   resolveChartHover,
   type ChartHover,
   type ChartPointer,
   type ChartTaskAnchor,
-} from "../../model/chartHitTest";
+} from "../../features/bar/model/chartHitTest";
 import type { LinkPolyline } from "../../features/dependency-line/model/dependencyLineGeometry";
 import type { ScheduleId } from "../../core/schedule/types";
 

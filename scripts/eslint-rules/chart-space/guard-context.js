@@ -56,6 +56,7 @@ export function isTransformExceptionFile(norm) {
   return (
     base === "chartDateScale.ts" ||
     base === "chartScrollMap.ts" ||
+    base === "chartScroll.ts" ||
     base === "chartClientMap.ts" ||
     base === "chartVerticalMap.ts" ||
     base === "chartOverlayLayout.ts" ||

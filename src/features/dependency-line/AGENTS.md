@@ -14,10 +14,10 @@
 - **文書確定** — `useSchedule.ts` が前後関係と繋がりの確定フックを呼び、core の確定型と文書の控えを渡す
 - **HTML 書き出し入口** — `src/features/export/model/exportHtml.ts` が `htmlDependencyLine` を呼び、前後の折れ線と矢印 marker を載せる
 - **Excel 書き出し入口** — `src/features/export/model/exportExcel.ts` が `excelConnectorDescriptor` と `excelConnectionCurve` を呼ぶ
-- **当たり判定とライブ端点** — `src/model/chartHitTest.ts`、`src/model/timelineLiveAnchors.ts`
+- **当たり判定とライブ端点** — `src/features/bar/model/chartHitTest.ts`、`src/features/bar/model/timelineLiveAnchors.ts`
 - **系統** — `src/features/filter/model/dependencies.ts`
 - **listTasks** — `src/core/schedule/listTasks.ts`
-- **混合試験** — `src/test/chartConnectionFromChart.test.ts`、`src/test/chartLinkSelectionDrift.dom.test.tsx`、残した `src/model/connections.test.ts`
+- **混合試験** — `src/features/dependency-line/model/chartConnectionFromChart.test.ts`、`src/features/dependency-line/chartLinkSelectionDrift.dom.test.tsx`、`src/features/dependency-line/model/connections.test.ts`
 - **吹き出し** — `speech-bubble` は本機能の公開 `model/` のみ import してよい（eslint の一覧に従う）
 - **設定と MCP** — 表示設定の入れ物は横断なので、このディレクトリへ移さない
 

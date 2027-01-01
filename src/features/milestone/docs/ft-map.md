@@ -62,13 +62,13 @@ catalog と走査した試験から数える。
 
 | 単位 ID | 理由 |
 | --- | --- |
-| VIEW-04-BAND-RIGHT-PADDING | 既存: `src/model/timelineRightPadding.test.ts#adds days when a visible milestone name extends past the base right edge`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover`、手動 TC-VIEW-04。 |
+| VIEW-04-BAND-RIGHT-PADDING | 既存: `src/features/milestone/model/timelineRightPadding.test.ts#adds days when a visible milestone name extends past the base right edge`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover`、手動 TC-VIEW-04。 |
 | VIEW-04-BAND-POINTER-GUIDE | Konva 上のポインタ操作。既存: ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts`・`milestone-links.spec.ts`、手動 TC-VIEW-04 / TC-VIEW-04c / TC-EDIT-07。 |
 | VIEW-04-DIAMOND-CONFIDENCE-LOOK | 既存: `src/features/export/model/exportHtml.test.ts#renders a hollow tentative milestone and a solid committed one`、ブラウザ回帰 `e2e/browser-regression/specs/links-f4.spec.ts#shows a filled approval diamond and a hollow tentative diamond`、手動 TC-VIEW-04b。 |
 | VIEW-06-TASK-OVERRUN | 既存: `src/features/export/model/exportHtml.test.ts#draws the overrun frame when that milestone is left off the band`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#matches overdue borders, overrun frames, and lightning folds to isOverdue and lightningDate for the page today`、手動 TC-VIEW-06。マイルストン `model/*.test.ts` に overrun の `it` は無い。 |
-| FILTER-07-KEYBOARD-CHROME | 機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#drives field, tag, and mark keyboards and the remaining toolbar actions`。 |
-| EDIT-07-ADD-SHORTCUT-DIALOG | 機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#opens add dialogs from shortcuts and skips them while typing or linking`、`src/app/App.flows.dom.test.tsx#adds a milestone from the split add menu`。 |
-| EDIT-07-SAVE-DIALOG-WALK | 機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#walks save on the edit dialogs`。 |
+| FILTER-07-KEYBOARD-CHROME | 機能外の混在 DOM: `src/app/searchErrorKeys.dom.test.tsx#drives field, tag, and mark keyboards and the remaining toolbar actions`。 |
+| EDIT-07-ADD-SHORTCUT-DIALOG | 機能外の混在 DOM: `src/app/searchErrorKeys.dom.test.tsx#opens add dialogs from shortcuts and skips them while typing or linking`、`src/app/App.flows.dom.test.tsx#adds a milestone from the split add menu`。 |
+| EDIT-07-SAVE-DIALOG-WALK | 機能外の混在 DOM: `src/app/searchErrorKeys.dom.test.tsx#walks save on the edit dialogs`。 |
 | EDIT-07-BAND-POINTER-EDIT | Konva 上のポインタ操作。既存: ブラウザ回帰 `e2e/browser-regression/specs/milestone-links.spec.ts`、手動 TC-VIEW-04c / TC-EDIT-07。 |
 
 ## 回帰試験

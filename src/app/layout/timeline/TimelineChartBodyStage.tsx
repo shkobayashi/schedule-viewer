@@ -6,7 +6,7 @@ import {
   hitTaskAnchor,
   hitTaskResizeEdge,
   type ChartHover,
-} from "../../../model/chartHitTest";
+} from "../../../features/bar/model/chartHitTest";
 import { nearestLinkHit } from "../../../features/dependency-line/model/dependencyLineGeometry";
 import type { DragBarGeometry, DragDatePreview } from "../../../features/bar/model/dragDates";
 import type { ExplanationOverlayGeometry } from "../../../features/explain/model/explainOverlayLayout";
@@ -23,14 +23,14 @@ import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../../sha
 import type { StickyLayout } from "../../../features/row/model/stickyRows";
 import type { PreparedTimelineConnectionArc } from "../../../features/dependency-line/model/timelinePreparedConnectionArcs";
 import type { TimelineLinkPolyline } from "../../../features/dependency-line/model/timelineLinkPolylines";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../../features/bar/model/timelineLiveAnchors";
 import { timelineVisibleBarObstacles } from "../../../features/bar/model/timelineVisibleBarObstacles";
 import type {
   Milestone,
   ScheduleId,
   Task,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../../features/row/model/visibleRow";
 import { TimelineLightningLine } from "../../../features/lightning-line/components/TimelineLightningLine";
 import { TimelineSummaryBar as SummaryBar } from "../../../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineTaskBar as TaskBar } from "../../../features/bar/components/TimelineTaskBar";

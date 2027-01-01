@@ -4,7 +4,7 @@
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は `src/model/` を読んでよい。`hooks/` は本機能の `model/` と `io/`、および `src/model/` を読んでよい。`io/` は `@tauri-apps/api/core` の `invoke`、`@tauri-apps/api/app` の版番号、`@tauri-apps/plugin-opener` の外部 URL を読む。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`hooks/` は本機能の `model/` と `io/`、`src/core/`・`src/shared/`、および他機能の公開 model を読んでよい。`io/` は `@tauri-apps/api/core` の `invoke`、`@tauri-apps/api/app` の版番号、`@tauri-apps/plugin-opener` の外部 URL を読む。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
@@ -23,7 +23,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/applicationUpdate.ts`、`io/appVersion.ts`、`io/openExternalUrl.ts` は専用の単体試験を置かない。更新の流れの試験は `hooks/useAppAutoUpdate.flow.test.tsx` にある。設定の版表示を見る混合 DOM 試験は `src/hooks/useAppAutoUpdate.settingsVersion.dom.test.tsx` に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/applicationUpdate.ts`、`io/appVersion.ts`、`io/openExternalUrl.ts` は専用の単体試験を置かない。更新の流れの試験は `hooks/useAppAutoUpdate.flow.test.tsx` にある。設定の版表示を見る混合 DOM 試験は `src/app/useAppAutoUpdate.settingsVersion.dom.test.tsx` に残る。
 
 ## ファイル索引
 
@@ -36,5 +36,10 @@
 | [io/applicationUpdate.ts](io/applicationUpdate.ts) | アプリ更新と Pre-release インストーラ保存の Tauri 呼び出しを扱う。 |
 | [io/appVersion.ts](io/appVersion.ts) | デスクトップ版のアプリ版番号を Tauri から読む。 |
 | [io/openExternalUrl.ts](io/openExternalUrl.ts) | 外部 URL を Tauri で開く。 |
+| [io/storeDistribution.ts](io/storeDistribution.ts) | Microsoft Store 配布かどうかを Tauri から読む。 |
+| [model/appUpdateUi.ts](model/appUpdateUi.ts) | 更新知らせの画面状態を返す。 |
 | [model/autoUpdate.ts](model/autoUpdate.ts) | 自動更新のオンオフと、更新確認の受け入れと失敗の分け方を判定する。 |
+| [model/betaRelease.ts](model/betaRelease.ts) | Pre-release の表示と保存可否を返す。 |
+| [model/releaseNotes.ts](model/releaseNotes.ts) | 変更履歴から Release 本文を組み立てる。 |
+| [model/releaseVersion.ts](model/releaseVersion.ts) | 版番号の解析、比較、更新先 URL を返す。 |
 <!-- feature-file-index:end -->

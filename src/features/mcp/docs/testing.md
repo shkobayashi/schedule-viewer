@@ -8,11 +8,11 @@
 
 MCP の読み取りや操作だけを含むわけではない試験は、引き続き機能外に置きます。代表例は次のとおりです。
 
-- `src/hooks/mcpActionExecutor.file.test.ts` — 操作のフックとファイル操作の試験
-- `src/hooks/useMcpActionExecutor.bubblesHidden.explainView.test.ts` — 説明のフックと絞り込みのフックを一緒に見る試験
+- `src/app/mcpActionExecutor.file.test.ts` — 操作のフックとファイル操作の試験
+- `src/app/useMcpActionExecutor.bubblesHidden.explainView.test.ts` — 説明のフックと絞り込みのフックを一緒に見る試験
 - `src/features/filter/hooks/useScheduleFilters.bubblesHidden.test.ts` — 吹き出し非表示と選択吹き出しの読み取り
 - `src/features/explain/hooks/useScheduleExplain.overlayRef.test.ts` — 説明の控えと読み取り
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` — 吹き出し画面の DOM 試験が読み取り用 PNG の除外を見る
-- `src/test/mcpSetView.dom.test.tsx` — `set_view` の画面試験
+- `src/app/mcpSetView.dom.test.tsx` — `set_view` の画面試験
 
 試験を足すときは、層の置き場は [architecture.md](architecture.md) に従います。[test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へは書かず、各試験の直前に `// feature: <機能ID>` を置きます（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../../docs/external-spec.md) の機能 ID）。Vitest では `it` / `test` / `it.each` / `test.each` の直前です。

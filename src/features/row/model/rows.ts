@@ -1,7 +1,7 @@
 // 責務: 可視行の組み立てと折りたたみキーを扱う。
 
 import { brokenLinkTaskIdsFromTasks } from "../../dependency-line/model/dependencyGraph";
-import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_ROW_HEIGHT } from "../../settings/model/layoutSizes";
 import { hierarchyRowKind } from "../../hierarchy-edit/model/hierarchyRowKind";
 import {
   isOutlineBranch,
@@ -28,10 +28,8 @@ import type {
   ScheduleLevelDef,
   Task,
 } from "../../../core/schedule/types";
-import type {
-  ScheduleFilters,
-  VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "./visibleRow";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export function categoryCollapseKey(id: ScheduleId): string {

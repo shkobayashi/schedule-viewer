@@ -3,7 +3,7 @@ import { renderHook, act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { clamp } from "../../shared/date/dates";
 import { daysBetween } from "../../shared/date/utcDays";
-import { DEFAULT_PX_PER_DAY } from "../../model/timeline";
+import { DEFAULT_PX_PER_DAY } from "../../core/schedule/timeline";
 import {
   dateToContentX,
   viewportXToDate,

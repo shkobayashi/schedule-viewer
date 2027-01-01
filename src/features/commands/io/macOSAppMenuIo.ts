@@ -18,7 +18,7 @@ import {
 import { OPERATION_FORMAL } from "../../../shared/operations/operationLabels";
 import { recentMenuSections } from "../../schedule-file/model/recentFilesMenu";
 import { dispatchSharedFileMenuAction } from "../model/dispatchPaletteCommand";
-import type { GridTier } from "../../../model/timeline";
+import type { GridTier } from "../../../core/schedule/timeline";
 import {
   closeCommandsCurrentWindow,
   isCommandsDesktopRuntime,

@@ -4,12 +4,12 @@ import {
   type ConnectionBarObstacle,
 } from "./connectionArcGeometry";
 import { timelineVisibleBarObstacles } from "../../bar/model/timelineVisibleBarObstacles";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import type {
   ScheduleId,
   TaskConnection,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export type PreparedTimelineConnectionArc = {
   connection: TaskConnection;

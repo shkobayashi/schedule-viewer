@@ -7,14 +7,14 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../../mcp/model/mcpToolNames";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   flushMicrotasks,
   installMatchMedia,
   mountApp,
-} from "../../../test/appDomMount";
+} from "../../../test-support/appDomMount";
 import {
   runMcpTool,
   waitForMcpScreenBridgeReady,
@@ -30,9 +30,9 @@ import {
   CHART_MS_BUBBLE,
   scheduleJsonMilestoneBubble,
 } from "../test/chartMilestoneBubblesAppHarness";
-import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import { seedRegressionCatalogs } from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 
 const CHART_MS_EDIT_TYPED = "マイルストン吹き出し追記";

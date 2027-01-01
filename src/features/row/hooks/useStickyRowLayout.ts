@@ -5,7 +5,7 @@ import {
   layoutStickyHeaders,
   type StickyLayout,
 } from "../model/stickyRows";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../model/visibleRow";
 
 export function useStickyRowLayout(input: {
   rows: readonly VisibleRow[];

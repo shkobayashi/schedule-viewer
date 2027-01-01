@@ -1,5 +1,5 @@
 // 責務: 前後の依存線の折れ線座標、当たり、経路上の点を計算する。
-import { LAYOUT_BAR_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_BAR_HEIGHT } from "../../settings/model/layoutSizes";
 import type { ScheduleId } from "../../../core/schedule/types";
 
 /** 矢印の頭の長さ。画面の Arrow と書き出しの marker と揃える。 */

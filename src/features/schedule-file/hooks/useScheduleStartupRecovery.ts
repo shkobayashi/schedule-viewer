@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApplyOpenedFileOptions } from "./applyOpenedFileOptions";
 import type { ScheduleDocument } from "../../../core/schedule/types";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import {
   actionIgnoresDraft,
   decideRecoveryStartup,

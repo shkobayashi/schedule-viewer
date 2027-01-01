@@ -3,14 +3,14 @@ import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { paletteFor } from "../../../shared/design/palette";
 import type { ScheduleId } from "../../../core/schedule/types";
-import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
-import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
+import { createReactKonvaDomMock } from "../../../test-support/reactKonvaDomMock";
+import type { KonvaMockDomElement } from "../../../test-support/reactKonvaDomMockNodes";
 import type { DragDatePreview } from "../model/dragDates";
 import { TimelineDragDateLabels } from "./TimelineDragDateLabels";
 
 vi.mock("react-konva", async () => {
   const { createReactKonvaDomMock: createMock } = await import(
-    "../../../test/reactKonvaDomMock"
+    "../../../test-support/reactKonvaDomMock"
   );
   return createMock();
 });

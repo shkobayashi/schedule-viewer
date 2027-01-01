@@ -6,9 +6,9 @@ import {
   layoutChartBarBubblePaint,
   layoutVisibleChartBarBubblePaints,
 } from "./chartBarBubbleLayout";
-import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../../bar/model/timelineLiveAnchors";
 import type { SpeechBubble } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const TASK = "e1000001-0000-4000-8000-000000000001";
 

@@ -27,7 +27,7 @@ import type { MemberId } from "../../core/catalog/memberTypes";
 import {
   captureMcpInProgressGeneration,
   isMcpInProgressCommitStale,
-} from "../../model/mcpInProgressInvalidation";
+} from "../../features/mcp/model/mcpInProgressInvalidation";
 import type { TaskEditPatch } from "../../features/task-edit/model/tasks";
 import { validateTaskEdit } from "../../features/task-edit/model/tasks";
 import {

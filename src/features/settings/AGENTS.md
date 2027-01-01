@@ -4,7 +4,7 @@
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`hooks/` は本機能の `model/`、および他機能の公開 model を読んでよい。`io/` は本機能の `model/`、共有 `src/model/`、および他機能の公開 model を読んでよい。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`hooks/` は本機能の `model/`、および他機能の公開 model を読んでよい。`io/` は本機能の `model/`、`src/core/`・`src/shared/`、および他機能の公開 model を読んでよい。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
@@ -39,6 +39,7 @@
 | [io/viewPreferences.ts](io/viewPreferences.ts) | 行の密度、吹き出しの枠、イナズマ線、左一覧の列の読み書きを扱う。 |
 | [model/colorScheme.ts](model/colorScheme.ts) | 配色の好みの読み書きと、画面への適用を扱う。 |
 | [model/fileBoundViewCarryOver.ts](model/fileBoundViewCarryOver.ts) | ファイルに結びつく見方を、同じパスのときだけ引き継ぐ計画を返す。 |
+| [model/layoutSizes.ts](model/layoutSizes.ts) | 表示倍率と行の密度から、画面が使う行・バー・ヘッダー・マイルストン段の高さを返す。 |
 | [model/sharedSettingsRevision.ts](model/sharedSettingsRevision.ts) | 共有設定の改訂キーと、他ウィンドウへ渡す通知の形を持つ。 |
 | [model/sidebarWidth.ts](model/sidebarWidth.ts) | 左一覧の希望幅の定数、保存値の読み取り、表示幅の計算を扱う。 |
 | [model/uiScale.ts](model/uiScale.ts) | 表示サイズの型、保存値の読み取り、倍率の計算を扱う。 |

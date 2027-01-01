@@ -1,6 +1,6 @@
 // 責務: 担当の表示名と札の文言を返す。
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
-import { UNASSIGNED_LABEL } from "../../../model/types";
+import { UNASSIGNED_LABEL } from "../../filter/model/scheduleFilters";
 
 export const UNKNOWN_MEMBER_LABEL = "メンバー不明";
 

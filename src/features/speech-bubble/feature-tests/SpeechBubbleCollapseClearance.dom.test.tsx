@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "../components/SidebarBubbles";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
-import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../../mcp/model/mcpToolNames";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import type {
   ScheduleDocument,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   CHART_BAR_BUBBLE,
   runMcpTool,
@@ -36,10 +36,10 @@ import {
   installMatchMedia,
   mountApp,
   realDoubleClick,
-} from "../../../test/appDomMount";
-import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+} from "../../../test-support/appDomMount";
+import { seedRegressionCatalogs } from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());

@@ -1,6 +1,6 @@
 // 責務: 左一覧で描画する見える行の切り出しと、行レイヤの内容の高さを返す。
 
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { viewportYToContentY } from "../../../shared/chart-space/model/chartVerticalMap";
 
 export function visibleSidebarRowEntries(

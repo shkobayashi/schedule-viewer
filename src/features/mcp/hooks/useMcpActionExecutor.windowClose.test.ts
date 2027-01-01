@@ -7,7 +7,7 @@ import {
   DEFAULT_EXCEL_EXPORT_COLUMNS,
   defaultExcelExportFieldColumns,
 } from "../../export/model/excelExportColumns";
-import { loadRegressionSchedule } from "../../../test/searchErrorKeysFixtures";
+import { loadRegressionSchedule } from "../../../test-support/searchErrorKeysFixtures";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 import {

@@ -14,7 +14,7 @@ import type {
   Milestone,
   Task,
 } from "../../../core/schedule/types";
-import { NO_MILESTONE_FILTER } from "../../../model/types";
+import { NO_MILESTONE_FILTER } from "../../filter/model/scheduleFilters";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";

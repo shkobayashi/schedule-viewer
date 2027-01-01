@@ -14,7 +14,7 @@ import {
 } from "../../task-edit/model/taskSelection";
 import type { DocumentSnapshot } from "../../../core/schedule/history";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function useScheduleSelection() {
   const [taskSelection, setTaskSelection] = useState<TaskSelectionState>(

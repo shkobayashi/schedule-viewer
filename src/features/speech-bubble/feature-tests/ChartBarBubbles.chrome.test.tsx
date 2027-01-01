@@ -17,12 +17,12 @@ import {
 import { shouldCaptureNodeForMcp } from "../../mcp/model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
-import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../../bar/model/timelineLiveAnchors";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+} from "../../mcp/model/mcpToolNames";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import { DISPLAY_SCALE_LS_KEY } from "../../settings/model/uiScale";
@@ -33,10 +33,8 @@ import type {
   ScheduleId,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type {
-  ScheduleFilters,
-  VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -47,12 +45,12 @@ import {
   pressKey,
   realContextMenu,
   realPrimaryClick,
-} from "../../../test/appDomMount";
+} from "../../../test-support/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
-} from "../../../test/timelineBodyPointerDom";
+} from "../../../test-support/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_BAR_BUBBLE,
@@ -69,9 +67,9 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartBarBubblesAppHarness";
-import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import { seedRegressionCatalogs } from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 
 const TASK_A = CHART_BAR_TASK_A;

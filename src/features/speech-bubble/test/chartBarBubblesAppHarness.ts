@@ -4,7 +4,7 @@ import { act } from "@testing-library/react";
 import { expect } from "vitest";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
-import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";
+import { MCP_TOOL_CURRENT_SCHEDULE } from "../../mcp/model/mcpToolNames";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 import type {
   ScheduleDocument,

@@ -30,7 +30,7 @@ describe("chartHeaderCss guard", () => {
   });
 
   it("does not keep a 48px layout header height", () => {
-    const layoutSizes = readFileSync("src/model/layoutSizes.ts", "utf8");
+    const layoutSizes = readFileSync("src/features/settings/model/layoutSizes.ts", "utf8");
     expect(layoutSizes).not.toContain("LAYOUT_HEADER_HEIGHT = 48");
   });
 });

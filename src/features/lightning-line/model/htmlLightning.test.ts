@@ -3,7 +3,7 @@ import { parseDate } from "../../../shared/date/dates";
 import { paletteFor } from "../../../shared/design/palette";
 import { BUILTIN_STATUS_ITEMS } from "../../../core/catalog/statusCatalog";
 import type { Task } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { renderHtmlLightning } from "./htmlLightning";
 
 const stroke = paletteFor("light").chart.lightning;

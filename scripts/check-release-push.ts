@@ -4,7 +4,7 @@ import {
   evaluateReleasePush,
   isValidReleaseVersion,
   releaseTagForVersion,
-} from "../src/model/releaseVersion.ts";
+} from "../src/features/app-update/model/releaseVersion.ts";
 import { readPackageJsonVersion } from "./project-version-files.ts";
 
 const branch = process.env.GITHUB_REF_NAME;

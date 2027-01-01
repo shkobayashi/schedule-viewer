@@ -14,7 +14,7 @@
 - **文書確定** — `useSchedule.ts` が並べ替えのプレビューと確定のフックを呼び、core の確定型を渡す
 - **絞り込み判定** — `src/features/filter/model/taskFilters.ts`。可視行の組み立ては本機能の `model/rows.ts` がこれを呼ぶ
 - **タスク検索** — `src/features/task-edit/model/tasks.ts` の `findTaskById`
-- **行の高さトークン** — 画面の倍率付き高さは `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は同じファイルの `LAYOUT_ROW_HEIGHT` である
+- **行の高さトークン** — 画面の倍率付き高さは `src/features/settings/model/layoutSizes.ts`。`computeVisibleRows` の既定値は同じファイルの `LAYOUT_ROW_HEIGHT` である
 - **親行の要約棒** — 固定親行の描画部品と本体グリッドの組み立てはホストが渡す。要約棒の組み立ては `src/features/summary-bar/`
 - **吹き出し** — `speech-bubble` は本機能の公開 `model/` のみ import してよい（eslint の一覧に従う）
 
@@ -40,7 +40,7 @@
 
 `feature-tests/` の外でも主 FT として走査する試験は次の 9 ファイルである。`src/features/row/model/rows.test.ts`、`src/features/row/model/stickyRows.test.ts`、`src/features/row/model/taskOrder.test.ts`、`src/features/row/model/groupOrder.test.ts`、`src/features/row/model/categoryOrder.test.ts`、`src/features/row/model/outlineTaskOrder.test.ts`、`src/features/row/model/reorderDragBlock.test.ts`、`src/features/row/hooks/useStickyRowLayout.test.ts`、`src/features/row/hooks/useSidebarRowReorder.test.ts`。これらの `// spec:` も対応の正本に含む。
 
-アプリ横断の DOM 試験やホスト試験で行の文脈を含むもの（`src/app/layout/timeline/timelineT5Modules.test.ts`、`src/components/searchErrorKeys.dom.test.tsx`、吹き出しの chrome 試験など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
+アプリ横断の DOM 試験やホスト試験で行の文脈を含むもの（`src/app/layout/timeline/timelineT5Modules.test.ts`、`src/app/searchErrorKeys.dom.test.tsx`、吹き出しの chrome 試験など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
 
 ## ファイル索引
 
@@ -61,4 +61,5 @@
 | [model/rows.ts](model/rows.ts) | 可視行の組み立てと折りたたみキーを扱う。 |
 | [model/stickyRows.ts](model/stickyRows.ts) | 固定見出しの段と、選択行を見せる縦スクロール位置を計算する。 |
 | [model/taskOrder.ts](model/taskOrder.ts) | グループ内タスクの並べ替え可否、挿入位置、握りの移動判定を扱う。 |
+| [model/visibleRow.ts](model/visibleRow.ts) | タイムラインと一覧で共有する可視行の型を置く。 |
 <!-- feature-file-index:end -->

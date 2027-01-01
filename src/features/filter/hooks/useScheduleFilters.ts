@@ -50,11 +50,8 @@ import {
   type ScheduleId,
   type ScheduleLevelDef,
 } from "../../../core/schedule/types";
-import {
-  NO_MILESTONE_FILTER,
-  UNASSIGNED_FILTER,
-  type ScheduleFilters,
-} from "../../../model/types";
+import { NO_MILESTONE_FILTER, UNASSIGNED_FILTER } from "../model/scheduleFilters";
+import type { ScheduleFilters } from "../model/scheduleFilters";
 import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
 import { mergeFilterViewCollapsedSet } from "./scheduleFilterViewApply";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";

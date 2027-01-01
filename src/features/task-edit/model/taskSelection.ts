@@ -3,7 +3,7 @@ import type {
   Category,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { findTaskInDocument } from "../../../core/schedule/hierarchy";
 import type { OutlineRoot } from "../../../core/schedule/types";
 

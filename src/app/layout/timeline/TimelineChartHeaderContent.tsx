@@ -16,10 +16,10 @@ import {
   formatYearMonth,
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
-} from "../../../model/monthHeader";
+} from "../../../shared/chart-space/model/monthHeader";
 import { nonWorkingDayClipRects } from "../../../core/catalog/nonWorkingDay";
 import type { ChartPalette } from "../../../shared/design/palette";
-import { timelineHeaderScrollAnchorDay } from "../../../model/timelineHeaderScrollAnchor";
+import { timelineHeaderScrollAnchorDay } from "../../../shared/chart-space/model/chartScrollMap";
 
 export type TimelineChartHeaderContentInput = {
   width: number;

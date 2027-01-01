@@ -1,6 +1,6 @@
 // 責務: 系統モード中のプレビュー矢印用の折れ線座標を組み立てる。
 import { linkPoints } from "./dependencyLineGeometry";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import type { ScheduleId } from "../../../core/schedule/types";
 
 /** 系統モード中、ソースタスクからポインタ先へのプレビュー矢印用 polyline。 */

@@ -14,7 +14,7 @@ import type {
   Category,
   Task,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 
 const CAT_A = "00000000-0000-4000-8000-000000000001";
 const CAT_B = "00000000-0000-4000-8000-000000000002";

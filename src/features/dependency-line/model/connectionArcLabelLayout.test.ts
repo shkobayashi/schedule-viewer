@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TextObstacleRect } from "../../../model/chartTextMetrics";
+import type { TextObstacleRect } from "../../bar/model/chartTextMetrics";
 import {
   connectionArcLabelFontSize,
   layoutConnectionArcLabel,

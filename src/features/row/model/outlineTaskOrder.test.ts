@@ -12,10 +12,8 @@ import type {
   ScheduleLevelDef,
   Task,
 } from "../../../core/schedule/types";
-import type {
-  ScheduleFilters,
-  VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "./visibleRow";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 
 const T1 = "00000000-0000-4000-8000-0000000000t1";
 const T2 = "00000000-0000-4000-8000-0000000000t2";

@@ -1,7 +1,7 @@
 // 責務: 切り詰めたマイルストン名のホバー全文の配置を計算する。
 
 import { parseDate } from "../../../shared/date/dates";
-import { monthHeaderLabelWidth } from "../../../model/monthHeader";
+import { monthHeaderLabelWidth } from "../../../shared/chart-space/model/monthHeader";
 import {
   MILESTONE_LABEL_GAP,
   type MilestoneBandLayout,

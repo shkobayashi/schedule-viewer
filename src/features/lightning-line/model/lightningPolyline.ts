@@ -2,7 +2,7 @@
 import { parseDate } from "../../../shared/date/dates";
 import { isExplanationTrialVisibleRow } from "../../explain/model/explainOverlayPatterns";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { lightningDate } from "./lightningDate";
 

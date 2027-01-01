@@ -17,7 +17,7 @@ import {
   collectScheduleIds,
   uniqueScheduleId,
 } from "../../task-edit/model/tasks";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import {
   appendMilestone,
   applyMilestoneEdit,

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { computeVisibleRows } from "./rows";
-import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_ROW_HEIGHT } from "../../settings/model/layoutSizes";
 import type {
   Category,
   Task,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import {
   BUILTIN_STATUS_ITEMS,
   type StatusItem,

@@ -26,7 +26,7 @@ import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+} from "../../mcp/model/mcpToolNames";
 import { DISPLAY_SCALE_LS_KEY } from "../../settings/model/uiScale";
 import type {
   Category,
@@ -41,12 +41,12 @@ import {
   mountApp,
   pressKey,
   realPrimaryClick,
-} from "../../../test/appDomMount";
+} from "../../../test-support/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
-} from "../../../test/timelineBodyPointerDom";
+} from "../../../test-support/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_MS_BUBBLE,
@@ -64,9 +64,9 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartMilestoneBubblesAppHarness";
-import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { seedRegressionCatalogs } from "../../../test-support/scheduleFileFlowTestEnv";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 
 const MS_GROUP = CHART_MS_GROUP;

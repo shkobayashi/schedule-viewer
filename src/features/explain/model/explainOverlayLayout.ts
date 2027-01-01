@@ -6,10 +6,10 @@ import {
   contentXToViewportX,
   viewportXToContentX,
 } from "../../../shared/chart-space/model/chartScrollMap";
-import { scrollXToRevealTask } from "../../../model/chartScroll";
+import { scrollXToRevealTask } from "../../../shared/chart-space/model/chartScroll";
 import { scrollYToRevealTask } from "../../row/model/stickyRows";
 import { layoutStickyHeaders } from "../../row/model/stickyRows";
-import { taskBarWidthPx } from "../../../model/timeline";
+import { taskBarWidthPx } from "../../../core/schedule/timeline";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,
@@ -19,7 +19,7 @@ import {
   dateColumnRectInHeader,
   milestoneBandBlockRectInBand,
   milestoneDiamondRectInBand,
-} from "../../../model/taskBarLayout";
+} from "../../../shared/chart-space/model/taskBarLayout";
 import {
   layoutVisibleSidebarBubblePaints,
   sidebarBubbleDisplayBox,
@@ -37,7 +37,7 @@ import {
   estimateChartTextWidth,
   type TaskBarAnchor,
   type TextObstacleRect,
-} from "../../../model/chartTextMetrics";
+} from "../../bar/model/chartTextMetrics";
 import type { ExplanationMark, ExplanationMarkKind } from "./explainOverlayTypes";
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 import { trialMarkBarRect } from "./explainOverlayPatterns";
@@ -49,7 +49,7 @@ import type {
   Category,
   OutlineRoot,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function buildTaskBarAnchorsForOverlay(input: {
   visibleRows: readonly VisibleRow[];

@@ -4,7 +4,7 @@ import {
   parseReleaseVersion,
   shouldUpdateUpdaterChannel,
   updaterTagForMajor,
-} from "../src/model/releaseVersion.ts";
+} from "../src/features/app-update/model/releaseVersion.ts";
 import {
   releaseExists,
   requireGithubSha,

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SET_VIEW,
-} from "../../../../model/mcpToolNames";
+} from "../../../mcp/model/mcpToolNames";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -12,7 +12,7 @@ import {
   installMatchMedia,
   mountApp,
   realPrimaryClick,
-} from "../../../../test/appDomMount";
+} from "../../../../test-support/appDomMount";
 import {
   CHART_LINK_CONN_BUBBLE,
   readCurrentScheduleDocument,
@@ -22,9 +22,9 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../../test/chartLinkBubblesAppHarness";
-import { seedRegressionCatalogs } from "../../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../../test/searchErrorKeysFixtures";
+import { seedRegressionCatalogs } from "../../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../../mcp/model/mcpScreenBridgeSnap";
 
 const CONN_BUBBLE = CHART_LINK_CONN_BUBBLE;

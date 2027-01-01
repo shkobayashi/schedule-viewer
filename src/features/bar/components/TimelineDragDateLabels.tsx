@@ -1,12 +1,12 @@
 // 責務: 棒ドラッグ中の開始日と終了日チップを Konva で重ねて描く。
 import { fmtShort, parseDate } from "../../../shared/date/dates";
-import { dragDateChipSize } from "../../../model/dragDateChipSize";
+import { dragDateChipSize } from "../../../shared/chart-space/model/dragDateChipSize";
 import {
   layoutDragDateChips,
   type DragDatePreview,
   type Rect as ChipRect,
 } from "../model/dragDates";
-import { TASK_HANDLE_WIDTH } from "../../../model/chartHitTest";
+import { TASK_HANDLE_WIDTH } from "../model/chartHitTest";
 import type { ChartPalette } from "../../../shared/design/palette";
 import { Group, Rect, Text } from "react-konva";
 

@@ -16,7 +16,7 @@ import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import {
   buildTimelineTaskAnchors,
   type TimelineLiveAnchor,
-} from "../../../model/timelineLiveAnchors";
+} from "../../bar/model/timelineLiveAnchors";
 import { taskBarRectInBody } from "../../bar/model/taskBarLayout";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
@@ -33,7 +33,7 @@ import type {
   ScheduleId,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export type ChartBarBubbleLayoutEnv = {
   rows: readonly VisibleRow[];

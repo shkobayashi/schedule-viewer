@@ -1,7 +1,7 @@
 // 責務: 画面の操作を MCP の実行口へ渡し、ファイルと見方の要求を実行する。
 import { useMemo } from "react";
 import { flushSync } from "react-dom";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { McpActionExecutorContext, McpActionResult } from "../model/mcpActionExecutor";
 import type { McpActionEnvelope } from "../model/mcpOperationGate";
@@ -51,7 +51,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type UseMcpActionExecutorInput = {

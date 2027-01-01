@@ -17,7 +17,7 @@
 - **`src/core/`** は文書の契約と純粋関数だけを持つ。`schedule/`、`catalog/`、`validation/`。
 - **`src/shared/`** は文書の型を知らない道具である。`chart-space/`、`date/`、`design/`、`ui/`、`operations/`。
 
-試験の道具は **`src/test-support/`**（いまの `src/test`）へ寄せる。`sample/` は残す。最終的に `src/components`、`src/hooks`、`src/model`、`src/operations`、`src/design` は無くなる。
+試験の道具は **`src/test-support/`** に置く。`sample/` は残す。旧来の `src/components`、`src/hooks`、`src/model`、`src/operations`、`src/design` は無くなった。ESLint が削除済みの旧ディレクトリへの import を止める。
 
 **import の向き** は次のとおりである。
 
@@ -46,7 +46,7 @@
 
 HTML と Excel の組み立ては `src/features/export/model/` にある。
 
-共有の `src/model/` は、機能の公開 model/ モジュールを import してよい。層の正の一覧は [internal-spec.md](internal-spec.md) の「コードの境界」のとおりである。一つの機能が別機能を import するときは、相手の公開 model/ のみとする。`hooks/`、`components/`、`io/` の機能をまたぐ import は禁止する。
+層の正の一覧は [internal-spec.md](internal-spec.md) の「コードの境界」のとおりである。一つの機能が別機能を import するときは、相手の公開 model/ のみとする。`hooks/`、`components/`、`io/` の機能をまたぐ import は禁止する。
 
 **公開境界（外から import してよいモジュール）の正本は [eslint.config.js](../eslint.config.js) である。** 許可リストは、すでに機能外のコードが import しているモジュールから組み立て、[eslint.config.js](../eslint.config.js) に書く。手書きの export 一覧やバレル `index.ts` は置かない。機能外との接点は、機能 `AGENTS.md` に種類だけ列挙する（パスやファイル名の網羅表は本稿では書かない）。
 
@@ -123,7 +123,7 @@ DOM 試験ファイルが対象機能と他機能を **混在** させている�
 
 冗長で壊れやすい試験を、理由なく温存しない。削除する前に、置き換え試験が **同一の初期状態と同一の確認対象**をカバーしていることを確認する。新規・変更した試験が本当に失敗するか、一時的に本番を戻す／check を壊すなどして確認する。check や試験名が主張する内容と、実際の assertion が一致していることを見る。
 
-「出ない」「消える」を見る試験は、同じ準備のまま操作の前にそれが出ていること、または対となる操作で出ることを先に確かめる。Konva を jsdom で扱うときは `src/test/reactKonvaDomMock.tsx` の `createReactKonvaDomMock` を使い、受け取ったイベント処理を省かず DOM へ渡し、`listening={false}` では渡さない。
+「出ない」「消える」を見る試験は、同じ準備のまま操作の前にそれが出ていること、または対となる操作で出ることを先に確かめる。Konva を jsdom で扱うときは `src/test-support/reactKonvaDomMock.tsx` の `createReactKonvaDomMock` を使い、受け取ったイベント処理を省かず DOM へ渡し、`listening={false}` では渡さない。
 
 仕様 ID と試験の静的トレーサビリティ検査では、`it.each` 経由の間接参照をたどれるようにし、部分文字列だけの誤一致を避ける。
 

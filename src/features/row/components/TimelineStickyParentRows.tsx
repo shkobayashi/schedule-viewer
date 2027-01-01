@@ -5,7 +5,7 @@ import { Group, Line, Rect } from "react-konva";
 import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
 import type { ChartPalette } from "../../../shared/design/palette";
 import type { StickyLayout } from "../model/stickyRows";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../model/visibleRow";
 import type { SummarySpan } from "../../summary-bar/model/summary";
 
 export function buildTimelineStickyParentRowContent(input: {

@@ -1,14 +1,14 @@
 // 責務: 系統モードの押下、スクロール、対象クリックを扱う。
 import { useCallback, useEffect, useRef } from "react";
 import type Konva from "konva";
+import { clientOffsetInRect } from "../../../shared/chart-space/model/chartClientMap";
 import {
-  clientOffsetInRect,
   hitTaskAnchor,
   type LinkModePointerButton,
   type LinkModePressSurface,
   resolveLinkModeGesture,
-} from "../../../model/chartHitTest";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+} from "../../bar/model/chartHitTest";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import {
   shouldFireTimelineLinkPointerClick,
   TIMELINE_LINK_DOUBLE_CLICK_MS,

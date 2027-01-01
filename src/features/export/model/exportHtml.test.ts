@@ -12,18 +12,18 @@ import {
 } from "./exportExcel";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import { paletteFor } from "../../../shared/design/palette";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { layoutMilestoneBand, milestoneMarkGuideGeometry } from "../../milestone/model/milestoneBandLayout";
 import {
   milestoneBandStageYFromAccumulated,
   milestoneGroupLocalYFromLane,
 } from "../../milestone/model/milestoneBandY";
-import { hatchPatternId } from "../../../model/hatch";
+import { hatchPatternId } from "../../bar/model/hatch";
 import {
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   monthHeaderLabelWidth,
-} from "../../../model/monthHeader";
-import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
+} from "../../../shared/chart-space/model/monthHeader";
+import { LAYOUT_HEADER_HEIGHT } from "../../settings/model/layoutSizes";
 import { parseDate } from "../../../shared/date/dates";
 import { daysBetween } from "../../../shared/date/utcDays";
 import type {
