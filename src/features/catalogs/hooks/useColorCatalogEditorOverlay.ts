@@ -34,6 +34,7 @@ type UseColorCatalogEditorOverlayArgs = {
   workspaceTarget: WorkspaceColorEditTarget | null;
   onWorkspaceColorsWritten: () => Promise<void>;
   onRemovedWhileEditing: () => void;
+  focusScheduleWindow: (label: string) => Promise<void>;
 };
 
 export type ColorEditorOverlayMode = CatalogEditorOverlayMode;
@@ -63,6 +64,7 @@ export function useColorCatalogEditorOverlay({
   workspaceTarget,
   onWorkspaceColorsWritten,
   onRemovedWhileEditing,
+  focusScheduleWindow,
 }: UseColorCatalogEditorOverlayArgs) {
   const loadCatalogItems = useCallback(async (catalogId: string) => {
     const doc = await readColorCatalog(catalogId);
@@ -104,5 +106,6 @@ export function useColorCatalogEditorOverlay({
     reloadWorkspaceOnlyWhenItemsDiffer: true,
     resetPromptsBeforeForceClose: true,
     messages: COLOR_OVERLAY_MESSAGES,
+    focusScheduleWindow,
   });
 }

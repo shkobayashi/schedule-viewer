@@ -132,6 +132,11 @@ function baseInput(
       checkChanged: checkScheduleFileChangedViaTauri,
       saveAtPath: saveScheduleAtPathViaTauri,
     },
+    windowAccess: {
+      createScheduleWindowViaTauri: async () => "main",
+      focusScheduleWindowViaTauri: async () => {},
+      readDroppedScheduleFileViaTauri: async () => "",
+    },
     ...overrides,
   };
 }

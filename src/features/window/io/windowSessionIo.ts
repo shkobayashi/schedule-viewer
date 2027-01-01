@@ -1,40 +1,14 @@
+// 責務: ウィンドウの起動、閉じる、終了、ドロップ、前面の Tauri 呼び出しを扱う。
 import { invoke } from "@tauri-apps/api/core";
-
-export type WindowStartupRead = {
-  path: string | null;
-  workspacePath: string | null;
-  sample: boolean;
-  transientMain: boolean;
-  contents: string | null;
-  error: string | null;
-  draftText: string | null;
-};
-
-export type PendingScheduleWindowOpen = {
-  label: string;
-  path: string;
-  contents: string;
-  workspacePath?: string | null;
-};
-
-export type OpenWindowsSnapshot = {
-  focusedLabel: string;
-  windows: {
-    label: string;
-    path: string | null;
-    workspacePath?: string | null;
-    sample: boolean;
-  }[];
-  focusOrder: string[];
-};
-
-export type SchedulePeerNotice = {
-  targetLabel: string;
-  fileName: string;
-  status: "applied" | "pending" | "cleared";
-};
-
-export type RecoveryPersistAction = "write" | "delete" | "skip";
+import {
+  PENDING_STARTUP_STAGE_WORKSPACE_FAILED,
+  type OpenWindowsSnapshot,
+  type PendingScheduleWindowOpen,
+  type RecoveryPersistAction,
+  type SchedulePeerNotice,
+  type StartupSettledResult,
+  type WindowStartupRead,
+} from "../model/windowSessionTypes";
 
 export async function readWindowStartupViaTauri(): Promise<WindowStartupRead> {
   return invoke<WindowStartupRead>("read_window_startup");
@@ -70,9 +44,6 @@ export async function takePendingScheduleWindowOpenViaTauri(): Promise<PendingSc
 export async function ackPendingScheduleWindowOpenViaTauri(): Promise<void> {
   await invoke("ack_pending_schedule_window_open");
 }
-
-export const PENDING_STARTUP_STAGE_WORKSPACE_FAILED =
-  "pending-workspace-failed" as const;
 
 export async function recordPendingWorkspaceStartupStageViaTauri(
   stage: typeof PENDING_STARTUP_STAGE_WORKSPACE_FAILED,
@@ -150,10 +121,6 @@ export async function acceptApplicationQuitViaTauri(): Promise<void> {
 export async function cancelApplicationQuitViaTauri(): Promise<void> {
   await invoke("cancel_application_quit");
 }
-
-export type StartupSettledResult = {
-  allSettled: boolean;
-};
 
 export async function reportStartupSettledViaTauri(
   autoUpdateAtStartup: boolean,

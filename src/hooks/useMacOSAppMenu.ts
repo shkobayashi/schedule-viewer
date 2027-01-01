@@ -18,7 +18,7 @@ import {
 } from "../model/appMenuStructure";
 import { OPERATION_FORMAL } from "../model/operationLabels";
 import { recentMenuSections } from "../features/schedule-file/model/recentFilesMenu";
-import { requestApplicationQuitViaTauri } from "../model/windowSession";
+import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
 import { dispatchSharedFileMenuAction } from "../operations/dispatchPaletteCommand";
 import type { GridTier } from "../model/timeline";
 

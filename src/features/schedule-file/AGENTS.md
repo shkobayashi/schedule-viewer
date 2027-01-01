@@ -4,13 +4,13 @@
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と `io/` を読んでよい。`io/` は本機能の `model/` を読んでよい。`components/` は共有 UI と、他機能の公開 model を読んでよい。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と `io/`、および他機能の公開 model を読んでよい。`io/` は本機能の `model/` を読んでよい。`components/` は共有 UI と、他機能の公開 model を読んでよい。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。読み込み前検証、解析、直列化、ファイル操作の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **ファイル読み込みと保存** — `useScheduleFile.ts` が本機能のフックと `io/` を呼び、解析結果を受け取り、直列化を呼ぶ。差分と MCP のファイル読みと保存は、画面の組み立てが `io/` の関数を渡す
+- **ファイル読み込みと保存** — `useScheduleFile.ts` が本機能のフックと `io/` を呼び、解析結果を受け取り、直列化を呼ぶ。差分と MCP のファイル読みと保存は、画面の組み立てが `io/` の関数を渡す。窓操作と見方の読み書きも、`useScheduleFile.ts` が本機能のフックへ渡す
 - **画面マウント** — `App.tsx` が本機能のダイアログを載せる
 - **文書確定** — `useScheduleDocumentCommit.ts` が直列化を呼ぶ
 - **検証スクリプト** — `scripts/check-schedule.ts` と `scripts/validate-schedule-cli.ts` が読み込み前検証を呼ぶ

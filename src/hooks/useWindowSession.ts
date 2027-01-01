@@ -1,6 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { unregisterWindowSessionViaTauri } from "../model/windowSession";
+import { unregisterWindowSessionViaTauri } from "../features/window/io/windowSessionIo";
 
 type McpCloseUnregisterWait = {
   resolve: () => void;

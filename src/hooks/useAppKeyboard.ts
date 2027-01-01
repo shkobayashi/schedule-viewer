@@ -1,7 +1,7 @@
 import { useEffect, type MutableRefObject } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { requestApplicationQuitViaTauri } from "../model/windowSession";
+import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
 import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import type { ChartPointer } from "../model/chartHitTest";

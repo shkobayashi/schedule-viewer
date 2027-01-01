@@ -16,11 +16,6 @@ import {
   validateMcpSetViewLineageForApply,
   type McpSetViewLineagePatch,
 } from "../model/mcpSetView";
-import {
-  createScheduleWindowViaTauri,
-  focusScheduleWindowViaTauri,
-  readDroppedScheduleFileViaTauri,
-} from "../../../model/windowSession";
 import { beginMcpWindowCloseUnregisterWait } from "../../../hooks/useWindowSession";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { DISK_HASH_MISMATCH } from "../../schedule-file/model/scheduleFileErrors";
@@ -131,6 +126,15 @@ export type UseMcpActionExecutorInput = {
       contents: string,
       skipDiskHashCheck: boolean,
     ) => Promise<string>;
+  };
+  windowAccess: {
+    createScheduleWindowViaTauri: (
+      path: string,
+      contents: string,
+      workspacePath?: string | null,
+    ) => Promise<string>;
+    focusScheduleWindowViaTauri: (label: string) => Promise<void>;
+    readDroppedScheduleFileViaTauri: (path: string) => Promise<string>;
   };
 };
 
@@ -513,7 +517,7 @@ export function useMcpActionExecutor(
         }
         try {
           if (label) {
-            await focusScheduleWindowViaTauri(label);
+            await input.windowAccess.focusScheduleWindowViaTauri(label);
           } else {
             await getCurrentWindow().setFocus();
           }
@@ -531,10 +535,13 @@ export function useMcpActionExecutor(
           return { ok: false, message: "open_new_window の path が要ります。" };
         }
         try {
-          const contents = await readDroppedScheduleFileViaTauri(envelope.path);
+          const contents =
+            await input.windowAccess.readDroppedScheduleFileViaTauri(
+              envelope.path,
+            );
           const parsed = parseScheduleText(contents);
           if (!parsed.ok) return { ok: false, message: parsed.message };
-          const label = await createScheduleWindowViaTauri(
+          const label = await input.windowAccess.createScheduleWindowViaTauri(
             envelope.path,
             contents,
             typeof envelope.workspacePath === "string"

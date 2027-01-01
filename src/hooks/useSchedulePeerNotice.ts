@@ -7,8 +7,8 @@ import {
   emitSchedulePeerNoticeViaTauri,
   focusScheduleWindowViaTauri,
   registerWindowFocusViaTauri,
-  type SchedulePeerNotice,
-} from "../model/windowSession";
+} from "../features/window/io/windowSessionIo";
+import type { SchedulePeerNotice } from "../features/window/model/windowSessionTypes";
 
 declare global {
   interface Window {

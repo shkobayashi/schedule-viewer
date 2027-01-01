@@ -66,15 +66,29 @@ import {
 } from "../features/app-update/io/applicationUpdate";
 import {
   acceptApplicationQuitViaTauri,
+  ackExternalScheduleDropViaTauri,
+  ackPendingScheduleWindowOpenViaTauri,
   cancelApplicationQuitViaTauri,
+  completeApplicationExitRecoveryFlushViaTauri,
   createScheduleWindowViaTauri,
+  emitWorkspaceReloadViaTauri,
+  focusScheduleWindowViaTauri,
+  forwardScheduleExternalDropViaTauri,
   readDroppedScheduleFileViaTauri,
+  readOpenWindowsSnapshotViaTauri,
+  readWindowStartupViaTauri,
+  recordPendingWorkspaceStartupStageViaTauri,
   recoveryCloseActionViaTauri,
   recoveryLiveActionViaTauri,
   releaseScheduleRecoveryViaTauri,
+  takePendingScheduleWindowOpenViaTauri,
   windowCloseQuitEquivalentViaTauri,
   reportExternalScheduleDropReadyViaTauri,
-} from "../model/windowSession";
+} from "../features/window/io/windowSessionIo";
+import {
+  readWindowUiStateViaTauri,
+  writeWindowUiStateViaTauri,
+} from "../features/window/io/windowUiStateIo";
 import {
   CLOSE_CHAIN_BUDGET_MS,
   CLOSE_PROBE_ATTEMPT_MS,
@@ -135,9 +149,9 @@ type UseScheduleFileOptions = {
   onSchedulePathOpened: (
     ctx: import("../features/window/model/windowUiStateApply").SchedulePathOpenContext,
   ) => void;
-  getWindowUiSnapshot: () => import("../model/windowUiState").WindowUiStateWrite;
+  getWindowUiSnapshot: () => import("../features/window/model/windowUiStateTypes").WindowUiStateWrite;
   applyWindowUiState: (
-    state: import("../model/windowUiState").WindowUiStateRead,
+    state: import("../features/window/model/windowUiStateTypes").WindowUiStateRead,
     ctx: { previousPath: string | null; nextPath: string | null },
   ) => void;
   initialBaselineJson: string;
@@ -342,6 +356,10 @@ export function useScheduleFile({
       }),
     setErrorMessageText,
     filePathRef,
+    windowUiState: {
+      readWindowUiStateViaTauri,
+      writeWindowUiStateViaTauri,
+    },
   });
   const restoreFiltersForPathRef = useRef(filterPersistence.restoreFiltersForPath);
   restoreFiltersForPathRef.current = filterPersistence.restoreFiltersForPath;
@@ -349,7 +367,7 @@ export function useScheduleFile({
     async (ctx: { previousPath: string | null; nextPath: string | null }) => {
       if (!isTauri() || !ctx.nextPath) return;
       try {
-        const state = await import("../model/windowUiState").then((m) =>
+        const state = await import("../features/window/io/windowUiStateIo").then((m) =>
           m.readWindowUiStateViaTauri(),
         );
         applyWindowUiState(state, ctx);
@@ -363,7 +381,7 @@ export function useScheduleFile({
   restoreWindowUiForOpenRef.current = async (ctx) => {
     if (!isTauri() || !ctx.nextPath) return;
     try {
-      const { readWindowUiStateViaTauri } = await import("../model/windowUiState");
+      const { readWindowUiStateViaTauri } = await import("../features/window/io/windowUiStateIo");
       const state = await readWindowUiStateViaTauri();
       if (state == null || typeof state !== "object") return;
       applyWindowUiState(state, ctx);
@@ -397,6 +415,10 @@ export function useScheduleFile({
     isDirtyRef,
     currentJsonRef,
     baselineJsonRef,
+    windowSession: {
+      completeApplicationExitRecoveryFlushViaTauri,
+      recoveryLiveActionViaTauri,
+    },
   });
 
   const {
@@ -1045,6 +1067,12 @@ export function useScheduleFile({
     restoreFiltersForPath: filterPersistence.restoreFiltersForPath,
     restoreWindowUiForOpen: (ctx) => restoreWindowUiForOpenRef.current(ctx),
     onWorkspaceBindingChange,
+    windowSession: {
+      ackPendingScheduleWindowOpenViaTauri,
+      readWindowStartupViaTauri,
+      recordPendingWorkspaceStartupStageViaTauri,
+      takePendingScheduleWindowOpenViaTauri,
+    },
   });
 
   useEffect(() => {
@@ -1532,6 +1560,13 @@ export function useScheduleFile({
       openDroppedScheduleInNewWindow,
       setDropErrorMessage: setErrorMessageText,
       readAndValidateDroppedPath,
+    },
+    windowSession: {
+      ackExternalScheduleDropViaTauri,
+      emitWorkspaceReloadViaTauri,
+      focusScheduleWindowViaTauri,
+      forwardScheduleExternalDropViaTauri,
+      readOpenWindowsSnapshotViaTauri,
     },
   });
 

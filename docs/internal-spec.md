@@ -26,7 +26,7 @@ flowchart TD
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/`。詳細パネル、編集ダイアログ、`StatusOptions.tsx`、設定ダイアログは段階 6 まで残る |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーの状態。`useScheduleFile.ts` は段階 5 まで残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 まで残る |
-| `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る。窓セッションは `windowSession.ts`、見方の読み書きは `windowUiState.ts`、設定ファイルの読み込みは `workspaceLoad.ts`、保存スロットの収集は `collectWorkspaceSaveSlots.ts`、最近開いたファイルの Tauri 呼び出しは `recentFilesAppData.ts`、ブラウザのドロップ購読は `browserFileDropGuard.ts` に残る |
+| `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る。設定ファイルの読み込みは `workspaceLoad.ts`、保存スロットの収集は `collectWorkspaceSaveSlots.ts`、最近開いたファイルの Tauri 呼び出しは `recentFilesAppData.ts`、ブラウザのドロップ購読は `browserFileDropGuard.ts` に残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
@@ -100,12 +100,12 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI。`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`、`StatusOptions.tsx`、`SettingsDialog.tsx` は段階 6 までここに残る |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用。`useScheduleFile.ts` は段階 5 までここに残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 までここに残る |
-| `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。窓セッションなど残る Tauri 呼び出しは段階 5 までここに残る。自動更新のオンオフは MCP が呼ぶので `autoUpdate.ts` も段階 5 まで残る。見方の読み書きは `windowUiState.ts`、設定ファイルの読み込みは `workspaceLoad.ts`、保存スロットの収集は `collectWorkspaceSaveSlots.ts`、最近開いたファイルの Tauri 呼び出しは `recentFilesAppData.ts`、ブラウザのドロップ購読は `browserFileDropGuard.ts` に残る |
+| `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。残る Tauri 呼び出しは段階 5 までここに残る。自動更新のオンオフは MCP が呼ぶので `autoUpdate.ts` も段階 5 まで残る。設定ファイルの読み込みは `workspaceLoad.ts`、保存スロットの収集は `collectWorkspaceSaveSlots.ts`、最近開いたファイルの Tauri 呼び出しは `recentFilesAppData.ts`、ブラウザのドロップ購読は `browserFileDropGuard.ts` に残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
 | `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
-| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みのパネルと状態は `src/features/filter/`、Tauri 呼び出しは `src/features/filter/io/`。差分の model は `src/features/diff/model/`、列は `src/features/diff/components/`。書き出しの model は `src/features/export/model/`、保存と列の読み書きは `src/features/export/io/`、形式のダイアログは `src/features/export/components/`。説明の model は `src/features/explain/model/`、部品と状態は `src/features/explain/`。MCP の読み取りと編集と操作の model は `src/features/mcp/model/`、画面橋と操作のフックは `src/features/mcp/hooks/`、登録とスキル配置は `src/features/mcp/io/`。タスク編集の model と追加・ノート・削除などの部品は `src/features/task-edit/`。階層編集の model とダイアログは `src/features/hierarchy-edit/`。カタログの model、読み書き、フック、編集画面は `src/features/catalogs/`。設定の model と読み書きは `src/features/settings/`。アプリ更新の Tauri 呼び出しは `src/features/app-update/io/`。初回案内の model、フック、画面は `src/features/onboarding/`。スケジュールの読み込み前検証、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザ保存の橋、ドロップ判定、最近開いたファイルの純粋関数、起動復旧と外部更新の純粋関数、ファイルが見つからないときとディスクのハッシュが違うときのエラーコード、ファイルの開く・保存・監視・控えの書き込み、ファイル操作のフックとダイアログは `src/features/schedule-file/`。ウィンドウ見出し、表示状態、開き直しの戻し方は `src/features/window/`。設定ファイルの解析、保存計画、表示名、フォルダ書き出しと保存の Tauri 呼び出しは `src/features/workspace/` |
+| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みのパネルと状態は `src/features/filter/`、Tauri 呼び出しは `src/features/filter/io/`。差分の model は `src/features/diff/model/`、列は `src/features/diff/components/`。書き出しの model は `src/features/export/model/`、保存と列の読み書きは `src/features/export/io/`、形式のダイアログは `src/features/export/components/`。説明の model は `src/features/explain/model/`、部品と状態は `src/features/explain/`。MCP の読み取りと編集と操作の model は `src/features/mcp/model/`、画面橋と操作のフックは `src/features/mcp/hooks/`、登録とスキル配置は `src/features/mcp/io/`。タスク編集の model と追加・ノート・削除などの部品は `src/features/task-edit/`。階層編集の model とダイアログは `src/features/hierarchy-edit/`。カタログの model、読み書き、フック、編集画面は `src/features/catalogs/`。設定の model と読み書きは `src/features/settings/`。アプリ更新の Tauri 呼び出しは `src/features/app-update/io/`。初回案内の model、フック、画面は `src/features/onboarding/`。スケジュールの読み込み前検証、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザ保存の橋、ドロップ判定、最近開いたファイルの純粋関数、起動復旧と外部更新の純粋関数、ファイルが見つからないときとディスクのハッシュが違うときのエラーコード、ファイルの開く・保存・監視・控えの書き込み、ファイル操作のフックとダイアログは `src/features/schedule-file/`。ウィンドウ見出し、表示状態、開き直しの戻し方、窓操作と見方の読み書きは `src/features/window/`。設定ファイルの解析、保存計画、表示名、フォルダ書き出しと保存の Tauri 呼び出しは `src/features/workspace/` |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
@@ -332,11 +332,11 @@ MCP の `--mcp` プロセスは標準入出力だけを話し、`tools/call` を
 | `clear_recent_files` | 引数なし。空の配列を書く | — | 同上 | 同上 |
 | `read_last_schedule_file` | 互換用。覚えたパスと本文 | 記録の形式 | 同上 | `src/features/schedule-file/io/scheduleFileIo.ts` |
 | `clear_last_schedule_path` | なし | — | 同上 | 同上 |
-| `read_window_startup` | ウィンドウラベル。起動用のパスと控え | — | 同上 | `windowSession.ts` |
+| `read_window_startup` | ウィンドウラベル。起動用のパスと控え | — | 同上 | `src/features/window/io/windowSessionIo.ts` |
 | `migrate_window_display` | webview 由来の表示設定スナップショット。`displayMigrated` が無い間だけ各エントリへ写す | — | 同上 | `App.tsx`（起動 1 回） |
 | `read_window_display_state` | 呼び出し元ウィンドウの表示設定 | — | 同上 | `App.tsx` |
 | `write_window_display_state` | 呼び出し元ウィンドウの表示設定のみ上書き（短いデバウンス後と終了直前のフラッシュ） | — | 同上 | `App.tsx` |
-| `read_dropped_schedule_file` | パス。本文 | 10MB、UTF-8 | `dropped-schedule.toml` | `windowSession.ts` |
+| `read_dropped_schedule_file` | パス。本文 | 10MB、UTF-8 | `dropped-schedule.toml` | `src/features/window/io/windowSessionIo.ts` |
 | `read_open_windows_snapshot` | 開いているウィンドウのラベル、パス、サンプルか、前面順 | — | 同上 | 同上 |
 | `ack_external_schedule_drop` | 外部ドロップのキューを1件進める | — | 同上 | 同上 |
 | `forward_schedule_external_drop` | 対象ラベルとパス一覧。`schedule-external-drop-target` を送る | ウィンドウ無し | 同上 | 同上 |
@@ -351,20 +351,20 @@ MCP の `--mcp` プロセスは標準入出力だけを話し、`tools/call` を
 | `request_application_quit` | 全ウィンドウへ終了の確認を送る | — | `window-session.toml` | 同上 |
 | `accept_application_quit` | このウィンドウは終了してよい | — | 同上 | 同上 |
 | `cancel_application_quit` | 終了を取りやめる | — | 同上 | 同上 |
-| `report_startup_settled` | 起動復旧完了と起動時の自動更新オンオフを記録し、全ウィンドウが揃ったか返す | — | 同上 | `windowSession.ts` |
-| `report_external_schedule_drop_ready` | 復旧の確認ダイアログを閉じ、外部ドロップを受け付けられる状態を記録し、揃ったらキューを配る | — | 同上 | `windowSession.ts` |
+| `report_startup_settled` | 起動復旧完了と起動時の自動更新オンオフを記録し、全ウィンドウが揃ったか返す | — | 同上 | `src/features/window/io/windowSessionIo.ts` |
+| `report_external_schedule_drop_ready` | 復旧の確認ダイアログを閉じ、外部ドロップを受け付けられる状態を記録し、揃ったらキューを配る | — | 同上 | `src/features/window/io/windowSessionIo.ts` |
 | `request_application_update` | 全ウィンドウへ更新前確認を送る。入れ直しを始めるウィンドウは呼び出し元 | — | 同上 | `applicationUpdate.ts` |
 | `begin_application_update_install` | 指定したウィンドウを入れ直しの開始窓にして、全ウィンドウへ更新前確認を送る | 指定ラベルのウィンドウが無い | 同上 | 同上 |
 | `accept_application_update` | このウィンドウは更新してよい | — | 同上 | 同上 |
 | `complete_application_update_recovery` | 更新前の控えの書き込みが終わった | — | 同上 | 同上 |
 | `cancel_application_update` | 更新を取りやめる | — | 同上 | 同上 |
 | `sync_application_update_ui` | 更新 UI の状態 JSON を記録し、全ウィンドウへ同期イベントを送る | — | 同上 | `applicationUpdate.ts` |
-| `read_focused_window_label` | `open-windows.json` の前面ラベル | — | 同上 | `windowSession.ts` |
+| `read_focused_window_label` | `open-windows.json` の前面ラベル | — | 同上 | `src/features/window/io/windowSessionIo.ts` |
 | `is_any_schedule_window_focused` | いずれかのウィンドウが前面か | — | 同上 | 同上 |
 | `show_application_update_background_notification` | アプリが背面のとき、更新知らせ用の OS 通知を1回出す | — | 同上 | `applicationUpdate.ts` |
 | `fetch_beta_release_tags` | 公開 GitHub Releases から Pre-release（`-alpha.N` / `-beta.N`）タグ一覧 | API 失敗 | 同上 | 同上 |
 | `save_beta_installer` | 版を指定してインストーラを別名保存。キャンセルは `null` | ダウンロード失敗 | 同上 | 同上 |
-| `recovery_live_action` | 前面なら書き込みか削除 | — | 同上 | `windowSession.ts` |
+| `recovery_live_action` | 前面なら書き込みか削除 | — | 同上 | `src/features/window/io/windowSessionIo.ts` |
 | `recovery_close_action` | 閉じるときと終了時の控えの扱い | — | 同上 | 同上 |
 | `release_schedule_recovery` | 別ファイルを開いたあとの、元パスの控え | — | 同上 | 同上 |
 | `json_skill_home_dirs` | 引数なし。`~/.cursor`、`~/.claude`、`~/.copilot` がディレクトリか | — | `json-skills.toml` | `jsonSkills.ts` |

@@ -183,7 +183,11 @@ import { writeColorsAtPath } from "./features/catalogs/io/colorAppData";
 import { writeFieldExtensionAtPath } from "./features/catalogs/io/fieldExtensionAppData";
 import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor";
-import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
+import {
+  createScheduleWindowViaTauri,
+  focusScheduleWindowViaTauri,
+  readDroppedScheduleFileViaTauri,
+} from "./features/window/io/windowSessionIo";
 import { errorMessage } from "./model/errors";
 import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
 import {
@@ -1009,6 +1013,7 @@ function App() {
       setSettingsSection("fieldExtensions");
       setSettingsOpen(true);
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
 
   const refreshMemberCatalog = memberCatalogState.refresh;
@@ -1554,7 +1559,7 @@ function App() {
 
   const applyWindowUiState = useCallback(
     (
-      state: import("./model/windowUiState").WindowUiStateRead,
+      state: import("./features/window/model/windowUiStateTypes").WindowUiStateRead,
       ctx: { previousPath: string | null; nextPath: string | null },
     ) => {
       const restores = fileBoundWindowUiRestores(ctx);
@@ -1850,6 +1855,7 @@ function App() {
         "編集していた一覧が設定で外されたため、編集を閉じました。",
       );
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   statusEditorOverlayRef.current = statusEditorOverlay;
 
@@ -1869,6 +1875,7 @@ function App() {
         "編集していた一覧が設定で外されたため、編集を閉じました。",
       );
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   colorEditorOverlayRef.current = colorEditorOverlay;
 
@@ -1888,6 +1895,7 @@ function App() {
         "編集していた一覧が設定で外されたため、編集を閉じました。",
       );
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   memberEditorOverlayRef.current = memberEditorOverlay;
 
@@ -4031,6 +4039,11 @@ function App() {
       readOpenFile: readOpenScheduleFileViaTauri,
       checkChanged: checkScheduleFileChangedViaTauri,
       saveAtPath: saveScheduleAtPathViaTauri,
+    },
+    windowAccess: {
+      createScheduleWindowViaTauri,
+      focusScheduleWindowViaTauri,
+      readDroppedScheduleFileViaTauri,
     },
   });
 

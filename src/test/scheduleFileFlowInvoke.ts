@@ -3,7 +3,7 @@ import { documentToJsonString } from "../core/schedule/serialize";
 import type {
   PendingScheduleWindowOpen,
   WindowStartupRead,
-} from "../model/windowSession";
+} from "../features/window/model/windowSessionTypes";
 import type { PollScheduleFileUpdateResult } from "../features/schedule-file/io/scheduleFileIo";
 import type { ScheduleDocument } from "../core/schedule/types";
 
