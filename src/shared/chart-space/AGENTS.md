@@ -52,7 +52,7 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。対象と規則の正本は [eslint.config.js](../../../eslint.config.js) である。`src/features/row/` と `src/features/sidebar/` の本番ファイルには `chart-space/no-scroll-y-math-outside-helper` だけを掛ける。試験ファイルは対象外である。フォルダ全体のガードは、`src/shared/chart-space/` と、同ファイルがフォルダ全体を対象にした `src/features/<feature>/` に掛ける。後ろの機能フォルダには、マイルストンと同じ規則に `chart-space/no-scroll-y-math-outside-helper` を足す。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。一日幅（`pxPerDay` / `dayWidth`）、`scrollX`、`offsetY` については、識別子名だけでなく代入した別名でも直接の算術を止める。`getBoundingClientRect` と `getAbsolutePosition` は名前そのもの、数値リテラル 40 と 48 は値そのものを禁止する。
 
-`chartPxToDays` など変換モジュール（`chartDateScale.ts` ほか）での割り算と、`chartDaysToPx` の掛け算は対象外である。
+`chartPxToDays` など変換モジュール（`chartDateScale.ts`・`chartScroll.ts` ほか）での割り算と、`chartDaysToPx` の掛け算は対象外である。横スクロール位置の計算そのものも `chartScroll.ts` が担う。
 
 土台（5種類の座標変換、DOM 重ね部品、画面矩形の試験道具）はそろっている。二重定義を残さない。
 
