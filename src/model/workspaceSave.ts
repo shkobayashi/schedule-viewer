@@ -1,4 +1,4 @@
-import { stripUtf8Bom } from "./memberAppData";
+import { stripUtf8Bom } from "../features/catalogs/model/stripUtf8Bom";
 import { scheduleJsonFilename } from "./scheduleFile";
 import {
   classifyOpenedJson,

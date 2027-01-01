@@ -11,8 +11,8 @@ import {
   tryMcpSetPredecessors,
   tryMcpSetTaskDates,
 } from "../../mcp/model/mcpEditPlan";
-import { insertTaskAfterInOutline } from "../../../model/outlineTasks";
-import { insertTaskAfter } from "../../../model/tasks";
+import { insertTaskAfterInOutline } from "../../hierarchy-edit/model/outlineTasks";
+import { insertTaskAfter } from "../../task-edit/model/tasks";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   findTaskRowInVisible,

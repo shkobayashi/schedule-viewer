@@ -13,7 +13,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
-import { isDesktopFirstRunRuntime } from "../model/firstRunGuidance";
+import { isDesktopFirstRunRuntime } from "../features/onboarding/model/firstRunGuidance";
 import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import packageJson from "../../package.json";
 import { SettingsCalendarSection } from "./SettingsCalendarSection";
@@ -29,24 +29,26 @@ import {
   parseColorSchemePreference,
   writeColorSchemePreference,
   type ColorSchemePreference,
-} from "../model/colorScheme";
+} from "../features/settings/model/colorScheme";
 import {
   DISPLAY_SCALE_OPTIONS,
   parseDisplayScalePreference,
-  writeDisplayScalePreference,
   type DisplayScalePreference,
-} from "../model/uiScale";
+} from "../features/settings/model/uiScale";
+import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import {
   SIDEBAR_COLUMN_LABELS,
   type BubbleBorderWidth,
   type RowDensity,
   type SidebarColumnId,
   type SidebarColumnsPreference,
+} from "../features/settings/model/viewPreferences";
+import {
   writeBubbleBorderWidth,
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
-} from "../model/viewPreferences";
+} from "../features/settings/io/viewPreferences";
 import {
   defaultJsonSkillToolSelection,
   fetchJsonSkillHomeDirs,
@@ -75,10 +77,8 @@ import {
   workspaceStatusesError,
   workspaceColorsError,
 } from "../model/workspaceLoad";
-import {
-  parseFieldExtensionCatalogText,
-  pickFieldExtensionsJsonFile,
-} from "../model/fieldExtensionAppData";
+import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
+import { pickFieldExtensionsJsonFile } from "../features/catalogs/io/fieldExtensionAppData";
 import type { AppFieldExtensionsSettings } from "../core/catalog/fieldExtensionTypes";
 
 function formatAppVersionLine(raw: string): string {

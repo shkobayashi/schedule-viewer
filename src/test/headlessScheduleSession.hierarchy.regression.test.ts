@@ -5,7 +5,7 @@ import {
   appendOutlineHeadingAtLevel,
   insertOutlineSiblingAfter,
   renameOutlineBranch,
-} from "../model/outlineCrud";
+} from "../features/hierarchy-edit/model/outlineCrud";
 import { parseScheduleText } from "../model/scheduleFile";
 import { validateSchedule } from "../model/validateSchedule";
 import type { ScheduleDocument } from "../core/schedule/types";

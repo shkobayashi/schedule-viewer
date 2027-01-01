@@ -10,7 +10,7 @@ pointer の離しと修飾キーで吹き出し id がどう変わるか、タ�
 
 ## 複数選択
 
-吹き出しを押したときの選択は、`src/features/speech-bubble/model/speechBubbleSelection.ts` の `speechBubbleSelectionAction` だけが決めます。Shift、Ctrl、⌘ は `speechBubblePointerModifiers` が `shift`、`ctrl`、`meta` にし、左一覧とチャートは離したときと動かしたときとクリックに、その戻りを渡します。タスクを押したときの選択は、`src/model/taskSelection.ts` の `selectTaskClick` だけが決めます。左一覧の行とチャートの棒は、同じ `selectTaskClick` に同じ修飾キーを渡します。行用と棒用で選択を分けません。
+吹き出しを押したときの選択は、`src/features/speech-bubble/model/speechBubbleSelection.ts` の `speechBubbleSelectionAction` だけが決めます。Shift、Ctrl、⌘ は `speechBubblePointerModifiers` が `shift`、`ctrl`、`meta` にし、左一覧とチャートは離したときと動かしたときとクリックに、その戻りを渡します。タスクを押したときの選択は、`src/features/task-edit/model/taskSelection.ts` の `selectTaskClick` だけが決めます。左一覧の行とチャートの棒は、同じ `selectTaskClick` に同じ修飾キーを渡します。行用と棒用で選択を分けません。
 
 ボタン 0 のまま 3px 未満で離した `up` だけが、吹き出しの選択に足すか、1件を外します。
 吹き出しは範囲では選びません。

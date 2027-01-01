@@ -29,7 +29,7 @@ import {
 import { useSpeechBubbleBoxInteraction } from "../hooks/useSpeechBubbleBoxInteraction";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDown";
-import type { BubbleBorderWidth } from "../../../model/viewPreferences";
+import type { BubbleBorderWidth } from "../../settings/model/viewPreferences";
 import {
   speechBubbleBorderPx,
   type SpeechBubbleBorderWidthLevel,

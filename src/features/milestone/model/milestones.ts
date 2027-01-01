@@ -1,7 +1,7 @@
 // 責務: マイルストンの検証、追加、編集、削除、超過判定、グループ生成を扱う。
 
 import { isIsoDateString } from "../../../shared/date/dates";
-import { forEachTask, mapTasks } from "../../../model/tasks";
+import { forEachTask, mapTasks } from "../../task-edit/model/tasks";
 import type {
   Category,
   Milestone,

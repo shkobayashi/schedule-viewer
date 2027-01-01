@@ -1,5 +1,5 @@
 // 責務: 一覧幅の境界を描き、hook の操作を境界に取り付ける。
-import { SIDEBAR_WIDTH_MIN } from "../../../model/sidebarWidth";
+import { SIDEBAR_WIDTH_MIN } from "../../settings/model/sidebarWidth";
 import { useSidebarWidthResize } from "../hooks/useSidebarWidthResize";
 
 export function SidebarResizer({

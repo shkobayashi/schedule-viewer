@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingsDialog } from "../components/SettingsDialog";
-import { DEFAULT_SIDEBAR_COLUMNS } from "../model/viewPreferences";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
 import { AUTO_UPDATE_LS_KEY, WINDOWS_STABLE_STORE_UPDATE_MESSAGE } from "../model/autoUpdate";
 import { useAppUpdateFlow } from "./useAppAutoUpdate";
 

@@ -6,7 +6,7 @@ import {
 import {
   findOutlineBranchLevelIndex,
   taskParentLevelIndex,
-} from "../model/outlineCrud";
+} from "../features/hierarchy-edit/model/outlineCrud";
 import {
   confidenceToggleShortcutHint,
   deleteShortcutHint,
@@ -19,7 +19,7 @@ import {
 import {
   canDeleteCategory,
   canDeleteGroup,
-} from "../model/tasks";
+} from "../features/task-edit/model/tasks";
 import { findTaskInDocument } from "../core/schedule/hierarchy";
 import {
   speechBubblePickerColor,

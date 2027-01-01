@@ -10,7 +10,7 @@ import {
 import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { DiscardChangesDialog } from "../components/DiscardChangesDialog";
 import { ExternalChangeDialog } from "../components/ExternalChangeDialog";
-import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
+import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
 import { JsonDialog } from "../components/JsonDialog";
 import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
 import { StatusBar } from "../components/StatusBar";
@@ -28,7 +28,7 @@ import { findTaskInDocument, levelBannerText } from "../core/schedule/hierarchy"
 import {
   documentHasExplicitLevels,
   levelDefsForEditor,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
 import {
   resolveStripAfterAutoLoad,
@@ -38,7 +38,7 @@ import {
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { documentToJsonString } from "../core/schedule/serialize";
-import { emptyTaskSelection, type TaskSelectionState } from "../model/taskSelection";
+import { emptyTaskSelection, type TaskSelectionState } from "../features/task-edit/model/taskSelection";
 import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
 import type {
   ScheduleDocument,

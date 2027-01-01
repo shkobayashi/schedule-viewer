@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 import { SettingsMembersSection } from "../components/SettingsMembersSection";
-import { useMemberCatalog } from "../hooks/useMemberCatalog";
+import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
 import {
   assigneeSidebarLabel,
   duplicateMemberNamesFromCatalog,
   memberMapFromList,
   resolveAssigneeRowDisplay,
-} from "../model/assigneeDisplay";
+} from "../features/catalogs/model/assigneeDisplay";
 import { parseScheduleText } from "../model/scheduleFile";
 import type { MemberId } from "../core/catalog/memberTypes";
 import type { ScheduleDocument } from "../core/schedule/types";

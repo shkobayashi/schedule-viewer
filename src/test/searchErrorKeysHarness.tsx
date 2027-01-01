@@ -10,18 +10,18 @@ import {
 import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
 import { CommandPalette } from "../components/CommandPalette";
 import { ContextMenu } from "../components/ContextMenu";
-import { DeleteTaskDialog } from "../components/DeleteTaskDialog";
+import { DeleteTaskDialog } from "../features/task-edit/components/DeleteTaskDialog";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
-import { GuideDialog } from "../components/GuideDialog";
-import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
-import { HierarchyNameDialog } from "../components/HierarchyNameDialog";
+import { GuideDialog } from "../features/onboarding/components/GuideDialog";
+import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
+import { HierarchyNameDialog } from "../features/hierarchy-edit/components/HierarchyNameDialog";
 import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
 import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
-import { ShortcutsDialog } from "../components/ShortcutsDialog";
+import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
 import { StatusBar } from "../components/StatusBar";
-import { TaskAddDialog } from "../components/TaskAddDialog";
+import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
 import { TaskEditDialog } from "../components/TaskEditDialog";
-import { TaskNoteDialog } from "../components/TaskNoteDialog";
+import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
 import { Toolbar } from "../components/Toolbar";
 import { useAppKeyboard } from "../hooks/useAppKeyboard";
 import {
@@ -30,8 +30,8 @@ import {
   memberMapFromList,
   memberOptionLabel,
   resolveAssigneeRowDisplay,
-} from "../model/assigneeDisplay";
-import { parseCalendarText } from "../model/calendarAppData";
+} from "../features/catalogs/model/assigneeDisplay";
+import { parseCalendarText } from "../features/catalogs/io/calendarAppData";
 import { defaultFieldFilterCondition } from "../features/filter/model/fieldFilters";
 import type { ChartPointer } from "../model/chartHitTest";
 import { parseDate, todayIso } from "../shared/date/dates";
@@ -41,13 +41,13 @@ import { lineageTaskIds } from "../features/filter/model/dependencies";
 import {
   documentHasExplicitLevels,
   levelDefsForEditor,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import type { Member } from "../core/catalog/memberTypes";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
-import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
+import { SIDEBAR_WIDTH_KEY_STEP } from "../features/settings/model/sidebarWidth";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
@@ -58,8 +58,8 @@ import {
   moveSelectionByArrow,
   selectTaskClick,
   type TaskSelectionState,
-} from "../model/taskSelection";
-import { reorderTaskInGroup } from "../model/tasks";
+} from "../features/task-edit/model/taskSelection";
+import { reorderTaskInGroup } from "../features/task-edit/model/tasks";
 import type {
   Category,
   MilestoneGroup,

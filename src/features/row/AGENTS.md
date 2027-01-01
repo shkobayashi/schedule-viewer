@@ -12,7 +12,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 - **画面マウントとポインタホスト** — 一覧とチャートへの行の載せ方はホスト側。握りドラッグの状態機械は `hooks/useSidebarRowReorder.ts`。`App.tsx` が `viewportRef` を所有しこの hook を呼び、戻りを `src/features/sidebar/components/Sidebar.tsx` に渡す。`src/features/sidebar/components/Sidebar.tsx` は行のマウントとゴースト・挿入マーカーの描画を担う。固定見出しの段の配線は `hooks/useStickyRowLayout.ts`、選択行の縦スクロールは `App.tsx`
 - **絞り込み判定** — `src/features/filter/model/taskFilters.ts`。可視行の組み立ては本機能の `model/rows.ts` がこれを呼ぶ
-- **タスク検索** — `src/model/tasks.ts` の `findTaskById`
+- **タスク検索** — `src/features/task-edit/model/tasks.ts` の `findTaskById`
 - **行の高さトークン** — 画面の倍率付き高さは `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は同じファイルの `LAYOUT_ROW_HEIGHT` である
 - **親行の要約棒** — 固定親行の描画部品はホストが渡す。組み立ては `src/features/summary-bar/`
 - **吹き出し** — `speech-bubble` は本機能の公開 `model/` のみ import してよい（eslint の一覧に従う）

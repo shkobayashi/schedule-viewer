@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isTauri } from "@tauri-apps/api/core";
 import { AppMenu } from "./AppMenu";
 import { CommandPalette } from "./CommandPalette";
-import { FirstRunHintCard } from "./FirstRunHintCard";
+import { FirstRunHintCard } from "../features/onboarding/components/FirstRunHintCard";
 import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import { SettingsDialog } from "./SettingsDialog";
-import { DEFAULT_SIDEBAR_COLUMNS } from "../model/viewPreferences";
-import { useDesktopFirstRunSession } from "../hooks/useDesktopFirstRunSession";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
+import { useDesktopFirstRunSession } from "../features/onboarding/hooks/useDesktopFirstRunSession";
 import {
   scheduleFilePoll,
   scheduleFilterWrite,
@@ -19,7 +19,7 @@ import { installBrowserFileDropGuard } from "../model/browserFileDropGuard";
 import {
   desktopFirstRunVisibility,
   isDesktopFirstRunRuntime,
-} from "../model/firstRunGuidance";
+} from "../features/onboarding/model/firstRunGuidance";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: vi.fn(() => false),

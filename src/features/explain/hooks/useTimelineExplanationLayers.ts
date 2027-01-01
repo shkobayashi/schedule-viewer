@@ -1,7 +1,7 @@
 // 責務: 説明の重ね合わせの配置と試しの棒と星を組み立てる。
 
 import { useMemo, type MutableRefObject } from "react";
-import { duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
+import { duplicateMemberNamesFromCatalog } from "../../catalogs/model/assigneeDisplay";
 import {
   explanationOverlayActive,
   type ExplanationOverlayState,

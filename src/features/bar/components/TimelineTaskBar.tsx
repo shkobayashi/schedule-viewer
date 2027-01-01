@@ -11,7 +11,7 @@ import {
   taskBarChartLabelStrings,
   taskBarLabelFontSize,
 } from "../../../model/chartTextMetrics";
-import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
+import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../catalogs/model/assigneeDisplay";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type {

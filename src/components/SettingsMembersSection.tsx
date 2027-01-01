@@ -1,13 +1,13 @@
-import type { AppMembersSettings } from "../model/memberAppData";
+import type { AppMembersSettings } from "../features/catalogs/io/memberAppData";
 import {
   pickMembersJsonFile,
   catalogIdFromFilename,
-} from "../model/memberAppData";
+} from "../features/catalogs/io/memberAppData";
 import {
   formatMembersValidationErrors,
   validateMembers,
 } from "../core/catalog/validateMembers";
-import { memberSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
+import { memberSettingsCatalogCopy } from "../features/catalogs/model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 
 export type SettingsMembersSectionProps = {

@@ -1,7 +1,7 @@
 // 責務: MCP のカレンダー操作を検証し、保存計画を返す。
 import type { McpSetViewCalendarAction } from "./mcpSetView";
 import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
-import { calendarCatalogIdFromFilename } from "../../../model/calendarAppData";
+import { calendarCatalogIdFromFilename } from "../../catalogs/model/calendarCatalogId";
 import {
   collectWorkspaceSaveSlots,
   type CollectWorkspaceSaveSlotsInput,

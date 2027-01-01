@@ -2,17 +2,18 @@ import { StatusOptions } from "./StatusOptions";
 import {
   COLOR_NONE_VALUE,
   colorSelectOptionsForTask,
-} from "./ColorOptions";
-import { ColorSelectField } from "./ColorSelectField";
+} from "../features/task-edit/components/ColorOptions";
+import { ColorSelectField } from "../features/task-edit/components/ColorSelectField";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import { defaultStatusId, type StatusItem } from "../core/catalog/statusCatalog";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TaskRef } from "../features/filter/model/dependencies";
-import { AssigneeListField } from "./AssigneeListField";
+import { AssigneeListField } from "../features/task-edit/components/AssigneeListField";
 import type { Member } from "../core/catalog/memberTypes";
 import type { MemberId } from "../core/catalog/memberTypes";
-import { validateTaskEdit } from "../model/tasks";
+import { validateTaskEdit } from "../features/task-edit/model/tasks";
+import { taskRelationLabel } from "../features/task-edit/model/taskRelationLabel";
 import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { DateInput } from "../shared/ui/DateInput";
 import { ModalDialog } from "../shared/ui/ModalDialog";
@@ -53,22 +54,6 @@ type TaskEditDialogProps = {
     colorId?: string | null;
   }) => string | null;
 };
-
-export function taskRelationLabel(
-  tasks: TaskRef[],
-  id: ScheduleId,
-): { title: string; ancestors: string | null; leaf: string } {
-  const found = tasks.find((task) => task.id === id);
-  if (!found) {
-    const title = `ID ${id}`;
-    return { title, ancestors: null, leaf: title };
-  }
-  return {
-    title: `${found.category} / ${found.group} / ${found.name}`,
-    ancestors: `${found.category} / ${found.group}`,
-    leaf: found.name,
-  };
-}
 
 export function TaskEditDialog({
   mode = "edit",

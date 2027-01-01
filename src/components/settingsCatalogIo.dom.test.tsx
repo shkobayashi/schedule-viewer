@@ -4,15 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { SettingsCatalogIoHarness } from "../test/settingsCatalogIoHarness";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
-import { pickMembersJsonFile } from "../model/memberAppData";
+import { pickMembersJsonFile } from "../features/catalogs/io/memberAppData";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => false,
   invoke: vi.fn(),
 }));
 
-vi.mock("../model/memberAppData", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../model/memberAppData")>();
+vi.mock("../features/catalogs/io/memberAppData", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../features/catalogs/io/memberAppData")>();
   return {
     ...actual,
     pickMembersJsonFile: vi.fn(),

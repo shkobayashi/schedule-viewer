@@ -4,7 +4,7 @@ import { assigneeIdToJson, taskAssigneeIds } from "../../../core/schedule/assign
 import {
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
-} from "../../../model/assigneeDisplay";
+} from "../../catalogs/model/assigneeDisplay";
 import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import { formatMilestoneOptionLabel } from "../../milestone/model/milestoneField";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
@@ -16,7 +16,7 @@ import {
 } from "../../../core/catalog/statusCatalog";
 import type { WorkspaceMemberState } from "../../../core/catalog/workspaceTypes";
 import type { CalendarDocument, Weekday } from "../../../core/catalog/calendarTypes";
-import type { ColorSchemePreference } from "../../../model/colorScheme";
+import type { ColorSchemePreference } from "../../settings/model/colorScheme";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import {
   collectTasksFromDocument,
@@ -51,11 +51,11 @@ import {
   mcpTaskVisibility,
   mcpTaskVisibilityContext,
 } from "./mcpVisible";
-import type { DisplayScalePreference } from "../../../model/uiScale";
-import type { RowDensity, SidebarColumnsPreference } from "../../../model/viewPreferences";
-import { DEFAULT_SIDEBAR_COLUMNS } from "../../../model/viewPreferences";
+import type { DisplayScalePreference } from "../../settings/model/uiScale";
+import type { RowDensity, SidebarColumnsPreference } from "../../settings/model/viewPreferences";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../../settings/model/viewPreferences";
 import { fieldFilterChipLabel, isFieldFilterActive } from "../../filter/model/fieldFilters";
-import { mcpLevelsFromDocument, type McpLevelEntry } from "../../../model/hierarchyLevelEdit";
+import { mcpLevelsFromDocument, type McpLevelEntry } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   listTasksMatchingFilterInDocument,
   type FilteredTaskRef,

@@ -12,7 +12,7 @@ import {
   taskIndexInGroup,
   visibleGroupTaskRows,
 } from "./taskOrder";
-import { reorderTaskInGroup } from "../../../model/tasks";
+import { reorderTaskInGroup } from "../../task-edit/model/tasks";
 import type {
   Category,
   Task,

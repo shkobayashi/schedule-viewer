@@ -9,7 +9,7 @@ import {
   visibleCategorySpans,
 } from "./categoryOrder";
 import { categoryCollapseKey, computeVisibleRows } from "./rows";
-import { reorderCategories } from "../../../model/tasks";
+import { reorderCategories } from "../../task-edit/model/tasks";
 import type {
   Category,
   Task,

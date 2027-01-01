@@ -127,6 +127,36 @@ export default defineConfig({
           branches: 65,
           statements: 72,
         },
+        "src/features/task-edit/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/hierarchy-edit/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/catalogs/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/settings/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/onboarding/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
       },
     },
     projects: [

@@ -1,6 +1,6 @@
 // 責務: 一覧幅の境界のドラッグ、キー、ダブルクリックを扱う。
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { SIDEBAR_WIDTH_KEY_STEP } from "../../../model/sidebarWidth";
+import { SIDEBAR_WIDTH_KEY_STEP } from "../../settings/model/sidebarWidth";
 
 export function useSidebarWidthResize({
   uiScale,

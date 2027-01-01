@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateSchedule } from "../../../model/validateSchedule";
-import { removeCategory } from "../../../model/tasks";
-import { removeOutlineBranch } from "../../../model/outlineCrud";
+import { removeCategory } from "../../task-edit/model/tasks";
+import { removeOutlineBranch } from "../../hierarchy-edit/model/outlineCrud";
 import {
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,

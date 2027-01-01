@@ -17,7 +17,7 @@ import {
   trialMarkBarRect,
 } from "./explainOverlayPatterns";
 import { parseExplainOverlayRequest } from "./explainOverlay";
-import { tasksInOutlineParent } from "../../../model/outlineTasks";
+import { tasksInOutlineParent } from "../../hierarchy-edit/model/outlineTasks";
 import { taskBarAnchorInBody, taskBarRectInBody } from "../../bar/model/taskBarLayout";
 import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
 import { serializeScheduleDocument } from "../../../model/scheduleFile";

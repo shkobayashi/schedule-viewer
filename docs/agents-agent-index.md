@@ -81,6 +81,12 @@
 | 書き出し機能 | 機能 [AGENTS.md](../src/features/export/AGENTS.md)（[ファイル索引](../src/features/export/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/export/docs/testing.md)） |
 | 説明機能 | 機能 [AGENTS.md](../src/features/explain/AGENTS.md)（[ファイル索引](../src/features/explain/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/explain/docs/testing.md)） |
 | MCP 機能 | 機能 [AGENTS.md](../src/features/mcp/AGENTS.md)（[ファイル索引](../src/features/mcp/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [testing.md](../src/features/mcp/docs/testing.md)） |
+| タスク編集機能 | 機能 [AGENTS.md](../src/features/task-edit/AGENTS.md)（[ファイル索引](../src/features/task-edit/AGENTS.md#ファイル索引)） |
+| 階層編集機能 | 機能 [AGENTS.md](../src/features/hierarchy-edit/AGENTS.md)（[ファイル索引](../src/features/hierarchy-edit/AGENTS.md#ファイル索引)） |
+| カタログ機能 | 機能 [AGENTS.md](../src/features/catalogs/AGENTS.md)（[ファイル索引](../src/features/catalogs/AGENTS.md#ファイル索引)） |
+| 設定機能 | 機能 [AGENTS.md](../src/features/settings/AGENTS.md)（[ファイル索引](../src/features/settings/AGENTS.md#ファイル索引)） |
+| アプリ更新機能 | 機能 [AGENTS.md](../src/features/app-update/AGENTS.md)（[ファイル索引](../src/features/app-update/AGENTS.md#ファイル索引)） |
+| 初回案内機能 | 機能 [AGENTS.md](../src/features/onboarding/AGENTS.md)（[ファイル索引](../src/features/onboarding/AGENTS.md#ファイル索引)） |
 | 横断の仕組み | [src/shared/AGENTS.md](../src/shared/AGENTS.md)（やりたいことと入口の一覧） |
 | チャート座標系（chart-space） | [AGENTS.md](../src/shared/chart-space/AGENTS.md)（[ファイル索引](../src/shared/chart-space/AGENTS.md#ファイル索引) と各節） |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |

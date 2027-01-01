@@ -1,13 +1,13 @@
-import type { AppStatusesSettings } from "../model/statusAppData";
+import type { AppStatusesSettings } from "../features/catalogs/io/statusAppData";
 import {
   pickStatusesJsonFile,
   statusCatalogIdFromFilename,
-} from "../model/statusAppData";
+} from "../features/catalogs/io/statusAppData";
 import {
   formatStatusesValidationErrors,
   validateStatuses,
 } from "../core/catalog/validateStatuses";
-import { statusSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
+import { statusSettingsCatalogCopy } from "../features/catalogs/model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 
 export type SettingsStatusesSectionProps = {

@@ -81,7 +81,7 @@ import { ChartBarBubbles } from "../features/speech-bubble/components/ChartBarBu
 import { ChartLinkBubbles } from "../features/speech-bubble/components/ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "../features/speech-bubble/components/ChartMilestoneBubbles";
 import { SidebarBubbles } from "../features/speech-bubble/components/SidebarBubbles";
-import type { BubbleBorderWidth } from "../model/viewPreferences";
+import type { BubbleBorderWidth } from "../features/settings/model/viewPreferences";
 import type { SpeechBubble } from "../core/schedule/types";
 import {
   createChartSpace,

@@ -1,6 +1,6 @@
 // 責務: MCP のカタログ操作の内容を検証する。
 import type { McpActionEnvelope } from "./mcpOperationGate";
-import { membersToJson } from "../../../model/memberEdit";
+import { membersToJson } from "../../catalogs/model/memberEdit";
 import {
   formatMembersValidationErrors,
   validateMembers,
@@ -13,7 +13,7 @@ import {
   formatColorsValidationErrors,
   validateColors,
 } from "../../../core/catalog/validateColors";
-import { parseFieldExtensionCatalogText } from "../../../model/fieldExtensionAppData";
+import { parseFieldExtensionCatalogText } from "../../catalogs/model/fieldExtensionCatalogText";
 import type { ColorsDocument } from "../../../core/catalog/colorCatalog";
 import type { StatusesDocument } from "../../../core/catalog/statusCatalog";
 

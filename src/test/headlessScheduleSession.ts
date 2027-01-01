@@ -41,7 +41,7 @@ import { removeConnectionsForDeletedTasks } from "../features/dependency-line/mo
 import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
 import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../features/diff/model/scheduleDiff";
-import { resolveScheduleTitleCommit } from "../model/scheduleTitleEdit";
+import { resolveScheduleTitleCommit } from "../features/task-edit/model/scheduleTitleEdit";
 import { documentToJsonString } from "../core/schedule/serialize";
 import {
   insertCategoryAfter,
@@ -51,7 +51,7 @@ import {
   removeGroup as removeGroupFromCategories,
   removeTask,
   validateNewTask,
-} from "../model/tasks";
+} from "../features/task-edit/model/tasks";
 import { BUILTIN_STATUS_ITEMS, defaultStatusId } from "../core/catalog/statusCatalog";
 import {
   SCHEDULE_SCHEMA_VERSION,
