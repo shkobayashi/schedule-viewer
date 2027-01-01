@@ -89,6 +89,7 @@
 | 初回案内機能 | 機能 [AGENTS.md](../src/features/onboarding/AGENTS.md)（[ファイル索引](../src/features/onboarding/AGENTS.md#ファイル索引)） |
 | スケジュールファイル機能 | 機能 [AGENTS.md](../src/features/schedule-file/AGENTS.md)（[ファイル索引](../src/features/schedule-file/AGENTS.md#ファイル索引)） |
 | ウィンドウ機能 | 機能 [AGENTS.md](../src/features/window/AGENTS.md)（[ファイル索引](../src/features/window/AGENTS.md#ファイル索引)） |
+| 作業領域機能 | 機能 [AGENTS.md](../src/features/workspace/AGENTS.md)（[ファイル索引](../src/features/workspace/AGENTS.md#ファイル索引)） |
 | 横断の仕組み | [src/shared/AGENTS.md](../src/shared/AGENTS.md)（やりたいことと入口の一覧） |
 | チャート座標系（chart-space） | [AGENTS.md](../src/shared/chart-space/AGENTS.md)（[ファイル索引](../src/shared/chart-space/AGENTS.md#ファイル索引) と各節） |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |

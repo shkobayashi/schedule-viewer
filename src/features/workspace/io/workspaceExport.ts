@@ -1,6 +1,7 @@
+// 責務: 設定ファイル一式のフォルダ書き出しの Tauri 呼び出しを扱う。
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { FieldExtensionExportFile } from "./workspaceFieldExtensionExport";
-import { safeScheduleJsonFilename } from "./scheduleFile";
+import type { FieldExtensionExportFile } from "../model/workspaceFieldExtensionExport";
+import { safeScheduleJsonFilename } from "../../../model/scheduleFile";
 
 export async function exportWorkspaceBundleViaTauri(input: {
   scheduleContents: string;

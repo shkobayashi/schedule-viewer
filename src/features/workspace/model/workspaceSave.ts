@@ -1,16 +1,17 @@
-import { stripUtf8Bom } from "../features/catalogs/model/stripUtf8Bom";
-import { scheduleJsonFilename } from "./scheduleFile";
+// 責務: 設定ファイル保存の可否と計画を返す。
+import { stripUtf8Bom } from "../../catalogs/model/stripUtf8Bom";
+import { scheduleJsonFilename } from "../../../model/scheduleFile";
 import {
   classifyOpenedJson,
   type OpenedJsonKind,
 } from "./workspaceJson";
 import { fieldExtensionExportFileName } from "./workspaceFieldExtensionExport";
 import { relativePathBetweenFiles } from "./workspacePath";
-import type { WorkspaceDocument } from "../core/catalog/workspaceTypes";
+import type { WorkspaceDocument } from "../../../core/catalog/workspaceTypes";
 import {
   formatWorkspaceValidationErrors,
   validateWorkspace,
-} from "../core/catalog/validateWorkspace";
+} from "../../../core/catalog/validateWorkspace";
 
 export const WORKSPACE_SAVE_MAX_BYTES = 64 * 1024;
 export const WORKSPACE_SAVE_ERROR_TITLE = "設定ファイルを保存できません";

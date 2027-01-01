@@ -46,7 +46,7 @@ import type { ScheduleFilterViewState } from "../features/filter/model/scheduleF
 import {
   shouldFlushDeferredWorkspaceFocusReload,
   workspaceFocusReloadOnFocus,
-} from "../model/workspaceReloadOnWindowFocus";
+} from "../features/workspace/model/workspaceReloadOnWindowFocus";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import {
   destroyWindowAfterUnregister,
@@ -86,7 +86,7 @@ import {
   recordRecentScheduleViaTauri,
   recordRecentWorkspaceViaTauri,
 } from "../model/recentFilesAppData";
-import { classifyOpenedJson } from "../model/workspaceJson";
+import { classifyOpenedJson } from "../features/workspace/model/workspaceJson";
 import {
   acceptOpenedWorkspaceViaTauri,
   openWorkspaceFromFile,

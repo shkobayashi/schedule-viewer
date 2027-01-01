@@ -125,11 +125,11 @@ import { starterColorCatalogDocument } from "./core/catalog/colorCatalog";
 import { createWorkspaceColorsCatalog } from "./features/catalogs/io/colorAppData";
 import { colorsToJson } from "./features/catalogs/model/colorEdit";
 import { useAppCalendar } from "./features/catalogs/hooks/useAppCalendar";
-import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
+import { useWorkspaceBinding } from "./features/workspace/hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
+import { exportWorkspaceBundleViaTauri } from "./features/workspace/io/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
 import { executeMcpCalendarAction } from "./features/mcp/model/mcpCalendarAction";
 import {
@@ -139,15 +139,15 @@ import {
   WORKSPACE_SAVE_ERROR_TITLE,
   WORKSPACE_SAVE_MCP_SUCCESS,
   WORKSPACE_SAVE_SUCCESS_TOAST,
-} from "./model/workspaceSave";
+} from "./features/workspace/model/workspaceSave";
 import {
   pickWorkspaceSavePathViaTauri,
   saveWorkspaceAtPathViaTauri,
-} from "./model/workspaceSaveAppData";
+} from "./features/workspace/io/workspaceSaveAppData";
 import {
   workspaceSaveDefaultDirectory,
   workspaceSaveDefaultSuggestedName,
-} from "./model/workspacePath";
+} from "./features/workspace/model/workspacePath";
 import {
   acceptOpenedWorkspaceViaTauri,
   loadWorkspaceBinding,
@@ -157,7 +157,7 @@ import {
   buildFieldExtensionExportFiles,
   fieldExtensionExportTooLargeMessage,
   type FieldExtensionExportFile,
-} from "./model/workspaceFieldExtensionExport";
+} from "./features/workspace/model/workspaceFieldExtensionExport";
 import {
   MAX_SCHEDULE_BYTES,
   SCHEDULE_FILE_NOT_FOUND,

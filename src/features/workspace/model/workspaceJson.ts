@@ -1,11 +1,12 @@
-import { stripUtf8Bom } from "../features/catalogs/model/stripUtf8Bom";
+// 責務: 設定ファイルの文字列を解析し、開き分けとパス解決を行う。
+import { stripUtf8Bom } from "../../catalogs/model/stripUtf8Bom";
 import {
   formatWorkspaceValidationErrors,
   validateWorkspace,
-} from "../core/catalog/validateWorkspace";
-import type { WorkspaceDocument, WorkspaceResolvedPaths } from "../core/catalog/workspaceTypes";
+} from "../../../core/catalog/validateWorkspace";
+import type { WorkspaceDocument, WorkspaceResolvedPaths } from "../../../core/catalog/workspaceTypes";
 import { resolveWorkspaceRelativePath } from "./workspacePath";
-import { scheduleJsonFilename } from "./scheduleFile";
+import { scheduleJsonFilename } from "../../../model/scheduleFile";
 
 export type OpenedJsonKind = "workspace" | "schedule" | "unsupported";
 

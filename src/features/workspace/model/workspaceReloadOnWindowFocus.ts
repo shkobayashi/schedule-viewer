@@ -1,3 +1,4 @@
+// 責務: 前面になったとき設定ファイルを読み直すかを決める。
 /** ウィンドウのフォーカス時に workspace バインディングを読み直すか。起動復旧前は読み直さない。 */
 export function shouldReloadWorkspaceBindingOnWindowFocus(
   startupSettled: boolean,

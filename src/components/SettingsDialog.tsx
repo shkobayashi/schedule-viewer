@@ -68,7 +68,7 @@ import { fetchMcpConfigJson } from "../features/mcp/io/mcpRegistration";
 import { UpdateOfferNotice } from "./UpdateOfferNotice";
 import type { ApplicationUpdateUiPhase } from "../model/appUpdateUi";
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
-import { workspaceFileDisplayLabel } from "../model/workspaceDisplay";
+import { workspaceFileDisplayLabel } from "../features/workspace/model/workspaceDisplay";
 import {
   workspaceBindingSummary,
   workspaceCalendarError,
