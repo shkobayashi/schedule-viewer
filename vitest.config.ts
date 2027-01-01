@@ -202,7 +202,7 @@ export default defineConfig({
           name: "node",
           include: ["src/**/*.test.ts"],
           exclude: [
-            "src/hooks/mcpActionExecutor.file.test.ts",
+            "src/app/mcpActionExecutor.file.test.ts",
             "src/features/mcp/hooks/useMcpActionExecutor.setView.test.ts",
           ],
           environment: "node",
@@ -214,7 +214,7 @@ export default defineConfig({
           name: "dom",
           include: [
             "src/**/*.test.tsx",
-            "src/hooks/mcpActionExecutor.file.test.ts",
+            "src/app/mcpActionExecutor.file.test.ts",
             "src/features/mcp/hooks/useMcpActionExecutor.setView.test.ts",
           ],
           environment: "jsdom",

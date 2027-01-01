@@ -1,13 +1,13 @@
 import { createRef } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SCHEDULE_FILE_NOT_FOUND } from "../../features/schedule-file/model/scheduleFileErrors";
-import { documentToJsonString } from "../../core/schedule/serialize";
+import { SCHEDULE_FILE_NOT_FOUND } from "../features/schedule-file/model/scheduleFileErrors";
+import { documentToJsonString } from "../core/schedule/serialize";
 import {
   ScheduleFileFlowHarness,
   type ScheduleFileFlowHandle,
-} from "../../test-support/scheduleFileFlowHarness";
-import { createSaveFlowEnv, FLOW_SCHEDULE_PATH, seedRegressionCatalogs } from "../../test-support/fileSaveFlowTestEnv";
+} from "../test-support/scheduleFileFlowHarness";
+import { createSaveFlowEnv, FLOW_SCHEDULE_PATH, seedRegressionCatalogs } from "../test-support/fileSaveFlowTestEnv";
 import {
   cloneWithTaskEnd,
   cloneWithTaskName,
@@ -16,17 +16,17 @@ import {
   installDomFlowPrereqs,
   TASK_DESIGN,
   TASK_SURVEY,
-} from "../../test-support/scheduleFileFlowTestEnv";
+} from "../test-support/scheduleFileFlowTestEnv";
 import {
   defaultScheduleFilterViewState,
   serializeScheduleFilterPersistence,
-} from "../../features/filter/model/scheduleFilterPersistence";
-import { loadRegressionSchedule, readRegressionText } from "../../test-support/searchErrorKeysFixtures";
+} from "../features/filter/model/scheduleFilterPersistence";
+import { loadRegressionSchedule, readRegressionText } from "../test-support/searchErrorKeysFixtures";
 import {
   createScheduleFileFlowInvoke,
   FLOW_SCHEDULE_PATH as STARTUP_FLOW_PATH,
   type ScheduleFileTauriInvoke,
-} from "../../test-support/scheduleFileFlowInvoke";
+} from "../test-support/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 

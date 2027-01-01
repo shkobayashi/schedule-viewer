@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SettingsDialog } from "../app/layout/SettingsDialog";
+import { SettingsDialog } from "./layout/SettingsDialog";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
 
 vi.mock("@tauri-apps/api/core", () => ({

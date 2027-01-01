@@ -8,24 +8,24 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SCHEDULE_SAVE_ERROR_DIALOG_TITLE } from "../../features/schedule-file/hooks/useScheduleSave";
-import { documentToJsonString } from "../../core/schedule/serialize";
-import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
+import { SCHEDULE_SAVE_ERROR_DIALOG_TITLE } from "../features/schedule-file/hooks/useScheduleSave";
+import { documentToJsonString } from "../core/schedule/serialize";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
   FileSaveFlowHarness,
   type FileSaveFlowHandle,
-} from "../../test-support/fileSaveFlowHarness";
+} from "../test-support/fileSaveFlowHarness";
 import {
   SAVE_AS_PATH,
   LEVELS_3_PATH,
   type FileSaveFlowInvoke,
-} from "../../test-support/fileSaveFlowInvoke";
+} from "../test-support/fileSaveFlowInvoke";
 import {
   FLOW_SCHEDULE_PATH,
   FLOW_WINDOW_LABEL,
   recoveryDraftStoreKey,
   type ScheduleFileTauriInvoke,
-} from "../../test-support/scheduleFileFlowInvoke";
+} from "../test-support/scheduleFileFlowInvoke";
 import {
   TASK_DESIGN,
   createSaveFlowEnv,
@@ -35,7 +35,7 @@ import {
   levels3Text,
   seedRegressionCatalogs,
   smokeDocument,
-} from "../../test-support/fileSaveFlowTestEnv";
+} from "../test-support/fileSaveFlowTestEnv";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 
@@ -76,9 +76,9 @@ vi.mock("@tauri-apps/api/window", () => ({
   }),
 }));
 
-vi.mock("../../features/window/io/windowCloseIo", async (importOriginal) => {
+vi.mock("../features/window/io/windowCloseIo", async (importOriginal) => {
   const actual = await importOriginal<
-    typeof import("../../features/window/io/windowCloseIo")
+    typeof import("../features/window/io/windowCloseIo")
   >();
   return {
     ...actual,
