@@ -7,12 +7,12 @@ import {
   OPERATION_FORMAL,
   toggleBubblesHiddenPaletteLabel,
 } from "./operationLabels";
-import { recentFileCommandPaletteLabel } from "./recentFiles";
+import { recentFileCommandPaletteLabel } from "../features/schedule-file/model/recentFiles";
 import {
   recentMenuCommandPalettePrefix,
   recentMenuSections,
-} from "./recentFilesMenu";
-import type { RecentFilesStore } from "./recentFiles";
+} from "../features/schedule-file/model/recentFilesMenu";
+import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 
 /** パレット項目 ID。`src/operations/operationIds.ts` の `COMMAND_PALETTE_OPERATION_IDS` と値を揃える。 */
 export type CommandPaletteCommandId =

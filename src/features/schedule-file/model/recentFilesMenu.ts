@@ -1,3 +1,4 @@
+// 責務: 最近開いたファイルのメニュー見出しと項目を組み立てる。
 import { recentFileMenuEntries } from "./recentFiles";
 import type { RecentFilesStore } from "./recentFiles";
 

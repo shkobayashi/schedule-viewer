@@ -95,7 +95,7 @@ type ToolbarProps = {
   onExportWorkspace?: () => void;
   onSaveWorkspace?: () => void;
   onOpen: () => void;
-  recentFilesStore?: import("../model/recentFiles").RecentFilesStore;
+  recentFilesStore?: import("../features/schedule-file/model/recentFiles").RecentFilesStore;
   onRefreshRecentFiles?: () => void;
   onOpenRecent?: (path: string, kind: "schedule" | "workspace") => void;
   onClearRecentHistory?: () => void;

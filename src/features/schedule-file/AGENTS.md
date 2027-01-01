@@ -1,6 +1,6 @@
 # スケジュールファイル機能（`src/features/schedule-file/`）
 
-スケジュール JSON の読み込み前検証、検証エラーの日本語整形、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザでは監視を始めない判定、ファイル操作のフック、ファイル操作のダイアログはこのディレクトリに置く。ブラウザと Tauri の読み書きは、いまは `src/model/scheduleFile.ts` に残る。Tauri 呼び出しは段階 5 の io までそこに残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`）。画面の混合 DOM 試験も機能外に残る。
+スケジュール JSON の読み込み前検証、検証エラーの日本語整形、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザでは監視を始めない判定、ドロップ判定、最近開いたファイルの純粋関数、ファイル操作のフック、ファイル操作のダイアログはこのディレクトリに置く。ブラウザと Tauri の読み書きは、いまは `src/model/scheduleFile.ts` に残る。最近開いたファイルの Tauri 呼び出しは `src/model/recentFilesAppData.ts` に残る。Tauri 呼び出しは段階 5 の io までそこに残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`）。画面の混合 DOM 試験も機能外に残る。
 
 ## 層と依存
 
@@ -16,6 +16,7 @@
 - **検証スクリプト** — `scripts/check-schedule.ts` と `scripts/validate-schedule-cli.ts` が読み込み前検証を呼ぶ
 - **持ち出しスキル** — write-schedule の検証バンドルが同じ検証を含む
 - **他機能** — task-edit、hierarchy-edit、dependency-line、diff が検証エラーの日本語整形を呼ぶ。diff と mcp は解析も呼ぶ。explain と mcp の試験は直列化を呼ぶ。workspace、diff、mcp はファイル名と上限を呼ぶ。filter の保存フックはブラウザ保存の橋と定数を読む
+- **最近開いたファイル** — `App.tsx`、☰、macOS のファイルメニュー、コマンドパレット、`useScheduleFile.ts`、`useRecentFiles.ts` が本機能の最近ファイルの model を読む。Tauri の読み書きは `src/model/recentFilesAppData.ts` に残る
 - **残る試験** — 読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る。ファイル操作の混合 DOM 試験は `src/hooks/scheduleFile/` に残る
 
 ## import 境界
@@ -55,8 +56,15 @@
 | [hooks/useWindowUiPersistence.ts](hooks/useWindowUiPersistence.ts) | ウィンドウごとの表示状態を保存し、起動時に戻す。 |
 | [model/browserFileBridge.ts](model/browserFileBridge.ts) | ブラウザではファイルの監視もドロップの購読も始めない。 |
 | [model/constants.ts](model/constants.ts) | 外部更新の監視、知らせ、控え書き込み、読み取り失敗の待ち時間を持つ。 |
+| [model/droppedScheduleExternalDispatch.ts](model/droppedScheduleExternalDispatch.ts) | 外部ドロップを、拒否・無視・開くのいずれかに決める。 |
+| [model/droppedScheduleMessages.ts](model/droppedScheduleMessages.ts) | ドロップを受けられないときの画面文言を持つ。 |
+| [model/droppedScheduleOpenGate.ts](model/droppedScheduleOpenGate.ts) | 画面の操作が途中のとき、ドロップを受けられるかを判定する。 |
+| [model/droppedScheduleOpenRoute.ts](model/droppedScheduleOpenRoute.ts) | ドロップしたパスを、どのウィンドウで開くか決める。 |
+| [model/droppedSchedulePaths.ts](model/droppedSchedulePaths.ts) | OS から渡されたパス一覧を、開く候補かどうかに仕分ける。 |
 | [model/hashTextSha256.ts](model/hashTextSha256.ts) | 文字列の SHA-256 を十六進で返す。 |
 | [model/parseScheduleText.ts](model/parseScheduleText.ts) | スケジュール JSON の文字列を解析し、検証済み文書と正規化 JSON を返す。 |
+| [model/recentFiles.ts](model/recentFiles.ts) | 最近開いたパスの読み書きと、一覧の並べ方を扱う。 |
+| [model/recentFilesMenu.ts](model/recentFilesMenu.ts) | 最近開いたファイルのメニュー見出しと項目を組み立てる。 |
 | [model/scheduleFileLimits.ts](model/scheduleFileLimits.ts) | スケジュール JSON の読み込み上限バイト数を持つ。 |
 | [model/scheduleFileName.ts](model/scheduleFileName.ts) | スケジュールのパスからファイル名と親ディレクトリを取り、保存の提案名を作る。 |
 | [model/schedulePathKey.ts](model/schedulePathKey.ts) | 同じファイルを別表記で開いているウィンドウを突き合わせる鍵を作る。 |

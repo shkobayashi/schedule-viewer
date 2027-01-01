@@ -8,17 +8,17 @@ import {
   canAcceptScheduleDrop,
   domModalDialogBlocksScheduleDrop,
   type ScheduleDropGateInput,
-} from "../../../model/droppedScheduleOpenGate";
+} from "../model/droppedScheduleOpenGate";
 import {
   DROP_SCHEDULE_INVALID_SELECTION,
   DROP_SCHEDULE_UI_BUSY,
-} from "../../../model/droppedScheduleMessages";
-import { resolveScheduleExternalDrop } from "../../../model/droppedScheduleExternalDispatch";
-import { classifyDroppedSchedulePaths } from "../../../model/droppedSchedulePaths";
+} from "../model/droppedScheduleMessages";
+import { resolveScheduleExternalDrop } from "../model/droppedScheduleExternalDispatch";
+import { classifyDroppedSchedulePaths } from "../model/droppedSchedulePaths";
 import {
   routeExternalScheduleDrop,
   routeExternalWorkspaceDrop,
-} from "../../../model/droppedScheduleOpenRoute";
+} from "../model/droppedScheduleOpenRoute";
 import {
   ackExternalScheduleDropViaTauri,
   emitWorkspaceReloadViaTauri,

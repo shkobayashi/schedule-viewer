@@ -1,3 +1,4 @@
+// 責務: OS から渡されたパス一覧を、開く候補かどうかに仕分ける。
 export type DroppedPathClassification =
   | { kind: "singleJson"; path: string }
   | { kind: "invalidSelection" }
