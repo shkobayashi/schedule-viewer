@@ -22,7 +22,7 @@ import { OPERATION_ID } from "../../../shared/operations/operationIds";
 import type {
   ContextMenuItem,
   ContextMenuTaskSurface,
-} from "../../../operations/contextMenuTypes";
+} from "../../commands/model/contextMenuTypes";
 
 export type TaskContextMenuHandlers = {
   setDeleteOpen: (open: boolean) => void;

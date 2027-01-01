@@ -1,0 +1,38 @@
+# 操作機能（`src/features/commands/`）
+
+右クリックメニュー、コマンドパレットの描画と候補組み立て、右クリック項目の振り分けはこのディレクトリに置く。各機能の右クリック項目の定義は、その機能の `operations/` に残る。☰、ショートカット、パレットの dispatch は、いまは `src/operations/` と `src/components/AppMenu.tsx` に残る。画面の組み立てホストは外に残る（`App.tsx`）。
+
+## 層と依存
+
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`components/` は本機能の `model/` と共有 UI、および `src/model/shortcuts.ts` を読んでよい。`operations/` は右クリック項目を各機能の公開 `operations/` から組み立てる。`hooks/`・`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+
+## 外に残る接点
+
+次は種類だけ列挙する。右クリックやパレットの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+
+- **画面マウント** — `App.tsx` が右クリックメニューとコマンドパレットを載せ、項目の組み立てと実行先を渡す
+- **パレットの実行** — `src/operations/dispatchPaletteCommand.ts` がパレットの実行先の型を読む
+- **各機能の右クリック項目** — タスク編集、マイルストン、階層編集、吹き出し、依存線の `operations/` が本機能の項目の型を読む
+
+## import 境界
+
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/commands/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。画面の部品と項目の組み立ては `App.tsx` と、いま残っている組み立て側が読む。
+
+## 試験の置き場
+
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`ContextMenu.tsx`、`CommandPalette.tsx`、`contextMenuTypes.ts` は専用の単体試験を置かない。右クリック項目の組み立ての試験は `operations/contextMenuItems.test.ts` にある。画面の混合 DOM 試験は機能外に残る。
+
+## ファイル索引
+
+対象は、このディレクトリの本番 `.ts` / `.tsx` と `test/` の補助ファイルである。`*.test.ts`、`*.test.tsx`、`*.dom.test.tsx`、`*.chrome.test.tsx`、`*.guard.test.ts` と `docs/*.md` は含めない。各対象ファイルの先頭に `// 責務: ` で始まる日本語1文を置く。表はそこから自動生成する。手で直さない。更新は `npm run generate:feature-file-index`。検査は `npm run check:agent-docs` に含まれる。
+
+<!-- feature-file-index:start -->
+| ファイル | 責務 |
+| --- | --- |
+| [components/CommandPalette.tsx](components/CommandPalette.tsx) | コマンドパレットを描き、候補の絞り込みと実行を扱う。 |
+| [components/ContextMenu.tsx](components/ContextMenu.tsx) | 右クリックメニューを描き、項目の選択と閉じる操作を扱う。 |
+| [model/commandPalette.ts](model/commandPalette.ts) | コマンドパレットの候補と、実行先と、絞り込みを組み立てる。 |
+| [model/commandPaletteShortcuts.ts](model/commandPaletteShortcuts.ts) | コマンドパレットの行に出すショートカット文言を返す。 |
+| [model/contextMenuTypes.ts](model/contextMenuTypes.ts) | 右クリックメニューの項目と対象の型を持つ。 |
+| [operations/contextMenuItems.tsx](operations/contextMenuItems.tsx) | 右クリック対象ごとに、各機能の項目を組み立てて返す。 |
+<!-- feature-file-index:end -->

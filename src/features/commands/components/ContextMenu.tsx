@@ -1,13 +1,15 @@
+// 責務: 右クリックメニューを描き、項目の選択と閉じる操作を扱う。
+
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   collectContextMenuObstacles,
   menuShiftForRectWithObstacles,
-} from "../shared/ui/anchoredMenu";
-import { focusMenuEdge, moveMenuFocus } from "../shared/ui/menuFocus";
-import type { ContextMenuItem } from "../operations/contextMenuTypes";
+} from "../../../shared/ui/anchoredMenu";
+import { focusMenuEdge, moveMenuFocus } from "../../../shared/ui/menuFocus";
+import type { ContextMenuItem } from "../model/contextMenuTypes";
 
-export type { ContextMenuItem } from "../operations/contextMenuTypes";
+export type { ContextMenuItem } from "../model/contextMenuTypes";
 
 type ContextMenuProps = {
   x: number;

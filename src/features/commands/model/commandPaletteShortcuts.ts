@@ -1,3 +1,5 @@
+// 責務: コマンドパレットの行に出すショートカット文言を返す。
+
 import type { CommandPaletteCommandId } from "./commandPalette";
 import {
   addMilestoneShortcutHint,
@@ -18,7 +20,7 @@ import {
   settingsShortcutHint,
   undoShortcutHint,
   viewTierShortcutHint,
-} from "./shortcuts";
+} from "../../../model/shortcuts";
 
 /** コマンドパレットの行右に出すショートカット（無いときは null）。 */
 export function commandPaletteCommandShortcut(
