@@ -6,7 +6,7 @@ import {
   lineagePaletteLabel,
   OPERATION_FORMAL,
   toggleBubblesHiddenPaletteLabel,
-} from "./operationLabels";
+} from "../shared/operations/operationLabels";
 import { recentFileCommandPaletteLabel } from "../features/schedule-file/model/recentFiles";
 import {
   recentMenuCommandPalettePrefix,
@@ -14,7 +14,7 @@ import {
 } from "../features/schedule-file/model/recentFilesMenu";
 import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 
-/** パレット項目 ID。`src/operations/operationIds.ts` の `COMMAND_PALETTE_OPERATION_IDS` と値を揃える。 */
+/** パレット項目 ID。`src/shared/operations/operationIds.ts` の `COMMAND_PALETTE_OPERATION_IDS` と値を揃える。 */
 export type CommandPaletteCommandId =
   | "open"
   | "clearRecentHistory"

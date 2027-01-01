@@ -3,7 +3,12 @@ import {
   buildCommandPaletteItems,
   filterCommandPaletteItems,
   moveCommandPaletteHighlight,
+  type CommandPaletteCommandId,
 } from "./commandPalette";
+import {
+  COMMAND_PALETTE_OPERATION_IDS,
+  OPERATION_ID,
+} from "../shared/operations/operationIds";
 
 const idle = {
   fileBusy: false,
@@ -317,5 +322,14 @@ describe("buildCommandPaletteItems", () => {
         recentFilesStore: { schedules: ["/a.json"], workspaces: [] },
       }).some((item) => item.kind === "openRecent"),
     ).toBe(false);
+  });
+
+  // feature: NAV-07
+  it("aligns command palette IDs with OPERATION_ID values", () => {
+    for (const id of COMMAND_PALETTE_OPERATION_IDS) {
+      expect(id).toBe(OPERATION_ID[id as keyof typeof OPERATION_ID]);
+      const paletteId = id as CommandPaletteCommandId;
+      expect(paletteId).toBe(id);
+    }
   });
 });

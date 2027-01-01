@@ -7,7 +7,7 @@ import {
   sharedMenuShortcutHint,
   type SharedFileMenuActionId,
 } from "../model/appMenuStructure";
-import { OPERATION_FORMAL } from "../model/operationLabels";
+import { OPERATION_FORMAL } from "../shared/operations/operationLabels";
 import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 import {
   hasRecentMenuItems,

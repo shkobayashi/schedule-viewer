@@ -1,4 +1,4 @@
-import { OPERATION_FORMAL } from "./operationLabels";
+import { OPERATION_FORMAL } from "../shared/operations/operationLabels";
 import {
   goTodayShortcutHint,
   settingsShortcutHint,

@@ -13,7 +13,7 @@ import {
   type ContextMenuItemHandlers,
 } from "./contextMenuItems";
 import type { ContextMenuItem, ContextMenuTarget } from "./contextMenuTypes";
-import { OPERATION_ID } from "./operationIds";
+import { OPERATION_ID } from "../shared/operations/operationIds";
 
 function task(id: string, confidence: Task["confidence"] = "committed"): Task {
   return {

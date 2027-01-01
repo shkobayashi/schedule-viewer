@@ -22,7 +22,7 @@ import {
   usesCommandKey,
   viewTierShortcutHint,
 } from "../model/shortcuts";
-import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../model/operationLabels";
+import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../shared/operations/operationLabels";
 import type { GridTier } from "../model/timeline";
 import type { FieldFilterCondition } from "../features/filter/model/fieldFilters";
 import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";

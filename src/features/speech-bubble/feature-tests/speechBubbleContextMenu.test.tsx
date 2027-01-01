@@ -14,7 +14,7 @@ import {
   type ContextMenuItemHandlers,
 } from "../../../operations/contextMenuItems";
 import type { ContextMenuItem } from "../../../operations/contextMenuTypes";
-import { OPERATION_ID } from "../../../operations/operationIds";
+import { OPERATION_ID } from "../../../shared/operations/operationIds";
 import { ContextMenu } from "../../../components/ContextMenu";
 
 const BUBBLE_ID = "a1000001-0000-4000-8000-000000000001";
