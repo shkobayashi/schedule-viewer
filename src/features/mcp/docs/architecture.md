@@ -25,6 +25,6 @@ MCP 機能は次の層に分かれます。変更は、その仕事を受け持�
 - **JSON スキル** — `src/model/jsonSkills.ts`
 - **MCP の注意** — `docs/feature-notes/mcp-and-skills.md`
 
-画面橋のフックは `mcp_reply`、`mcp_screen_listener_ready`、`mcp_harness_gui_trace` を呼びます。操作のフックは、Excel の列の読み、スケジュールファイルの読みと保存、窓の生成・前面・ドロップ読みを画面の組み立てから受け取ります。画面橋のフックは、スケジュールファイルの読みを画面の組み立てから受け取ります。
+画面橋のフックは `mcp_reply`、`mcp_screen_listener_ready`、`mcp_harness_gui_trace` を呼びます。操作のフックは、Excel の列の読み、スケジュールファイルの読みと保存、窓の生成・前面・ドロップ読みを画面の組み立てから受け取ります。画面橋のフックは、スケジュールファイルの読みを画面の組み立てから受け取ります。カレンダー操作の model は、設定ファイル保存スロットの収集を画面の組み立てから受け取ります。
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

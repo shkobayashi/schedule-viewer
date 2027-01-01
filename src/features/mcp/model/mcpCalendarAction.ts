@@ -3,10 +3,9 @@ import type { McpSetViewCalendarAction } from "./mcpSetView";
 import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 import { calendarCatalogIdFromFilename } from "../../catalogs/model/calendarCatalogId";
 import {
-  collectWorkspaceSaveSlots,
-  type CollectWorkspaceSaveSlotsInput,
-} from "../../../model/collectWorkspaceSaveSlots";
-import { planWorkspaceSave } from "../../workspace/model/workspaceSave";
+  planWorkspaceSave,
+  type WorkspaceSaveCatalogSlot,
+} from "../../workspace/model/workspaceSave";
 
 export type McpCalendarActionResult =
   | { ok: true; text: string }
@@ -15,10 +14,29 @@ export type McpCalendarActionResult =
 export type McpCalendarActionDeps = {
   workspaceBinding: WorkspaceWindowBinding | null;
   scheduleFilePath: string | null;
-  catalogSelection: Omit<
-    CollectWorkspaceSaveSlotsInput,
-    "workspaceBinding" | "omitBoundWorkspaceCalendar"
-  >;
+  catalogSelection: {
+    selectedMemberCatalogId: string | null;
+    selectedStatusCatalogId: string | null;
+    selectedColorCatalogId: string | null;
+    selectedCalendarCatalogId: string | null;
+    selectedFieldExtensionIds: readonly string[];
+  };
+  collectWorkspaceSaveSlots: (input: {
+    workspaceBinding: WorkspaceWindowBinding | null;
+    selectedMemberCatalogId: string | null;
+    selectedStatusCatalogId: string | null;
+    selectedColorCatalogId: string | null;
+    selectedCalendarCatalogId: string | null;
+    selectedFieldExtensionIds: readonly string[];
+    omitBoundWorkspaceCalendar?: boolean;
+  }) => Promise<{
+    members: WorkspaceSaveCatalogSlot;
+    statuses: WorkspaceSaveCatalogSlot;
+    calendar: WorkspaceSaveCatalogSlot;
+    colors: WorkspaceSaveCatalogSlot;
+    fieldExtensions: WorkspaceSaveCatalogSlot[];
+    editableFieldExtension: WorkspaceSaveCatalogSlot;
+  }>;
   selectCatalog: (catalogId: string | null) => Promise<void>;
   importCatalog: (
     catalogId: string,
@@ -66,7 +84,7 @@ export async function executeMcpCalendarAction(
     if (!schedulePath) {
       return { ok: false, message: "開いているファイルがありません。" };
     }
-    const slots = await collectWorkspaceSaveSlots({
+    const slots = await deps.collectWorkspaceSaveSlots({
       workspaceBinding: deps.workspaceBinding,
       omitBoundWorkspaceCalendar: true,
       ...deps.catalogSelection,

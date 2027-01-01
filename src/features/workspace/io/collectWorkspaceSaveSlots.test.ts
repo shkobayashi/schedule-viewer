@@ -7,7 +7,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { collectWorkspaceSaveSlots } from "./collectWorkspaceSaveSlots";
-import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
+import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 
 function binding(
   partial: Partial<WorkspaceWindowBinding>,

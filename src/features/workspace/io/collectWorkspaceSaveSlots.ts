@@ -1,17 +1,18 @@
+// 責務: 設定ファイル保存に使う一覧スロットを、束縛またはアプリデータから集める。
 import { invoke } from "@tauri-apps/api/core";
 import { isTauri } from "@tauri-apps/api/core";
 import {
   fieldExtensionExportFileName,
   normalizeFieldExtensionExportContents,
-} from "../features/workspace/model/workspaceFieldExtensionExport";
-import type { WorkspaceSaveCatalogSlot } from "../features/workspace/model/workspaceSave";
+} from "../model/workspaceFieldExtensionExport";
+import type { WorkspaceSaveCatalogSlot } from "../model/workspaceSave";
 import {
   workspaceSaveCalendarSiblingName,
   workspaceSaveColorsSiblingName,
   workspaceSaveMembersSiblingName,
   workspaceSaveStatusesSiblingName,
-} from "../features/workspace/model/workspaceSave";
-import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
+} from "../model/workspaceSave";
+import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 
 export type CollectWorkspaceSaveSlotsInput = {
   workspaceBinding: WorkspaceWindowBinding | null;
