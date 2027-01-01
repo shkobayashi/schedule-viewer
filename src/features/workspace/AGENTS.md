@@ -1,21 +1,20 @@
 # 作業領域機能（`src/features/workspace/`）
 
-設定ファイルの解析、相対パス、保存計画、表示名、拡張項目の書き出し、前面時の読み直し判定、フォルダ書き出しと保存の Tauri 呼び出し、束縛のフックはこのディレクトリに置く。設定ファイルの読み込みと、他機能が呼ぶ Tauri 呼び出しは、段階 5 まで `src/model/workspaceLoad.ts` に残る。保存スロットの収集は、MCP が呼ぶので段階 5 まで `src/model/collectWorkspaceSaveSlots.ts` に残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`、`SettingsDialog.tsx`）。前面読み直しの混合 DOM 試験は機能外に残る。型と検証は `src/core/catalog/` にある。
+設定ファイルの解析、相対パス、保存計画、表示名、束縛の表示用の値とエラー文と要約、拡張項目の書き出し、前面時の読み直し判定、設定ファイルの読み込みと受理と開き分け、保存スロットの収集、フォルダ書き出しと保存の Tauri 呼び出し、束縛のフックはこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`、`SettingsDialog.tsx`）。前面読み直しの混合 DOM 試験は機能外に残る。型と検証は `src/core/catalog/` にある。
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は core、shared、他機能の公開 model、および段階 5 まで残る `src/model/scheduleFile.ts` を読んでよい。`hooks/` は本機能の `model/` と、段階 5 まで残る `src/model/workspaceLoad.ts` を読んでよい。`io/` は本機能の `model/` と、段階 5 まで残る `src/model/scheduleFile.ts` を読んでよい。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と `io/` を読んでよい。`io/` は本機能の `model/` を読んでよい。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。設定ファイルの解析、保存計画、表示名を変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が束縛のフック、保存計画、保存と書き出しの Tauri 呼び出しを呼ぶ
-- **ファイル操作** — `useScheduleFile.ts` が開き分けと前面読み直しの判定を呼ぶ。読み込みの Tauri は `src/model/workspaceLoad.ts` に残る
-- **設定** — `SettingsDialog.tsx` が表示名を呼ぶ。束縛の要約とエラー文は `src/model/workspaceLoad.ts` に残る
-- **他機能** — mcp が保存計画を呼ぶ。catalogs の表示は `src/model/workspaceLoad.ts` の表示用関数を呼ぶ。schedule-file の起動復旧は `src/model/workspaceLoad.ts` の Tauri 呼び出しを呼ぶ
-- **残る Tauri** — 設定ファイルの読み込みと受理は `src/model/workspaceLoad.ts` に残る。保存スロットの収集は `src/model/collectWorkspaceSaveSlots.ts` に残る
-- **残る試験** — 読み込みの試験は `src/model/workspaceLoad.test.ts` に残る。保存スロットの試験は `src/model/collectWorkspaceSaveSlots.test.ts` に残る。前面読み直しの混合 DOM 試験は `src/hooks/scheduleFile/` に残る
+- **画面マウント** — `App.tsx` が束縛のフック、保存計画、保存スロットの収集、読み込みと書き出しの Tauri 呼び出しを呼ぶ。mcp のカレンダー操作へは保存スロットの収集関数を渡す
+- **ファイル操作** — `useScheduleFile.ts` が開き分けと前面読み直しの判定と、読み込みの Tauri 呼び出しを呼ぶ。起動復旧へは読み込みの関数を渡す
+- **設定** — `SettingsDialog.tsx` が表示名、束縛の要約、エラー文を呼ぶ
+- **他機能** — mcp が保存計画を呼ぶ。catalogs の表示は本機能の表示用関数を呼ぶ。schedule-file の起動復旧は、組み立て側から渡された読み込みの関数と、本機能の起動失敗の文を呼ぶ
+- **残る試験** — 前面読み直しの混合 DOM 試験は `src/hooks/scheduleFile/` に残る
 
 ## import 境界
 
@@ -23,7 +22,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/workspaceDisplay.ts`、`io/workspaceExport.ts`、`hooks/useWorkspaceBinding.ts` は専用の単体試験を置かない。読み込みと保存スロットの試験は機能外に残る。前面読み直しの混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/workspaceDisplay.ts`、`io/workspaceExport.ts`、`io/workspaceLoad.ts`、`hooks/useWorkspaceBinding.ts` は専用の単体試験を置かない。前面読み直しの混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -33,8 +32,11 @@
 | ファイル | 責務 |
 | --- | --- |
 | [hooks/useWorkspaceBinding.ts](hooks/useWorkspaceBinding.ts) | いまのウィンドウの設定ファイル束縛を持つ。 |
+| [io/collectWorkspaceSaveSlots.ts](io/collectWorkspaceSaveSlots.ts) | 設定ファイル保存に使う一覧スロットを、束縛またはアプリデータから集める。 |
 | [io/workspaceExport.ts](io/workspaceExport.ts) | 設定ファイル一式のフォルダ書き出しの Tauri 呼び出しを扱う。 |
+| [io/workspaceLoad.ts](io/workspaceLoad.ts) | 設定ファイルの読み込み、受理、開き分けの Tauri 呼び出しを扱う。 |
 | [io/workspaceSaveAppData.ts](io/workspaceSaveAppData.ts) | 設定ファイル保存の Tauri 呼び出しを扱う。 |
+| [model/workspaceBindingDisplay.ts](model/workspaceBindingDisplay.ts) | 設定ファイル束縛の表示用の値、エラー文、要約を返す。 |
 | [model/workspaceDisplay.ts](model/workspaceDisplay.ts) | 設定ファイルの表示用の名前を組み立てる。 |
 | [model/workspaceFieldExtensionExport.ts](model/workspaceFieldExtensionExport.ts) | 拡張項目の書き出しファイル名と本文を整える。 |
 | [model/workspaceJson.ts](model/workspaceJson.ts) | 設定ファイルの文字列を解析し、開き分けとパス解決を行う。 |

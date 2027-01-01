@@ -7,7 +7,6 @@ import type {
 } from "../../../core/catalog/fieldExtensionTypes";
 import { parseFieldExtensionCatalogText } from "../model/fieldExtensionCatalogText";
 import { stripUtf8Bom } from "../model/stripUtf8Bom";
-import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 const BROWSER_STORAGE_ERROR = "ブラウザの保存領域に書けませんでした。";
 const MAX_FIELD_EXTENSIONS_BYTES = 2 * 1024 * 1024;
@@ -327,6 +326,7 @@ export async function toggleFieldExtensionCatalogSelection(
   catalogId: string,
   selected: boolean,
   currentIds: readonly string[],
+  bumpSharedSettingsRevision: () => void,
 ): Promise<string[]> {
   const next = selected
     ? [...currentIds, catalogId]

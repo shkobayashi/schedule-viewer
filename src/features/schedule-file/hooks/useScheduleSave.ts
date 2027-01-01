@@ -2,14 +2,14 @@
 import { useCallback, useRef, useState } from "react";
 import { errorMessage } from "../../../model/errors";
 import { parseScheduleText } from "../model/parseScheduleText";
+import { isTauri } from "@tauri-apps/api/core";
+import { DISK_HASH_MISMATCH } from "../model/scheduleFileErrors";
 import {
-  DISK_HASH_MISMATCH,
   checkScheduleFileChangedViaTauri,
   downloadScheduleJson,
-  isTauri,
   saveScheduleViaTauri,
-  suggestedJsonFilename,
-} from "../../../model/scheduleFile";
+} from "../io/scheduleFileIo";
+import { suggestedJsonFilename } from "../model/scheduleFileName";
 import { assessHierarchySave } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,

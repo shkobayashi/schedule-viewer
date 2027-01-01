@@ -269,11 +269,11 @@ const explainCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい mcp モジュール（拡張子なし・パスは features/mcp/ 以降） */
 const mcpPublicImportPath =
-  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|hooks/useMcpScreenBridge|hooks/useMcpActionExecutor|io/mcpRegistration|io/readScreenSkill)";
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection|hooks/useMcpScreenBridge|hooks/useMcpActionExecutor|io/mcpRegistration|io/readScreenSkill|io/jsonSkills)";
 
 /** 他機能から import してよい mcp の公開 model のみ */
 const mcpPublicModelImportPath =
-  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor)";
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection)";
 
 const mcpExternalImportPattern = featureExternalImportPattern(
   "mcp",
@@ -313,17 +313,18 @@ const catalogsPublicModelImportPath =
 
 /** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
 const settingsPublicImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sidebarWidth|model/uiScale|model/viewPreferences|io/sidebarWidth|io/uiScale|io/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences)";
 
 /** 他機能から import してよい settings の公開 model のみ */
 const settingsPublicModelImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sidebarWidth|model/uiScale|model/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences)";
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
-const appUpdatePublicImportPath = "(?:io/applicationUpdate)";
+const appUpdatePublicImportPath =
+  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate)";
 
-/** 他機能から import してよい app-update の公開 model のみ。model は置かない */
-const appUpdatePublicModelImportPath = "(?:model/__no_public_model__)";
+/** 他機能から import してよい app-update の公開 model のみ */
+const appUpdatePublicModelImportPath = "(?:model/autoUpdate)";
 
 /** 機能外から import してよい onboarding モジュール（拡張子なし・パスは features/onboarding/ 以降） */
 const onboardingPublicImportPath =
@@ -391,27 +392,27 @@ function stage4aCrossFeatureImportPatternsExcept(featureSlug) {
 
 /** 機能外から import してよい schedule-file モジュール（拡張子なし・パスは features/schedule-file/ 以降） */
 const scheduleFilePublicImportPath =
-  "(?:model/parseScheduleText|model/serializeScheduleDocument|model/validateSchedule|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog)";
+  "(?:model/browserFileBridge|model/constants|model/droppedScheduleExternalDispatch|model/droppedScheduleMessages|model/droppedScheduleOpenGate|model/droppedScheduleOpenRoute|model/droppedSchedulePaths|model/hashTextSha256|model/parseScheduleText|model/recentFiles|model/recentFilesMenu|model/scheduleExternalReload|model/scheduleFileErrors|model/scheduleFileLimits|model/scheduleFileName|model/schedulePathKey|model/scheduleRecovery|model/serializeScheduleDocument|model/validateSchedule|io/browserFileDropGuard|io/recentFilesAppData|io/scheduleFileIo|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useRecentFiles|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog)";
 
 /** 他機能から import してよい schedule-file の公開 model のみ */
 const scheduleFilePublicModelImportPath =
-  "(?:model/parseScheduleText|model/serializeScheduleDocument|model/validateSchedule)";
+  "(?:model/browserFileBridge|model/constants|model/droppedScheduleExternalDispatch|model/droppedScheduleMessages|model/droppedScheduleOpenGate|model/droppedScheduleOpenRoute|model/droppedSchedulePaths|model/hashTextSha256|model/parseScheduleText|model/recentFiles|model/recentFilesMenu|model/scheduleExternalReload|model/scheduleFileErrors|model/scheduleFileLimits|model/scheduleFileName|model/schedulePathKey|model/scheduleRecovery|model/serializeScheduleDocument|model/validateSchedule)";
 
 /** 機能外から import してよい window モジュール（拡張子なし・パスは features/window/ 以降） */
 const windowPublicImportPath =
-  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowTitle|model/windowUiStateApply|hooks/useWindowDisplayPersistence|hooks/useWindowTitle|io/windowDisplayIo)";
+  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes|hooks/useWindowDisplayPersistence|hooks/useWindowTitle|io/windowDisplayIo|io/windowSessionIo|io/windowUiStateIo)";
 
 /** 他機能から import してよい window の公開 model のみ */
 const windowPublicModelImportPath =
-  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowTitle|model/windowUiStateApply)";
+  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes)";
 
 /** 機能外から import してよい workspace モジュール（拡張子なし・パスは features/workspace/ 以降） */
 const workspacePublicImportPath =
-  "(?:model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave|hooks/useWorkspaceBinding|io/workspaceExport|io/workspaceSaveAppData)";
+  "(?:model/workspaceBindingDisplay|model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave|hooks/useWorkspaceBinding|io/collectWorkspaceSaveSlots|io/workspaceExport|io/workspaceLoad|io/workspaceSaveAppData)";
 
 /** 他機能から import してよい workspace の公開 model のみ */
 const workspacePublicModelImportPath =
-  "(?:model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave)";
+  "(?:model/workspaceBindingDisplay|model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave)";
 
 const scheduleFileExternalImportPattern = featureExternalImportPattern("schedule-file", scheduleFilePublicImportPath, "features/schedule-file の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
 const scheduleFileCrossFeatureImportPattern = featureCrossFeatureImportPattern("schedule-file", scheduleFilePublicModelImportPath, "他機能から schedule-file/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
@@ -1466,6 +1467,72 @@ export default tseslint.config(
               ],
               message:
                 "機能 model は hooks / components / operations（機能・共有）を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/features/diff/model/**/*.ts",
+      "src/features/schedule-file/model/**/*.ts",
+      "src/features/window/model/**/*.ts",
+      "src/features/workspace/model/**/*.ts",
+      "src/features/mcp/model/**/*.ts",
+      "src/features/settings/model/**/*.ts",
+      "src/features/app-update/model/**/*.ts",
+      "src/features/catalogs/model/**/*.ts",
+      "src/features/filter/model/**/*.ts",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../hooks",
+                "../hooks/**",
+                "../components",
+                "../components/**",
+                "../operations",
+                "../operations/**",
+                "../../hooks",
+                "../../hooks/**",
+                "../../components",
+                "../../components/**",
+                "../../operations",
+                "../../operations/**",
+                "../../../hooks",
+                "../../../hooks/**",
+                "../../../components",
+                "../../../components/**",
+                "../../../operations",
+                "../../../operations/**",
+              ],
+              message:
+                "機能 model は hooks / components / operations（機能・共有）を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            {
+              group: ["@tauri-apps", "@tauri-apps/**"],
+              message:
+                "5a の機能 model は Tauri を呼ばない（Tauri 呼び出しは同じ機能の io/）",
             },
             milestoneCrossFeatureImportPattern,
             speechBubbleCrossFeatureImportPattern,

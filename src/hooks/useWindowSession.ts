@@ -1,6 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { unregisterWindowSessionViaTauri } from "../model/windowSession";
 
 type McpCloseUnregisterWait = {
   resolve: () => void;
@@ -9,6 +8,13 @@ type McpCloseUnregisterWait = {
 
 let mcpCloseUnregisterWait: McpCloseUnregisterWait | null = null;
 let mcpFinishDestroy: (() => Promise<void>) | null = null;
+let unregisterWindowSession: (() => Promise<void>) | null = null;
+
+export function setUnregisterWindowSessionForClose(
+  fn: (() => Promise<void>) | null,
+): void {
+  unregisterWindowSession = fn;
+}
 
 export function setMcpWindowCloseFinishDestroy(
   fn: (() => Promise<void>) | null,
@@ -66,7 +72,10 @@ export async function finishWindowDestroyAfterMcpReply(): Promise<void> {
 
 export async function unregisterWindowSessionForClose(): Promise<void> {
   if (!isTauri()) return;
-  await unregisterWindowSessionViaTauri();
+  if (!unregisterWindowSession) {
+    throw new Error("ウィンドウの登録解除が組み立てから渡されていません。");
+  }
+  await unregisterWindowSession();
 }
 
 export async function destroyWindowAfterUnregister(): Promise<void> {

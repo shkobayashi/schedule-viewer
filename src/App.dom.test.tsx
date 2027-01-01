@@ -14,7 +14,7 @@ import App from "./App";
 import { documentToJsonString } from "./core/schedule/serialize";
 import type { ScheduleDocument } from "./core/schedule/types";
 import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
-import { hashTextSha256 } from "./model/scheduleFile";
+import { hashTextSha256 } from "./features/schedule-file/model/hashTextSha256";
 import { resolveWorkspaceRelativePath } from "./features/workspace/model/workspacePath";
 import { createAppDomInvoke } from "./test/appDomInvoke";
 import {
@@ -24,7 +24,7 @@ import {
   pollJson,
   seedRegressionCatalogs,
 } from "./test/scheduleFileFlowTestEnv";
-import { EXTERNAL_RELOAD_POLL_MS } from "./hooks/scheduleFile/constants";
+import { EXTERNAL_RELOAD_POLL_MS } from "./features/schedule-file/model/constants";
 import type { ScheduleFileTauriInvoke } from "./test/scheduleFileFlowInvoke";
 import { FLOW_SCHEDULE_PATH } from "./test/fileSaveFlowInvoke";
 import {

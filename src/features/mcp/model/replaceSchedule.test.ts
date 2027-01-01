@@ -21,7 +21,7 @@ import {
 import { MCP_OPERATION_STARTUP_NOT_SETTLED } from "./mcpOperationGate";
 import { mcpToolErrorBody } from "./screenContext";
 import { serializeScheduleDocument } from "../../schedule-file/model/serializeScheduleDocument";
-import { MAX_SCHEDULE_BYTES } from "../../../model/scheduleFile";
+import { MAX_SCHEDULE_BYTES } from "../../schedule-file/model/scheduleFileLimits";
 
 const validScheduleJson = JSON.stringify({
   schemaVersion: 8,

@@ -3,16 +3,13 @@ import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef } from "react";
 import { errorMessage } from "../../../model/errors";
 import { parseScheduleText } from "../model/parseScheduleText";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   deleteScheduleRecoveryViaTauri,
-  isTauri,
   writeScheduleRecoveryViaTauri,
-} from "../../../model/scheduleFile";
-import {
-  completeApplicationExitRecoveryFlushViaTauri,
-  recoveryLiveActionViaTauri,
-} from "../../../model/windowSession";
-import { RECOVERY_DEBOUNCE_MS } from "../../../hooks/scheduleFile/constants";
+} from "../io/scheduleFileIo";
+import type { RecoveryPersistAction } from "../../window/model/windowSessionTypes";
+import { RECOVERY_DEBOUNCE_MS } from "../model/constants";
 
 type UseScheduleRecoveryDraftOptions = {
   filePath: string | null;
@@ -23,6 +20,10 @@ type UseScheduleRecoveryDraftOptions = {
   isDirtyRef: { current: boolean };
   currentJsonRef: { current: string };
   baselineJsonRef: { current: string };
+  windowSession: {
+    completeApplicationExitRecoveryFlushViaTauri: () => Promise<void>;
+    recoveryLiveActionViaTauri: (dirty: boolean) => Promise<RecoveryPersistAction>;
+  };
 };
 
 export function useScheduleRecoveryDraft({
@@ -34,7 +35,10 @@ export function useScheduleRecoveryDraft({
   isDirtyRef,
   currentJsonRef,
   baselineJsonRef,
+  windowSession,
 }: UseScheduleRecoveryDraftOptions) {
+  const windowSessionRef = useRef(windowSession);
+  windowSessionRef.current = windowSession;
   const recoveryQueueRef = useRef(Promise.resolve());
   const recoveryEpochRef = useRef(0);
 
@@ -90,10 +94,17 @@ export function useScheduleRecoveryDraft({
 
   const syncLiveRecovery = useCallback(async () => {
     if (!isTauri() || !filePathRef.current) return;
-    const action = await recoveryLiveActionViaTauri(isDirtyRef.current);
+    const action = await windowSessionRef.current.recoveryLiveActionViaTauri(
+      isDirtyRef.current,
+    );
     if (action === "write") await writeRecoveryDraftNow();
     else if (action === "delete") await clearRecoveryDraft();
-  }, [clearRecoveryDraft, filePathRef, isDirtyRef, writeRecoveryDraftNow]);
+  }, [
+    clearRecoveryDraft,
+    filePathRef,
+    isDirtyRef,
+    writeRecoveryDraftNow,
+  ]);
 
   useEffect(() => {
     if (!isTauri() || !filePath || !isDirty) return;
@@ -130,13 +141,13 @@ export function useScheduleRecoveryDraft({
           );
         } finally {
           try {
-            await completeApplicationExitRecoveryFlushViaTauri();
+            await windowSessionRef.current.completeApplicationExitRecoveryFlushViaTauri();
           } catch (error) {
             setErrorMessageText(
               errorMessage(error, "復旧用の控えを保存できませんでした。"),
             );
             try {
-              await completeApplicationExitRecoveryFlushViaTauri();
+              await windowSessionRef.current.completeApplicationExitRecoveryFlushViaTauri();
             } catch {
               // Backend flush timeout still exits the process.
             }

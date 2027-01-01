@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { SettingsMembersSection } from "../components/SettingsMembersSection";
 import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
+import { bumpSharedSettingsRevision } from "../features/settings/io/sharedSettingsRevision";
 import {
   assigneeSidebarLabel,
   duplicateMemberNamesFromCatalog,
@@ -20,7 +21,7 @@ export function SettingsCatalogIoHarness({
   scheduleText,
   assigneeTaskName,
 }: SettingsCatalogIoHarnessProps) {
-  const memberCatalog = useMemberCatalog();
+  const memberCatalog = useMemberCatalog(bumpSharedSettingsRevision);
   const schedule = useMemo((): ScheduleDocument | null => {
     const parsed = parseScheduleText(scheduleText);
     return parsed.ok ? parsed.document : null;

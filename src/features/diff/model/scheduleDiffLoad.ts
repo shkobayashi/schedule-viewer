@@ -2,6 +2,10 @@
 
 import { errorMessage } from "../../../model/errors";
 import {
+  canCompareScheduleDiffOnDisk,
+  readOpenScheduleFileForDiff,
+} from "../io/scheduleDiffFileRead";
+import {
   NO_OPEN_SCHEDULE_FILE_MESSAGE,
   collectScheduleDiffEntries,
   formatScheduleDiff,
@@ -9,13 +13,13 @@ import {
 import type { ScheduleDiffEntry } from "./scheduleDiffEntry";
 
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
-import {
-  isTauri,
-  readOpenScheduleFileViaTauri,
-  resolveScheduleComparisonPath,
-  safeScheduleJsonFilename,
-} from "../../../model/scheduleFile";
+import { safeScheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
+
+export type OpenScheduleFileRead = {
+  resolveComparisonPath: (filePath: string | null) => Promise<string | null>;
+  readOpenFile: () => Promise<string>;
+};
 
 export type ScheduleDiffLoadResult =
   | { ok: true; text: string; entries: ScheduleDiffEntry[] }
@@ -24,12 +28,12 @@ export type ScheduleDiffLoadResult =
 export async function loadScheduleDiffText(
   filePath: string | null,
   screenJson: string,
-  fields?: readonly ScheduleFieldDef[],
+  fields: readonly ScheduleFieldDef[] | undefined,
+  fileRead: OpenScheduleFileRead,
 ): Promise<ScheduleDiffLoadResult> {
-  const resolvedPath = await resolveScheduleComparisonPath(filePath);
+  const resolvedPath = await fileRead.resolveComparisonPath(filePath);
   const canCompareOnDisk =
-    resolvedPath != null &&
-    (isTauri() || import.meta.env.MODE === "manual-screenshot");
+    resolvedPath != null && canCompareScheduleDiffOnDisk();
   if (!canCompareOnDisk) {
     return {
       ok: false,
@@ -39,13 +43,7 @@ export async function loadScheduleDiffText(
   }
   const filename = safeScheduleJsonFilename(resolvedPath);
   try {
-    const contents =
-      import.meta.env.MODE === "manual-screenshot"
-        ? ((await import("../../../../scripts/manual-screenshot/tauri-invoke")).manualScreenshotInvoke(
-            "read_open_schedule_file",
-          ) as Promise<string>)
-        : readOpenScheduleFileViaTauri();
-    const fileText = await contents;
+    const fileText = await readOpenScheduleFileForDiff(fileRead.readOpenFile);
     const fileParsed = parseScheduleText(fileText);
     if (!fileParsed.ok) {
       return {

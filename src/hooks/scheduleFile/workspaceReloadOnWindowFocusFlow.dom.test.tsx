@@ -58,9 +58,9 @@ vi.mock("@tauri-apps/api/event", () => ({
   }),
 }));
 
-vi.mock("../../model/workspaceLoad", async (importOriginal) => {
+vi.mock("../../features/workspace/io/workspaceLoad", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../model/workspaceLoad")>();
+    await importOriginal<typeof import("../../features/workspace/io/workspaceLoad")>();
   return {
     ...actual,
     reloadWorkspaceFromDisk: (...args: unknown[]) =>

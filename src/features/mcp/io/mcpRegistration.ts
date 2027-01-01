@@ -1,6 +1,5 @@
 // 責務: MCP の登録用 JSON を実行ファイルのパスから作る。
-import { invoke } from "@tauri-apps/api/core";
-import { isTauri } from "../../../model/scheduleFile";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 
 /** Cursor と Claude の mcp.json に、そのまま貼れる登録用 JSON。 */
 export function mcpConfigJson(executablePath: string): string {

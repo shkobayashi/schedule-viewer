@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SETTINGS_REVISION_KEY } from "../../../model/sharedSettingsRevision";
+import { SETTINGS_REVISION_KEY } from "../model/sharedSettingsRevision";
 import {
   resetDesktopWindowDisplayCacheForTests,
   setDesktopWindowDisplayCache,

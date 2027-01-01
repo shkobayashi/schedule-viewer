@@ -40,7 +40,7 @@ describe("useAppCalendar cleared notice", () => {
     });
     select.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useAppCalendar());
+    const { result } = renderHook(() => useAppCalendar(vi.fn()));
 
     await waitFor(() => {
       expect(result.current.settings.selectedCatalogId).toBe("jp-2026");

@@ -14,7 +14,9 @@ import {
 
 export function readSidebarWidth(): number {
   const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) return cache.sidebarWidth;
+  if (isTauri() && isDesktopWindowDisplayHydrated() && cache) {
+    return cache.sidebarWidth;
+  }
   try {
     return parseSidebarWidth(localStorage.getItem(SIDEBAR_WIDTH_LS_KEY));
   } catch {

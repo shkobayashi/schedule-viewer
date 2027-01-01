@@ -4,7 +4,7 @@ import { expect } from "vitest";
 import App from "../App";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../core/schedule/types";
-import { EXTERNAL_RELOAD_POLL_MS } from "../hooks/scheduleFile/constants";
+import { EXTERNAL_RELOAD_POLL_MS } from "../features/schedule-file/model/constants";
 import { createAppDomInvoke, type AppDomInvoke } from "./appDomInvoke";
 import { pollJson } from "./scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "./scheduleFileFlowInvoke";

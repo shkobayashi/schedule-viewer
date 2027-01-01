@@ -37,7 +37,7 @@
 | 操作 | ツールバー | 右クリック | コマンドパレット | ショートカット (Mac / Win) | macOS メニュー | ☰ | 操作の案内 | MCP | CLI | 機能 ID |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 開く | | | 開く | ⌘O / Ctrl+O | 開く | 開く | スケジュールは、☰ の「開く」で読み込む | `file_action` (open) | `--screen file_action` | `FILE-01` |
-| 最近開いたファイルの1件を開く | | | `recentFileCommandPaletteLabel(\`${prefix}${entry.label}\`)`（`src/model/recentFiles.ts`） | | サブメニュー内 `entry.label` | サブメニュー内 `entry.label` | | `file_action` (open) | `--screen file_action` | `FILE-09` |
+| 最近開いたファイルの1件を開く | | | `recentFileCommandPaletteLabel(\`${prefix}${entry.label}\`)`（`src/features/schedule-file/model/recentFiles.ts`） | | サブメニュー内 `entry.label` | サブメニュー内 `entry.label` | | `file_action` (open) | `--screen file_action` | `FILE-09` |
 | 履歴を消す | | | 履歴を消す | | 履歴を消す | 履歴を消す | | | | `FILE-09` |
 | 新しいウィンドウで開く | | | 新しいウィンドウで開く | ⌘⇧O / Ctrl+Shift+O | 新しいウィンドウで開く | 新しいウィンドウで開く | | `open_new_window` | `--screen open_new_window` | `WIN-04` |
 | 保存 | | | 保存 | ⌘S / Ctrl+S | 保存 | 保存 | | `file_action` (save) | `--screen file_action` | `FILE-02` |

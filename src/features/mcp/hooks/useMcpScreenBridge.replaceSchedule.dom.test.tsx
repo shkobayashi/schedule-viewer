@@ -106,6 +106,10 @@ function baseInput(
     bubbleMeasuredHeightsRef: { current: new Map() },
     linkPolylinesRef: { current: [] },
     mainElement: null,
+    openScheduleFileRead: {
+      resolveComparisonPath: async (path) => path,
+      readOpenFile: async () => replaceScheduleJson,
+    },
     ...overrides,
   } as UseMcpScreenBridgeInput;
 }

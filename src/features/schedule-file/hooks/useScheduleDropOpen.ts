@@ -2,30 +2,24 @@
 import { useCallback, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { shouldAttachDesktopFileBridge } from "../../../hooks/scheduleFile/browserFileBridge";
-import { isTauri } from "../../../model/scheduleFile";
+import { shouldAttachDesktopFileBridge } from "../model/browserFileBridge";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   canAcceptScheduleDrop,
   domModalDialogBlocksScheduleDrop,
   type ScheduleDropGateInput,
-} from "../../../model/droppedScheduleOpenGate";
+} from "../model/droppedScheduleOpenGate";
 import {
   DROP_SCHEDULE_INVALID_SELECTION,
   DROP_SCHEDULE_UI_BUSY,
-} from "../../../model/droppedScheduleMessages";
-import { resolveScheduleExternalDrop } from "../../../model/droppedScheduleExternalDispatch";
-import { classifyDroppedSchedulePaths } from "../../../model/droppedSchedulePaths";
+} from "../model/droppedScheduleMessages";
+import { resolveScheduleExternalDrop } from "../model/droppedScheduleExternalDispatch";
+import { classifyDroppedSchedulePaths } from "../model/droppedSchedulePaths";
 import {
   routeExternalScheduleDrop,
   routeExternalWorkspaceDrop,
-} from "../../../model/droppedScheduleOpenRoute";
-import {
-  ackExternalScheduleDropViaTauri,
-  emitWorkspaceReloadViaTauri,
-  focusScheduleWindowViaTauri,
-  forwardScheduleExternalDropViaTauri,
-  readOpenWindowsSnapshotViaTauri,
-} from "../../../model/windowSession";
+} from "../model/droppedScheduleOpenRoute";
+import type { OpenWindowsSnapshot } from "../../window/model/windowSessionTypes";
 
 export type ScheduleDropOpenHandlers = {
   beginOpenFromDroppedPath: (path: string) => void;
@@ -47,6 +41,19 @@ export type ScheduleDropOpenHandlers = {
 export type UseScheduleDropOpenOptions = {
   dropGate: ScheduleDropGateInput;
   handlers: ScheduleDropOpenHandlers;
+  windowSession: {
+    ackExternalScheduleDropViaTauri: () => Promise<void>;
+    emitWorkspaceReloadViaTauri: (
+      targetLabel: string,
+      workspacePath: string,
+    ) => Promise<void>;
+    focusScheduleWindowViaTauri: (label: string) => Promise<void>;
+    forwardScheduleExternalDropViaTauri: (
+      targetLabel: string,
+      paths: string[],
+    ) => Promise<void>;
+    readOpenWindowsSnapshotViaTauri: () => Promise<OpenWindowsSnapshot>;
+  };
 };
 
 function listenOnThisWindow<T>(
@@ -70,11 +77,14 @@ function effectiveDropGate(gate: ScheduleDropGateInput): ScheduleDropGateInput {
 export function useScheduleDropOpen({
   dropGate,
   handlers,
+  windowSession,
 }: UseScheduleDropOpenOptions) {
   const dropGateRef = useRef(dropGate);
   dropGateRef.current = dropGate;
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
+  const windowSessionRef = useRef(windowSession);
+  windowSessionRef.current = windowSession;
   const processingExternalRef = useRef(false);
 
   const processExternalPaths = useCallback(
@@ -93,20 +103,20 @@ export function useScheduleDropOpen({
         if (resolution.action === "blocked") {
           handlersRef.current.setDropErrorMessage(resolution.message);
           if (options.shouldAck) {
-            await ackExternalScheduleDropViaTauri();
+            await windowSessionRef.current.ackExternalScheduleDropViaTauri();
           }
           return;
         }
         if (resolution.action === "ignore") {
           if (options.shouldAck) {
-            await ackExternalScheduleDropViaTauri();
+            await windowSessionRef.current.ackExternalScheduleDropViaTauri();
           }
           return;
         }
         if (resolution.action === "invalid") {
           handlersRef.current.setDropErrorMessage(resolution.message);
           if (options.shouldAck) {
-            await ackExternalScheduleDropViaTauri();
+            await windowSessionRef.current.ackExternalScheduleDropViaTauri();
           }
           return;
         }
@@ -117,7 +127,7 @@ export function useScheduleDropOpen({
         if (!readResult.ok) {
           handlersRef.current.setDropErrorMessage(readResult.message);
           if (options.shouldAck) {
-            await ackExternalScheduleDropViaTauri();
+            await windowSessionRef.current.ackExternalScheduleDropViaTauri();
           }
           return;
         }
@@ -127,7 +137,7 @@ export function useScheduleDropOpen({
           return;
         }
 
-        const snapshot = await readOpenWindowsSnapshotViaTauri();
+        const snapshot = await windowSessionRef.current.readOpenWindowsSnapshotViaTauri();
         const selfLabel = getCurrentWindow().label;
         const route =
           readResult.kind === "workspace"
@@ -143,12 +153,15 @@ export function useScheduleDropOpen({
               );
 
         if (route.action === "focusExisting") {
-          await focusScheduleWindowViaTauri(route.label);
+          await windowSessionRef.current.focusScheduleWindowViaTauri(route.label);
           if (readResult.kind === "workspace") {
-            await emitWorkspaceReloadViaTauri(route.label, resolution.path);
+            await windowSessionRef.current.emitWorkspaceReloadViaTauri(
+              route.label,
+              resolution.path,
+            );
           }
           if (options.shouldAck) {
-            await ackExternalScheduleDropViaTauri();
+            await windowSessionRef.current.ackExternalScheduleDropViaTauri();
           }
           return;
         }
@@ -160,7 +173,7 @@ export function useScheduleDropOpen({
             readResult.kind,
           );
           if (options.shouldAck) {
-            await ackExternalScheduleDropViaTauri();
+            await windowSessionRef.current.ackExternalScheduleDropViaTauri();
           }
           return;
         }
@@ -168,10 +181,13 @@ export function useScheduleDropOpen({
         if (route.label === selfLabel) {
           handlersRef.current.beginOpenFromDroppedPath(resolution.path);
         } else {
-          await forwardScheduleExternalDropViaTauri(route.label, paths);
+          await windowSessionRef.current.forwardScheduleExternalDropViaTauri(
+            route.label,
+            paths,
+          );
         }
         if (options.shouldAck) {
-          await ackExternalScheduleDropViaTauri();
+          await windowSessionRef.current.ackExternalScheduleDropViaTauri();
         }
       } finally {
         processingExternalRef.current = false;

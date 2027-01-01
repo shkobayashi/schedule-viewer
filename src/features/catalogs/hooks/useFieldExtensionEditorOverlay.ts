@@ -15,7 +15,6 @@ import {
   readFieldExtensionCatalog,
   releaseFieldExtensionEdit,
 } from "../io/fieldExtensionAppData";
-import { focusScheduleWindowViaTauri } from "../../../model/windowSession";
 import type {
   AppFieldExtensionsSettings,
   FieldExtensionDocument,
@@ -23,7 +22,6 @@ import type {
 import type { FieldDefinitionDraft } from "../model/fieldDefinitionEdit";
 import { cloneFieldDefinitionDrafts } from "../model/fieldDefinitionEdit";
 import { errorMessage } from "../../../model/errors";
-import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 export type WorkspaceFieldExtensionEditTarget = {
   pluginId: string;
@@ -46,6 +44,8 @@ type UseFieldExtensionEditorOverlayArgs = {
   onWorkspaceWritten: () => Promise<void>;
   exportJson: (contents: string, suggestedName: string) => Promise<string | null>;
   onClosedByUser?: () => void;
+  focusScheduleWindow: (label: string) => Promise<void>;
+  bumpSharedSettingsRevision: () => void;
 };
 
 export function useFieldExtensionEditorOverlay({
@@ -59,6 +59,8 @@ export function useFieldExtensionEditorOverlay({
   onWorkspaceWritten,
   exportJson,
   onClosedByUser,
+  focusScheduleWindow,
+  bumpSharedSettingsRevision,
 }: UseFieldExtensionEditorOverlayArgs) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"app" | "workspace">("app");
@@ -186,7 +188,7 @@ export function useFieldExtensionEditorOverlay({
           }
           if (!claim.claimed) {
             if (claim.holderLabel) {
-              await focusScheduleWindowViaTauri(claim.holderLabel);
+              await focusScheduleWindow(claim.holderLabel);
             }
             setMessage("別のウィンドウで同じファイルを編集しています。");
             setOpen(false);
@@ -225,7 +227,7 @@ export function useFieldExtensionEditorOverlay({
           }
           if (!claim.claimed) {
             if (claim.holderLabel) {
-              await focusScheduleWindowViaTauri(claim.holderLabel);
+              await focusScheduleWindow(claim.holderLabel);
             }
             setMessage("別のウィンドウで同じ拡張を編集しています。");
             return;
@@ -247,7 +249,15 @@ export function useFieldExtensionEditorOverlay({
         }
       }
     },
-    [loadDocument, releaseClaim, setClaimKey, settings.catalogs, settings.selectedCatalogIds, workspaceTarget],
+    [
+      focusScheduleWindow,
+      loadDocument,
+      releaseClaim,
+      setClaimKey,
+      settings.catalogs,
+      settings.selectedCatalogIds,
+      workspaceTarget,
+    ],
   );
 
   const requestClose = useCallback(() => {
@@ -280,7 +290,7 @@ export function useFieldExtensionEditorOverlay({
           }
           if (!claim.claimed) {
             if (claim.holderLabel) {
-              await focusScheduleWindowViaTauri(claim.holderLabel);
+              await focusScheduleWindow(claim.holderLabel);
             }
             setMessage("別のウィンドウで同じ拡張を編集しています。");
             return;
@@ -306,7 +316,7 @@ export function useFieldExtensionEditorOverlay({
         }
       }
     },
-    [loadDocument, releaseClaim, setClaimKey],
+    [focusScheduleWindow, loadDocument, releaseClaim, setClaimKey],
   );
 
   const runCreateNew = useCallback(async () => {
@@ -326,7 +336,7 @@ export function useFieldExtensionEditorOverlay({
     } finally {
       setBusy(false);
     }
-  }, [loadDocument, refreshCatalogs, settings.catalogs]);
+  }, [bumpSharedSettingsRevision, loadDocument, refreshCatalogs, settings.catalogs]);
 
   const buildDocument = useCallback(() => {
     if (editingCatalogId == null && mode !== "workspace") return null;
@@ -359,7 +369,13 @@ export function useFieldExtensionEditorOverlay({
     } finally {
       setBusy(false);
     }
-  }, [buildDocument, loadDocument, refreshCatalogs, settings.catalogs]);
+  }, [
+    buildDocument,
+    bumpSharedSettingsRevision,
+    loadDocument,
+    refreshCatalogs,
+    settings.catalogs,
+  ]);
 
   const confirmDiscard = useCallback(async () => {
     const prompt = discardPrompt;
@@ -456,6 +472,7 @@ export function useFieldExtensionEditorOverlay({
     }
   }, [
     buildDocument,
+    bumpSharedSettingsRevision,
     editingCatalogId,
     loadDocument,
     mode,
@@ -520,7 +537,14 @@ export function useFieldExtensionEditorOverlay({
     }
     setEditingCatalogId(nextId);
     loadDocument(doc);
-  }, [closeOverlay, editingCatalogId, loadDocument, removeCatalog, settings.catalogs]);
+  }, [
+    bumpSharedSettingsRevision,
+    closeOverlay,
+    editingCatalogId,
+    loadDocument,
+    removeCatalog,
+    settings.catalogs,
+  ]);
 
   const selectCatalog = useCallback(
     (catalogId: string) => {

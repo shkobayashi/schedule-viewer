@@ -73,6 +73,17 @@ function baseInput(
     readExcelExportColumns: () => ({ ...DEFAULT_EXCEL_EXPORT_COLUMNS }),
     readExcelExportFieldColumns: (fieldDefs) =>
       defaultExcelExportFieldColumns(fieldDefs.map((field) => field.key)),
+    scheduleFileAccess: {
+      resolveComparisonPath: async (path) => path,
+      readOpenFile: async () => "{}",
+      checkChanged: async () => false,
+      saveAtPath: async (path) => path,
+    },
+    windowAccess: {
+      createScheduleWindowViaTauri: async () => "main",
+      focusScheduleWindowViaTauri: async () => {},
+      readDroppedScheduleFileViaTauri: async () => "",
+    },
     ...overrides,
   };
 }
@@ -214,6 +225,14 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
         selectedCalendarCatalogId: "jp-2026",
         selectedFieldExtensionIds: [],
       },
+      collectWorkspaceSaveSlots: vi.fn(async () => ({
+        members: { kind: "omit" as const },
+        statuses: { kind: "omit" as const },
+        calendar: { kind: "omit" as const },
+        colors: { kind: "omit" as const },
+        fieldExtensions: [],
+        editableFieldExtension: { kind: "omit" as const },
+      })),
       selectCatalog,
       importCatalog: vi.fn(async () => {}),
       readDroppedCalendarFile: vi.fn(async () => ""),

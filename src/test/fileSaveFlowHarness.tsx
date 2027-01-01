@@ -15,7 +15,7 @@ import { JsonDialog } from "../features/schedule-file/components/JsonDialog";
 import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
 import { StatusBar } from "../components/StatusBar";
 import { useAppKeyboard } from "../hooks/useAppKeyboard";
-import { useRecentFiles } from "../hooks/useRecentFiles";
+import { useRecentFiles } from "../features/schedule-file/hooks/useRecentFiles";
 import { useSchedule } from "../hooks/useSchedule";
 import { useScheduleFile } from "../hooks/useScheduleFile";
 import { useTimelineView } from "../hooks/useTimelineView";
@@ -30,6 +30,10 @@ import {
   levelDefsForEditor,
 } from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
+import {
+  readOpenScheduleFileViaTauri,
+  resolveScheduleComparisonPath,
+} from "../features/schedule-file/io/scheduleFileIo";
 import {
   resolveStripAfterAutoLoad,
   resolveStripAfterExplicitLoad,
@@ -341,6 +345,10 @@ export const FileSaveFlowHarness = forwardRef<
       scheduleFile.filePath,
       scheduleFile.currentJson,
       schedule.fieldDefs,
+      {
+        resolveComparisonPath: resolveScheduleComparisonPath,
+        readOpenFile: readOpenScheduleFileViaTauri,
+      },
     ).then((result) => {
       if (diffRequestRef.current !== requestId) return;
       processDiffLoadResult(result, "explicit");
@@ -371,6 +379,10 @@ export const FileSaveFlowHarness = forwardRef<
       scheduleFile.filePath,
       scheduleFile.currentJson,
       schedule.fieldDefs,
+      {
+        resolveComparisonPath: resolveScheduleComparisonPath,
+        readOpenFile: readOpenScheduleFileViaTauri,
+      },
     ).then((result) => {
       if (diffRequestRef.current !== requestId) return;
       processDiffLoadResult(result, "auto");

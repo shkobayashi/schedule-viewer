@@ -17,14 +17,11 @@ const invokeMock = vi.fn();
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: (...args: unknown[]) => invokeMock(...args),
+  isTauri: () => true,
 }));
 
 vi.mock("@tauri-apps/api/event", () => ({
   listen: async () => () => undefined,
-}));
-
-vi.mock("../../../model/scheduleFile", () => ({
-  isTauri: () => true,
 }));
 
 const PATH = "/data/schedule.json";

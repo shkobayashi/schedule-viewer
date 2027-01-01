@@ -177,7 +177,7 @@ impl HarnessHome {
     }
 }
 
-/// `schedulePathKey`（`src/model/schedulePathKey.ts`）と同じ突き合わせ。
+/// `schedulePathKey`（`src/features/schedule-file/model/schedulePathKey.ts`）と同じ突き合わせ。
 fn schedule_path_key(path: &str) -> String {
     let normalized = path.replace('\\', "/");
     let mut segments: Vec<String> = normalized.split('/').map(str::to_string).collect();

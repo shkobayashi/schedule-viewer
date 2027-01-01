@@ -8,7 +8,7 @@ import {
   Submenu,
 } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { RecentFilesStore } from "../model/recentFiles";
+import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 import { RECENT_FILES_EMPTY_HINT } from "../features/onboarding/model/firstRunGuidance";
 import {
   macMenuAccelerator,
@@ -17,8 +17,8 @@ import {
   type SharedFileMenuActionId,
 } from "../model/appMenuStructure";
 import { OPERATION_FORMAL } from "../model/operationLabels";
-import { recentMenuSections } from "../model/recentFilesMenu";
-import { requestApplicationQuitViaTauri } from "../model/windowSession";
+import { recentMenuSections } from "../features/schedule-file/model/recentFilesMenu";
+import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
 import { dispatchSharedFileMenuAction } from "../operations/dispatchPaletteCommand";
 import type { GridTier } from "../model/timeline";
 
