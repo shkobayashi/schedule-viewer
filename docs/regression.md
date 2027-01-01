@@ -146,7 +146,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 変えた直後、状態バーは「保存は ☰ または Ctrl+S」（Mac では ⌘S）である。保存後、同じ環境ではその文は出ない。作業用ファイルの名前は「調査メモ」である。原本の `examples/regression/smoke.schedule.json` の名前は「調査」のままである。終わったら作業用を原本からコピーし直す。
 
-扱い: 自動:src/components/browserDesktopChrome.dom.test.tsx#shows the save hint while the document is dirty and clears it after save。自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02)。ヒントの出入りと保存内容は既存のテストが断言している。
+扱い: 自動:src/components/browserDesktopChrome.dom.test.tsx#shows the save hint while the document is dirty and clears it after save。自動:src/app/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02)。ヒントの出入りと保存内容は既存のテストが断言している。
 
 ## RG-S2 表示と色
 
@@ -364,7 +364,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 保存先のダイアログは出ない。作業用ファイルの終了は 2026-04-10 である。原本の終了は 2026-04-08 のままである。差分列の差は消える。
 
-扱い: 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02)。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/app/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02)。この手順の期待は既存のテストが断言している。
 
 ### RG-S4-4
 
@@ -380,7 +380,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 保存先は一度 `copy.schedule.json` になる。起動後もそのファイルが開き、タイトルは「別名の確認」の未保存が戻る。ディスク上の `copy.schedule.json` のタイトルは「回帰確認」のままである。
 
-扱い: 自動:src-tauri/src/window_session.rs#window_startup_read_serializes_draft_as_draft_text。自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5。OS の別名保存ダイアログは手動のままである。
+扱い: 自動:src-tauri/src/window_session.rs#window_startup_read_serializes_draft_as_draft_text。自動:src/app/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5。OS の別名保存ダイアログは手動のままである。
 
 ### RG-S4-6
 
@@ -390,7 +390,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 起動後の開始は 2026-04-05 である。原本は 2026-04-04 のままである。
 
-扱い: 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved start date for RG-S4-6。この手順の期待はこのテストが断言している。
+扱い: 自動:src/app/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved start date for RG-S4-6。この手順の期待はこのテストが断言している。
 
 ### RG-S4-7
 
@@ -720,7 +720,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 読み直しの前に覆いが閉じる。下書きはカタログのファイルへ書かない。「調査」の終了は 2026-04-02 である。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#closes catalog editors on external reload and leaves the draft out of storage。自動:src/hooks/scheduleFile/externalReloadFlow.dom.test.tsx#TC-SET-02e: closes the member catalog editor on reload without writing the draft。実機のファイル監視は手動のままである。
+扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#closes catalog editors on external reload and leaves the draft out of storage。自動:src/app/externalReloadFlow.dom.test.tsx#TC-SET-02e: closes the member catalog editor on reload without writing the draft。実機のファイル監視は手動のままである。
 
 ## RG-F7 外部更新の対話
 
@@ -734,7 +734,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 画面が変わり、「ファイルを反映しました」と出る。ノートは「外部のノート」である。
 
-扱い: 自動:src/hooks/scheduleFile/externalReloadFlow.dom.test.tsx#TC-SYNC-01: applies a clean disk change after one poll interval。実機のファイル監視は手動のままである。
+扱い: 自動:src/app/externalReloadFlow.dom.test.tsx#TC-SYNC-01: applies a clean disk change after one poll interval。実機のファイル監視は手動のままである。
 
 ### RG-F7-2
 
@@ -744,7 +744,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 確認が出る。押したあと、状態バーに確認へ戻る操作が出る。「設計」の終了は 2026-04-12 のままである。
 
-扱い: 自動:src/hooks/scheduleFile/externalReloadFlow.dom.test.tsx#TC-SYNC-01b: keep local edits and show the deferred reload banner。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/app/externalReloadFlow.dom.test.tsx#TC-SYNC-01b: keep local edits and show the deferred reload banner。この手順の期待は既存のテストが断言している。
 
 ### RG-F7-3
 
@@ -754,7 +754,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「両方を画面へ反映」は出ない。
 
-扱い: 自動:src/hooks/scheduleFile/externalReloadFlow.dom.test.tsx#TC-SYNC-01f: blocks merge when the same task conflicts。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/app/externalReloadFlow.dom.test.tsx#TC-SYNC-01f: blocks merge when the same task conflicts。この手順の期待は既存のテストが断言している。
 
 ## RG-F8 起動復旧のタイミング
 
@@ -768,7 +768,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 終わる前に掴めたときは、終わるまで日付は変わらない。終わったあと、ドラッグできる。掴める前に復旧が終わったときは、未検証とし、合にも否にもしない。
 
-扱い: 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03f: blocks date moves until startup recovery settles。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/app/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03f: blocks date moves until startup recovery settles。この手順の期待は既存のテストが断言している。
 
 ### RG-F8-2
 
@@ -776,7 +776,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 開始 2026-04-05 の未保存が戻る。RG-S4-6 と同じ戻りである。
 
-扱い: 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5。本番の起動タイミングは手動のままである。
+扱い: 自動:src/app/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5。本番の起動タイミングは手動のままである。
 
 ### RG-F8-3
 
@@ -808,7 +808,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 消す前は両方のファイルが出る。消したあと、開いているスケジュールは残る。履歴の項目は押せない。
 
-扱い: 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#clear history leaves the open schedule and the recovery file。自動:src/features/schedule-file/model/recentFiles.test.ts#drops the oldest on the sixth add。自動:src/features/commands/components/AppMenu.recent.dom.test.tsx#lists schedule and workspace recent files, shows the path on hover, and clears history。ファイルダイアログ部分は手動のまま。時間と手順数の引き算には含めない。
+扱い: 自動:src/app/fileSaveFlow.dom.test.tsx#clear history leaves the open schedule and the recovery file。自動:src/features/schedule-file/model/recentFiles.test.ts#drops the oldest on the sixth add。自動:src/features/commands/components/AppMenu.recent.dom.test.tsx#lists schedule and workspace recent files, shows the path on hover, and clears history。ファイルダイアログ部分は手動のまま。時間と手順数の引き算には含めない。
 
 ### RG-F9-3
 
@@ -856,7 +856,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 空の意味では適用できない。閉じたあと、作業用ファイルに「回帰の下書き」は無い。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#refuses apply when a meaning is empty and drops a name that was not applied。自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#an unapplied name 回帰の下書き is absent from the file。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#refuses apply when a meaning is empty and drops a name that was not applied。自動:src/app/fileSaveFlow.dom.test.tsx#an unapplied name 回帰の下書き is absent from the file。この手順の期待は既存のテストが断言している。
 
 ### RG-F10-4
 
@@ -864,7 +864,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 保存した JSON にその指示が残る。原本の `examples/hierarchy/levels-3.schedule.json` には残らない。終わったら作業用を原本からコピーし直す。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps an applied instruction when the hierarchy dialog is opened again。自動:src/components/settingsHierarchyDiff.dom.test.tsx#drops a blank instruction when the hierarchy dialog is applied。自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#the saved file contains 回帰の指示 and the example file does not。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps an applied instruction when the hierarchy dialog is opened again。自動:src/components/settingsHierarchyDiff.dom.test.tsx#drops a blank instruction when the hierarchy dialog is applied。自動:src/app/fileSaveFlow.dom.test.tsx#the saved file contains 回帰の指示 and the example file does not。この手順の期待は既存のテストが断言している。
 
 ## RG-F11 差分列の配置
 

@@ -6,22 +6,22 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SPEECH_BUBBLE_DEFAULT_DX } from "../../features/speech-bubble/model/bubbles";
-import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
-import type { ScheduleDocument } from "../../core/schedule/types";
+import { SPEECH_BUBBLE_DEFAULT_DX } from "../features/speech-bubble/model/bubbles";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
+import type { ScheduleDocument } from "../core/schedule/types";
 import {
   expandSidebarUntilTask,
   flushMicrotasks,
   installMatchMedia,
   mountApp,
-} from "../../test-support/appDomMount";
+} from "../test-support/appDomMount";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
   TASK_DESIGN,
-} from "../../test-support/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../test-support/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../test-support/searchErrorKeysFixtures";
+} from "../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../test-support/searchErrorKeysFixtures";
 
 const DROP_INVALID_MSG = "スケジュールの JSON は、1つだけドロップしてください。";
 

@@ -8,13 +8,13 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { documentToJsonString } from "../../core/schedule/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import type { RefObject } from "react";
 import {
   ScheduleFileFlowHarness,
   type ScheduleFileFlowHandle,
-} from "../../test-support/scheduleFileFlowHarness";
-import { createSaveFlowEnv, FLOW_SCHEDULE_PATH, seedRegressionCatalogs } from "../../test-support/fileSaveFlowTestEnv";
+} from "../test-support/scheduleFileFlowHarness";
+import { createSaveFlowEnv, FLOW_SCHEDULE_PATH, seedRegressionCatalogs } from "../test-support/fileSaveFlowTestEnv";
 import {
   advanceOnePoll,
   cloneWithTaskEnd,
@@ -23,9 +23,9 @@ import {
   pollJson,
   TASK_DESIGN,
   TASK_SURVEY,
-} from "../../test-support/scheduleFileFlowTestEnv";
-import { loadRegressionSchedule, readRegressionText } from "../../test-support/searchErrorKeysFixtures";
-import type { ScheduleFileTauriInvoke } from "../../test-support/scheduleFileFlowInvoke";
+} from "../test-support/scheduleFileFlowTestEnv";
+import { loadRegressionSchedule, readRegressionText } from "../test-support/searchErrorKeysFixtures";
+import type { ScheduleFileTauriInvoke } from "../test-support/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 

@@ -1,17 +1,17 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { documentToJsonString } from "../../core/schedule/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import {
   ScheduleFileFlowHarness,
-} from "../../test-support/scheduleFileFlowHarness";
+} from "../test-support/scheduleFileFlowHarness";
 import {
   createSaveFlowEnv,
   FLOW_SCHEDULE_PATH,
   installDomFlowPrereqs,
   seedRegressionCatalogs,
-} from "../../test-support/fileSaveFlowTestEnv";
-import { loadRegressionSchedule, readRegressionText } from "../../test-support/searchErrorKeysFixtures";
-import type { ScheduleFileTauriInvoke } from "../../test-support/scheduleFileFlowInvoke";
+} from "../test-support/fileSaveFlowTestEnv";
+import { loadRegressionSchedule, readRegressionText } from "../test-support/searchErrorKeysFixtures";
+import type { ScheduleFileTauriInvoke } from "../test-support/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 

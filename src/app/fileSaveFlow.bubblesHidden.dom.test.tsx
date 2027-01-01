@@ -1,12 +1,12 @@
 /** @vitest-environment jsdom */
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
-import { documentToJsonString } from "../../core/schedule/serialize";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
+import { documentToJsonString } from "../core/schedule/serialize";
 import {
   FileSaveFlowHarness,
   type FileSaveFlowHandle,
-} from "../../test-support/fileSaveFlowHarness";
+} from "../test-support/fileSaveFlowHarness";
 import {
   FLOW_SCHEDULE_PATH,
   TASK_DESIGN,
@@ -15,8 +15,8 @@ import {
   seedRegressionCatalogs,
   smokeDocument,
   type FileSaveFlowInvoke,
-} from "../../test-support/fileSaveFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../test-support/scheduleFileFlowInvoke";
+} from "../test-support/fileSaveFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test-support/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 

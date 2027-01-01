@@ -23,7 +23,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/applicationUpdate.ts`、`io/appVersion.ts`、`io/openExternalUrl.ts` は専用の単体試験を置かない。更新の流れの試験は `hooks/useAppAutoUpdate.flow.test.tsx` にある。設定の版表示を見る混合 DOM 試験は `src/hooks/useAppAutoUpdate.settingsVersion.dom.test.tsx` に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/applicationUpdate.ts`、`io/appVersion.ts`、`io/openExternalUrl.ts` は専用の単体試験を置かない。更新の流れの試験は `hooks/useAppAutoUpdate.flow.test.tsx` にある。設定の版表示を見る混合 DOM 試験は `src/app/useAppAutoUpdate.settingsVersion.dom.test.tsx` に残る。
 
 ## ファイル索引
 

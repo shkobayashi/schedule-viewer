@@ -11,6 +11,6 @@
 - `src/app/App.dom.test.tsx` — 画面操作の DOM 試験
 - `src/components/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
 - `src/components/settingsHierarchyDiff.dom.test.tsx` — 差分列の DOM 試験
-- `src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx` — 保存と差分の DOM 試験
+- `src/app/fileSaveFlow.dom.test.tsx` — 保存と差分の DOM 試験
 
 試験を足すときは、層の置き場は [architecture.md](architecture.md) に従います。[test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へは書かず、各試験の直前に `// feature: <機能ID>` を置きます（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../../docs/external-spec.md) の機能 ID）。Vitest では `it` / `test` / `it.each` / `test.each` の直前です。

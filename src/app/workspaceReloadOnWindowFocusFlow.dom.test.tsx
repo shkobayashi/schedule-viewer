@@ -1,12 +1,12 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { documentToJsonString } from "../../core/schedule/serialize";
+import { documentToJsonString } from "../core/schedule/serialize";
 import {
   ScheduleFileFlowHarness,
-} from "../../test-support/scheduleFileFlowHarness";
-import { createSaveFlowEnv, installDomFlowPrereqs, seedRegressionCatalogs } from "../../test-support/fileSaveFlowTestEnv";
-import { FLOW_SCHEDULE_PATH } from "../../test-support/scheduleFileFlowInvoke";
-import { loadRegressionSchedule, readRegressionText } from "../../test-support/searchErrorKeysFixtures";
+} from "../test-support/scheduleFileFlowHarness";
+import { createSaveFlowEnv, installDomFlowPrereqs, seedRegressionCatalogs } from "../test-support/fileSaveFlowTestEnv";
+import { FLOW_SCHEDULE_PATH } from "../test-support/scheduleFileFlowInvoke";
+import { loadRegressionSchedule, readRegressionText } from "../test-support/searchErrorKeysFixtures";
 
 const invoke = vi.hoisted(() => vi.fn());
 
@@ -58,9 +58,9 @@ vi.mock("@tauri-apps/api/event", () => ({
   }),
 }));
 
-vi.mock("../../features/workspace/io/workspaceLoad", async (importOriginal) => {
+vi.mock("../features/workspace/io/workspaceLoad", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../features/workspace/io/workspaceLoad")>();
+    await importOriginal<typeof import("../features/workspace/io/workspaceLoad")>();
   return {
     ...actual,
     reloadWorkspaceFromDisk: (...args: unknown[]) =>
