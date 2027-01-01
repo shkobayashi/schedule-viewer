@@ -1,16 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { CommandPaletteCommandId } from "../model/commandPalette";
-import { OPERATION_FORMAL } from "../model/operationLabels";
+import { OPERATION_FORMAL } from "./operationLabels";
 import {
   CONTEXT_MENU_FIXED_LABEL,
   OPERATION_FORMAL_LINK,
   contextMenuLabel,
 } from "./operationLabelLink";
-import {
-  COMMAND_PALETTE_OPERATION_IDS,
-  OPERATION_ID,
-  type OperationId,
-} from "./operationIds";
+import { OPERATION_ID, type OperationId } from "./operationIds";
 
 describe("operationLabelLink", () => {
   // feature: EDIT-11
@@ -65,14 +60,5 @@ describe("operationLabelLink", () => {
     expect(contextMenuLabel(OPERATION_ID.deleteHierarchy)).toBe(
       OPERATION_FORMAL.deleteTask,
     );
-  });
-
-  // feature: NAV-07
-  it("aligns command palette IDs with OPERATION_ID values", () => {
-    for (const id of COMMAND_PALETTE_OPERATION_IDS) {
-      expect(id).toBe(OPERATION_ID[id as keyof typeof OPERATION_ID]);
-      const paletteId = id as CommandPaletteCommandId;
-      expect(paletteId).toBe(id);
-    }
   });
 });

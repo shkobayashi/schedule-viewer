@@ -16,7 +16,7 @@ import {
   SHARED_FILE_MENU_ROWS,
   type SharedFileMenuActionId,
 } from "../model/appMenuStructure";
-import { OPERATION_FORMAL } from "../model/operationLabels";
+import { OPERATION_FORMAL } from "../shared/operations/operationLabels";
 import { recentMenuSections } from "../features/schedule-file/model/recentFilesMenu";
 import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
 import { dispatchSharedFileMenuAction } from "../operations/dispatchPaletteCommand";

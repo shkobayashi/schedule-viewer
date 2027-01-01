@@ -38,8 +38,8 @@ import type {
 } from "../core/schedule/types";
 import {
   contextMenuLabel,
-} from "./operationLabelLink";
-import { OPERATION_ID } from "./operationIds";
+} from "../shared/operations/operationLabelLink";
+import { OPERATION_ID } from "../shared/operations/operationIds";
 import { speechBubbleAddMenuItem } from "../features/speech-bubble/operations/speechBubbleAddMenu";
 import type {
   ContextMenuItem,
