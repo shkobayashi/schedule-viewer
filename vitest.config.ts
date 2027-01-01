@@ -157,6 +157,24 @@ export default defineConfig({
           branches: 65,
           statements: 72,
         },
+        "src/features/schedule-file/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/window/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
+        "src/features/workspace/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
       },
     },
     projects: [
