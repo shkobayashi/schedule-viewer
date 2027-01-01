@@ -453,6 +453,18 @@ function stage4bCrossFeatureImportPatternsExcept(featureSlug) {
   );
 }
 
+/**
+ * 5b の機能 hooks が他機能の hooks / io / components を読まない。
+ * 同じ機能の相対 import（`./`）はパスに機能名が無いので対象外。
+ * 組み立ての `src/hooks` と `src/components` は機能名が無いので対象外。
+ */
+const stage5bHookCrossLayerImportPattern = {
+  regex:
+    "(?:^|/)(?:features/)?(?:document|task-edit|hierarchy-edit|row|milestone|dependency-line|speech-bubble|filter|bar|sidebar|summary-bar|lightning-line|diff|export|explain|mcp|catalogs|settings|app-update|onboarding|schedule-file|window|workspace)/(?:hooks|io|components)(?:/|\\.|$)",
+  message:
+    "5b の機能 hooks は他機能の hooks・io・components を import しない（document の hooks を含む。例外は置かない）",
+};
+
 
 
 /** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
@@ -1615,6 +1627,55 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/features/document/hooks/**/*.{ts,tsx}",
+      "src/features/task-edit/hooks/**/*.{ts,tsx}",
+      "src/features/hierarchy-edit/hooks/**/*.{ts,tsx}",
+      "src/features/row/hooks/**/*.{ts,tsx}",
+      "src/features/milestone/hooks/**/*.{ts,tsx}",
+      "src/features/dependency-line/hooks/**/*.{ts,tsx}",
+      "src/features/speech-bubble/hooks/**/*.{ts,tsx}",
+      "src/features/filter/hooks/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../components",
+                "../components/**",
+                "../../components",
+                "../../components/**",
+                "../../../components",
+                "../../../components/**",
+              ],
+              message:
+                "機能 hooks は components を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
+            stage5bHookCrossLayerImportPattern,
           ],
         },
       ],
