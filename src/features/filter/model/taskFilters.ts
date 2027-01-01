@@ -15,7 +15,7 @@ import {
 } from "./fieldFilters";
 import { taskHasAnySelectedTag } from "../../../core/schedule/taskTags";
 import { BUILTIN_STATUS_ITEMS, isDoneStatus, type StatusItem } from "../../../core/catalog/statusCatalog";
-import { isOverdue } from "../../../model/timeline";
+import { isOverdue } from "../../../core/schedule/timeline";
 import {
   matchesMemberAssigneeFilter,
   matchesUnassignedFilter,

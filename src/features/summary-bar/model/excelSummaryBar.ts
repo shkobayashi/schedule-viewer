@@ -2,7 +2,7 @@
 import { addDays, isoDate } from "../../../shared/date/utcDays";
 import { parseDate } from "../../../shared/date/dates";
 import { paletteFor } from "../../../shared/design/palette";
-import type { GridTier } from "../../../model/timeline";
+import type { GridTier } from "../../../core/schedule/timeline";
 import type { SummarySpan } from "./summary";
 import { spanExclusiveEnd } from "./summary";
 import {

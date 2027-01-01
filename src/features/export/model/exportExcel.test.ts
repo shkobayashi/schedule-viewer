@@ -14,7 +14,7 @@ import {
 } from "./exportExcel";
 import { dateAreaRightPx, mapChartDateXToExcelDateAreaX } from "../../bar/model/excelBar";
 import { collectExportSpeechBubbleLayouts } from "../../speech-bubble/model/exportSpeechBubble";
-import type { GridTier } from "../../../model/timeline";
+import type { GridTier } from "../../../core/schedule/timeline";
 import { exportLabelWidthForBubbles } from "./exportHtml";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import {

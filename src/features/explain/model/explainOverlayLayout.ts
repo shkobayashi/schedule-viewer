@@ -9,7 +9,7 @@ import {
 import { scrollXToRevealTask } from "../../../shared/chart-space/model/chartScroll";
 import { scrollYToRevealTask } from "../../row/model/stickyRows";
 import { layoutStickyHeaders } from "../../row/model/stickyRows";
-import { taskBarWidthPx } from "../../../model/timeline";
+import { taskBarWidthPx } from "../../../core/schedule/timeline";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,

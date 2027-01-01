@@ -10,7 +10,7 @@ import {
   MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   STATUS_CATALOG_LOAD_FAILURE_STATUS_LABEL,
 } from "../../features/catalogs/model/catalogSelectionCleared";
-import type { GridTier } from "../../model/timeline";
+import type { GridTier } from "../../core/schedule/timeline";
 
 type StatusBarProps = {
   fileName: string;

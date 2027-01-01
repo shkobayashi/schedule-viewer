@@ -5,7 +5,7 @@ import type {
   HamburgerTailActionId,
   SharedFileMenuActionId,
 } from "./appMenuStructure";
-import type { GridTier } from "../../../model/timeline";
+import type { GridTier } from "../../../core/schedule/timeline";
 
 /** ☰ / macOS ファイルメニューで共有する dispatch 先。 */
 export type FileMenuDispatchHandlers = {

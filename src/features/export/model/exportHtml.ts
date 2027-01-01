@@ -33,7 +33,7 @@ import {
 import { milestonesExceededBy } from "../../milestone/model/milestones";
 import { renderSummaryBarSvg } from "../../summary-bar/model/htmlSummaryBar";
 import type { SummarySpan } from "../../summary-bar/model/summary";
-import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "../../../model/timeline";
+import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "../../../core/schedule/timeline";
 import { renderHtmlLightning } from "../../lightning-line/model/htmlLightning";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../catalogs/model/assigneeDisplay";
 import { hasTaskNote, normalizeTaskNote } from "../../../core/schedule/taskNote";

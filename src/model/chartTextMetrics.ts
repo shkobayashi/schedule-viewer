@@ -4,7 +4,7 @@ import {
   resolveAssigneeRowDisplay,
 } from "../features/catalogs/model/assigneeDisplay";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
-import { taskBarWidthPx } from "./timeline";
+import { taskBarWidthPx } from "../core/schedule/timeline";
 import type {
   ScheduleId,
   Task,

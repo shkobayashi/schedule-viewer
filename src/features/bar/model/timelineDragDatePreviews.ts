@@ -5,7 +5,7 @@ import {
   type DragBarGeometry,
   type DragDatePreview,
 } from "./dragDates";
-import { taskBarWidthPx } from "../../../model/timeline";
+import { taskBarWidthPx } from "../../../core/schedule/timeline";
 import type { ScheduleId } from "../../../core/schedule/types";
 import type { VisibleRow } from "../../../model/types";
 

@@ -6,7 +6,7 @@ import { parseDate } from "../../../shared/date/dates";
 import type { DragBarGeometry } from "../model/dragDates";
 import { hatchCanvas } from "../../../model/hatch";
 import { taskBarResizeEdgeAt } from "../../../model/chartHitTest";
-import { barColors, barLabelFill } from "../../../model/timeline";
+import { barColors, barLabelFill } from "../../../core/schedule/timeline";
 import {
   taskBarChartLabelStrings,
   taskBarLabelFontSize,

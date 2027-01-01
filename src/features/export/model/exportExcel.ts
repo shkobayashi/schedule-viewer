@@ -8,7 +8,7 @@ import {
   ScheduleExportTooLargeError,
   type ScheduleExportInput,
 } from "./exportHtml";
-import { isOverdue, taskBarExclusiveEnd } from "../../../model/timeline";
+import { isOverdue, taskBarExclusiveEnd } from "../../../core/schedule/timeline";
 import { BUILTIN_STATUS_ITEMS, statusLabel, type StatusItem } from "../../../core/catalog/statusCatalog";
 import { excelRowFillForColorId } from "../../../core/catalog/colorCatalog";
 import { excelConnectionCurvesForExport } from "../../dependency-line/model/excelConnectionCurve";
@@ -19,7 +19,7 @@ import type {
   Task,
   TaskConnection,
 } from "../../../core/schedule/types";
-import type { GridTier } from "../../../model/timeline";
+import type { GridTier } from "../../../core/schedule/timeline";
 import { paletteFor } from "../../../shared/design/palette";
 import { normalizeTaskNote } from "../../../core/schedule/taskNote";
 import {

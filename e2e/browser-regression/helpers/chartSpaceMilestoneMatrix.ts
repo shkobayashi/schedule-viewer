@@ -11,7 +11,7 @@ import {
   daysBetween,
 } from "../../../src/shared/date/utcDays.ts";
 import { dragDateChipSize } from "../../../src/shared/chart-space/model/dragDateChipSize.ts";
-import { computeTimelineRange } from "../../../src/model/timeline.ts";
+import { computeTimelineRange } from "../../../src/core/schedule/timeline.ts";
 import { monthHeaderLabelWidth } from "../../../src/shared/chart-space/model/monthHeader.ts";
 import {
   layoutMilestoneBand,

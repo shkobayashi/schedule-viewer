@@ -7,7 +7,7 @@ import {
   findTaskRowInVisible,
   taskHiddenByCollapsedAncestors,
 } from "../../mcp/model/mcpVisible";
-import { computeTimelineRange } from "../../../model/timeline";
+import { computeTimelineRange } from "../../../core/schedule/timeline";
 import {
   explanationMarkVisibleInViewport,
   type PlanExplanationScrollInput,

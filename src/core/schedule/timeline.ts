@@ -1,21 +1,21 @@
-import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
-import { clamp, parseDate, todayIso } from "../shared/date/dates";
-import { addDays, daysBetween } from "../shared/date/utcDays";
-import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../shared/design/palette";
-import { collectTasksFromDocument } from "../core/schedule/hierarchy";
+import { dateToContentX } from "../../shared/chart-space/model/chartDateScale";
+import { clamp, parseDate, todayIso } from "../../shared/date/dates";
+import { addDays, daysBetween } from "../../shared/date/utcDays";
+import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../shared/design/palette";
+import { collectTasksFromDocument } from "./hierarchy";
 import {
   BUILTIN_STATUS_ITEMS,
   labelColorOn,
   statusColorFor,
   statusRoleFor,
   type StatusItem,
-} from "../core/catalog/statusCatalog";
+} from "../catalog/statusCatalog";
 import type {
   Category,
   Milestone,
   OutlineRoot,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "./types";
 
 export const MIN_PX_PER_DAY = 3;
 export const MAX_PX_PER_DAY = 90;
