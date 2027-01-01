@@ -1,3 +1,4 @@
+// 責務: 外部更新の確認と、画面とファイルの合成結果を出す。
 import {
   useEffect,
   useId,
@@ -9,14 +10,14 @@ import {
   BASELINE_MERGE_LLM_PROMPT,
   type BaselineMergeAssessment,
   headlineForDisplay,
-} from "../features/diff/model/baselineMerge";
+} from "../../diff/model/baselineMerge";
 import type {
   BaselineMergeConflictItem,
   BaselineMergeReviewBlock,
   BaselineMergeReviewSection,
   BaselineMergeReviewView,
-} from "../features/diff/model/baselineMergeReview";
-import { ModalDialog } from "../shared/ui/ModalDialog";
+} from "../../diff/model/baselineMergeReview";
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 export type ExternalReloadDialogProps = {
   assessment: BaselineMergeAssessment;

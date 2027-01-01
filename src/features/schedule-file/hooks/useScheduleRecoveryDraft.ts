@@ -1,17 +1,18 @@
+// 責務: 未保存の編集を復旧用の控えへ書き、終了時に揃える。
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef } from "react";
-import { errorMessage } from "../../model/errors";
-import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
+import { errorMessage } from "../../../model/errors";
+import { parseScheduleText } from "../model/parseScheduleText";
 import {
   deleteScheduleRecoveryViaTauri,
   isTauri,
   writeScheduleRecoveryViaTauri,
-} from "../../model/scheduleFile";
+} from "../../../model/scheduleFile";
 import {
   completeApplicationExitRecoveryFlushViaTauri,
   recoveryLiveActionViaTauri,
-} from "../../model/windowSession";
-import { RECOVERY_DEBOUNCE_MS } from "./constants";
+} from "../../../model/windowSession";
+import { RECOVERY_DEBOUNCE_MS } from "../../../hooks/scheduleFile/constants";
 
 type UseScheduleRecoveryDraftOptions = {
   filePath: string | null;

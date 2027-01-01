@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: スケジュールを読み込めない理由をダイアログで出す。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type ScheduleErrorDialogProps = {
   title?: string;

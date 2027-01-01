@@ -8,11 +8,11 @@ import {
   useState,
 } from "react";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
-import { DiscardChangesDialog } from "../components/DiscardChangesDialog";
-import { ExternalChangeDialog } from "../components/ExternalChangeDialog";
+import { DiscardChangesDialog } from "../features/schedule-file/components/DiscardChangesDialog";
+import { ExternalChangeDialog } from "../features/schedule-file/components/ExternalChangeDialog";
 import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
-import { JsonDialog } from "../components/JsonDialog";
-import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
+import { JsonDialog } from "../features/schedule-file/components/JsonDialog";
+import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
 import { StatusBar } from "../components/StatusBar";
 import { useAppKeyboard } from "../hooks/useAppKeyboard";
 import { useRecentFiles } from "../hooks/useRecentFiles";

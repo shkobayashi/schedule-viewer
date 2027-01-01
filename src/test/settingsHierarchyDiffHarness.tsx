@@ -3,7 +3,7 @@ import { AppToast } from "../shared/ui/AppToast";
 import { ColorCatalogEditorOverlay } from "../features/catalogs/components/ColorCatalogEditorOverlay";
 import { ContextMenu } from "../components/ContextMenu";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
-import { ExternalReloadDialog } from "../components/ExternalReloadDialog";
+import { ExternalReloadDialog } from "../features/schedule-file/components/ExternalReloadDialog";
 import { FieldExtensionEditorOverlay } from "../features/catalogs/components/FieldExtensionEditorOverlay";
 import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
 import { HierarchyNameDialog } from "../features/hierarchy-edit/components/HierarchyNameDialog";

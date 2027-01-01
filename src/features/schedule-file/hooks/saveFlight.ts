@@ -1,3 +1,4 @@
+// 責務: 保存処理が同時に一つだけ走るよう、実行中かどうかを持つ。
 export function claimSave(
   flight: { current: boolean },
   fileBusy: boolean,

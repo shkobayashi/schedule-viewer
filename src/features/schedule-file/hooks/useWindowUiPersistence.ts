@@ -1,13 +1,14 @@
+// 責務: ウィンドウごとの表示状態を保存し、起動時に戻す。
 import { useCallback, useEffect, useRef } from "react";
-import { errorMessage } from "../../model/errors";
+import { errorMessage } from "../../../model/errors";
 import {
   readWindowUiStateViaTauri,
   writeWindowUiStateViaTauri,
   type WindowUiStateRead,
   type WindowUiStateWrite,
-} from "../../model/windowUiState";
-import { isTauri } from "../../model/scheduleFile";
-import { RECOVERY_DEBOUNCE_MS } from "./constants";
+} from "../../../model/windowUiState";
+import { isTauri } from "../../../model/scheduleFile";
+import { RECOVERY_DEBOUNCE_MS } from "../../../hooks/scheduleFile/constants";
 
 type UseWindowUiPersistenceOptions = {
   filePath: string | null;

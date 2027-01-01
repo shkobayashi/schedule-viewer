@@ -1,6 +1,7 @@
+// 責務: スケジュールの保存と別名保存を進め、失敗を知らせる。
 import { useCallback, useRef, useState } from "react";
-import { errorMessage } from "../../model/errors";
-import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
+import { errorMessage } from "../../../model/errors";
+import { parseScheduleText } from "../model/parseScheduleText";
 import {
   DISK_HASH_MISMATCH,
   checkScheduleFileChangedViaTauri,
@@ -8,15 +9,15 @@ import {
   isTauri,
   saveScheduleViaTauri,
   suggestedJsonFilename,
-} from "../../model/scheduleFile";
-import { assessHierarchySave } from "../../features/hierarchy-edit/model/hierarchyLevelEdit";
+} from "../../../model/scheduleFile";
+import { assessHierarchySave } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
   assessRequiredFieldValuesSave,
-} from "../../core/schedule/taskFields";
+} from "../../../core/schedule/taskFields";
 
 import { withSaveFlight } from "./saveFlight";
-import type { ScheduleFieldDef } from "../../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export const SCHEDULE_SAVE_ERROR_DIALOG_TITLE = "保存できません";
 
