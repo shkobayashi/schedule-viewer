@@ -85,7 +85,7 @@ test("vite dev optimizeDeps: main entry prebundle smoke", async () => {
         : server.config.server.port;
     assert.ok(port && port > 0);
 
-    const mainUrl = `http://127.0.0.1:${port}/src/main.tsx`;
+    const mainUrl = `http://127.0.0.1:${port}/src/app/main.tsx`;
     const mainRes = await fetch(mainUrl);
     assert.equal(mainRes.status, 200, `GET ${mainUrl}`);
     const mainBody = await mainRes.text();

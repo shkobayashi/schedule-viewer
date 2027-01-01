@@ -352,7 +352,7 @@ export function parseToolbarUiSourceFromText(
     app.match(
       /className="explanation-banner-dismiss"[\s\S]*?>\s*\n\s*([^<\n]+?)\s*\n/,
     )?.[1],
-    "App.tsx explanation-banner-dismiss",
+    "AppChart.tsx explanation-banner-dismiss",
   );
   const linkNamedTemplate = requireExtracted(
     toolbar.match(/: linkSourceName\s*\n\s*\? `([^`]+)`/)?.[1],
@@ -389,9 +389,9 @@ export function parseToolbarUiSourceFromText(
 
 function parseToolbarUiSource() {
   return parseToolbarUiSourceFromText(
-    readFileSync("src/components/Toolbar.tsx", "utf8"),
-    readFileSync("src/components/StatusBar.tsx", "utf8"),
-    readFileSync("src/App.tsx", "utf8"),
+    readFileSync("src/app/layout/Toolbar.tsx", "utf8"),
+    readFileSync("src/app/layout/StatusBar.tsx", "utf8"),
+    readFileSync("src/app/layout/AppChart.tsx", "utf8"),
   );
 }
 
@@ -541,9 +541,9 @@ export function extractToolbarSourceLabelsFromText(
 
 function extractToolbarSourceLabels() {
   return extractToolbarSourceLabelsFromText(
-    readFileSync("src/components/Toolbar.tsx", "utf8"),
+    readFileSync("src/app/layout/Toolbar.tsx", "utf8"),
     readFileSync("src/features/filter/components/ActiveFilterBar.tsx", "utf8"),
-    readFileSync("src/hooks/useScheduleFile.ts", "utf8"),
+    readFileSync("src/app/useScheduleFile.ts", "utf8"),
   );
 }
 

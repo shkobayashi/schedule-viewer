@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { SettingsMembersSection } from "../components/SettingsMembersSection";
+import { SettingsMembersSection } from "../features/catalogs/components/SettingsMembersSection";
 import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
 import { bumpSharedSettingsRevision } from "../features/settings/io/sharedSettingsRevision";
 import {

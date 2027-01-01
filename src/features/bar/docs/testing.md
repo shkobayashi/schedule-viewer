@@ -14,9 +14,9 @@
 
 棒だけを深く試すわけではないが、モジュールの export を確認する試験は、引き続きホスト側に置きます。
 
-- `src/components/timeline/timelineTaskBars.test.ts` — `TimelineTaskBar`、`TimelineResizeHandles`、リサイズ当たりヘルパの export
-- `src/components/timeline/timelineT5Modules.test.ts` — `timelineDragDateChipMetrics` など T5 配線の export
-- `src/components/timeline/timelinePointerLayers.test.ts` — `TimelineDragDateLabels` とリンク系 Konva 部品の export
+- `src/app/layout/timeline/timelineTaskBars.test.ts` — `TimelineTaskBar`、`TimelineResizeHandles`、リサイズ当たりヘルパの export
+- `src/app/layout/timeline/timelineT5Modules.test.ts` — `timelineDragDateChipMetrics` など T5 配線の export
+- `src/app/layout/timeline/timelinePointerLayers.test.ts` — `TimelineDragDateLabels` とリンク系 Konva 部品の export
 
 吹き出しの chrome 試験や MCP 試験で棒ホバーを触るものは、機能外のままです。
 

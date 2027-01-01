@@ -34,7 +34,7 @@ describe("explanation trial Konva tokens (#551 increment 4)", () => {
   // feature: VIEW-16, MCP-01
   it("passes chart.connectionArcHalo from TimelineChartBodyStage into body layers", () => {
     const stageSrc = readFileSync(
-      path.join(repoRoot, "components", "timeline", "TimelineChartBodyStage.tsx"),
+      path.join(repoRoot, "app", "layout", "timeline", "TimelineChartBodyStage.tsx"),
       "utf8",
     );
     expect(stageSrc).toContain("connectionArcHaloColor={chart.connectionArcHalo}");

@@ -12,7 +12,7 @@ function cssRuleBlock(css: string, selector: string): string {
 
 describe("chartHeaderCss guard", () => {
   it("reads sidebar and timeline header height from the chart header css variable", () => {
-    const appCss = readFileSync("src/App.css", "utf8");
+    const appCss = readFileSync("src/app/App.css", "utf8");
     const app = cssRuleBlock(appCss, ".app");
     const sidebar = cssRuleBlock(appCss, ".sidebar-header");
     const timeline = cssRuleBlock(appCss, ".timeline-header");
@@ -24,7 +24,7 @@ describe("chartHeaderCss guard", () => {
   });
 
   it("sets the chart header height css variable on the app root", () => {
-    const appTsx = readFileSync("src/App.tsx", "utf8");
+    const appTsx = readFileSync("src/app/App.tsx", "utf8");
     expect(appTsx).toContain('["--chart-header-height" as string]');
     expect(appTsx).toContain("`${headerHeight}px`");
   });

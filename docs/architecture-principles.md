@@ -12,7 +12,7 @@
 
 ソースは次の 4 帯に分かれる。
 
-- **`src/app/`** は組み立てだけを行い、仕様 ID を持たない。`App.tsx`、`main.tsx`、`layout/` は枠である。
+- **`src/app/`** は組み立てだけを行い、仕様 ID を持たない。`App.tsx`、`main.tsx`、`layout/` は枠である。画面全体のスタイルは `src/app/App.css` の 1 ファイルに置く。
 - **`src/features/<X>/`** は仕様 ID を持つ単位である。`AGENTS.md`、`docs/`、純粋関数の `model/`、Tauri 呼び出しの `io/`、`hooks/`、`components/`、`operations/`、`feature-tests/`、`test/`、`guards/`、`css` を持つ。
 - **`src/core/`** は文書の契約と純粋関数だけを持つ。`schedule/`、`catalog/`、`validation/`。
 - **`src/shared/`** は文書の型を知らない道具である。`chart-space/`、`date/`、`design/`、`ui/`、`operations/`。
@@ -22,7 +22,7 @@
 **import の向き** は次のとおりである。
 
 - **app** はすべてを読める。機能の `hooks` と `components` を読めるのは app だけである。
-- **features/X** は core、shared、他機能の公開 `model` を読める。
+- **features/X** は core、shared、他機能の公開 `model` を読める。`src/app` は読まない。
 - **core** は shared だけを読む。機能は読まない。機能を束ねる書き出し、MCP、説明、差分は機能にする。
 - **shared** は shared だけを読む。
 

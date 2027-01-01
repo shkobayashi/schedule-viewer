@@ -107,14 +107,14 @@ describe("MilestoneHoverOverlay", () => {
       "src/features/milestone/components/MilestoneHoverOverlay.tsx",
       "utf8",
     );
-    const timelineSource = readFileSync("src/components/Timeline.tsx", "utf8");
+    const timelineSource = readFileSync("src/app/layout/Timeline.tsx", "utf8");
     expect(overlaySource).not.toContain("bandTopPx");
     expect(timelineSource).not.toContain("bandTopPx");
   });
 
   // feature: VIEW-04
   it("does not set z-index on the milestone hover overlay css rule", () => {
-    const appCss = readFileSync("src/App.css", "utf8");
+    const appCss = readFileSync("src/app/App.css", "utf8");
     const block = cssRuleBlock(appCss, ".milestone-hover-overlay");
     expect(block).not.toMatch(/\bz-index\s*:/);
   });

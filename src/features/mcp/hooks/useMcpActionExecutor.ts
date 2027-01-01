@@ -16,7 +16,7 @@ import {
   validateMcpSetViewLineageForApply,
   type McpSetViewLineagePatch,
 } from "../model/mcpSetView";
-import { beginMcpWindowCloseUnregisterWait } from "../../../hooks/useWindowSession";
+import { beginMcpWindowCloseUnregisterWait } from "../../window/model/windowCloseCoordination";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { DISK_HASH_MISMATCH } from "../../schedule-file/model/scheduleFileErrors";
 import { isAbsoluteFilesystemPath } from "../../../core/catalog/workspaceRelativePath";

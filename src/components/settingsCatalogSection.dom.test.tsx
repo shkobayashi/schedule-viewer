@@ -1,10 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { SettingsCatalogSection } from "./SettingsCatalogSection";
-import { SettingsColorsSection } from "./SettingsColorsSection";
-import { SettingsMembersSection } from "./SettingsMembersSection";
-import { SettingsStatusesSection } from "./SettingsStatusesSection";
+import { SettingsCatalogSection } from "../features/catalogs/components/SettingsCatalogSection";
+import { SettingsColorsSection } from "../features/catalogs/components/SettingsColorsSection";
+import { SettingsMembersSection } from "../features/catalogs/components/SettingsMembersSection";
+import { SettingsStatusesSection } from "../features/catalogs/components/SettingsStatusesSection";
 import {
   colorSettingsCatalogCopy,
   memberSettingsCatalogCopy,

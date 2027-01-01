@@ -1,5 +1,7 @@
 // 責務: ウィンドウの起動、閉じる、終了、ドロップ、前面の Tauri 呼び出しを扱う。
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   PENDING_STARTUP_STAGE_WORKSPACE_FAILED,
   type OpenWindowsSnapshot,
@@ -9,6 +11,29 @@ import {
   type StartupSettledResult,
   type WindowStartupRead,
 } from "../model/windowSessionTypes";
+
+export function isTauriRuntime(): boolean {
+  return isTauri();
+}
+
+export function currentWindowLabel(): string {
+  return getCurrentWindow().label;
+}
+
+export function listenCurrentWindowFocusChanged(
+  handler: (focused: boolean) => void,
+): Promise<() => void> {
+  return getCurrentWindow().onFocusChanged(({ payload: focused }) => {
+    handler(focused);
+  });
+}
+
+export function listenTauriEvent<T>(
+  event: string,
+  handler: (event: { payload: T }) => void,
+): Promise<() => void> {
+  return listen<T>(event, handler);
+}
 
 export async function readWindowStartupViaTauri(): Promise<WindowStartupRead> {
   return invoke<WindowStartupRead>("read_window_startup");

@@ -26,7 +26,7 @@
 
 **根本原因:** 層違反と相互 import が改修を止め、UI ロジックが model に混ざる。型や共有関数を「一方の利用者」のファイルに置くと循環の典型になる。
 
-**ガード:** `App` / `components` → `operations`（定義）・`hooks` → `model`（`model` は UI を import しない。実行は hooks）。`npm run lint`（import 境界）、`npm run check:madge-circular-baseline`（CI **エラー**、0 件。詳細 [model-circular-import-plan.md](docs/model-circular-import-plan.md)）。**例:** [§3](docs/agents-pitfall-examples.md#原則-3--依存と循環)。
+**ガード:** `src/app` と `src/app/layout` が画面を組み立てる。機能・core・shared は `src/app` を読まない。`App` / `components` → `operations`（定義）・`hooks` → `model`（`model` は UI を import しない。実行は hooks）。`npm run lint`（import 境界）、`npm run check:madge-circular-baseline`（CI **エラー**、0 件。詳細 [model-circular-import-plan.md](docs/model-circular-import-plan.md)）。**例:** [§3](docs/agents-pitfall-examples.md#原則-3--依存と循環)。
 
 ## 原則 4 — 一つの操作は、すべての入口と説明文で同じ意味を保つ
 

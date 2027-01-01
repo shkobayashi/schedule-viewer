@@ -132,7 +132,7 @@ test("ci workflow script: schedule-talk reference is rust and agentdocs", () => 
 });
 
 test("ci workflow script: src App is frontend only", () => {
-  assertFlags(["src/App.tsx"], { frontend: true });
+  assertFlags(["src/app/App.tsx"], { frontend: true });
 });
 
 test("ci workflow script: src-tauri lib is rust only", () => {

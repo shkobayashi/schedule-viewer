@@ -40,7 +40,7 @@ import {
   executeMcpActionTool,
   type McpActionExecutorContext,
 } from "../model/mcpActionExecutor";
-import { finishWindowDestroyAfterMcpReply } from "../../../hooks/useWindowSession";
+import { finishWindowDestroyAfterMcpReply } from "../../window/model/windowCloseCoordination";
 import {
   buildFilteredTasksPayload,
   buildScheduleDiffPayload,
