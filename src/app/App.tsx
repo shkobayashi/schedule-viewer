@@ -16,7 +16,6 @@ import { ExternalReloadDialog } from "../features/schedule-file/components/Exter
 import { MissingScheduleFileDialog } from "../features/schedule-file/components/MissingScheduleFileDialog";
 import { RecoveryConflictDialog } from "../features/schedule-file/components/RecoveryConflictDialog";
 import { RecoveryInvalidDialog } from "../features/schedule-file/components/RecoveryInvalidDialog";
-import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { JsonDialog } from "../features/schedule-file/components/JsonDialog";
 import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
 import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
@@ -25,12 +24,7 @@ import { HierarchyNameDialog } from "../features/hierarchy-edit/components/Hiera
 import { OutlineHeadingAddDialog } from "../features/hierarchy-edit/components/OutlineHeadingAddDialog";
 import { MilestoneEditDialog } from "../features/milestone/components/MilestoneEditDialog";
 import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
-import { Sidebar } from "../features/sidebar/components/Sidebar";
-import { BulkTaskDetailPanel } from "./layout/BulkTaskDetailPanel";
-import {
-  TaskDetailPanel,
-  type TaskDetailPanelHandle,
-} from "./layout/TaskDetailPanel";
+import type { TaskDetailPanelHandle } from "./layout/TaskDetailPanel";
 import { speechBubblePaletteTargetRow } from "../features/speech-bubble/model/bubbles";
 import {
   bubbleSpeechBubbleAddOffer,
@@ -44,10 +38,9 @@ import {
   visibleSpeechBubbleCount,
   visibleSpeechBubbleIdSet,
 } from "../features/speech-bubble/model/speechBubbleVisibility";
-import { emptyTaskSelection, visibleTaskIds } from "../features/task-edit/model/taskSelection";
+import { visibleTaskIds } from "../features/task-edit/model/taskSelection";
 import { TaskEditDialog } from "./layout/TaskEditDialog";
 import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
-import { Timeline } from "./layout/Timeline";
 import { SettingsDialog } from "./layout/SettingsDialog";
 import { ExportFormatDialog } from "../features/export/components/ExportFormatDialog";
 import { GuideDialog } from "../features/onboarding/components/GuideDialog";
@@ -55,6 +48,7 @@ import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/Hie
 import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
 import { CommandPalette } from "../features/commands/components/CommandPalette";
 import type { CommandPaletteRunTarget } from "../features/commands/model/commandPalette";
+import { AppChart } from "./layout/AppChart";
 import { AppScreenBottom, AppScreenTop } from "./layout/AppScreenEnds";
 import type { ScheduleToolbarTitleHandle } from "../features/task-edit/components/ScheduleToolbarTitle";
 import { ContextMenu } from "../features/commands/components/ContextMenu";
@@ -285,7 +279,6 @@ import {
   collectTasksFromDocument,
   findTaskInDocument,
   listTaskRefsFromDocument,
-  HIERARCHY_MISMATCH_MESSAGE,
 } from "../core/schedule/hierarchy";
 import { useSharedSettingsRevision } from "../features/settings/hooks/useSharedSettingsRevision";
 import { useWindowDisplayPersistence } from "../features/window/hooks/useWindowDisplayPersistence";
@@ -333,7 +326,6 @@ import {
   connectionAddCandidatesForAnchor,
   connectionPairRejection,
   visibleConnectionsFromTasks,
-  connectionsForTask,
 } from "../features/dependency-line/model/connectionGraph";
 import {
   chartLinkChartStateAfterSelectionChange,
@@ -1452,7 +1444,6 @@ function App() {
     fitToWidth,
     setTierZoom,
     scrollToToday,
-    panBy,
     scrollBy,
     tierLabel,
     handleWheel,
@@ -1466,7 +1457,6 @@ function App() {
     dateToX,
     timelineStart: viewStart,
     totalDays: viewTotalDays,
-    timelineEnd: viewTimelineEnd,
   } = view;
 
   useEffect(() => {
@@ -5739,368 +5729,127 @@ input[type="week"],
         taskSearchRef={taskSearchRef}
         filterAssigneeLabel={filterAssigneeLabel}
       />
-      <div ref={mainRef} className="main">
-        <Sidebar
-          viewportRef={sidebarViewportRef}
-          beginRowDrag={beginRowDrag}
-          reorderAllowed={reorderAllowed}
-          dragGhost={dragGhost}
-          isRowHiddenByDragGhost={isRowHiddenByDragGhost}
-          onViewportLostPointerCapture={onViewportLostPointerCapture}
-          statuses={displayStatuses}
-          rowColors={displayColors}
-          colorScheme={resolvedColorScheme}
-          rows={showScheduleBody ? chartVisibleRows : []}
-          scrollY={scrollY}
-          viewportHeight={bodyHeight}
-          rowHeight={rowHeight}
-          selectedTaskIds={selectedTaskIdSet}
-          hoveredTaskId={hoveredTaskId}
-          diffMarkedSidebar={diffNavigationMark.sidebar}
-          diffMarkedMilestoneGroupId={diffNavigationMark.milestoneGroupId}
-          onSelectTask={handleSelectTask}
-          reorderingTaskId={
-            schedule.reorderPreview?.kind === "task"
-              ? schedule.reorderPreview.taskId
-              : null
-          }
-          reorderingCategoryId={
-            schedule.reorderPreview?.kind === "category"
-              ? schedule.reorderPreview.categoryId
-              : null
-          }
-          reorderingGroupId={
-            schedule.reorderPreview?.kind === "group"
-              ? schedule.reorderPreview.groupId
-              : null
-          }
-          reorderMarkerY={schedule.reorderInsertMarkerY}
-          milestoneBandHeight={showScheduleBody ? milestoneBandHeight : 0}
-          milestoneBandLayout={milestoneBandLayout}
-          milestones={showScheduleBody ? schedule.milestones : []}
-          onToggleCollapse={schedule.toggleCollapsed}
-          onOpenTaskNote={schedule.openTaskNoteDialog}
-          onTaskContextMenu={openTaskContextMenuFromSidebar}
-          onHierarchyContextMenu={openHierarchyContextMenu}
-          onMilestoneGroupContextMenu={openMilestoneGroupContextMenu}
-          onToggleMilestoneGroupGuideLines={toggleMilestoneGroupGuideLines}
-          chartLinkKind={linkKind}
-          onChartLinkTargetClick={onLinkTargetClick}
-          onHierarchyDoubleClick={openHierarchyEdit}
-          today={schedule.today}
-          memberCatalog={displayMemberMap}
-          uiScale={uiScale}
-          sidebarWidth={sidebarWidth}
-          preferredSidebarWidth={preferredSidebarWidth}
-          sidebarWidthMax={sidebarWidthMax}
-          onSidebarWidthChange={handleSidebarWidthChange}
-          onSidebarWidthCommit={handleSidebarWidthCommit}
-          onSidebarWidthReset={handleSidebarWidthReset}
-          onSidebarWidthNudge={handleSidebarWidthNudge}
-          onWheelRows={onWheelSidebar}
-          sticky={stickyLayout}
-          sidebarColumns={sidebarColumns}
-          chartTopBannerHeight={chartTopBannerHeight}
-          explanationOverlay={schedule.explanationOverlay}
-        />
-        <div className="chart-detail">
-        {bulkDiscardNotice ? (
-          <p className="filter-panel-sr-only" role="status" aria-live="polite">
-            {bulkDiscardNotice}
-          </p>
-        ) : null}
-        <div
-          ref={timelineAreaRef}
-          className="timeline-slot"
-          tabIndex={-1}
-          aria-label="スケジュールチャート"
-        >
-          <p
-            className="filter-panel-sr-only"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {catalogMismatchAnnouncement ?? ""}
-          </p>
-          {showChartTopBanners ? (
-            <div ref={chartTopBannersRef} className="chart-top-banners">
-              {hierarchyTopBanner === "mismatch" ? (
-                <div className="hierarchy-banner hierarchy-banner-mismatch" role="status">
-                  <div>{HIERARCHY_MISMATCH_MESSAGE}</div>
-                </div>
-              ) : hierarchyTopBanner === "levels" ? (
-                <div className="hierarchy-banner" role="status">
-                  <div>{schedule.hierarchyLevelBanner}</div>
-                </div>
-              ) : null}
-              {catalogMismatchText ? (
-                <div className="catalog-mismatch-banner">
-                  <div>{catalogMismatchText}</div>
-                </div>
-              ) : null}
-              {linkSourceId != null ? (
-                <div className="link-banner" role="status">
-                  <div>
-                    {linkKind === "connection"
-                      ? "次にクリックしたタスクと繋がりを足します。Esc で中止"
-                      : "次にクリックしたタスクを後続にします。Esc で中止"}
-                  </div>
-                  {linkError ? (
-                    <div className="hint-error">{linkError}</div>
-                  ) : null}
-                </div>
-              ) : null}
-              {schedule.explanationSessionActive ? (
-                <div className="explanation-banner" role="status">
-                  <div className="explanation-banner-text">
-                    <div style={{ userSelect: "none" }}>説明を表示しています</div>
-                    {schedule.explanationOverlay?.summary?.trim() ? (
-                      <div
-                        className="explanation-banner-summary"
-                        data-explanation-overlay=""
-                        style={{ userSelect: "none" }}
-                      >
-                        {schedule.explanationOverlay.summary}
-                      </div>
-                    ) : null}
-                  </div>
-                  <button
-                    type="button"
-                    className="explanation-banner-dismiss"
-                    onClick={() => {
-                      schedule.clearExplanationView();
-                      timelineAreaRef.current?.focus();
-                    }}
-                  >
-                    説明を消す
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-          <Timeline
-            view={{
-              statuses: displayStatuses,
-              rowColors: displayColors,
-              visibleRows: showScheduleBody ? chartVisibleRows : [],
-              width: Math.max(200, timelineWidth),
-              rowHeight,
-              barHeight,
-              headerHeight,
-              bodyHeight,
-              pxPerDay,
-              scrollX,
-              scrollY,
-              tier,
-              timelineStart: viewStart,
-              timelineEnd: viewTimelineEnd,
-              totalDays: viewTotalDays,
-              dateToX: view.dateToX,
-              xToDate: view.xToDate,
-              onWheelBody,
-              onWheelHeader,
-              onPan: panBy,
-              today: schedule.today,
-              memberCatalog: displayMemberMap,
-              calendar: displayCalendar,
-              colorScheme: resolvedColorScheme,
-              onChartPointer: (pointer) => {
-                chartPointerRef.current = pointer;
-                if (!isSpeechBubbleDragInteractionLocked()) {
-                  setHoveredTaskId(pointer.hoverTaskId);
-                }
-              },
-              sticky: stickyLayout,
-              showLightningLine,
-              uiScale,
-              sidebarWidth,
-              onWheelBodyDom,
-            }}
-            selection={{
-              selectedTaskIds: selectedTaskIdSet,
-              selectedTaskId: schedule.selectedTaskId,
-              onSelectTask: handleSelectTask,
-              onClearSelection: schedule.clearSelection,
-              canEditDocument: scheduleFile.startupSettled,
-            }}
-            bars={{
-              onMoveTask: handleMoveTask,
-              onResizeStart: handleResizeStart,
-              onResizeEnd: handleResizeEnd,
-              onOpenEdit: openTaskFromChart,
-              onTaskContextMenu: openTaskContextMenuFromChart,
-              onBarDragActiveChange: setChartBarDragging,
-            }}
-            milestone={{
-              milestones: showScheduleBody
-                ? schedule.milestonesForBandLayout
-                : [],
-              milestoneBandLayout,
-              milestoneBandHeight: showScheduleBody ? milestoneBandHeight : 0,
-              milestoneLaneHeight,
-              milestoneDiamondSize,
-              milestoneFontSize,
-              onMoveMilestone: schedule.moveMilestoneByDays,
-              onOpenMilestone: schedule.openMilestoneEdit,
-              onMilestoneContextMenu: openMilestoneContextMenu,
-              milestoneGuideLineIds,
-              onToggleMilestoneGuideLine: toggleMilestoneGuideLine,
-              diffMarkedMilestoneId: diffNavigationMark.chartMilestoneId,
-              diffMarkStrokeWidth: Math.max(2, Math.round(3 * uiScale)),
-              onAddMilestoneContextMenu: openAddMilestoneContextMenu,
-            }}
-            links={{
-              links,
-              connections: taskConnections,
-              linkSourceId,
-              chartLinkKind: linkKind,
-              onLinkTargetClick,
-              onLinkContextMenu: openLinkContextMenu,
-              linkPolylinesRef,
-            }}
-            speechBubbles={{
-              bubbles: schedule.bubbles,
-              onCommitSpeechBubbleText: schedule.commitSpeechBubbleText,
-              onCommitSpeechBubbleMove: schedule.commitSpeechBubbleMove,
-              onCommitSpeechBubbleRetarget: schedule.commitSpeechBubbleRetarget,
-              onCommitSpeechBubbleWidth: schedule.commitSpeechBubbleWidth,
-              onDeleteSpeechBubble: schedule.deleteSpeechBubble,
-              onSpeechBubbleContextMenu: openSpeechBubbleContextMenu,
-              speechBubbleAutoEditId: schedule.speechBubbleAutoEditId,
-              onSpeechBubbleAutoEditConsumed: schedule.clearSpeechBubbleAutoEdit,
-              selectedBubbleId: soleSelectedBubbleId(schedule.selectedBubbleIds),
-              selectedBubbleIds: schedule.selectedBubbleIds,
-              selectedTaskIdsForBubbles: schedule.selectedTaskIds,
-              setSelectedBubbleIds: schedule.setSelectedBubbleIds,
-              clearTaskSelection: schedule.clearSelection,
-              restoreTaskSelection: (ids) => {
-                schedule.setTaskSelection(
-                  ids.length === 0
-                    ? emptyTaskSelection()
-                    : {
-                        ids: [...ids],
-                        anchorId: ids[ids.length - 1]!,
-                        activeId: ids[ids.length - 1]!,
-                      },
-                );
-              },
-              commandKey,
-              onSelectedBubbleIdChange: schedule.setSelectedBubbleId,
-              speechBubbleRequestEditId: schedule.speechBubbleRequestEditId,
-              onSpeechBubbleRequestEditConsumed:
-                schedule.clearSpeechBubbleRequestEdit,
-              speechBubbleEditingId: schedule.speechBubbleEditingId,
-              onSpeechBubbleEditingIdChange: schedule.setSpeechBubbleEditingId,
-              hoveredBubbleIdRef,
-              onSpeechBubbleTextEditingChange: setSpeechBubbleTextEditing,
-              onSpeechBubbleDraggingChange: setSpeechBubbleDragging,
-              speechBubbleDiscardInProgressRef,
-              skipBubbleAutoSelectIdsRef: schedule.skipBubbleAutoSelectIdsRef,
-              bubbleMeasuredHeightsRef,
-              collapsedBubbleIds: schedule.displayedCollapsedBubbleIdSet,
-              onToggleSpeechBubbleCollapsed: schedule.toggleSpeechBubbleCollapsed,
-              bubblesHidden: schedule.bubblesHidden,
-              bubbleBorderWidth,
-            }}
-            explain={{
-              explanationOverlay: schedule.explanationOverlay,
-              explainOverlayCategories: schedule.categories,
-              explainOverlayOutline: schedule.outline,
-              explainOverlayLiveAnchorsRef,
-            }}
-          />
-        </div>
-        {selectedDetailTask ? (
-          <TaskDetailPanel
-            statuses={displayStatuses}
-            colors={displayColors}
-            colorScheme={resolvedColorScheme}
-            key={`${selectedDetailTask.id}:${schedule.diskEpoch}`}
-            panelRef={detailPanelRef}
-            task={selectedDetailTask}
-            members={displayMembers ?? []}
-            memberCatalog={displayMemberMap}
-            tasks={taskRefs}
-            milestones={schedule.milestones}
-            successorIds={selectedDetailSuccessors}
-            onPatch={(patch) =>
-              schedule.applyTaskPatch(selectedDetailTask.id, patch)
-            }
-            documentTags={schedule.scheduleTags}
-            onAddTag={(tag) => schedule.appendTaskTag(selectedDetailTask.id, tag)}
-            onRemoveTag={(tag) => schedule.dropTaskTag(selectedDetailTask.id, tag)}
-            onUpdateTodos={(items) =>
-              schedule.setTaskTodos(selectedDetailTask.id, items)
-            }
-            scheduleFields={editableFieldDefs}
-            onSetTaskField={(fieldKey, raw) =>
-              schedule.setTaskFieldValue(selectedDetailTask.id, fieldKey, raw)
-            }
-            onEditingChange={setDetailPanelEditing}
-            connections={connectionsForTask(
-              schedule.connections,
-              selectedDetailTask.id,
-            )}
-            onAddConnection={(otherTaskId, label) =>
-              addTaskConnection(selectedDetailTask.id, otherTaskId, label)
-            }
-            onUpdateConnectionLabel={(otherTaskId, label) =>
-              updateTaskConnectionLabel(
-                selectedDetailTask.id,
-                otherTaskId,
-                label,
-              )
-            }
-            onRemoveConnection={(otherTaskId) =>
-              removeTaskConnection(selectedDetailTask.id, otherTaskId)
-            }
-            connectionAddDialogOpen={connectionAddDialogOpen}
-            onConnectionAddDialogOpenChange={setConnectionAddDialogOpen}
-          />
-        ) : bulkDetailTasks.length > 1 ? (
-          <BulkTaskDetailPanel
-            statuses={displayStatuses}
-            colors={displayColors}
-            colorScheme={resolvedColorScheme}
-            key={`bulk:${schedule.selectedTaskIds.join(",")}:${schedule.diskEpoch}`}
-            tasks={bulkDetailTasks}
-            selectedIds={schedule.selectedTaskIds}
-            members={displayMembers ?? []}
-            memberCatalog={displayMemberMap}
-            taskRefs={taskRefs}
-            milestones={schedule.milestones}
-            documentTags={schedule.scheduleTags}
-            onApply={schedule.applyBulkTaskDraft}
-            onEditingChange={handleBulkEditingChange}
-            onPanelFocus={() => {
-              bulkPanelHadFocusRef.current = true;
-            }}
-          />
-        ) : null}
-        {diffStrip.visible ? (
-          <DiffStrip
-            view={diffStrip}
-            entries={diffEntries}
-            expanded={diffPanelExpanded || diffStrip.kind === "empty"}
-            activeIndex={diffActiveIndex}
-            rowStatus={diffRowStatus}
-            onExpandFromPointer={expandDiffPanelFromPointer}
-            onExpandFromKeyboard={expandDiffPanelFromKeyboard}
-            onCollapse={collapseDiffPanel}
-            onClose={closeDiffStrip}
-            onCopy={() => void copyDiffStripText()}
-            copyDisabled={scheduleFile.fileBusy}
-            listRef={diffListRef}
-            onFocus={onDiffStripFocus}
-            onBlur={onDiffStripBlur}
-            onActiveIndexChange={onDiffActiveIndexChange}
-            focusListOnMount={diffFocusListOnMount}
-            onFocusListDone={() => setDiffFocusListOnMount(false)}
-            rowHeight={rowHeight}
-          />
-        ) : null}
-        </div>
-      </div>
+      <AppChart
+        mainRef={mainRef}
+        sidebarViewportRef={sidebarViewportRef}
+        beginRowDrag={beginRowDrag}
+        reorderAllowed={reorderAllowed}
+        dragGhost={dragGhost}
+        isRowHiddenByDragGhost={isRowHiddenByDragGhost}
+        onViewportLostPointerCapture={onViewportLostPointerCapture}
+        displayStatuses={displayStatuses}
+        displayColors={displayColors}
+        resolvedColorScheme={resolvedColorScheme}
+        showScheduleBody={showScheduleBody}
+        chartVisibleRows={chartVisibleRows}
+        view={view}
+        bodyHeight={bodyHeight}
+        rowHeight={rowHeight}
+        selectedTaskIdSet={selectedTaskIdSet}
+        hoveredTaskId={hoveredTaskId}
+        diffNavigationMark={diffNavigationMark}
+        handleSelectTask={handleSelectTask}
+        schedule={schedule}
+        milestoneBandHeight={milestoneBandHeight}
+        milestoneBandLayout={milestoneBandLayout}
+        openTaskContextMenuFromSidebar={openTaskContextMenuFromSidebar}
+        openHierarchyContextMenu={openHierarchyContextMenu}
+        openMilestoneGroupContextMenu={openMilestoneGroupContextMenu}
+        toggleMilestoneGroupGuideLines={toggleMilestoneGroupGuideLines}
+        linkKind={linkKind}
+        onLinkTargetClick={onLinkTargetClick}
+        openHierarchyEdit={openHierarchyEdit}
+        displayMemberMap={displayMemberMap}
+        uiScale={uiScale}
+        sidebarWidth={sidebarWidth}
+        preferredSidebarWidth={preferredSidebarWidth}
+        sidebarWidthMax={sidebarWidthMax}
+        handleSidebarWidthChange={handleSidebarWidthChange}
+        handleSidebarWidthCommit={handleSidebarWidthCommit}
+        handleSidebarWidthReset={handleSidebarWidthReset}
+        handleSidebarWidthNudge={handleSidebarWidthNudge}
+        onWheelSidebar={onWheelSidebar}
+        stickyLayout={stickyLayout}
+        sidebarColumns={sidebarColumns}
+        chartTopBannerHeight={chartTopBannerHeight}
+        bulkDiscardNotice={bulkDiscardNotice}
+        timelineAreaRef={timelineAreaRef}
+        catalogMismatchAnnouncement={catalogMismatchAnnouncement}
+        showChartTopBanners={showChartTopBanners}
+        chartTopBannersRef={chartTopBannersRef}
+        hierarchyTopBanner={hierarchyTopBanner}
+        catalogMismatchText={catalogMismatchText}
+        linkSourceId={linkSourceId}
+        linkError={linkError}
+        displayCalendar={displayCalendar}
+        timelineWidth={timelineWidth}
+        barHeight={barHeight}
+        headerHeight={headerHeight}
+        onWheelBody={onWheelBody}
+        onWheelHeader={onWheelHeader}
+        onWheelBodyDom={onWheelBodyDom}
+        chartPointerRef={chartPointerRef}
+        setHoveredTaskId={setHoveredTaskId}
+        showLightningLine={showLightningLine}
+        scheduleFile={scheduleFile}
+        handleMoveTask={handleMoveTask}
+        handleResizeStart={handleResizeStart}
+        handleResizeEnd={handleResizeEnd}
+        openTaskFromChart={openTaskFromChart}
+        openTaskContextMenuFromChart={openTaskContextMenuFromChart}
+        setChartBarDragging={setChartBarDragging}
+        milestoneLaneHeight={milestoneLaneHeight}
+        milestoneDiamondSize={milestoneDiamondSize}
+        milestoneFontSize={milestoneFontSize}
+        openMilestoneContextMenu={openMilestoneContextMenu}
+        milestoneGuideLineIds={milestoneGuideLineIds}
+        toggleMilestoneGuideLine={toggleMilestoneGuideLine}
+        openAddMilestoneContextMenu={openAddMilestoneContextMenu}
+        links={links}
+        taskConnections={taskConnections}
+        openLinkContextMenu={openLinkContextMenu}
+        openSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
+        linkPolylinesRef={linkPolylinesRef}
+        commandKey={commandKey}
+        hoveredBubbleIdRef={hoveredBubbleIdRef}
+        setSpeechBubbleTextEditing={setSpeechBubbleTextEditing}
+        setSpeechBubbleDragging={setSpeechBubbleDragging}
+        speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
+        bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
+        bubbleBorderWidth={bubbleBorderWidth}
+        explainOverlayLiveAnchorsRef={explainOverlayLiveAnchorsRef}
+        selectedDetailTask={selectedDetailTask}
+        detailPanelRef={detailPanelRef}
+        displayMembers={displayMembers}
+        taskRefs={taskRefs}
+        selectedDetailSuccessors={selectedDetailSuccessors}
+        editableFieldDefs={editableFieldDefs}
+        addTaskConnection={addTaskConnection}
+        updateTaskConnectionLabel={updateTaskConnectionLabel}
+        removeTaskConnection={removeTaskConnection}
+        connectionAddDialogOpen={connectionAddDialogOpen}
+        setConnectionAddDialogOpen={setConnectionAddDialogOpen}
+        setDetailPanelEditing={setDetailPanelEditing}
+        bulkDetailTasks={bulkDetailTasks}
+        handleBulkEditingChange={handleBulkEditingChange}
+        bulkPanelHadFocusRef={bulkPanelHadFocusRef}
+        diffStrip={diffStrip}
+        diffEntries={diffEntries}
+        diffPanelExpanded={diffPanelExpanded}
+        diffActiveIndex={diffActiveIndex}
+        diffRowStatus={diffRowStatus}
+        expandDiffPanelFromPointer={expandDiffPanelFromPointer}
+        expandDiffPanelFromKeyboard={expandDiffPanelFromKeyboard}
+        collapseDiffPanel={collapseDiffPanel}
+        closeDiffStrip={closeDiffStrip}
+        copyDiffStripText={copyDiffStripText}
+        diffListRef={diffListRef}
+        onDiffStripFocus={onDiffStripFocus}
+        onDiffStripBlur={onDiffStripBlur}
+        onDiffActiveIndexChange={onDiffActiveIndexChange}
+        diffFocusListOnMount={diffFocusListOnMount}
+        setDiffFocusListOnMount={setDiffFocusListOnMount}
+      />
         </div>
         <FieldExtensionEditorOverlay
           ref={fieldExtensionEditorPanelRef}

@@ -352,7 +352,7 @@ export function parseToolbarUiSourceFromText(
     app.match(
       /className="explanation-banner-dismiss"[\s\S]*?>\s*\n\s*([^<\n]+?)\s*\n/,
     )?.[1],
-    "App.tsx explanation-banner-dismiss",
+    "AppChart.tsx explanation-banner-dismiss",
   );
   const linkNamedTemplate = requireExtracted(
     toolbar.match(/: linkSourceName\s*\n\s*\? `([^`]+)`/)?.[1],
@@ -391,7 +391,7 @@ function parseToolbarUiSource() {
   return parseToolbarUiSourceFromText(
     readFileSync("src/app/layout/Toolbar.tsx", "utf8"),
     readFileSync("src/app/layout/StatusBar.tsx", "utf8"),
-    readFileSync("src/app/App.tsx", "utf8"),
+    readFileSync("src/app/layout/AppChart.tsx", "utf8"),
   );
 }
 
