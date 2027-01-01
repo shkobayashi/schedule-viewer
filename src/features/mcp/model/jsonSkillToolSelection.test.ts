@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultJsonSkillToolSelection,
   hasJsonSkillToolSelection,
-} from "./jsonSkills";
+} from "./jsonSkillToolSelection";
 
 describe("defaultJsonSkillToolSelection", () => {
   it("selects all tools when no home dirs exist", () => {

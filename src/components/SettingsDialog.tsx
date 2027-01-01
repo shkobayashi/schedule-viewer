@@ -51,14 +51,16 @@ import {
 } from "../features/settings/io/viewPreferences";
 import {
   defaultJsonSkillToolSelection,
-  fetchJsonSkillHomeDirs,
   hasJsonSkillToolSelection,
+  type JsonSkillToolSelection,
+} from "../features/mcp/model/jsonSkillToolSelection";
+import {
+  fetchJsonSkillHomeDirs,
   installJsonSkills,
   pickJsonSkillFolder,
   uninstallJsonSkills,
   type JsonSkillScope,
-  type JsonSkillToolSelection,
-} from "../model/jsonSkills";
+} from "../features/mcp/io/jsonSkills";
 import {
   installReadScreenSkill,
   uninstallReadScreenSkill,

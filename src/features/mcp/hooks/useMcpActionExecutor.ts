@@ -35,7 +35,7 @@ import {
   type ExcelExportColumnsPreference,
   type ExcelExportFieldColumnsPreference,
 } from "../../export/model/excelExportColumns";
-import { installJsonSkills, uninstallJsonSkills } from "../../../model/jsonSkills";
+import { installJsonSkills, uninstallJsonSkills } from "../io/jsonSkills";
 import { writeAutoUpdateEnabled } from "../../../model/autoUpdate";
 import {
   editPlanDocumentRejectMessage,

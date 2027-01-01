@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます。いま 1 対 1 があるのは `screenContext`、`mcpVisible`、`mcpScreenBridgeSnap`、`captureMainForMcp`、`mcpEditPlan`、`mcpSetView`、`replaceSchedule`、`mcpOperationGate`、`mcpCalendarAction`、`mcpCatalogAction`、`mcpActionExecutor`、`mcpRegistration` です。画面橋と操作のフックの試験は、それぞれのフックの隣に置きます。`io/readScreenSkill.ts` の専用の単体試験は置きません。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます。いま 1 対 1 があるのは `screenContext`、`mcpVisible`、`mcpScreenBridgeSnap`、`captureMainForMcp`、`mcpEditPlan`、`mcpSetView`、`replaceSchedule`、`mcpOperationGate`、`mcpCalendarAction`、`mcpCatalogAction`、`mcpActionExecutor`、`mcpRegistration`、`jsonSkillToolSelection` です。画面橋と操作のフックの試験は、それぞれのフックの隣に置きます。`io/readScreenSkill.ts` と `io/jsonSkills.ts` の専用の単体試験は置きません。
 
 ## 機能外に残す試験
 
