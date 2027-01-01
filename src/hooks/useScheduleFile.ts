@@ -107,10 +107,12 @@ import {
   acceptOpenedWorkspaceViaTauri,
   openWorkspaceFromFile,
   reloadWorkspaceFromDisk,
-  WORKSPACE_DESKTOP_ONLY_DIALOG_TITLE,
-  WORKSPACE_DESKTOP_ONLY_MESSAGE,
   type WorkspaceOpened,
 } from "../model/workspaceLoad";
+import {
+  WORKSPACE_DESKTOP_ONLY_DIALOG_TITLE,
+  WORKSPACE_DESKTOP_ONLY_MESSAGE,
+} from "../features/workspace/model/workspaceBindingDisplay";
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 

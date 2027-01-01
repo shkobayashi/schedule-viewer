@@ -29,8 +29,8 @@ import {
   acceptOpenedWorkspaceViaTauri,
   openWorkspaceFromFile,
   readJsonFileLimitedViaTauri,
-  WORKSPACE_STARTUP_FAILED_MESSAGE,
 } from "../../../model/workspaceLoad";
+import { WORKSPACE_STARTUP_FAILED_MESSAGE } from "../../workspace/model/workspaceBindingDisplay";
 import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 import { applyAfterAccept } from "./recoveryApply";
 

@@ -76,7 +76,7 @@ import {
   workspaceMemberError,
   workspaceStatusesError,
   workspaceColorsError,
-} from "../model/workspaceLoad";
+} from "../features/workspace/model/workspaceBindingDisplay";
 import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
 import { pickFieldExtensionsJsonFile } from "../features/catalogs/io/fieldExtensionAppData";
 import type { AppFieldExtensionsSettings } from "../core/catalog/fieldExtensionTypes";

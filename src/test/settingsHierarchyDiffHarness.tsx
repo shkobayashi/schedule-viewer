@@ -33,7 +33,7 @@ import {
   workspaceMemberCatalogLabel,
   workspaceMemberError,
   workspaceMembersForDisplay,
-} from "../model/workspaceLoad";
+} from "../features/workspace/model/workspaceBindingDisplay";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import { rowFillForColorId } from "../core/catalog/colorCatalog";
 import {

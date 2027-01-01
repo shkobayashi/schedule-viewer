@@ -256,6 +256,8 @@ import {
   workspaceFieldExtensionsForDisplay,
   workspaceMergedFieldExtensionsForDisplay,
   workspacePinnedFieldExtensionPluginIds,
+} from "./features/workspace/model/workspaceBindingDisplay";
+import {
   readJsonFileLimitedViaTauri,
   WORKSPACE_CALENDAR_MAX_BYTES,
   WORKSPACE_COLORS_MAX_BYTES,
