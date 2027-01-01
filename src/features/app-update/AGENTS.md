@@ -1,27 +1,29 @@
 # アプリ更新機能（`src/features/app-update/`）
 
-アプリ更新と Pre-release インストーラ保存の Tauri 呼び出しはこのディレクトリに置く。更新の判定、画面の流れ、知らせの部品は、いまは `src/model/`、`src/hooks/`、`src/components/` に残る。自動更新のオンオフの読み書きは、MCP が呼ぶので段階 5 まで `src/model/autoUpdate.ts` に残る。画面の組み立てホストは外に残る（`App.tsx`、`SettingsDialog.tsx`）。
+自動更新のオンオフと更新確認の判定、更新の画面の流れ、アプリ更新と Pre-release インストーラ保存の Tauri 呼び出しはこのディレクトリに置く。知らせの部品は、いまは `src/components/` に残る。画面の組み立てホストは外に残る（`App.tsx`、`SettingsDialog.tsx`）。
 
 ## 層と依存
 
-本機能の `io/` は `@tauri-apps/api/core` の `invoke` だけを読む。`model/`・`hooks/`・`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は `src/model/` を読んでよい。`hooks/` は本機能の `model/` と `io/`、および `src/model/` を読んでよい。`io/` は `@tauri-apps/api/core` の `invoke` だけを読む。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
-次は種類だけ列挙する。更新コマンドの呼び出し先を変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+次は種類だけ列挙する。更新の判定、画面の流れ、コマンドの呼び出し先を変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が Pre-release のタグ一覧とインストーラ保存を呼ぶ
-- **更新の流れ** — `useAppAutoUpdate.ts` が更新の開始、受け入れ、取りやめ、UI 同期、背面通知を呼ぶ
+- **画面マウント** — `App.tsx` が更新の流れのフック、自動更新のオンオフ、Pre-release のタグ一覧とインストーラ保存を呼ぶ。更新の流れへは窓の前面ラベル、いずれかの窓が前面か、開いている窓の一覧、起動完了の報告を関数で渡す
+- **設定** — `SettingsDialog.tsx` が更新の知らせを出す
 - **ファイルの控え** — `useScheduleFile.ts` が更新前の控えの完了と取りやめを呼ぶ
-- **窓のセッション** — 起動完了、前面ラベル、開いている窓の一覧は `src/features/window/io/windowSessionIo.ts` を `useAppAutoUpdate.ts` が読む。終了時の控えの書き終わりは、画面の組み立てが schedule-file のフックへ渡す
+- **MCP** — 操作のフックが自動更新のオンオフの書き込みを呼ぶ
+- **共有設定** — `useSharedSettingsRevision.ts` が自動更新の保存キーを読む
+- **知らせの部品** — 更新の知らせは `src/components/` に残る
 
 ## import 境界
 
-機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/app-update/index.ts` のようなバレルも作らない。他機能は本機能の `io/` を読まない。`io/` は `App.tsx`、`useAppAutoUpdate.ts`、`useScheduleFile.ts` が更新コマンドのために読む。
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/app-update/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。フックは `App.tsx` が読む。`io/` は `App.tsx`、本機能のフック、`useScheduleFile.ts` が更新コマンドのために読む。
 
 ## 試験の置き場
 
-`io/applicationUpdate.ts` は専用の単体試験を置かない。更新の流れの試験は `src/hooks/useAppAutoUpdate.flow.test.tsx` に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/applicationUpdate.ts` は専用の単体試験を置かない。更新の流れの試験は `hooks/useAppAutoUpdate.flow.test.tsx` にある。設定の版表示を見る混合 DOM 試験は `src/hooks/useAppAutoUpdate.settingsVersion.dom.test.tsx` に残る。
 
 ## ファイル索引
 
@@ -30,5 +32,7 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [hooks/useAppAutoUpdate.ts](hooks/useAppAutoUpdate.ts) | アプリ更新の確認、知らせ、入れ直しの画面の流れを扱う。 |
 | [io/applicationUpdate.ts](io/applicationUpdate.ts) | アプリ更新と Pre-release インストーラ保存の Tauri 呼び出しを扱う。 |
+| [model/autoUpdate.ts](model/autoUpdate.ts) | 自動更新のオンオフと、更新確認の受け入れと失敗の分け方を判定する。 |
 <!-- feature-file-index:end -->

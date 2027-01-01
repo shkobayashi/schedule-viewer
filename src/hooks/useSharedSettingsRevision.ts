@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { AUTO_UPDATE_LS_KEY } from "../model/autoUpdate";
+import { AUTO_UPDATE_LS_KEY } from "../features/app-update/model/autoUpdate";
 import { COLOR_SCHEME_LS_KEY } from "../features/settings/model/colorScheme";
 import {
   SETTINGS_REVISION_KEY,

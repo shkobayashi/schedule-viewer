@@ -320,10 +320,11 @@ const settingsPublicModelImportPath =
   "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sidebarWidth|model/uiScale|model/viewPreferences)";
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
-const appUpdatePublicImportPath = "(?:io/applicationUpdate)";
+const appUpdatePublicImportPath =
+  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate)";
 
-/** 他機能から import してよい app-update の公開 model のみ。model は置かない */
-const appUpdatePublicModelImportPath = "(?:model/__no_public_model__)";
+/** 他機能から import してよい app-update の公開 model のみ */
+const appUpdatePublicModelImportPath = "(?:model/autoUpdate)";
 
 /** 機能外から import してよい onboarding モジュール（拡張子なし・パスは features/onboarding/ 以降） */
 const onboardingPublicImportPath =

@@ -1032,7 +1032,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 入れ直す案内は出ない。より新しい版が公開されていないときは、更新ありの確認は未検証とする。
 
-扱い: 自動:src/hooks/useAppAutoUpdate.flow.test.tsx#TC-SET-06m: manual check with no update shows the latest message。実物の配布 URL は手動のままである。
+扱い: 自動:src/features/app-update/hooks/useAppAutoUpdate.flow.test.tsx#TC-SET-06m: manual check with no update shows the latest message。実物の配布 URL は手動のままである。
 
 ### RG-F14-3
 
@@ -1040,7 +1040,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 失敗の知らせが出る。接続が無いことを、最新版である旨と取り違えない。再起動の案内は、入れ直しを選んだときだけである。
 
-扱い: 自動:src/hooks/useAppAutoUpdate.flow.test.tsx#TC-SET-06m3: manual check shows a failure message when check throws。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/features/app-update/hooks/useAppAutoUpdate.flow.test.tsx#TC-SET-06m3: manual check shows a failure message when check throws。この手順の期待は既存のテストが断言している。
 
 ### RG-F14-4
 

@@ -186,7 +186,11 @@ import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor"
 import {
   createScheduleWindowViaTauri,
   focusScheduleWindowViaTauri,
+  isAnyScheduleWindowFocusedViaTauri,
+  listOpenWindowLabelsViaTauri,
   readDroppedScheduleFileViaTauri,
+  readFocusedWindowLabelViaTauri,
+  reportStartupSettledViaTauri,
 } from "./features/window/io/windowSessionIo";
 import { errorMessage } from "./model/errors";
 import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
@@ -266,7 +270,7 @@ import {
   WORKSPACE_STATUSES_MAX_BYTES,
 } from "./features/workspace/io/workspaceLoad";
 import { useSchedule } from "./hooks/useSchedule";
-import { useAppUpdateFlow } from "./hooks/useAppAutoUpdate";
+import { useAppUpdateFlow } from "./features/app-update/hooks/useAppAutoUpdate";
 import { readStoreDistribution } from "./model/storeDistribution";
 import { UpdateOfferNotice } from "./components/UpdateOfferNotice";
 import { getVersion } from "@tauri-apps/api/app";
@@ -415,7 +419,7 @@ import {
   AUTO_UPDATE_LS_KEY,
   readAutoUpdateEnabled,
   writeAutoUpdateEnabled,
-} from "./model/autoUpdate";
+} from "./features/app-update/model/autoUpdate";
 import {
   applyResolvedColorScheme,
   COLOR_SCHEME_LS_KEY,
@@ -2648,6 +2652,10 @@ function App() {
     onUpdateToast: showUpdateToast,
     prepareForApplicationUpdate: scheduleFile.prepareForApplicationUpdate,
     onUpdatePromptCancel: scheduleFile.onUpdatePromptCancel,
+    readFocusedWindowLabel: readFocusedWindowLabelViaTauri,
+    isAnyScheduleWindowFocused: isAnyScheduleWindowFocusedViaTauri,
+    listOpenWindowLabels: listOpenWindowLabelsViaTauri,
+    reportStartupSettled: reportStartupSettledViaTauri,
   });
 
   const handleSettingsClose = useCallback(() => {

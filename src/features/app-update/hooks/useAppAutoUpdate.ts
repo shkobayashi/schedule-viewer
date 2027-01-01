@@ -1,3 +1,4 @@
+// 責務: アプリ更新の確認、知らせ、入れ直しの画面の流れを扱う。
 import { getVersion } from "@tauri-apps/api/app";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauri } from "@tauri-apps/api/core";
@@ -13,14 +14,14 @@ import {
   isUpdateOfferActive,
   updateInstallingMessage,
   updateOfferMessage,
-} from "../model/appUpdateUi";
+} from "../../../model/appUpdateUi";
 import {
   classifyUpdateCheckError,
   manualUpdateCheckInfoMessage,
   readAutoUpdateEnabled,
   shouldAcceptAutoUpdate,
 } from "../model/autoUpdate";
-import { normalizeVersionLabel } from "../model/releaseNotes";
+import { normalizeVersionLabel } from "../../../model/releaseNotes";
 import {
   acceptApplicationUpdateViaTauri,
   beginApplicationUpdateInstallViaTauri,
@@ -29,13 +30,7 @@ import {
   requestApplicationUpdateViaTauri,
   showApplicationUpdateBackgroundNotificationViaTauri,
   syncApplicationUpdateUiViaTauri,
-} from "../features/app-update/io/applicationUpdate";
-import {
-  isAnyScheduleWindowFocusedViaTauri,
-  listOpenWindowLabelsViaTauri,
-  readFocusedWindowLabelViaTauri,
-  reportStartupSettledViaTauri,
-} from "../features/window/io/windowSessionIo";
+} from "../io/applicationUpdate";
 
 function isWindowsDesktop(): boolean {
   if (!isTauri()) return false;
@@ -84,6 +79,10 @@ type UseAppUpdateFlowOptions = {
   prepareForApplicationUpdate: () => Promise<boolean>;
   onUpdatePromptCancel: () => void;
   onWindowFocused?: () => void;
+  readFocusedWindowLabel: () => Promise<string>;
+  isAnyScheduleWindowFocused: () => Promise<boolean>;
+  listOpenWindowLabels: () => Promise<string[]>;
+  reportStartupSettled: (autoUpdateAtStartup: boolean) => Promise<unknown>;
 };
 
 export function useAppUpdateFlow({
@@ -95,6 +94,10 @@ export function useAppUpdateFlow({
   onUpdateToast,
   prepareForApplicationUpdate,
   onUpdatePromptCancel,
+  readFocusedWindowLabel,
+  isAnyScheduleWindowFocused,
+  listOpenWindowLabels,
+  reportStartupSettled,
 }: UseAppUpdateFlowOptions) {
   const selfLabelRef = useRef(isTauri() ? getCurrentWindow().label : "main");
   const [uiState, setUiState] =
@@ -122,12 +125,12 @@ export function useAppUpdateFlow({
   const refreshFocusedLabel = useCallback(async () => {
     if (!isTauri()) return;
     try {
-      const label = await readFocusedWindowLabelViaTauri();
+      const label = await readFocusedWindowLabel();
       setFocusedLabel(label);
     } catch {
       // ignore
     }
-  }, []);
+  }, [readFocusedWindowLabel]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -143,8 +146,8 @@ export function useAppUpdateFlow({
 
   useEffect(() => {
     if (!isTauri() || !startupSettled) return;
-    void reportStartupSettledViaTauri(autoUpdateAtStartupRef.current);
-  }, [startupSettled]);
+    void reportStartupSettled(autoUpdateAtStartupRef.current);
+  }, [reportStartupSettled, startupSettled]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -175,12 +178,12 @@ export function useAppUpdateFlow({
   const maybeShowBackgroundNotification = useCallback(
     async (body: string) => {
       if (!isTauri() || osNotifiedRef.current) return;
-      const focused = await isAnyScheduleWindowFocusedViaTauri();
+      const focused = await isAnyScheduleWindowFocused();
       if (focused) return;
       osNotifiedRef.current = true;
       await showApplicationUpdateBackgroundNotificationViaTauri(body);
     },
-    [],
+    [isAnyScheduleWindowFocused],
   );
 
   const abortUpdateInstall = useCallback(async () => {
@@ -375,7 +378,7 @@ export function useAppUpdateFlow({
 
     if (checkLabel && checkLabel !== selfLabelRef.current) {
       try {
-        const labels = await listOpenWindowLabelsViaTauri();
+        const labels = await listOpenWindowLabels();
         if (labels.includes(checkLabel)) {
           await beginApplicationUpdateInstallViaTauri(checkLabel);
           return;
@@ -410,6 +413,7 @@ export function useAppUpdateFlow({
     }
   }, [
     abortUpdateInstall,
+    listOpenWindowLabels,
     onCloseSettings,
     onUpdateToast,
     versionsMatchOffer,
