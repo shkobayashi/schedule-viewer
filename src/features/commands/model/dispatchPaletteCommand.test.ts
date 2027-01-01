@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CommandPaletteCommandId } from "../model/commandPalette";
-import { SHARED_FILE_MENU_ROWS, type SharedFileMenuActionId } from "../model/appMenuStructure";
+import type { CommandPaletteCommandId } from "./commandPalette";
+import { SHARED_FILE_MENU_ROWS, type SharedFileMenuActionId } from "./appMenuStructure";
 import {
   dispatchPaletteCommandId,
   dispatchSharedFileMenuAction,

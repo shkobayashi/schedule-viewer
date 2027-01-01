@@ -7,7 +7,7 @@ import { buildSelectedBubblesPayload } from "../../mcp/model/screenContext";
 import type { ScheduleId } from "../../../core/schedule/types";
 import type { VisibleRow } from "../../../model/types";
 import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
-import { dispatchPaletteCommandId } from "../../../operations/dispatchPaletteCommand";
+import { dispatchPaletteCommandId } from "../../commands/model/dispatchPaletteCommand";
 import { useScheduleFilters, type UseScheduleFiltersParams } from "./useScheduleFilters";
 
 const BUBBLE_ID = "b1000001-0000-4000-8000-000000000001" as ScheduleId;

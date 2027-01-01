@@ -8,8 +8,8 @@ import {
   useState,
 } from "react";
 import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
-import { CommandPalette } from "../components/CommandPalette";
-import { ContextMenu } from "../components/ContextMenu";
+import { CommandPalette } from "../features/commands/components/CommandPalette";
+import { ContextMenu } from "../features/commands/components/ContextMenu";
 import { DeleteTaskDialog } from "../features/task-edit/components/DeleteTaskDialog";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { GuideDialog } from "../features/onboarding/components/GuideDialog";
@@ -23,7 +23,10 @@ import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
 import { TaskEditDialog } from "../components/TaskEditDialog";
 import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
 import { Toolbar } from "../components/Toolbar";
-import { useAppKeyboard } from "../hooks/useAppKeyboard";
+import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
+import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
+import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
+import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import {
   assigneeSidebarLabel,
   duplicateMemberNames,
@@ -71,8 +74,8 @@ import type { ScheduleFilters } from "../model/types";
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,
-} from "../operations/contextMenuItems";
-import type { ContextMenuTarget } from "../operations/contextMenuTypes";
+} from "../features/commands/operations/contextMenuItems";
+import type { ContextMenuTarget } from "../features/commands/model/contextMenuTypes";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 function noop(): void {}
@@ -396,6 +399,11 @@ export const SearchErrorKeysChrome = forwardRef<
     onDisplayScaleChange: (preference) => {
       displayScalePreferenceRef.current = preference;
     },
+    writeDisplayScalePreference,
+    requestApplicationQuit: () => {
+      void requestApplicationQuitViaTauri();
+    },
+    isSpeechBubbleDragInteractionLocked,
     onOpenShortcuts: () => setShortcutsOpen(true),
     visibleRows,
     selectTask: (taskId) => setSelection({ ids: [taskId], anchorId: taskId, activeId: taskId }),

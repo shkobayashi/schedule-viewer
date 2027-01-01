@@ -1,4 +1,6 @@
-import { OPERATION_FORMAL, lineagePaletteLabel } from "../model/operationLabels";
+// 責務: 操作 ID を正式名と右クリックの固定ラベルへ結びつける。
+
+import { OPERATION_FORMAL, lineagePaletteLabel } from "./operationLabels";
 import { OPERATION_ID, type OperationId } from "./operationIds";
 
 type FormalKey = keyof typeof OPERATION_FORMAL;

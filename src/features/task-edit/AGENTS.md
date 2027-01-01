@@ -1,10 +1,10 @@
 # タスク編集機能（`src/features/task-edit/`）
 
-タスクの追加・編集・削除、一括編集、選択、スケジュール名の確定、前後関係の候補表示に触れる純粋関数、日付・内容・タグ・TODO・追加項目・確度・ノート・一括編集の確定フック、追加・複製・削除のフック、編集・複製・ノートのダイアログ開閉フック、追加・ノート・削除のダイアログ、担当と色の欄、ツールバーのスケジュール名、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`）。詳細パネルと編集ダイアログ、および `StatusOptions.tsx` は段階 6 まで `src/components/` に残る。
+タスクの追加・編集・削除、一括編集、選択、スケジュール名の確定、前後関係の候補表示に触れる純粋関数、日付・内容・タグ・TODO・追加項目・確度・ノート・一括編集の確定フック、追加・複製・削除のフック、編集・複製・ノートのダイアログ開閉フック、追加・ノート・削除のダイアログ、担当と色の欄、ツールバーのスケジュール名、タスク行の右クリック項目、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`）。詳細パネルと編集ダイアログ、および `StatusOptions.tsx` は段階 6 まで `src/components/` に残る。
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared、および他機能の公開 model を読んでよい。`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared、および他機能の公開 model を読んでよい。`operations/` はタスク行の右クリック項目を組み立てる。`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
@@ -46,4 +46,5 @@
 | [model/taskRelationLabel.ts](model/taskRelationLabel.ts) | 前後関係の候補に出すタスク名と祖先の表示を返す。 |
 | [model/tasks.ts](model/tasks.ts) | タスクの追加・編集・削除と文書内の検索を扱う。 |
 | [model/taskSelection.ts](model/taskSelection.ts) | タスク選択のクリック、範囲、矢印移動を決める。 |
+| [operations/taskContextMenu.tsx](operations/taskContextMenu.tsx) | タスク行の右クリック項目を組み立てる。 |
 <!-- feature-file-index:end -->

@@ -7,10 +7,10 @@ import {
   HAMBURGER_MENU_MID_ROWS,
   HAMBURGER_MENU_TAIL_ROWS,
   SHARED_FILE_MENU_ROWS,
-} from "../src/model/appMenuStructure.ts";
-import { buildCommandPaletteItems, type CommandPaletteContext } from "../src/model/commandPalette.ts";
-import { commandPaletteCommandShortcut } from "../src/model/commandPaletteShortcuts.ts";
-import type { CommandPaletteCommandId } from "../src/model/commandPalette.ts";
+} from "../src/features/commands/model/appMenuStructure.ts";
+import { buildCommandPaletteItems, type CommandPaletteContext } from "../src/features/commands/model/commandPalette.ts";
+import { commandPaletteCommandShortcut } from "../src/features/commands/model/commandPaletteShortcuts.ts";
+import type { CommandPaletteCommandId } from "../src/features/commands/model/commandPalette.ts";
 import { GUIDE_SECTIONS } from "../src/features/onboarding/model/guideContent.ts";
 import {
   MCP_ALL_TOOL_NAMES,
@@ -19,8 +19,8 @@ import {
   mcpToolRejectsWindowArgument,
 } from "../src/model/mcpToolNames.ts";
 import { recentMenuCommandPalettePrefix } from "../src/features/schedule-file/model/recentFilesMenu.ts";
-import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../src/model/operationLabels.ts";
-import { lineagePaletteLabel } from "../src/model/operationLabels.ts";
+import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../src/shared/operations/operationLabels.ts";
+import { lineagePaletteLabel } from "../src/shared/operations/operationLabels.ts";
 import { recentFileCommandPaletteLabel } from "../src/features/schedule-file/model/recentFiles.ts";
 import {
   chartScrollShortcutHint,
@@ -40,12 +40,12 @@ import {
   shortcutReferenceRows,
   undoShortcutHint,
   viewTierShortcutHint,
-} from "../src/model/shortcuts.ts";
+} from "../src/features/commands/model/shortcuts.ts";
 import {
   CONTEXT_MENU_FIXED_LABEL,
   contextMenuLabel,
-} from "../src/operations/operationLabelLink.ts";
-import { OPERATION_ID } from "../src/operations/operationIds.ts";
+} from "../src/shared/operations/operationLabelLink.ts";
+import { OPERATION_ID } from "../src/shared/operations/operationIds.ts";
 
 const MCP_FILE_ACTIONS = [
   "open",
@@ -59,7 +59,7 @@ const MCP_FILE_ACTIONS = [
 const MCP_HISTORY_ACTIONS = ["undo", "redo"] as const;
 
 function parseMacOSPredefinedMenuIds(): string[] {
-  const text = readFileSync("src/hooks/useMacOSAppMenu.ts", "utf8");
+  const text = readFileSync("src/features/commands/io/macOSAppMenuIo.ts", "utf8");
   const ids = new Set<string>();
   for (const match of text.matchAll(
     /PredefinedMenuItem\.new\(\{\s*item:\s*"([^"]+)"/g,

@@ -1,20 +1,22 @@
+// 責務: コマンドパレットの候補と、実行先と、絞り込みを組み立てる。
+
 import {
   isSpeechBubblePaletteRowKind,
   type SpeechBubbleRowKindMcp,
-} from "../features/speech-bubble/model/bubbles";
+} from "../../speech-bubble/model/bubbles";
 import {
   lineagePaletteLabel,
   OPERATION_FORMAL,
   toggleBubblesHiddenPaletteLabel,
-} from "./operationLabels";
-import { recentFileCommandPaletteLabel } from "../features/schedule-file/model/recentFiles";
+} from "../../../shared/operations/operationLabels";
+import { recentFileCommandPaletteLabel } from "../../schedule-file/model/recentFiles";
 import {
   recentMenuCommandPalettePrefix,
   recentMenuSections,
-} from "../features/schedule-file/model/recentFilesMenu";
-import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
+} from "../../schedule-file/model/recentFilesMenu";
+import type { RecentFilesStore } from "../../schedule-file/model/recentFiles";
 
-/** パレット項目 ID。`src/operations/operationIds.ts` の `COMMAND_PALETTE_OPERATION_IDS` と値を揃える。 */
+/** パレット項目 ID。`src/shared/operations/operationIds.ts` の `COMMAND_PALETTE_OPERATION_IDS` と値を揃える。 */
 export type CommandPaletteCommandId =
   | "open"
   | "clearRecentHistory"

@@ -56,17 +56,17 @@ import { GuideDialog } from "./features/onboarding/components/GuideDialog";
 import { FirstRunHintCard } from "./features/onboarding/components/FirstRunHintCard";
 import { HierarchyLevelsDialog } from "./features/hierarchy-edit/components/HierarchyLevelsDialog";
 import { ShortcutsDialog } from "./features/onboarding/components/ShortcutsDialog";
-import { CommandPalette } from "./components/CommandPalette";
-import type { CommandPaletteRunTarget } from "./model/commandPalette";
+import { CommandPalette } from "./features/commands/components/CommandPalette";
+import type { CommandPaletteRunTarget } from "./features/commands/model/commandPalette";
 import { StatusBar } from "./components/StatusBar";
 import { Toolbar } from "./components/Toolbar";
 import type { ScheduleToolbarTitleHandle } from "./features/task-edit/components/ScheduleToolbarTitle";
-import { ContextMenu } from "./components/ContextMenu";
-import { buildContextMenuItems } from "./operations/contextMenuItems";
+import { ContextMenu } from "./features/commands/components/ContextMenu";
+import { buildContextMenuItems } from "./features/commands/operations/contextMenuItems";
 import {
   dispatchCommandPaletteRunTarget,
   type PaletteCommandDispatchHandlers,
-} from "./operations/dispatchPaletteCommand";
+} from "./features/commands/model/dispatchPaletteCommand";
 import {
   barSpeechBubbleAddOffer,
   chartBarBubbleLayoutEnvFromTimeline,
@@ -82,15 +82,15 @@ import {
   contextMenuTarget,
   type ContextMenuState,
   type ContextMenuTaskSurface,
-} from "./operations/contextMenuTypes";
+} from "./features/commands/model/contextMenuTypes";
 import {
   usesCommandKey,
-} from "./model/shortcuts";
-import { useAppKeyboard } from "./hooks/useAppKeyboard";
+} from "./features/commands/model/shortcuts";
+import { useAppKeyboard } from "./features/commands/hooks/useAppKeyboard";
 import { useTextSelectionLock } from "./shared/ui/useTextSelectionLock";
 import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";
 import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
-import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
+import { useMacOSAppMenu } from "./features/commands/hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./features/schedule-file/hooks/useRecentFiles";
 import { useWindowTitle } from "./features/window/hooks/useWindowTitle";
 import { useMemberCatalog } from "./features/catalogs/hooks/useMemberCatalog";
@@ -191,6 +191,7 @@ import {
   readDroppedScheduleFileViaTauri,
   readFocusedWindowLabelViaTauri,
   reportStartupSettledViaTauri,
+  requestApplicationQuitViaTauri,
 } from "./features/window/io/windowSessionIo";
 import { errorMessage } from "./model/errors";
 import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
@@ -4862,6 +4863,11 @@ function App() {
     displayScalePreferenceRef,
     uiScaleRef,
     onDisplayScaleChange: handleDisplayScaleChange,
+    writeDisplayScalePreference,
+    requestApplicationQuit: () => {
+      void requestApplicationQuitViaTauri();
+    },
+    isSpeechBubbleDragInteractionLocked,
     onOpenShortcuts: openShortcuts,
     commandPaletteOpen,
     onOpenCommandPalette: () => setCommandPaletteOpen(true),
@@ -5088,6 +5094,9 @@ function App() {
       redo();
     },
     onToggleSpeechBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
+    onQuitApplication: () => {
+      void requestApplicationQuitViaTauri();
+    },
     },
     recentFilesStore,
     schedule.bubblesHidden,

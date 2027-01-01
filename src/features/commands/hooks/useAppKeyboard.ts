@@ -1,24 +1,25 @@
+// 責務: キー押下を購読し、判定結果に応じて画面の操作を呼ぶ。
+
 import { useEffect, type MutableRefObject } from "react";
-import { isTauri } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
-import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
-import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
-import type { ChartPointer } from "../model/chartHitTest";
-import { canReorderTaskInGroup, taskIndexInGroup } from "../features/row/model/taskOrder";
-import { findTaskOwner } from "../features/task-edit/model/tasks";
-import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
+import { decideAppKey, type AppKeyTarget } from "../model/appKeyboard";
+import type { ChartPointer } from "../../../model/chartHitTest";
+import { canReorderTaskInGroup, taskIndexInGroup } from "../../row/model/taskOrder";
+import { findTaskOwner } from "../../task-edit/model/tasks";
+import type { ChartLinkKind } from "../../dependency-line/model/chartLinkMode";
 import type {
   Category,
   ScheduleId,
-} from "../core/schedule/types";
-import type { VisibleRow } from "../model/types";
-import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 import {
   resolveUiScale,
   stepDisplayScale,
   type DisplayScalePreference,
-} from "../features/settings/model/uiScale";
+} from "../../settings/model/uiScale";
+import {
+  closeCommandsCurrentWindow,
+  isCommandsDesktopRuntime,
+} from "../io/commandsDesktopIo";
 
 type UseAppKeyboardOptions = {
   rowHeight: number;
@@ -48,6 +49,9 @@ type UseAppKeyboardOptions = {
   displayScalePreferenceRef: MutableRefObject<DisplayScalePreference>;
   uiScaleRef: MutableRefObject<number>;
   onDisplayScaleChange: (preference: DisplayScalePreference) => void;
+  writeDisplayScalePreference: (preference: DisplayScalePreference) => void;
+  requestApplicationQuit: () => void;
+  isSpeechBubbleDragInteractionLocked: () => boolean;
   onOpenShortcuts: () => void;
   visibleRows: VisibleRow[];
   selectTask: (taskId: ScheduleId) => void;
@@ -131,6 +135,9 @@ export function useAppKeyboard({
   displayScalePreferenceRef,
   uiScaleRef,
   onDisplayScaleChange,
+  writeDisplayScalePreference,
+  requestApplicationQuit,
+  isSpeechBubbleDragInteractionLocked,
   onOpenShortcuts,
   commandPaletteOpen,
   onOpenCommandPalette,
@@ -169,7 +176,8 @@ export function useAppKeyboard({
 }: UseAppKeyboardOptions) {
   useEffect(() => {
     const macAppQuit =
-      isTauri() && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+      isCommandsDesktopRuntime() &&
+      /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
     const onKeyDown = (event: KeyboardEvent) => {
       const targetElement =
         event.target instanceof HTMLElement ? event.target : null;
@@ -207,7 +215,7 @@ export function useAppKeyboard({
         dialogOpen: document.querySelector('[role="dialog"]') != null,
         commandPaletteOpen,
         macAppQuit,
-        isTauriDesktop: isTauri(),
+        isTauriDesktop: isCommandsDesktopRuntime(),
         menuOpen: document.querySelector('[role="menu"]') != null,
         target,
         linkSourceId,
@@ -382,9 +390,9 @@ export function useAppKeyboard({
       else if (action.type === "openShortcuts") onOpenShortcuts();
       else if (action.type === "openCommandPalette") onOpenCommandPalette();
       else if (action.type === "closeCommandPalette") onCloseCommandPalette();
-      else if (action.type === "closeWindow") void getCurrentWindow().close();
+      else if (action.type === "closeWindow") void closeCommandsCurrentWindow();
       else if (action.type === "quitApplication") {
-        void requestApplicationQuitViaTauri();
+        void requestApplicationQuit();
       } else if (action.type === "openDiffCopy") copyScheduleDiff();
       else if (action.type === "openSettings") onOpenSettings();
       else if (action.type === "goToday") onGoToday();
@@ -427,6 +435,9 @@ export function useAppKeyboard({
     displayScalePreferenceRef,
     uiScaleRef,
     onDisplayScaleChange,
+    writeDisplayScalePreference,
+    requestApplicationQuit,
+    isSpeechBubbleDragInteractionLocked,
     onOpenShortcuts,
     commandPaletteOpen,
     onOpenCommandPalette,

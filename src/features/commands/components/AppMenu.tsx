@@ -1,3 +1,5 @@
+// 責務: ☰ メニューを描き、ファイル行と末尾行の実行を扱う。
+
 import { isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -7,22 +9,22 @@ import {
   sharedMenuShortcutHint,
   type SharedFileMenuActionId,
 } from "../model/appMenuStructure";
-import { OPERATION_FORMAL } from "../model/operationLabels";
-import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
+import { OPERATION_FORMAL } from "../../../shared/operations/operationLabels";
+import type { RecentFilesStore } from "../../schedule-file/model/recentFiles";
 import {
   hasRecentMenuItems,
   recentMenuItemAriaLabel,
   recentMenuSections,
-} from "../features/schedule-file/model/recentFilesMenu";
+} from "../../schedule-file/model/recentFilesMenu";
 import { diffCopyShortcutHint, fileShortcutHint, usesCommandKey } from "../model/shortcuts";
 import {
   dispatchHamburgerTailAction,
   dispatchSharedFileMenuAction,
   type FileMenuDispatchHandlers,
   type HamburgerTailDispatchHandlers,
-} from "../operations/dispatchPaletteCommand";
-import { anchorBelowRect, menuShiftForRect } from "../shared/ui/anchoredMenu";
-import { focusMenuEdge, moveMenuFocus } from "../shared/ui/menuFocus";
+} from "../model/dispatchPaletteCommand";
+import { anchorBelowRect, menuShiftForRect } from "../../../shared/ui/anchoredMenu";
+import { focusMenuEdge, moveMenuFocus } from "../../../shared/ui/menuFocus";
 
 const RECENT_SUBMENU_CLOSE_DELAY_MS = 200;
 

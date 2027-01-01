@@ -1,9 +1,11 @@
-import type { CommandPaletteCommandId, CommandPaletteRunTarget } from "../model/commandPalette";
+// 責務: パレット、☰、macOS ファイルメニューの操作 ID を実行先へ振り分ける。
+
+import type { CommandPaletteCommandId, CommandPaletteRunTarget } from "./commandPalette";
 import type {
   HamburgerTailActionId,
   SharedFileMenuActionId,
-} from "../model/appMenuStructure";
-import type { GridTier } from "../model/timeline";
+} from "./appMenuStructure";
+import type { GridTier } from "../../../model/timeline";
 
 /** ☰ / macOS ファイルメニューで共有する dispatch 先。 */
 export type FileMenuDispatchHandlers = {

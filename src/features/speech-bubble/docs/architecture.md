@@ -11,6 +11,7 @@
 | 箱まわりの操作（共有） | `hooks/useSpeechBubbleBoxInteraction.ts` | 移動・幅・押下時の選択記録・ウィンドウの pointer。`SpeechBubbleLayer` と `SidebarBubbles` が使う。hooks は components を import しない |
 | 編集要求 | `hooks/useSpeechBubbleEditRequests.ts` | 自動編集、編集要求、編集中の対象の保持と開閉 |
 | 文書への確定 | `hooks/useSpeechBubbleMutations.ts` | 作成、本文、移動、付け替え、幅、見た目、削除。`useSchedule.ts` が呼び、core の確定型を渡す |
+| 右クリック項目 | `operations/speechBubbleAddMenu.ts`、`operations/speechBubbleContextMenu.tsx` | 「吹き出しを追加」と、吹き出し本体の右クリック項目 |
 
 未選択と選択中の尾の当たり線は `ChartBubbleRetargetChrome.tsx` が1つ描き、描いた線は `SpeechBubbleTails.tsx` のままである。棒、菱形、繋がり線、左一覧は、この部品をすでに載しているホストから同じ線を使う。チャート上の付け替えドラッグの配線は `hooks/useChartBubbleRetargetDrag.ts` が受け持つ。ポインタのクライアント座標の換算は chart-space の `clientOffsetInRect` で、矩形はホストが渡す。
 

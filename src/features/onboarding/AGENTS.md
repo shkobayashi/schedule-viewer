@@ -1,10 +1,10 @@
 # 初回案内機能（`src/features/onboarding/`）
 
-初回ガイド、操作の案内、ショートカット一覧、案内の本文、初回の LLM 手順と依頼例、モード内キーの説明に触れる純粋関数、初回ガイドのフック、画面、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。ショートカットの一覧本体は、いまは `src/model/shortcuts.ts` に残る。
+初回ガイド、操作の案内、ショートカット一覧、案内の本文、初回の LLM 手順と依頼例、モード内キーの説明に触れる純粋関数、初回ガイドのフック、画面、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。ショートカットの一覧本体は `src/features/commands/model/shortcuts.ts` にある。
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`hooks/` は本機能の `model/` を読んでよい。`components/` は本機能の `model/` と共有 UI、および `src/model/shortcuts.ts` を読んでよい。`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`hooks/` は本機能の `model/` を読んでよい。`components/` は本機能の `model/` と共有 UI、および `src/features/commands/model/shortcuts.ts` を読んでよい。`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
@@ -12,7 +12,7 @@
 
 - **画面マウント** — `App.tsx` が初回カード、案内、ショートカット一覧、初回ガイドのフックを載せる
 - **設定** — `SettingsDialog.tsx` と `SettingsDesktopSectionButtons.tsx` がデスクトップ実行かどうかの判定を呼ぶ
-- **メニュー** — `useMacOSAppMenu.ts` が履歴が空のときの補足文を呼ぶ
+- **メニュー** — commands の macOS メニューが履歴が空のときの補足文を呼ぶ
 - **状態バー** — `StatusBar` の試験が保存ヒントの文言を呼ぶ
 
 ## import 境界

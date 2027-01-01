@@ -9,14 +9,14 @@
 | 列 | 意味 |
 | --- | --- |
 | 操作 | この行で扱う操作の呼び名（表内の見出し用。入口のラベルとは限らない） |
-| 正式名 | ☰・macOS・パレット・右クリック・案内の共通ラベル（`src/model/operationLabels.ts` の `OPERATION_FORMAL`。右クリックは `operationLabelLink.ts` の `OPERATION_FORMAL_LINK` 経由） |
+| 正式名 | ☰・macOS・パレット・右クリック・案内の共通ラベル（`src/shared/operations/operationLabels.ts` の `OPERATION_FORMAL`。右クリックは `operationLabelLink.ts` の `OPERATION_FORMAL_LINK` 経由） |
 | 略称 | ツールバーだけの短いラベル（同ファイルの `TOOLBAR_SHORT`） |
 | ツールバー | 画面上部ツールバー。略称がある操作は `TOOLBAR_SHORT`、それ以外は正式名 |
-| 右クリック | チャート／一覧のコンテキストメニュー（`src/operations/contextMenuItems.tsx`。操作 ID は `operationIds.ts`、ラベルは `operationLabelLink.ts` と `operationLabels.ts`） |
-| コマンドパレット | ⌘/Ctrl+K の一覧（`src/model/commandPalette.ts` の `label`。実行は `src/operations/dispatchPaletteCommand.ts`） |
-| ショートカット (Mac / Win) | キー割り当て（`src/model/shortcuts.ts` とメニューに出すヒント。未記載の入口は空） |
-| macOS メニュー | Tauri アプリメニュー（`src/hooks/useMacOSAppMenu.ts`。デスクトップ macOS のみ） |
-| ☰ | ☰ メニュー（`src/components/AppMenu.tsx`。ファイル行と末尾行の dispatch は `dispatchPaletteCommand.ts`） |
+| 右クリック | チャート／一覧のコンテキストメニュー。組み立ては `src/features/commands/operations/contextMenuItems.tsx`。描画は `src/features/commands/components/ContextMenu.tsx`。タスク行は `src/features/task-edit/operations/taskContextMenu.tsx`、マイルストンは `src/features/milestone/operations/milestoneContextMenu.tsx`、カテゴリ・グループ・見出しは `src/features/hierarchy-edit/operations/hierarchyContextMenu.tsx`、吹き出しは `src/features/speech-bubble/operations/speechBubbleContextMenu.tsx`、前後関係と繋がりの線は `src/features/dependency-line/operations/dependencyLineContextMenu.ts`。操作 ID は `src/shared/operations/operationIds.ts`、ラベルは `src/shared/operations/operationLabelLink.ts` と `operationLabels.ts` |
+| コマンドパレット | ⌘/Ctrl+K の一覧（`src/features/commands/model/commandPalette.ts` の `label`。描画は `src/features/commands/components/CommandPalette.tsx`。実行は `src/features/commands/model/dispatchPaletteCommand.ts`） |
+| ショートカット (Mac / Win) | キー割り当て（`src/features/commands/model/shortcuts.ts` とメニューに出すヒント。未記載の入口は空） |
+| macOS メニュー | Tauri アプリメニュー（`src/features/commands/hooks/useMacOSAppMenu.ts`。デスクトップ macOS のみ） |
+| ☰ | ☰ メニュー（`src/features/commands/components/AppMenu.tsx`。ファイル行と末尾行の dispatch は `src/features/commands/model/dispatchPaletteCommand.ts`） |
 | 操作の案内 | `src/features/onboarding/model/guideContent.ts` でその操作に触れる文（要約。ボタン名ではない） |
 | MCP | MCP ツール名（`src/model/mcpToolNames.ts`）。`file_action` などは JSON の `action` を括弧で足す |
 | CLI | `--screen` のツール名（MCP と同じ名前。読み取りで `--window` が要るものは注記） |
@@ -28,7 +28,7 @@
 
 表示名は、上記ソースの文字列をそのまま書く。動的なラベルは、ソースの式をバッククォートで示す。macOS の `PredefinedMenuItem`（Cut など）は Tauri が OS 文言を出すため、コード上の識別子を書く。
 
-操作 ID の正本は `src/operations/operationIds.ts` である。右クリック項目の DOM id（React の `key`）も同じ文字列を使う。ラベルは `operationLabelLink.ts` が `OPERATION_FORMAL` と右クリック専用固定文言を結びつける。
+操作 ID の正本は `src/shared/operations/operationIds.ts` である。右クリック項目の DOM id（React の `key`）も同じ文字列を使う。ラベルは `src/shared/operations/operationLabelLink.ts` が `OPERATION_FORMAL` と右クリック専用固定文言を結びつける。
 
 ---
 

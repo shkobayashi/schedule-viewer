@@ -1,4 +1,6 @@
-import type { ChartPointer } from "../model/chartHitTest";
+// 責務: キー押下から、アプリが実行する操作を決める。
+
+import type { ChartPointer } from "../../../model/chartHitTest";
 import {
   blocksBrowserShortcut,
   blocksEditShortcut,
@@ -29,13 +31,13 @@ import {
   type ReorderTaskDirection,
   type ShortcutKeyEvent,
   type ViewTierShortcut,
-} from "../model/shortcuts";
-import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
+} from "./shortcuts";
+import type { ChartLinkKind } from "../../dependency-line/model/chartLinkMode";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
-} from "../features/speech-bubble/model/speechBubbleSelection";
-import type { ScheduleId } from "../core/schedule/types";
+} from "../../speech-bubble/model/speechBubbleSelection";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type AppKeyTarget = {
   tagName: string;

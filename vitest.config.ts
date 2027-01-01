@@ -187,6 +187,12 @@ export default defineConfig({
           branches: 65,
           statements: 72,
         },
+        "src/features/commands/model/**": {
+          lines: 90,
+          functions: 95,
+          branches: 88,
+          statements: 87,
+        },
       },
     },
     projects: [

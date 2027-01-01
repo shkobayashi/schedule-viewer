@@ -1,5 +1,7 @@
+// 責務: 右クリックメニューの項目と対象の型を持つ。
+
 import type { ReactNode } from "react";
-import type { ScheduleId } from "../core/schedule/types";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type ContextMenuItem =
   | {

@@ -111,6 +111,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/speechBubbleValidate.ts](model/speechBubbleValidate.ts) | 吹き出し文書の検証と、検証用の id、削除で消える行の id を集める。 |
 | [model/speechBubbleVisibility.ts](model/speechBubbleVisibility.ts) | いま画面に出ている吹き出しと、書き出し対象の吹き出しを選ぶ。 |
 | [operations/speechBubbleAddMenu.ts](operations/speechBubbleAddMenu.ts) | 右クリックメニューの「吹き出しを追加」項目を組み立てる。 |
+| [operations/speechBubbleContextMenu.tsx](operations/speechBubbleContextMenu.tsx) | 吹き出しの右クリック項目を組み立てる。 |
 | [test/chartBarBubblesAppHarness.ts](test/chartBarBubblesAppHarness.ts) | 棒吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
 | [test/chartLinkBubblesAppHarness.ts](test/chartLinkBubblesAppHarness.ts) | 線の吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
 | [test/chartMilestoneBubblesAppHarness.ts](test/chartMilestoneBubblesAppHarness.ts) | マイルストン吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |

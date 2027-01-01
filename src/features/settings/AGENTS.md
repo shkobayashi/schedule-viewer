@@ -11,14 +11,14 @@
 次は種類だけ列挙する。設定の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `App.tsx` が配色と表示の好みの読み書きと適用と、改訂の購読フックを呼び、共有設定の改訂の書き込みを catalogs のフックと編集覆いへ渡す。設定ダイアログは外に残る
-- **キーボード** — `useAppKeyboard.ts` が表示サイズの書き込みを呼ぶ
+- **キーボード** — 画面の組み立てが表示サイズの書き込みを、commands のキーボード購読へ渡す
 - **ファイルを開く** — `useScheduleFile.ts` と `src/features/schedule-file/hooks/applyOpenedFileOptions.ts` が見方の引き継ぎ計画を呼ぶ
 - **他機能** — mcp、sidebar、speech-bubble が表示の好みの型と定数を呼び、mcp が配色と表示サイズの型を呼び、sidebar が一覧の幅の定数を呼び、speech-bubble の試験が配色の適用と表示サイズの保存キーを呼ぶ。本機能の読み書きは `src/features/window/model/` の表示の控えと型を呼ぶ
 - **設定変更の通知** — 本機能の `hooks/useSharedSettingsRevision.ts` が改訂キーと配色の保存キーを読む。改訂の書き込みは本機能の `io/` にある
 
 ## import 境界
 
-機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/settings/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。フックは `App.tsx` が読む。`io/` は `App.tsx`、設定ダイアログ、`useAppKeyboard.ts` が読み書きのために読む。
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/settings/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。フックは `App.tsx` が読む。`io/` は `App.tsx` と設定ダイアログが読み書きのために読む。
 
 ## 試験の置き場
 

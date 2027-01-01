@@ -1,3 +1,5 @@
+// 責務: コマンドパレットの行に出すショートカット文言を返す。
+
 import type { CommandPaletteCommandId } from "./commandPalette";
 import {
   addMilestoneShortcutHint,

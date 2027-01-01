@@ -1,4 +1,6 @@
-import { OPERATION_FORMAL } from "./operationLabels";
+// 責務: ☰ と macOS メニューで共有する項目の並びとショートカット文言を持つ。
+
+import { OPERATION_FORMAL } from "../../../shared/operations/operationLabels";
 import {
   goTodayShortcutHint,
   settingsShortcutHint,

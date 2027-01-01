@@ -13,8 +13,8 @@
  */
 import { readFileSync } from "node:fs";
 import { buildOperationEntryCatalog } from "./operationEntryCatalog.ts";
-import { OPERATION_ID } from "../src/operations/operationIds.ts";
-import { contextMenuLabel } from "../src/operations/operationLabelLink.ts";
+import { OPERATION_ID } from "../src/shared/operations/operationIds.ts";
+import { contextMenuLabel } from "../src/shared/operations/operationLabelLink.ts";
 
 const docPath = process.argv[2] ?? "docs/operation-entries.md";
 const doc = readFileSync(docPath, "utf8");

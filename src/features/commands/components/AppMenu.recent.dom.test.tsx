@@ -7,7 +7,7 @@ import {
   SHARED_FILE_MENU_ROWS,
   type SharedFileMenuActionId,
 } from "../model/appMenuStructure";
-import { dispatchSharedFileMenuAction } from "../operations/dispatchPaletteCommand";
+import { dispatchSharedFileMenuAction } from "../model/dispatchPaletteCommand";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: vi.fn(() => true),
