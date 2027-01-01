@@ -21,7 +21,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`calendarEdit.ts`、`fieldDefinitionEditHistory.ts`、`settingsCalendarSectionCopy.ts`、`calendarCatalogId.ts`、`fieldExtensionCatalogText.ts`、`io/colorAppData.ts`、`io/statusAppData.ts`、`io/fieldExtensionAppData.ts` は専用の単体試験を置かない。`memberAppData.adopt.test.ts` はメンバー採用の Tauri 呼び出しの試験で、対応する本番は `io/memberAppData.ts` である。`useAppCalendar.clearedNotice.test.ts`、`useColorCatalog.clearedNotice.test.ts`、`useStatusCatalog.clearedNotice.test.ts` は使用中カタログが消えたときの状態バー文言の試験で、対応する本番は各 hook である。`catalogEditorOverlay.dom.test.tsx` は共通覆いの DOM 試験で、対応する本番は `components/CatalogEditorOverlay.tsx` である。混合の文言試験は `model/catalogEditDraftMessages.test.ts` と `io/catalogEditImportMessages.test.ts` にある。複数の編集画面を読む UI 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`calendarEdit.ts`、`fieldDefinitionEditHistory.ts`、`settingsCalendarSectionCopy.ts`、`calendarCatalogId.ts`、`fieldExtensionCatalogText.ts`、`io/colorAppData.ts`、`io/statusAppData.ts`、`io/fieldExtensionAppData.ts` は専用の単体試験を置かない。`memberAppData.adopt.test.ts` はメンバー採用の Tauri 呼び出しの試験で、対応する本番は `io/memberAppData.ts` である。`useAppCalendar.clearedNotice.test.ts`、`useColorCatalog.clearedNotice.test.ts`、`useStatusCatalog.clearedNotice.test.ts` は使用中カタログが消えたときの状態バー文言の試験で、対応する本番は各 hook である。`catalogEditorOverlay.dom.test.tsx` は共通覆いの DOM 試験で、対応する本番は `components/CatalogEditorOverlay.tsx` である。混合の文言試験は `model/catalogEditDraftMessages.test.ts` と `io/catalogEditImportMessages.test.ts` にある。複数の編集画面を読む UI 試験は `components/catalogEditorOverlay.ui.test.ts` と `components/settingsCatalogSection.dom.test.tsx` にある。カタログ取り込みの混合 DOM 試験は `settingsCatalogIo.dom.test.tsx` にある。
 
 ## ファイル索引
 

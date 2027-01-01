@@ -177,7 +177,7 @@
       "summary": "絞り込みパネル上のマイルストン欄・帯の印欄のキーボード操作とツールバー連動。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#drives field, tag, and mark keyboards and the remaining toolbar actions`。",
+      "noMainFtReason": "機能外の混在 DOM: `src/app/searchErrorKeys.dom.test.tsx#drives field, tag, and mark keyboards and the remaining toolbar actions`。",
       "unitTestNotes": "—"
     },
     {
@@ -312,7 +312,7 @@
       "summary": "ツールバー・ショートカット・右クリック・空のチャートから、同じマイルストン追加ダイアログを開く。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#opens add dialogs from shortcuts and skips them while typing or linking`、`src/app/App.flows.dom.test.tsx#adds a milestone from the split add menu`。",
+      "noMainFtReason": "機能外の混在 DOM: `src/app/searchErrorKeys.dom.test.tsx#opens add dialogs from shortcuts and skips them while typing or linking`、`src/app/App.flows.dom.test.tsx#adds a milestone from the split add menu`。",
       "unitTestNotes": "—"
     },
     {
@@ -321,7 +321,7 @@
       "summary": "マイルストン追加・編集ダイアログで保存とキャンセルが仕様どおり履歴と検証に効く。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#walks save on the edit dialogs`。",
+      "noMainFtReason": "機能外の混在 DOM: `src/app/searchErrorKeys.dom.test.tsx#walks save on the edit dialogs`。",
       "unitTestNotes": "—"
     },
     {

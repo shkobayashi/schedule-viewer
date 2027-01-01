@@ -40,7 +40,7 @@
 
 `feature-tests/` の外でも主 FT として走査する試験は次の 9 ファイルである。`src/features/row/model/rows.test.ts`、`src/features/row/model/stickyRows.test.ts`、`src/features/row/model/taskOrder.test.ts`、`src/features/row/model/groupOrder.test.ts`、`src/features/row/model/categoryOrder.test.ts`、`src/features/row/model/outlineTaskOrder.test.ts`、`src/features/row/model/reorderDragBlock.test.ts`、`src/features/row/hooks/useStickyRowLayout.test.ts`、`src/features/row/hooks/useSidebarRowReorder.test.ts`。これらの `// spec:` も対応の正本に含む。
 
-アプリ横断の DOM 試験やホスト試験で行の文脈を含むもの（`src/app/layout/timeline/timelineT5Modules.test.ts`、`src/components/searchErrorKeys.dom.test.tsx`、吹き出しの chrome 試験など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
+アプリ横断の DOM 試験やホスト試験で行の文脈を含むもの（`src/app/layout/timeline/timelineT5Modules.test.ts`、`src/app/searchErrorKeys.dom.test.tsx`、吹き出しの chrome 試験など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
 
 ## ファイル索引
 

@@ -10,7 +10,7 @@
 
 行だけを含むわけではない試験は、引き続き機能外に置きます。代表例は次のとおりです。
 
-- `src/components/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
+- `src/app/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
 - 吹き出しの chrome 試験（`src/features/speech-bubble/feature-tests/`）
 - MCP や画面情報の試験（`src/features/mcp/model/mcpVisible.test.ts` など）
 

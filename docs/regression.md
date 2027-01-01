@@ -136,7 +136,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: カードは出ない。
 
-扱い: 自動:src/components/browserDesktopChrome.dom.test.tsx#hides the first-run card after dismiss across a remount。この手順は手で行わない。
+扱い: 自動:src/app/browserDesktopChrome.dom.test.tsx#hides the first-run card after dismiss across a remount。この手順は手で行わない。
 
 ### RG-S1-4
 
@@ -146,7 +146,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 変えた直後、状態バーは「保存は ☰ または Ctrl+S」（Mac では ⌘S）である。保存後、同じ環境ではその文は出ない。作業用ファイルの名前は「調査メモ」である。原本の `examples/regression/smoke.schedule.json` の名前は「調査」のままである。終わったら作業用を原本からコピーし直す。
 
-扱い: 自動:src/components/browserDesktopChrome.dom.test.tsx#shows the save hint while the document is dirty and clears it after save。自動:src/app/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02)。ヒントの出入りと保存内容は既存のテストが断言している。
+扱い: 自動:src/app/browserDesktopChrome.dom.test.tsx#shows the save hint while the document is dirty and clears it after save。自動:src/app/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02)。ヒントの出入りと保存内容は既存のテストが断言している。
 
 ## RG-S2 表示と色
 
@@ -418,7 +418,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 初回カードも、保存のヒントも出ない。
 
-扱い: 自動:src/components/browserDesktopChrome.dom.test.tsx#omits the first-run card and save hint in the browser runtime。この手順は手で行わない。
+扱い: 自動:src/app/browserDesktopChrome.dom.test.tsx#omits the first-run card and save hint in the browser runtime。この手順は手で行わない。
 
 ### RG-S5-2
 
@@ -426,7 +426,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「画面の状態を渡す」が無い。
 
-扱い: 自動:src/components/browserDesktopChrome.dom.test.tsx#omits the screen-state settings section in the browser。この手順は手で行わない。
+扱い: 自動:src/app/browserDesktopChrome.dom.test.tsx#omits the screen-state settings section in the browser。この手順は手で行わない。
 
 ### RG-S5-3
 
@@ -436,7 +436,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 画面のタイトルは「回帰確認」のままである。バーのドラッグはできる。デスクトップ版の監視は RG-F7 で見る。
 
-扱い: 自動:src/components/browserDesktopChrome.dom.test.tsx#does not poll an external file or write filters in the browser。この手順は手で行わない。待った秒数だけでは合格にしない。
+扱い: 自動:src/app/browserDesktopChrome.dom.test.tsx#does not poll an external file or write filters in the browser。この手順は手で行わない。待った秒数だけでは合格にしない。
 
 ## RG-F1 日本語変換
 
@@ -488,7 +488,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 貼り付けのあと、欄の文字は「設計メモ」である。OS のクリップボードを 1 往復する。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field。この手順は手で行わない。jsdom は OS のクリップボードを往復しない。アプリが全選択、切り取り、コピー、貼り付けのキーを奪わないことと、貼ったあとの欄の文字は、このテストが断言する。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field。この手順は手で行わない。jsdom は OS のクリップボードを往復しない。アプリが全選択、切り取り、コピー、貼り付けのキーを奪わないことと、貼ったあとの欄の文字は、このテストが断言する。
 
 ## RG-F2 メニューと狭い窓
 
@@ -528,7 +528,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 項目を移動でき、Escape で閉じる。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#moves the menu with arrows home and end and closes it with escape。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#moves the menu with arrows home and end and closes it with escape。この手順は手で行わない。
 
 ### RG-F2-5
 
@@ -536,7 +536,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: パレットが開いて閉じる。案内ダイアログは開かない。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#opens and closes the command palette without the guide。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#opens and closes the command palette without the guide。この手順は手で行わない。
 
 ## RG-F3 絞り込みの画面
 
@@ -550,7 +550,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「設計」だけが残る。件数は 1 である。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#keeps only tasks whose name contains the query。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#keeps only tasks whose name contains the query。この手順は手で行わない。
 
 ### RG-F3-2
 
@@ -558,7 +558,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 系統は残る。名前の条件は外れる。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#keeps lineage when every filter chip is cleared。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#keeps lineage when every filter chip is cleared。この手順は手で行わない。
 
 ### RG-F3-3
 
@@ -566,7 +566,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 検索欄にフォーカスがある。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#focuses the search field and selects its text on ctrl+f。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#focuses the search field and selects its text on ctrl+f。この手順は手で行わない。
 
 ### RG-F3-4
 
@@ -576,7 +576,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「調査」と「設計」が残る。「やること付き」は残らない。札は田中である。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#filters assignees from the panel and clears one chip。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#filters assignees from the panel and clears one chip。この手順は手で行わない。
 
 ### RG-F3-5
 
@@ -584,7 +584,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 札があるあいだは「設計」が残る。札を押すと、その条件だけ外れる。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#filters assignees from the panel and clears one chip。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#filters assignees from the panel and clears one chip。この手順は手で行わない。
 
 ### RG-F3-6
 
@@ -592,7 +592,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: タグのあいだは「設計」が残る。解除後は「調査」「設計」「期限超過の作業」「やること付き」「拡張あり」「不明担当」と「行01」以降が戻る。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#filters tags and clears one chip without clearing lineage。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#filters tags and clears one chip without clearing lineage。この手順は手で行わない。
 
 ### RG-F3-7
 
@@ -600,7 +600,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 選択は外れる。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#clears the selection when the name query changes。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#clears the selection when the name query changes。この手順は手で行わない。
 
 ## RG-F4 線の見た目
 
@@ -686,7 +686,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 担当は田中と佐藤である。色の id は `focus`（名前は注力）である。ステータスは進行中である。「拡張あり」のメモは「回帰メモ」である。「やること付き」に「下書き」と「確認」がある。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#shows assignee, status, color name, and extension memo from the selected catalogs。この手順は手で行わない。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#shows assignee, status, color name, and extension memo from the selected catalogs。この手順は手で行わない。
 
 ### RG-F6-2
 
@@ -694,7 +694,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 覆いは開いたままである。「設計」と「調査」の担当表示が「田中改」になる。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps the member editor open and shows the saved display name on the rows。この手順は手で行わない。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#keeps the member editor open and shows the saved display name on the rows。この手順は手で行わない。
 
 ### RG-F6-3
 
@@ -702,7 +702,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「設計」の札が「進行」になる。覆いは開いたままである。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps the status editor open and shows the saved status name。この手順は手で行わない。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#keeps the status editor open and shows the saved status name。この手順は手で行わない。
 
 ### RG-F6-4
 
@@ -710,7 +710,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「設計」の地の色は変わらず、詳細の色の欄に「注力改」が出る。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps the row fill bound to the renamed color。この手順は手で行わない。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#keeps the row fill bound to the renamed color。この手順は手で行わない。
 
 ### RG-F6-5
 
@@ -720,7 +720,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 読み直しの前に覆いが閉じる。下書きはカタログのファイルへ書かない。「調査」の終了は 2026-04-02 である。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#closes catalog editors on external reload and leaves the draft out of storage。自動:src/app/externalReloadFlow.dom.test.tsx#TC-SET-02e: closes the member catalog editor on reload without writing the draft。実機のファイル監視は手動のままである。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#closes catalog editors on external reload and leaves the draft out of storage。自動:src/app/externalReloadFlow.dom.test.tsx#TC-SET-02e: closes the member catalog editor on reload without writing the draft。実機のファイル監視は手動のままである。
 
 ## RG-F7 外部更新の対話
 
@@ -846,7 +846,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「回帰の見出し」が足る。取り消し 1 回で消える。
 
-扱い: 自動:src/app/headlessScheduleSession.hierarchy.regression.test.ts#appendOutlineHeadingAtLevel on levels-2.schedule.json commits, saves, and parses。取り消しも同じテスト。自動:src/components/settingsHierarchyDiff.dom.test.tsx#adds an outline heading from the context menu。自動:e2e/browser-regression/specs/hierarchy-reorder.spec.ts#adds a heading from the toolbar menu and from the row menu, then undoes。この手順は手で行わない。
+扱い: 自動:src/app/headlessScheduleSession.hierarchy.regression.test.ts#appendOutlineHeadingAtLevel on levels-2.schedule.json commits, saves, and parses。取り消しも同じテスト。自動:src/app/settingsHierarchyDiff.dom.test.tsx#adds an outline heading from the context menu。自動:e2e/browser-regression/specs/hierarchy-reorder.spec.ts#adds a heading from the toolbar menu and from the row menu, then undoes。この手順は手で行わない。
 
 ### RG-F10-3
 
@@ -856,7 +856,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 空の意味では適用できない。閉じたあと、作業用ファイルに「回帰の下書き」は無い。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#refuses apply when a meaning is empty and drops a name that was not applied。自動:src/app/fileSaveFlow.dom.test.tsx#an unapplied name 回帰の下書き is absent from the file。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#refuses apply when a meaning is empty and drops a name that was not applied。自動:src/app/fileSaveFlow.dom.test.tsx#an unapplied name 回帰の下書き is absent from the file。この手順の期待は既存のテストが断言している。
 
 ### RG-F10-4
 
@@ -864,7 +864,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 保存した JSON にその指示が残る。原本の `examples/hierarchy/levels-3.schedule.json` には残らない。終わったら作業用を原本からコピーし直す。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps an applied instruction when the hierarchy dialog is opened again。自動:src/components/settingsHierarchyDiff.dom.test.tsx#drops a blank instruction when the hierarchy dialog is applied。自動:src/app/fileSaveFlow.dom.test.tsx#the saved file contains 回帰の指示 and the example file does not。この手順の期待は既存のテストが断言している。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#keeps an applied instruction when the hierarchy dialog is opened again。自動:src/app/settingsHierarchyDiff.dom.test.tsx#drops a blank instruction when the hierarchy dialog is applied。自動:src/app/fileSaveFlow.dom.test.tsx#the saved file contains 回帰の指示 and the example file does not。この手順の期待は既存のテストが断言している。
 
 ## RG-F11 差分列の配置
 
@@ -878,7 +878,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 列が開く。「行01」の終了の旧値は 2026-04-02、新値は 2026-04-03 である。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#shows the old and new end dates in the diff column。自動:e2e/browser-regression/specs/settings-diff.spec.ts#opens the diff from the right-edge handle and shows the old and new end。この手順は手で行わない。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#shows the old and new end dates in the diff column。自動:e2e/browser-regression/specs/settings-diff.spec.ts#opens the diff from the right-edge handle and shows the old and new end。この手順は手で行わない。
 
 ### RG-F11-2
 
@@ -894,7 +894,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 差分にフォーカスがあるあいだ、「行20」の選択は動かない。チャートでは上下で選択が動く。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#leaves task selection still while the diff list is focused。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#leaves task selection still while the diff list is focused。この手順は手で行わない。
 
 ### RG-F11-4
 
@@ -902,7 +902,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 知らせは、コピーのあとで出る。差分列の上には重ならない。行は「行01」から「行40」まであり、高さ 800 の窓では一覧が縦にスクロールする。
 
-扱い: 自動:src/components/settingsHierarchyDiff.dom.test.tsx#copies diff text to the clipboard。自動:e2e/browser-regression/specs/settings-diff.spec.ts#places the copy notice off the diff column and scrolls only the list at height 800。この手順は手で行わない。
+扱い: 自動:src/app/settingsHierarchyDiff.dom.test.tsx#copies diff text to the clipboard。自動:e2e/browser-regression/specs/settings-diff.spec.ts#places the copy notice off the diff column and scrolls only the list at height 800。この手順は手で行わない。
 
 ## RG-F12 本物の LLM
 
@@ -922,7 +922,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: アプリは、設定からクライアントのプロセスを起動しない。
 
-扱い: 自動:src/components/settingsDesktopChrome.dom.test.tsx#copies the mcp json to the clipboard and does not invoke tauri again on copy。手動のまま、実クライアントの mcp.json への初回の貼り付けは人が残す。
+扱い: 自動:src/app/settingsDesktopChrome.dom.test.tsx#copies the mcp json to the clipboard and does not invoke tauri again on copy。手動のまま、実クライアントの mcp.json への初回の貼り付けは人が残す。
 
 ### RG-F12-3
 
@@ -990,7 +990,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 開かない。理由が出る。それまで開いていた「回帰確認」は残る。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#keeps the open schedule when a broken file is rejected。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#keeps the open schedule when a broken file is rejected。この手順は手で行わない。
 
 ### RG-F13-2
 
@@ -1000,7 +1000,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「不明担当」（assigneeId は `missing-member`）は「メンバー不明」である。`tanaka` の「調査」も、一覧が無いので「メンバー不明」である。担当が null の「期限超過の作業」は未割当のままである。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#shows unknown assignees and leaves unassigned tasks。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#shows unknown assignees and leaves unassigned tasks。この手順は手で行わない。
 
 ### RG-F13-3
 
@@ -1008,7 +1008,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: カレンダーのエラーが出る。開いているスケジュールは閉じない。
 
-扱い: 自動:src/components/searchErrorKeys.dom.test.tsx#shows the calendar error and keeps the schedule。この手順は手で行わない。
+扱い: 自動:src/app/searchErrorKeys.dom.test.tsx#shows the calendar error and keeps the schedule。この手順は手で行わない。
 
 ## RG-F14 更新の知らせ
 
