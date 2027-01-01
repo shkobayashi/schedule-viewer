@@ -5256,7 +5256,7 @@ function formatValidationErrors(errors) {
   return errors.map((issue) => `${issue.path}: ${issue.message}`).join("\n");
 }
 
-// src/model/validateSchedule.ts
+// src/features/schedule-file/model/validateSchedule.ts
 function isRecord3(value) {
   return value != null && typeof value === "object" && !Array.isArray(value);
 }

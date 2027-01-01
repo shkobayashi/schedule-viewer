@@ -13,7 +13,7 @@ import {
   validatePredecessorRefs,
 } from "../../../core/schedule/scheduleSemantics";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
-import { formatValidationErrors } from "../../../model/validateSchedule";
+import { formatValidationErrors } from "../../schedule-file/model/validateSchedule";
 import type { MemberId } from "../../../core/catalog/memberTypes";
 import { applyTaskTags } from "../../../core/schedule/taskTags";
 import { mapTasks } from "./tasks";

@@ -1,4 +1,5 @@
-import validateSchema from "../core/validation/generated/scheduleValidator.js";
+// 責務: スケジュール JSON の読み込み前検証と、検証エラーの日本語整形を扱う。
+import validateSchema from "../../../core/validation/generated/scheduleValidator.js";
 import {
   fillMissingMilestoneConfidence,
   migrateScheduleToV2,
@@ -8,24 +9,24 @@ import {
   migrateScheduleV6ToV7,
   migrateScheduleV7ToV8,
   migrateScheduleV8ToV9,
-} from "../core/schedule/scheduleMigrate";
-import { normalizeSpeechBubblesInDocument, validateBubbles } from "../features/speech-bubble/model/bubbles";
+} from "../../../core/schedule/scheduleMigrate";
+import { normalizeSpeechBubblesInDocument, validateBubbles } from "../../speech-bubble/model/bubbles";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
   validateScheduleSemantics,
   type ValidationIssue,
-} from "../core/schedule/scheduleSemantics";
-import { validateConnections } from "../features/dependency-line/model/connectionGraph";
-import { normalizeScheduleFieldsForValidation } from "../core/schedule/taskFields";
-import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "../core/schedule/assigneeIds";
-import { normalizeScheduleDocument } from "../core/schedule/taskTodos";
-import type { ScheduleDocument } from "../core/schedule/types";
+} from "../../../core/schedule/scheduleSemantics";
+import { validateConnections } from "../../dependency-line/model/connectionGraph";
+import { normalizeScheduleFieldsForValidation } from "../../../core/schedule/taskFields";
+import { normalizeAssigneesInDocument, scheduleInputForSchemaValidation, validateAssigneeIdInputSemantics } from "../../../core/schedule/assigneeIds";
+import { normalizeScheduleDocument } from "../../../core/schedule/taskTodos";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   formatAjvErrors,
   formatValidationErrors as formatIssues,
   humanizeInstancePath,
-} from "../core/validation/validationMessages";
+} from "../../../core/validation/validationMessages";
 
 export type ValidateScheduleResult =
   | { ok: true; document: ScheduleDocument }
