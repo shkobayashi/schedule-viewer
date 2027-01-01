@@ -1,7 +1,10 @@
 // 責務: 開いているファイルを読み、画面との差分を返す。
 
-import { isTauri } from "@tauri-apps/api/core";
 import { errorMessage } from "../../../model/errors";
+import {
+  canCompareScheduleDiffOnDisk,
+  readOpenScheduleFileForDiff,
+} from "../io/scheduleDiffFileRead";
 import {
   NO_OPEN_SCHEDULE_FILE_MESSAGE,
   collectScheduleDiffEntries,
@@ -30,8 +33,7 @@ export async function loadScheduleDiffText(
 ): Promise<ScheduleDiffLoadResult> {
   const resolvedPath = await fileRead.resolveComparisonPath(filePath);
   const canCompareOnDisk =
-    resolvedPath != null &&
-    (isTauri() || import.meta.env.MODE === "manual-screenshot");
+    resolvedPath != null && canCompareScheduleDiffOnDisk();
   if (!canCompareOnDisk) {
     return {
       ok: false,
@@ -41,13 +43,7 @@ export async function loadScheduleDiffText(
   }
   const filename = safeScheduleJsonFilename(resolvedPath);
   try {
-    const contents =
-      import.meta.env.MODE === "manual-screenshot"
-        ? ((await import("../../../../scripts/manual-screenshot/tauri-invoke")).manualScreenshotInvoke(
-            "read_open_schedule_file",
-          ) as Promise<string>)
-        : fileRead.readOpenFile();
-    const fileText = await contents;
+    const fileText = await readOpenScheduleFileForDiff(fileRead.readOpenFile);
     const fileParsed = parseScheduleText(fileText);
     if (!fileParsed.ok) {
       return {

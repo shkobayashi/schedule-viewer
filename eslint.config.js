@@ -1489,6 +1489,72 @@ export default tseslint.config(
     },
   },
   {
+    files: [
+      "src/features/diff/model/**/*.ts",
+      "src/features/schedule-file/model/**/*.ts",
+      "src/features/window/model/**/*.ts",
+      "src/features/workspace/model/**/*.ts",
+      "src/features/mcp/model/**/*.ts",
+      "src/features/settings/model/**/*.ts",
+      "src/features/app-update/model/**/*.ts",
+      "src/features/catalogs/model/**/*.ts",
+      "src/features/filter/model/**/*.ts",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../hooks",
+                "../hooks/**",
+                "../components",
+                "../components/**",
+                "../operations",
+                "../operations/**",
+                "../../hooks",
+                "../../hooks/**",
+                "../../components",
+                "../../components/**",
+                "../../operations",
+                "../../operations/**",
+                "../../../hooks",
+                "../../../hooks/**",
+                "../../../components",
+                "../../../components/**",
+                "../../../operations",
+                "../../../operations/**",
+              ],
+              message:
+                "機能 model は hooks / components / operations（機能・共有）を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            {
+              group: ["@tauri-apps", "@tauri-apps/**"],
+              message:
+                "5a の機能 model は Tauri を呼ばない（Tauri 呼び出しは同じ機能の io/）",
+            },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/features/*/hooks/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [

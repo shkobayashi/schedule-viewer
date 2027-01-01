@@ -15,7 +15,7 @@ import {
 
 export function readDisplayScalePreference(): DisplayScalePreference {
   const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) {
+  if (isTauri() && isDesktopWindowDisplayHydrated() && cache) {
     return cache.displayScale;
   }
   try {

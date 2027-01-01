@@ -22,7 +22,9 @@ import {
 
 export function readRowDensity(): RowDensity {
   const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) return cache.rowDensity;
+  if (isTauri() && isDesktopWindowDisplayHydrated() && cache) {
+    return cache.rowDensity;
+  }
   try {
     return parseRowDensity(localStorage.getItem(ROW_DENSITY_LS_KEY));
   } catch {
@@ -44,7 +46,9 @@ export function writeRowDensity(value: RowDensity): void {
 
 export function readBubbleBorderWidth(): BubbleBorderWidth {
   const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) return cache.bubbleBorderWidth;
+  if (isTauri() && isDesktopWindowDisplayHydrated() && cache) {
+    return cache.bubbleBorderWidth;
+  }
   try {
     return parseBubbleBorderWidth(localStorage.getItem(BUBBLE_BORDER_WIDTH_LS_KEY));
   } catch {
@@ -66,7 +70,9 @@ export function writeBubbleBorderWidth(value: BubbleBorderWidth): void {
 
 export function readShowLightning(): boolean {
   const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) return cache.showLightning;
+  if (isTauri() && isDesktopWindowDisplayHydrated() && cache) {
+    return cache.showLightning;
+  }
   try {
     return parseShowLightning(localStorage.getItem(SHOW_LIGHTNING_LS_KEY));
   } catch {
@@ -88,7 +94,9 @@ export function writeShowLightning(value: boolean): void {
 
 export function readSidebarColumns(): SidebarColumnsPreference {
   const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) return cache.sidebarColumns;
+  if (isTauri() && isDesktopWindowDisplayHydrated() && cache) {
+    return cache.sidebarColumns;
+  }
   try {
     return parseSidebarColumns(localStorage.getItem(SIDEBAR_COLUMNS_LS_KEY));
   } catch {

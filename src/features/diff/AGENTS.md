@@ -1,10 +1,10 @@
 # 差分機能（`src/features/diff/`）
 
-画面とファイルの差分、起点・画面・ファイルの分類、差分列の寄せと表示、外部更新の合成判定に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`src/features/schedule-file/components/ExternalReloadDialog.tsx`）。ファイル読みは、画面の組み立てから渡された関数を呼ぶ。解析は `src/features/schedule-file/model/parseScheduleText.ts` を呼ぶ。
+画面とファイルの差分、起点・画面・ファイルの分類、差分列の寄せと表示、外部更新の合成判定、開いているファイルを比べられるかの判定と読み取りに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`src/features/schedule-file/components/ExternalReloadDialog.tsx`）。ファイル読みは、画面の組み立てから渡された関数を呼ぶ。解析は `src/features/schedule-file/model/parseScheduleText.ts` を呼ぶ。
 
 ## 層と依存
 
-model・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`hooks/`・`operations/`・`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+model・io・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。読み込みの model は本機能の `io/` を呼ぶ。`hooks/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
@@ -12,7 +12,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 
 - **画面マウント** — `App.tsx` が差分列の開閉と寄せを持ち、本機能の `components/DiffStrip.tsx` が列を描く
 - **外部更新の確認** — `src/features/schedule-file/components/ExternalReloadDialog.tsx` と `src/features/schedule-file/hooks/useScheduleExternalReload.ts` が合成判定を呼ぶ
-- **ファイル読み** — 画面の組み立てが渡す関数
+- **ファイル読み** — 画面の組み立てが渡す関数。比べられるかの判定と、手順書撮影時の読み取りは本機能の `io/`
 - **吹き出しの差分追記** — `src/features/speech-bubble/model/bubbleScheduleDiff.ts` と `baselineDiffsBubbles.ts`
 - **依存線の差分追記** — `src/features/dependency-line/model/connectionScheduleDiff.ts` と `baselineDiffsConnections.ts`
 - **左一覧の印** — `src/features/sidebar/components/Sidebar.tsx`
@@ -43,6 +43,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 | ファイル | 責務 |
 | --- | --- |
 | [components/DiffStrip.tsx](components/DiffStrip.tsx) | 差分列の取っ手と一覧と空の結果を描く。 |
+| [io/scheduleDiffFileRead.ts](io/scheduleDiffFileRead.ts) | 差分比較ができる実行環境の判定と、開いているファイルの読み取りを扱う。 |
 | [model/baselineDiffs.ts](model/baselineDiffs.ts) | 起点・画面・ファイルの分類と非衝突の合成を行う。 |
 | [model/baselineDiffsClassification.ts](model/baselineDiffsClassification.ts) | ベースライン差分の分類の型と衝突ラベルの判定を置く。 |
 | [model/baselineDiffsLoad.ts](model/baselineDiffsLoad.ts) | 開いているファイルを読み、起点・画面・ファイルの分類を返す。 |
