@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
-import type { ChartPointer } from "../model/chartHitTest";
+import type { ChartPointer } from "../../../model/chartHitTest";
 
 const pointer: ChartPointer = {
   overTask: false,

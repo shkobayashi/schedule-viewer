@@ -15,7 +15,7 @@ import {
   type CommandPaletteRunTarget,
 } from "../model/commandPalette";
 import { commandPaletteCommandShortcut } from "../model/commandPaletteShortcuts";
-import { usesCommandKey } from "../../../model/shortcuts";
+import { usesCommandKey } from "../model/shortcuts";
 
 type CommandPaletteProps = {
   open: boolean;

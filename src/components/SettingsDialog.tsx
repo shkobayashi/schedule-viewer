@@ -20,7 +20,7 @@ import { SettingsCalendarSection } from "./SettingsCalendarSection";
 import type { SettingsCalendarSectionProps } from "./SettingsCalendarSection";
 import { errorMessage } from "../model/errors";
 
-import { usesCommandKey } from "../model/shortcuts";
+import { usesCommandKey } from "../features/commands/model/shortcuts";
 import { ModalDialog } from "../shared/ui/ModalDialog";
 import { SpeechBubblePointerTraceSettings } from "../features/speech-bubble/components/SpeechBubblePointerTraceSettings";
 import { SettingsChangelogHistory } from "./SettingsChangelogHistory";

@@ -1,18 +1,20 @@
 # 操作機能（`src/features/commands/`）
 
-右クリックメニュー、コマンドパレットの描画と候補組み立て、右クリック項目の振り分けはこのディレクトリに置く。各機能の右クリック項目の定義は、その機能の `operations/` に残る。☰、ショートカット、パレットの dispatch は、いまは `src/operations/` と `src/components/AppMenu.tsx` に残る。画面の組み立てホストは外に残る（`App.tsx`）。
+右クリックメニュー、コマンドパレット、☰ の描画と候補組み立て、右クリック項目の振り分け、ショートカットの判定、パレットと ☰ の dispatch はこのディレクトリに置く。各機能の右クリック項目の定義は、その機能の `operations/` に残る。キーボードの購読は `useAppKeyboard.ts`、macOS メニューは `useMacOSAppMenu.ts` に、いまは残る。画面の組み立てホストは外に残る（`App.tsx`）。
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`components/` は本機能の `model/` と共有 UI、および `src/model/shortcuts.ts` を読んでよい。`operations/` は右クリック項目を各機能の公開 `operations/` から組み立てる。`hooks/`・`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、共有 `src/model/`、および他機能の公開 model を読んでよい。`components/` は本機能の `model/` と共有 UI、および schedule-file の公開 model を読んでよい。`operations/` は右クリック項目を各機能の公開 `operations/` から組み立てる。`hooks/`・`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
-次は種類だけ列挙する。右クリックやパレットの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+次は種類だけ列挙する。右クリック、パレット、☰、ショートカットの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が右クリックメニューとコマンドパレットを載せ、項目の組み立てと実行先を渡す
-- **パレットの実行** — `src/operations/dispatchPaletteCommand.ts` がパレットの実行先の型を読む
+- **画面マウント** — `App.tsx` が右クリックメニューとコマンドパレットを載せ、項目の組み立てと実行先を渡す。`Toolbar.tsx` が ☰ を載せる
+- **キーボード** — `useAppKeyboard.ts` が本機能のキー判定を呼ぶ
+- **macOS メニュー** — `useMacOSAppMenu.ts` が本機能のメニュー項目と dispatch を読む
 - **各機能の右クリック項目** — タスク編集、マイルストン、階層編集、吹き出し、依存線の `operations/` が本機能の項目の型を読む
+- **ショートカット一覧** — 初回案内のショートカット一覧が本機能のキー文言を読む
 
 ## import 境界
 
@@ -20,7 +22,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`ContextMenu.tsx`、`CommandPalette.tsx`、`contextMenuTypes.ts` は専用の単体試験を置かない。右クリック項目の組み立ての試験は `operations/contextMenuItems.test.ts` にある。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`ContextMenu.tsx`、`CommandPalette.tsx`、`AppMenu.tsx`、`contextMenuTypes.ts`、`appMenuStructure.ts` は専用の単体試験を置かない。右クリック項目の組み立ての試験は `operations/contextMenuItems.test.ts` にある。☰ の履歴の DOM 試験は `components/AppMenu.recent.dom.test.tsx` にある。画面の混合 DOM 試験は機能外に残る。吹き出しの主 FT として走査するキー判定の試験は `model/appKeyboard.test.ts` にある。
 
 ## ファイル索引
 
@@ -29,10 +31,15 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [components/AppMenu.tsx](components/AppMenu.tsx) | ☰ メニューを描き、ファイル行と末尾行の実行を扱う。 |
 | [components/CommandPalette.tsx](components/CommandPalette.tsx) | コマンドパレットを描き、候補の絞り込みと実行を扱う。 |
 | [components/ContextMenu.tsx](components/ContextMenu.tsx) | 右クリックメニューを描き、項目の選択と閉じる操作を扱う。 |
+| [model/appKeyboard.ts](model/appKeyboard.ts) | キー押下から、アプリが実行する操作を決める。 |
+| [model/appMenuStructure.ts](model/appMenuStructure.ts) | ☰ と macOS メニューで共有する項目の並びとショートカット文言を持つ。 |
 | [model/commandPalette.ts](model/commandPalette.ts) | コマンドパレットの候補と、実行先と、絞り込みを組み立てる。 |
 | [model/commandPaletteShortcuts.ts](model/commandPaletteShortcuts.ts) | コマンドパレットの行に出すショートカット文言を返す。 |
 | [model/contextMenuTypes.ts](model/contextMenuTypes.ts) | 右クリックメニューの項目と対象の型を持つ。 |
+| [model/dispatchPaletteCommand.ts](model/dispatchPaletteCommand.ts) | パレット、☰、macOS ファイルメニューの操作 ID を実行先へ振り分ける。 |
+| [model/shortcuts.ts](model/shortcuts.ts) | ショートカットの判定と、画面に出すキー文言を返す。 |
 | [operations/contextMenuItems.tsx](operations/contextMenuItems.tsx) | 右クリック対象ごとに、各機能の項目を組み立てて返す。 |
 <!-- feature-file-index:end -->

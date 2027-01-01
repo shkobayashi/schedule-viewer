@@ -66,7 +66,7 @@ import { buildContextMenuItems } from "./features/commands/operations/contextMen
 import {
   dispatchCommandPaletteRunTarget,
   type PaletteCommandDispatchHandlers,
-} from "./operations/dispatchPaletteCommand";
+} from "./features/commands/model/dispatchPaletteCommand";
 import {
   barSpeechBubbleAddOffer,
   chartBarBubbleLayoutEnvFromTimeline,
@@ -85,7 +85,7 @@ import {
 } from "./features/commands/model/contextMenuTypes";
 import {
   usesCommandKey,
-} from "./model/shortcuts";
+} from "./features/commands/model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
 import { useTextSelectionLock } from "./shared/ui/useTextSelectionLock";
 import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";

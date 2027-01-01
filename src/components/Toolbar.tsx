@@ -21,13 +21,13 @@ import {
   undoShortcutHint,
   usesCommandKey,
   viewTierShortcutHint,
-} from "../model/shortcuts";
+} from "../features/commands/model/shortcuts";
 import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../shared/operations/operationLabels";
 import type { GridTier } from "../model/timeline";
 import type { FieldFilterCondition } from "../features/filter/model/fieldFilters";
 import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
 import type { ScheduleTitleCommitResult } from "../features/task-edit/model/scheduleTitleEdit";
-import { AppMenu } from "./AppMenu";
+import { AppMenu } from "../features/commands/components/AppMenu";
 import { FilterPanel } from "../features/filter/components/FilterPanel";
 import {
   ScheduleToolbarTitle,

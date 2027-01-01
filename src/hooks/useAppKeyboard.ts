@@ -2,7 +2,7 @@ import { useEffect, type MutableRefObject } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
-import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
+import { decideAppKey, type AppKeyTarget } from "../features/commands/model/appKeyboard";
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import type { ChartPointer } from "../model/chartHitTest";
 import { canReorderTaskInGroup, taskIndexInGroup } from "../features/row/model/taskOrder";
@@ -77,7 +77,7 @@ type UseAppKeyboardOptions = {
   filterPanelOpen?: boolean;
   onOpenSettings: () => void;
   onGoToday: () => void;
-  onSetViewTier: (tier: import("../model/shortcuts").ViewTierShortcut) => void;
+  onSetViewTier: (tier: import("../features/commands/model/shortcuts").ViewTierShortcut) => void;
   onToggleLineage: () => void;
   onToggleFilterPanel: () => void;
   onToggleTaskConfidence: () => void;
