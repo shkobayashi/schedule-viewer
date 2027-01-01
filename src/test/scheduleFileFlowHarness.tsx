@@ -27,6 +27,7 @@ import { useColorCatalogEditorOverlay } from "../features/catalogs/hooks/useColo
 import { useFieldExtensionCatalog } from "../features/catalogs/hooks/useFieldExtensionCatalog";
 import { useFieldExtensionEditorOverlay } from "../features/catalogs/hooks/useFieldExtensionEditorOverlay";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
+import { bumpSharedSettingsRevision } from "../features/settings/io/sharedSettingsRevision";
 import { focusScheduleWindowViaTauri } from "../features/window/io/windowSessionIo";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { listTasks } from "../core/schedule/listTasks";
@@ -105,9 +106,9 @@ export const ScheduleFileFlowHarness = forwardRef<
     true,
   );
 
-  const memberCatalog = useMemberCatalog();
-  const colorCatalog = useColorCatalog();
-  const fieldCatalog = useFieldExtensionCatalog();
+  const memberCatalog = useMemberCatalog(bumpSharedSettingsRevision);
+  const colorCatalog = useColorCatalog(bumpSharedSettingsRevision);
+  const fieldCatalog = useFieldExtensionCatalog(bumpSharedSettingsRevision);
 
   const memberEditor = useMemberCatalogEditorOverlay({
     settings: memberCatalog.settings,
@@ -141,6 +142,7 @@ export const ScheduleFileFlowHarness = forwardRef<
     exportJson: async () => null,
     onClosedByUser: () => {},
     focusScheduleWindow: focusScheduleWindowViaTauri,
+    bumpSharedSettingsRevision,
   });
 
   const [selection, setSelection] = useState<TaskSelectionState>(emptyTaskSelection());

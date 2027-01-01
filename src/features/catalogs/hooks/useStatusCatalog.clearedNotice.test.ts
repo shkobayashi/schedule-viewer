@@ -33,7 +33,7 @@ describe("useStatusCatalog cleared notice", () => {
         catalogs: [{ id: "other", label: "Other" }],
       });
 
-    const { result } = renderHook(() => useStatusCatalog());
+    const { result } = renderHook(() => useStatusCatalog(vi.fn()));
 
     await waitFor(() => {
       expect(result.current.settings.selectedCatalogId).toBe("gone");

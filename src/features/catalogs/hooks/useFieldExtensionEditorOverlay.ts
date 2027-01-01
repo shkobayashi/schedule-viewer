@@ -22,7 +22,6 @@ import type {
 import type { FieldDefinitionDraft } from "../model/fieldDefinitionEdit";
 import { cloneFieldDefinitionDrafts } from "../model/fieldDefinitionEdit";
 import { errorMessage } from "../../../model/errors";
-import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 export type WorkspaceFieldExtensionEditTarget = {
   pluginId: string;
@@ -46,6 +45,7 @@ type UseFieldExtensionEditorOverlayArgs = {
   exportJson: (contents: string, suggestedName: string) => Promise<string | null>;
   onClosedByUser?: () => void;
   focusScheduleWindow: (label: string) => Promise<void>;
+  bumpSharedSettingsRevision: () => void;
 };
 
 export function useFieldExtensionEditorOverlay({
@@ -60,6 +60,7 @@ export function useFieldExtensionEditorOverlay({
   exportJson,
   onClosedByUser,
   focusScheduleWindow,
+  bumpSharedSettingsRevision,
 }: UseFieldExtensionEditorOverlayArgs) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"app" | "workspace">("app");
@@ -335,7 +336,7 @@ export function useFieldExtensionEditorOverlay({
     } finally {
       setBusy(false);
     }
-  }, [loadDocument, refreshCatalogs, settings.catalogs]);
+  }, [bumpSharedSettingsRevision, loadDocument, refreshCatalogs, settings.catalogs]);
 
   const buildDocument = useCallback(() => {
     if (editingCatalogId == null && mode !== "workspace") return null;
@@ -368,7 +369,13 @@ export function useFieldExtensionEditorOverlay({
     } finally {
       setBusy(false);
     }
-  }, [buildDocument, loadDocument, refreshCatalogs, settings.catalogs]);
+  }, [
+    buildDocument,
+    bumpSharedSettingsRevision,
+    loadDocument,
+    refreshCatalogs,
+    settings.catalogs,
+  ]);
 
   const confirmDiscard = useCallback(async () => {
     const prompt = discardPrompt;
@@ -465,6 +472,7 @@ export function useFieldExtensionEditorOverlay({
     }
   }, [
     buildDocument,
+    bumpSharedSettingsRevision,
     editingCatalogId,
     loadDocument,
     mode,
@@ -529,7 +537,14 @@ export function useFieldExtensionEditorOverlay({
     }
     setEditingCatalogId(nextId);
     loadDocument(doc);
-  }, [closeOverlay, editingCatalogId, loadDocument, removeCatalog, settings.catalogs]);
+  }, [
+    bumpSharedSettingsRevision,
+    closeOverlay,
+    editingCatalogId,
+    loadDocument,
+    removeCatalog,
+    settings.catalogs,
+  ]);
 
   const selectCatalog = useCallback(
     (catalogId: string) => {

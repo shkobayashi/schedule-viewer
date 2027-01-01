@@ -8,7 +8,7 @@ import {
   SETTINGS_REVISION_KEY,
   SHARED_SETTINGS_REVISION_EVENT,
   type SharedSettingsRevisionPayload,
-} from "../model/sharedSettingsRevision";
+} from "../features/settings/model/sharedSettingsRevision";
 
 export const SHARED_STORAGE_KEYS = new Set([
   SETTINGS_REVISION_KEY,

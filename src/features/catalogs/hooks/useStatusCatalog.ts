@@ -18,7 +18,6 @@ import {
   setSelectedStatusCatalog,
   type AppStatusesSettings,
 } from "../io/statusAppData";
-import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 export const BUILTIN_STATUS_CATALOG_ID = "standard";
 
@@ -27,7 +26,7 @@ export function builtinStatusesJson(): string {
 }
 
 /** 選んだ一覧の項目。選んでいないときと読めないときは、組み込みの三件。 */
-export function useStatusCatalog() {
+export function useStatusCatalog(bumpSharedSettingsRevision: () => void) {
   const [settings, setSettings] = useState<AppStatusesSettings>({
     selectedCatalogId: null,
     catalogs: [],
@@ -102,7 +101,7 @@ export function useStatusCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const saveCatalog = useCallback(
@@ -111,7 +110,7 @@ export function useStatusCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const removeCatalog = useCallback(
@@ -120,7 +119,7 @@ export function useStatusCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const statuses = useMemo<readonly StatusItem[]>(

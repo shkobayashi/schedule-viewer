@@ -14,10 +14,9 @@ import {
   setSelectedCalendarCatalog,
   type AppCalendarSettings,
 } from "../io/calendarAppData";
-import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 /** 選んだ稼働日カレンダー。未選択のときは null（土日のみ）。 */
-export function useAppCalendar() {
+export function useAppCalendar(bumpSharedSettingsRevision: () => void) {
   const [settings, setSettings] = useState<AppCalendarSettings>({
     selectedCatalogId: null,
     catalogs: [],
@@ -95,7 +94,7 @@ export function useAppCalendar() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const saveCatalog = useCallback(
@@ -104,7 +103,7 @@ export function useAppCalendar() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const removeCatalog = useCallback(
@@ -113,7 +112,7 @@ export function useAppCalendar() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const selectedCatalogLabel = useMemo(() => {

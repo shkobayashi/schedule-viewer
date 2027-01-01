@@ -462,7 +462,8 @@ import type {
   RowDensity,
   SidebarColumnsPreference,
 } from "./features/settings/model/viewPreferences";
-import { SETTINGS_REVISION_KEY } from "./model/sharedSettingsRevision";
+import { SETTINGS_REVISION_KEY } from "./features/settings/model/sharedSettingsRevision";
+import { bumpSharedSettingsRevision } from "./features/settings/io/sharedSettingsRevision";
 import {
   adoptMemberCatalogIfPlainUnset,
   seedSampleMemberCatalogOnce,
@@ -853,11 +854,13 @@ function App() {
     [mainWidth, uiScale],
   );
 
-  const memberCatalogState = useMemberCatalog();
-  const fieldExtensionCatalogState = useFieldExtensionCatalog();
-  const statusCatalogState = useStatusCatalog();
-  const colorCatalogState = useColorCatalog();
-  const appCalendarState = useAppCalendar();
+  const memberCatalogState = useMemberCatalog(bumpSharedSettingsRevision);
+  const fieldExtensionCatalogState = useFieldExtensionCatalog(
+    bumpSharedSettingsRevision,
+  );
+  const statusCatalogState = useStatusCatalog(bumpSharedSettingsRevision);
+  const colorCatalogState = useColorCatalog(bumpSharedSettingsRevision);
+  const appCalendarState = useAppCalendar(bumpSharedSettingsRevision);
   const {
     workspaceBinding,
     setWorkspaceBinding,
@@ -1020,6 +1023,7 @@ function App() {
       setSettingsOpen(true);
     },
     focusScheduleWindow: focusScheduleWindowViaTauri,
+    bumpSharedSettingsRevision,
   });
 
   const refreshMemberCatalog = memberCatalogState.refresh;

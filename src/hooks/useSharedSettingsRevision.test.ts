@@ -7,7 +7,7 @@ import {
   SETTINGS_REVISION_KEY,
   SHARED_SETTINGS_REVISION_EVENT,
   type SharedSettingsRevisionPayload,
-} from "../model/sharedSettingsRevision";
+} from "../features/settings/model/sharedSettingsRevision";
 import { DISPLAY_SCALE_LS_KEY } from "../features/settings/model/uiScale";
 import {
   ROW_DENSITY_LS_KEY,
@@ -103,7 +103,9 @@ describe("useSharedSettingsRevision", () => {
   });
 
   it("does not re-emit when handling a peer shared-settings-revision event", async () => {
-    const { bumpSharedSettingsRevision } = await import("../model/sharedSettingsRevision");
+    const { bumpSharedSettingsRevision } = await import(
+      "../features/settings/io/sharedSettingsRevision"
+    );
     const onRevision = vi.fn();
     renderHook(() => useSharedSettingsRevision(onRevision));
 
