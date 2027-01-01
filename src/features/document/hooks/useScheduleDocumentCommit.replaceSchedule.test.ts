@@ -11,6 +11,7 @@ import {
   type ScheduleDocumentCommitBridge,
 } from "./useScheduleDocumentCommit";
 import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
+import type { ScheduleSelectionSetters } from "./useScheduleDocumentCommit";
 
 function makeDocumentSetters(): ScheduleDocumentSetters {
   return {
@@ -25,11 +26,16 @@ function makeDocumentSetters(): ScheduleDocumentSetters {
   };
 }
 
+function makeSelectionSetters(): ScheduleSelectionSetters {
+  return {
+    setTaskSelection: vi.fn(),
+  };
+}
+
 function makeBridge(): ScheduleDocumentCommitBridge {
   return {
     setHiddenMilestoneGroupIds: vi.fn(),
     setHiddenMilestoneIds: vi.fn(),
-    setTaskSelection: vi.fn(),
     setLineageTaskId: vi.fn(),
     setDuplicatingTaskId: vi.fn(),
     setEditingNoteTaskId: vi.fn(),
@@ -70,6 +76,7 @@ describe("replaceScheduleDocument reject reason", () => {
   it("returns startup_recovery while blockDocumentEditsRef blocks edits", () => {
     const documentRef = { current: initialSnapshot() };
     const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const blockDocumentEditsRef = { current: true };
     const { result } = renderHook(() =>
@@ -81,6 +88,7 @@ describe("replaceScheduleDocument reject reason", () => {
         effectiveFieldDefs: [],
         documentRef,
         documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
         blockDocumentEditsRef,
       }),
@@ -95,6 +103,7 @@ describe("replaceScheduleDocument reject reason", () => {
   it("does not report startup_recovery after document edits are allowed", () => {
     const documentRef = { current: initialSnapshot() };
     const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const blockDocumentEditsRef = { current: false };
     const { result } = renderHook(() =>
@@ -106,6 +115,7 @@ describe("replaceScheduleDocument reject reason", () => {
         effectiveFieldDefs: [],
         documentRef,
         documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
         blockDocumentEditsRef,
       }),

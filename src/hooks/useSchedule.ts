@@ -128,8 +128,12 @@ import {
   type ScheduleDocumentCommitBridge,
 } from "../features/document/hooks/useScheduleDocumentCommit";
 import { useScheduleDocumentState } from "../features/document/hooks/useScheduleDocumentState";
-import { pruneSelectionAndLineageForDocument } from "./schedule/scheduleViewPrune";
-import { useScheduleSelection } from "./schedule/useScheduleSelection";
+import {
+  pruneBubbleSelectionForDocument,
+  pruneSelectionAndLineageForDocument,
+} from "../features/document/model/scheduleViewPrune";
+import { useScheduleBubbleSelection } from "../features/document/hooks/useScheduleBubbleSelection";
+import { useScheduleSelection } from "../features/document/hooks/useScheduleSelection";
 import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
 import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
 import { useScheduleLineage } from "../features/filter/hooks/useScheduleLineage";
@@ -350,13 +354,12 @@ export function useSchedule(
     initialMilestoneGroups,
     initialMilestones,
   });
-  const [selectedBubbleIds, setSelectedBubbleIds] = useState<ScheduleId[]>(
-    () => [],
-  );
-  const skipBubbleAutoSelectIdsRef = useRef<ReadonlySet<ScheduleId>>(new Set());
-  const setSelectedBubbleId = useCallback((bubbleId: ScheduleId | null) => {
-    setSelectedBubbleIds(bubbleId == null ? [] : [bubbleId]);
-  }, []);
+  const {
+    selectedBubbleIds,
+    setSelectedBubbleIds,
+    setSelectedBubbleId,
+    skipBubbleAutoSelectIdsRef,
+  } = useScheduleBubbleSelection();
   const [editingMilestoneId, setEditingMilestoneId] = useState<ScheduleId | null>(
     null,
   );
@@ -573,13 +576,10 @@ export function useSchedule(
       );
       return exists ? current : null;
     });
-    setSelectedBubbleIds((current) => {
-      const liveIds = new Set(
-        snapshot.bubbles?.map((bubble) => bubble.id) ?? [],
-      );
-      return current.filter((id) => liveIds.has(id));
-    });
-  }, [setLineageIncludesConnections]);
+    setSelectedBubbleIds((current) =>
+      pruneBubbleSelectionForDocument(snapshot, current),
+    );
+  }, [setLineageIncludesConnections, setLineageTaskId, setSelectedBubbleIds, setTaskSelection]);
 
   const documentSettersRef = useRef({
     setTitle,
@@ -602,11 +602,17 @@ export function useSchedule(
     setBubbles,
   };
 
+  const selectionSettersRef = useRef({
+    setTaskSelection,
+  });
+  selectionSettersRef.current = {
+    setTaskSelection,
+  };
+
   const documentCommitBridgeRef = useRef<ScheduleDocumentCommitBridge>(null!);
   documentCommitBridgeRef.current = {
     setHiddenMilestoneGroupIds,
     setHiddenMilestoneIds,
-    setTaskSelection,
     setLineageTaskId,
     setDuplicatingTaskId,
     setEditingNoteTaskId,
@@ -650,6 +656,7 @@ export function useSchedule(
     effectiveFieldDefs,
     documentRef,
     documentSettersRef,
+    selectionSettersRef,
     bridgeRef: documentCommitBridgeRef,
     blockDocumentEditsRef,
     onHistoryUndoApplied,
@@ -2568,7 +2575,7 @@ export function useSchedule(
         };
       });
     },
-    [commitDocument],
+    [commitDocument, setSelectedBubbleIds],
   );
 
   const deleteTask = useCallback(

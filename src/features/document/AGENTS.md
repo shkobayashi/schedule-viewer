@@ -1,6 +1,6 @@
 # 文書機能（`src/features/document/`）
 
-スケジュール文書の状態、控え、確定、置き換え、取り消し、やり直しと、文書から控えを作る処理はこのディレクトリに置く。確定と取り消しの型は `src/core/schedule/documentCommit.ts` にある。選択と、画面の状態を文書に合わせて整理する処理は、段階 5b のあとまで `src/hooks/schedule/` に残る。画面の組み立ては、いまは `src/hooks/useSchedule.ts` が本機能のフックを呼ぶ。段階 6 でその組み立てを `src/app/` へ移すときも、同じ呼び方のまま持って行ける。
+スケジュール文書の状態、控え、確定、置き換え、取り消し、やり直し、タスク選択、吹き出し選択、文書差し替え時の選択と系統の整理、文書から控えを作る処理はこのディレクトリに置く。確定と取り消しの型は `src/core/schedule/documentCommit.ts` にある。選択の純粋計算は `src/features/task-edit/model/` と `src/features/speech-bubble/model/` に残る。系統の状態は `src/features/filter/` に残る。画面の組み立ては、いまは `src/hooks/useSchedule.ts` が本機能のフックを呼ぶ。段階 6 でその組み立てを `src/app/` へ移すときも、同じ呼び方のまま持って行ける。
 
 ## 層と依存
 
@@ -10,7 +10,7 @@
 
 次は種類だけ列挙する。確定、置き換え、取り消しの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面の組み立て** — `src/hooks/useSchedule.ts` が文書の状態のフックと確定のフックを呼び、選択や絞り込みなど画面の状態の更新を渡す
+- **画面の組み立て** — `src/hooks/useSchedule.ts` が文書の状態、選択、確定のフックを呼び、絞り込みや系統など画面の状態の更新を渡す
 - **MCP の試験** — `src/hooks/useMcpActionExecutor.bubblesHidden.explainView.test.ts` が文書から控えを作る処理を呼ぶ
 - **他機能** — MCP の編集計画と置き換え、スケジュールファイルの直列化、吹き出し、依存線、絞り込み、タスク編集、説明の公開 model を本機能のフックが読む
 
@@ -20,7 +20,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/documentSnapshot.ts` は専用の単体試験を置かない。確定のフックの試験は `hooks/useScheduleDocumentCommit.*.test.ts` にある。文書の状態のフックの試験は `hooks/useScheduleDocumentState.test.ts` にある。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/documentSnapshot.ts` は専用の単体試験を置かない。確定のフックの試験は `hooks/useScheduleDocumentCommit.*.test.ts` にある。文書の状態のフックの試験は `hooks/useScheduleDocumentState.test.ts` にある。タスク選択と吹き出し選択のフック、文書差し替え時の整理の試験も、それぞれの本番ファイルの隣にある。
 
 ## ファイル索引
 
@@ -29,7 +29,10 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [hooks/useScheduleBubbleSelection.ts](hooks/useScheduleBubbleSelection.ts) | 吹き出し選択の状態と、自動選択を飛ばす id の控えを保持する。 |
 | [hooks/useScheduleDocumentCommit.ts](hooks/useScheduleDocumentCommit.ts) | 文書の確定、置き換え、取り消しを履歴付きで行う。 |
 | [hooks/useScheduleDocumentState.ts](hooks/useScheduleDocumentState.ts) | 開いている文書の控えと、画面が読む文書の状態を保持する。 |
+| [hooks/useScheduleSelection.ts](hooks/useScheduleSelection.ts) | タスク選択の状態と、クリック・矢印・右クリックでの選択操作を保持する。 |
 | [model/documentSnapshot.ts](model/documentSnapshot.ts) | スケジュール文書から取り消し用の控えを作る。 |
+| [model/scheduleViewPrune.ts](model/scheduleViewPrune.ts) | 文書差し替えのあと、残っているタスク選択、系統の起点、吹き出し選択を返す。 |
 <!-- feature-file-index:end -->

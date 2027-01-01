@@ -9,6 +9,7 @@ import {
   type ScheduleDocumentCommitBridge,
 } from "./useScheduleDocumentCommit";
 import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
+import type { ScheduleSelectionSetters } from "./useScheduleDocumentCommit";
 
 function makeDocumentSetters(): ScheduleDocumentSetters {
   return {
@@ -23,11 +24,16 @@ function makeDocumentSetters(): ScheduleDocumentSetters {
   };
 }
 
+function makeSelectionSetters(): ScheduleSelectionSetters {
+  return {
+    setTaskSelection: vi.fn(),
+  };
+}
+
 function makeBridge(): ScheduleDocumentCommitBridge {
   return {
     setHiddenMilestoneGroupIds: vi.fn(),
     setHiddenMilestoneIds: vi.fn(),
-    setTaskSelection: vi.fn(),
     setLineageTaskId: vi.fn(),
     setDuplicatingTaskId: vi.fn(),
     setEditingNoteTaskId: vi.fn(),
@@ -68,6 +74,7 @@ describe("replaceDocument file-bound view reset", () => {
   it("resets filters and band marks to defaults without touching display prefs", () => {
     const documentRef = { current: initialSnapshot() };
     const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
@@ -78,6 +85,7 @@ describe("replaceDocument file-bound view reset", () => {
         effectiveFieldDefs: [],
         documentRef,
         documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
       }),
     );
@@ -100,7 +108,7 @@ describe("replaceDocument file-bound view reset", () => {
     expect(bridgeRef.current.setHiddenMilestoneIds).toHaveBeenCalledWith(
       defaults.hiddenMilestoneIds,
     );
-    expect(bridgeRef.current.setTaskSelection).toHaveBeenCalled();
+    expect(selectionSetters.setTaskSelection).toHaveBeenCalled();
     expect(bridgeRef.current.setLineageTaskId).toHaveBeenCalledWith(null);
     expect(bridgeRef.current.setCollapsed).toHaveBeenCalledWith(new Set());
   });
@@ -108,6 +116,7 @@ describe("replaceDocument file-bound view reset", () => {
   it("keeps filters and collapse when resetFileBoundView is false (same file reopen)", () => {
     const documentRef = { current: initialSnapshot() };
     const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
@@ -118,6 +127,7 @@ describe("replaceDocument file-bound view reset", () => {
         effectiveFieldDefs: [],
         documentRef,
         documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
       }),
     );
