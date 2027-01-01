@@ -47,7 +47,7 @@
 
 詳細・層の表・自動検査の列挙は [internal-spec.md](internal-spec.md) が正本。要約だけ:
 
-- 依存: `App` / `components` → `operations`（入口定義）・`hooks`（実行と状態）→ `model`（純粋関数）。操作 ID とラベルは `src/shared/operations/`。`model` は `hooks` / `components` / 機能の `operations` を import しない
+- 依存: `src/app` と `src/app/layout` が画面を組み立てる。機能・core・shared は `src/app` を読まない。`App` / `components` → `operations`（入口定義）・`hooks`（実行と状態）→ `model`（純粋関数）。操作 ID とラベルは `src/shared/operations/`。`model` は `hooks` / `components` / 機能の `operations` を import しない。`App.css` は `src/app` に 1 ファイルで残す
 - 循環 import: `npm run check:madge-circular-baseline`（CI **エラー**、現状 0 件）
 - jscpd は警告のまま（`check:architecture-warn`。上限は [check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold`）。coverage は CI の `test:ci` の中のカバレッジが [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds` を下回ると失敗する（上げ方は [development.md](development.md)）
 

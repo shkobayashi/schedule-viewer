@@ -41,6 +41,10 @@ export async function waitForAppReady() {
   await screen.findByTitle("メニュー", {}, { timeout: 8000 });
 }
 
+export function renderApp() {
+  return render(<App />);
+}
+
 async function settleAfterPoll() {
   await act(async () => {
     await Promise.resolve();

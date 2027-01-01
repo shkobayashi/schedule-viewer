@@ -3,7 +3,6 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
@@ -12,12 +11,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../../model/bubbles";
 import { parseScheduleText } from "../../../schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../../../../core/schedule/types";
-import App from "../../../../app/App";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
+  renderApp,
   pressKey,
   realPrimaryClick,
   waitForAppReady,
@@ -536,7 +535,7 @@ describe("Sidebar speech bubbles regression", () => {
       workspacePath: null,
     });
     invoke.mockImplementation((command, args) => flow.invoke(command, args));
-    render(<App />);
+    renderApp();
     await waitForAppReady();
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
