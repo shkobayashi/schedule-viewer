@@ -389,8 +389,8 @@ export function parseToolbarUiSourceFromText(
 
 function parseToolbarUiSource() {
   return parseToolbarUiSourceFromText(
-    readFileSync("src/components/Toolbar.tsx", "utf8"),
-    readFileSync("src/components/StatusBar.tsx", "utf8"),
+    readFileSync("src/app/layout/Toolbar.tsx", "utf8"),
+    readFileSync("src/app/layout/StatusBar.tsx", "utf8"),
     readFileSync("src/app/App.tsx", "utf8"),
   );
 }
@@ -541,7 +541,7 @@ export function extractToolbarSourceLabelsFromText(
 
 function extractToolbarSourceLabels() {
   return extractToolbarSourceLabelsFromText(
-    readFileSync("src/components/Toolbar.tsx", "utf8"),
+    readFileSync("src/app/layout/Toolbar.tsx", "utf8"),
     readFileSync("src/features/filter/components/ActiveFilterBar.tsx", "utf8"),
     readFileSync("src/app/useScheduleFile.ts", "utf8"),
   );

@@ -47,7 +47,7 @@ import {
 import { emptyTaskSelection, visibleTaskIds } from "../features/task-edit/model/taskSelection";
 import { TaskEditDialog } from "../components/TaskEditDialog";
 import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
-import { Timeline } from "../components/Timeline";
+import { Timeline } from "./layout/Timeline";
 import { SettingsDialog } from "../components/SettingsDialog";
 import { ExportFormatDialog } from "../features/export/components/ExportFormatDialog";
 import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
@@ -58,8 +58,8 @@ import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/Hie
 import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
 import { CommandPalette } from "../features/commands/components/CommandPalette";
 import type { CommandPaletteRunTarget } from "../features/commands/model/commandPalette";
-import { StatusBar } from "../components/StatusBar";
-import { Toolbar } from "../components/Toolbar";
+import { StatusBar } from "./layout/StatusBar";
+import { Toolbar } from "./layout/Toolbar";
 import type { ScheduleToolbarTitleHandle } from "../features/task-edit/components/ScheduleToolbarTitle";
 import { ContextMenu } from "../features/commands/components/ContextMenu";
 import { buildContextMenuItems } from "../features/commands/operations/contextMenuItems";
@@ -273,7 +273,7 @@ import {
 import { useSchedule } from "./useSchedule";
 import { useAppUpdateFlow } from "../features/app-update/hooks/useAppAutoUpdate";
 import { readStoreDistribution } from "../model/storeDistribution";
-import { UpdateOfferNotice } from "../components/UpdateOfferNotice";
+import { UpdateOfferNotice } from "./layout/UpdateOfferNotice";
 import { getVersion } from "@tauri-apps/api/app";
 import { pickSaveableBetaVersion } from "../model/betaRelease";
 import { normalizeVersionLabel } from "../model/releaseNotes";

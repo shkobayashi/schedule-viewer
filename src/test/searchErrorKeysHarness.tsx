@@ -18,11 +18,11 @@ import { HierarchyNameDialog } from "../features/hierarchy-edit/components/Hiera
 import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
 import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
 import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
-import { StatusBar } from "../components/StatusBar";
+import { StatusBar } from "../app/layout/StatusBar";
 import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
 import { TaskEditDialog } from "../components/TaskEditDialog";
 import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
-import { Toolbar } from "../components/Toolbar";
+import { Toolbar } from "../app/layout/Toolbar";
 import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
 import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";

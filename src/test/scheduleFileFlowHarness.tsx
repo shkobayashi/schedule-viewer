@@ -16,7 +16,7 @@ import { FieldExtensionEditorOverlay } from "../features/catalogs/components/Fie
 import { RecoveryConflictDialog } from "../features/schedule-file/components/RecoveryConflictDialog";
 import { RecoveryInvalidDialog } from "../features/schedule-file/components/RecoveryInvalidDialog";
 import { MissingScheduleFileDialog } from "../features/schedule-file/components/MissingScheduleFileDialog";
-import { StatusBar } from "../components/StatusBar";
+import { StatusBar } from "../app/layout/StatusBar";
 import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
 import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";

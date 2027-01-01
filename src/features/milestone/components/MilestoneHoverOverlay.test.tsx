@@ -107,7 +107,7 @@ describe("MilestoneHoverOverlay", () => {
       "src/features/milestone/components/MilestoneHoverOverlay.tsx",
       "utf8",
     );
-    const timelineSource = readFileSync("src/components/Timeline.tsx", "utf8");
+    const timelineSource = readFileSync("src/app/layout/Timeline.tsx", "utf8");
     expect(overlaySource).not.toContain("bandTopPx");
     expect(timelineSource).not.toContain("bandTopPx");
   });

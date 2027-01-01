@@ -28,8 +28,8 @@ flowchart TD
 | `src/app/useToday.ts` | 今日の日付 |
 | `src/app/useScheduleFile.ts` | ファイル操作の組み立て。閉じる待ちは `src/features/window/model/windowCloseCoordination.ts` を読み、登録解除と破棄と残った窓の Tauri 呼び出しは window の io を呼ぶ。登録解除は組み立て側が window の io から渡す |
 | `src/app/useSchedulePeerNotice.ts` | 他ウィンドウの知らせ。前面と通知の購読は window の io を呼ぶ |
-| `src/app/layout/` | タイムラインの表示、パン、ポインタ、スペースキーのパン待ち |
-| `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/`。詳細パネル、編集ダイアログ、`StatusOptions.tsx`、設定ダイアログは段階 6 まで残る |
+| `src/app/layout/` | タイムライン、ツールバー、状態バー、更新の知らせ、タイムラインの表示、パン、ポインタ、スペースキーのパン待ち |
+| `src/components/` | 各ダイアログ。左一覧は `src/features/sidebar/`。詳細パネル、編集ダイアログ、`StatusOptions.tsx`、設定ダイアログは段階 6 まで残る |
 | `src/hooks/` | ファイル操作と MCP の混合試験。本番のファイル組み立ては `src/app/useScheduleFile.ts` にある |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
@@ -109,8 +109,8 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/app/useToday.ts` | 今日の日付 |
 | `src/app/useScheduleFile.ts` | ファイル操作の組み立て。閉じる待ちは `src/features/window/model/windowCloseCoordination.ts` を読み、登録解除と破棄と残った窓の Tauri 呼び出しは window の io を呼ぶ。登録解除は組み立て側が window の io から渡す |
 | `src/app/useSchedulePeerNotice.ts` | 他ウィンドウの知らせ。前面と通知の購読は window の io を呼ぶ |
-| `src/app/layout/` | タイムラインの表示、パン、ポインタ、スペースキーのパン待ち |
-| `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI。`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`、`StatusOptions.tsx`、`SettingsDialog.tsx` は段階 6 までここに残る |
+| `src/app/layout/` | タイムライン、ツールバー、状態バー、更新の知らせ、タイムラインの表示、パン、ポインタ、スペースキーのパン待ち |
+| `src/components/` | 各ダイアログなど、機能フォルダへ未移行の UI。`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`、`StatusOptions.tsx`、`SettingsDialog.tsx` は段階 6 までここに残る |
 | `src/hooks/` | ファイル操作と MCP の混合試験。本番のファイル組み立ては `src/app/useScheduleFile.ts` にある |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。残る Tauri 呼び出しは段階 5 までここに残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |

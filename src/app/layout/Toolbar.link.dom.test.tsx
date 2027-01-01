@@ -9,8 +9,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Toolbar } from "./Toolbar";
-import { sampleScheduleDocument } from "../sample/schedule";
-import type { ScheduleFilters } from "../model/types";
+import { sampleScheduleDocument } from "../../sample/schedule";
+import type { ScheduleFilters } from "../../model/types";
 
 const OPEN_FILTERS: ScheduleFilters = {
   assignee: "all",

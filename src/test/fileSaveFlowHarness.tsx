@@ -13,7 +13,7 @@ import { ExternalChangeDialog } from "../features/schedule-file/components/Exter
 import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
 import { JsonDialog } from "../features/schedule-file/components/JsonDialog";
 import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
-import { StatusBar } from "../components/StatusBar";
+import { StatusBar } from "../app/layout/StatusBar";
 import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
 import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";

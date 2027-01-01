@@ -43,7 +43,7 @@ const milestoneHoverOverlayFile =
 const lockKonvaFile = "src/shared/chart-space/components/lockKonvaDragAxis.ts";
 const milestoneBandLayoutFile =
   "src/features/milestone/model/milestoneBandLayout.ts";
-const timelineFile = "src/components/Timeline.tsx";
+const timelineFile = "src/app/layout/Timeline.tsx";
 const chartBarBubbleLayoutFile =
   "src/features/speech-bubble/model/chartBarBubbleLayout.ts";
 const bubbleLayoutFile = "src/features/speech-bubble/model/bubbleLayout.ts";
@@ -74,7 +74,7 @@ const sidebarVisibleRowsFile = "src/features/sidebar/model/visibleRows.ts";
 const sidebarVisibleRowsTestFile =
   "src/features/sidebar/model/visibleRows.test.ts";
 const timelineChartBodyStageFile =
-  "src/components/timeline/TimelineChartBodyStage.tsx";
+  "src/app/layout/timeline/TimelineChartBodyStage.tsx";
 const barUseTimelineBarResizeFile =
   "src/features/bar/hooks/useTimelineBarResize.ts";
 const barDragDatesFile = "src/features/bar/model/dragDates.ts";
@@ -671,7 +671,7 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
   });
 
   it(
-    "does not run chart-space scroll-y rule on src/components/timeline/TimelineChartBodyStage.tsx",
+    "does not run chart-space scroll-y rule on src/app/layout/timeline/TimelineChartBodyStage.tsx",
     async () => {
       const results = await eslint.lintText("const a = y - scrollY;", {
         filePath: path.join(repoRootResolved, timelineChartBodyStageFile),

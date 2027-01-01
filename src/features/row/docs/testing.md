@@ -4,7 +4,7 @@
 
 本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/rows.ts` と `model/rows.test.ts`）。いま 1 対 1 があるのは `rows`、`reorderDragBlock`、`stickyRows`、`useStickyRowLayout`、`useSidebarRowReorder`、`useRowReorderPreview`、`useScheduleRowReorder`、`taskOrder`、`groupOrder`、`categoryOrder`、`outlineTaskOrder` です。
 
-`components/TimelineStickyParentRows.tsx` の組み立て確認は、機能外の `src/components/timeline/timelineT5Modules.test.ts` に残します。
+`components/TimelineStickyParentRows.tsx` の組み立て確認は、機能外の `src/app/layout/timeline/timelineT5Modules.test.ts` に残します。
 
 ## 機能外に残す試験
 
