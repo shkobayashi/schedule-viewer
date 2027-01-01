@@ -5987,120 +5987,135 @@ input[type="week"],
             </div>
           ) : null}
           <Timeline
-            statuses={displayStatuses}
-            rowColors={displayColors}
-            visibleRows={showScheduleBody ? chartVisibleRows : []}
-            width={Math.max(200, timelineWidth)}
-            rowHeight={rowHeight}
-            barHeight={barHeight}
-            headerHeight={headerHeight}
-            bodyHeight={bodyHeight}
-            pxPerDay={pxPerDay}
-            scrollX={scrollX}
-            scrollY={scrollY}
-            tier={tier}
-            timelineStart={viewStart}
-            timelineEnd={viewTimelineEnd}
-            totalDays={viewTotalDays}
-            dateToX={view.dateToX}
-            xToDate={view.xToDate}
-            selectedTaskIds={selectedTaskIdSet}
-            selectedTaskId={schedule.selectedTaskId}
-            onSelectTask={handleSelectTask}
-            onClearSelection={schedule.clearSelection}
-            onMoveTask={handleMoveTask}
-            onResizeStart={handleResizeStart}
-            onResizeEnd={handleResizeEnd}
-            links={links}
-            connections={taskConnections}
-            onOpenEdit={openTaskFromChart}
-            onTaskContextMenu={openTaskContextMenuFromChart}
-            onWheelBody={onWheelBody}
-            onWheelHeader={onWheelHeader}
-            onPan={panBy}
-            milestones={showScheduleBody ? schedule.milestonesForBandLayout : []}
-            milestoneBandLayout={milestoneBandLayout}
-            milestoneBandHeight={showScheduleBody ? milestoneBandHeight : 0}
-            milestoneLaneHeight={milestoneLaneHeight}
-            milestoneDiamondSize={milestoneDiamondSize}
-            milestoneFontSize={milestoneFontSize}
-            onMoveMilestone={schedule.moveMilestoneByDays}
-            onOpenMilestone={schedule.openMilestoneEdit}
-            onMilestoneContextMenu={openMilestoneContextMenu}
-            milestoneGuideLineIds={milestoneGuideLineIds}
-            onToggleMilestoneGuideLine={toggleMilestoneGuideLine}
-            diffMarkedMilestoneId={diffNavigationMark.chartMilestoneId}
-            diffMarkStrokeWidth={Math.max(2, Math.round(3 * uiScale))}
-            today={schedule.today}
-            memberCatalog={displayMemberMap}
-            calendar={displayCalendar}
-            colorScheme={resolvedColorScheme}
-            linkSourceId={linkSourceId}
-            chartLinkKind={linkKind}
-            onLinkTargetClick={onLinkTargetClick}
-            onLinkContextMenu={openLinkContextMenu}
-            onAddMilestoneContextMenu={openAddMilestoneContextMenu}
-            onChartPointer={(pointer) => {
-              chartPointerRef.current = pointer;
-              if (!isSpeechBubbleDragInteractionLocked()) {
-                setHoveredTaskId(pointer.hoverTaskId);
-              }
+            view={{
+              statuses: displayStatuses,
+              rowColors: displayColors,
+              visibleRows: showScheduleBody ? chartVisibleRows : [],
+              width: Math.max(200, timelineWidth),
+              rowHeight,
+              barHeight,
+              headerHeight,
+              bodyHeight,
+              pxPerDay,
+              scrollX,
+              scrollY,
+              tier,
+              timelineStart: viewStart,
+              timelineEnd: viewTimelineEnd,
+              totalDays: viewTotalDays,
+              dateToX: view.dateToX,
+              xToDate: view.xToDate,
+              onWheelBody,
+              onWheelHeader,
+              onPan: panBy,
+              today: schedule.today,
+              memberCatalog: displayMemberMap,
+              calendar: displayCalendar,
+              colorScheme: resolvedColorScheme,
+              onChartPointer: (pointer) => {
+                chartPointerRef.current = pointer;
+                if (!isSpeechBubbleDragInteractionLocked()) {
+                  setHoveredTaskId(pointer.hoverTaskId);
+                }
+              },
+              sticky: stickyLayout,
+              showLightningLine,
+              uiScale,
+              sidebarWidth,
+              onWheelBodyDom,
             }}
-            sticky={stickyLayout}
-            showLightningLine={showLightningLine}
-            onBarDragActiveChange={setChartBarDragging}
-            explanationOverlay={schedule.explanationOverlay}
-            explainOverlayCategories={schedule.categories}
-            explainOverlayOutline={schedule.outline}
-            explainOverlayLiveAnchorsRef={explainOverlayLiveAnchorsRef}
-            uiScale={uiScale}
-            sidebarWidth={sidebarWidth}
-            canEditDocument={scheduleFile.startupSettled}
-            bubbles={schedule.bubbles}
-            onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
-            onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
-            onCommitSpeechBubbleRetarget={schedule.commitSpeechBubbleRetarget}
-            onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
-            onDeleteSpeechBubble={schedule.deleteSpeechBubble}
-            onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
-            speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
-            onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
-            selectedBubbleId={soleSelectedBubbleId(schedule.selectedBubbleIds)}
-            selectedBubbleIds={schedule.selectedBubbleIds}
-            selectedTaskIdsForBubbles={schedule.selectedTaskIds}
-            setSelectedBubbleIds={schedule.setSelectedBubbleIds}
-            clearTaskSelection={schedule.clearSelection}
-            restoreTaskSelection={(ids) => {
-              schedule.setTaskSelection(
-                ids.length === 0
-                  ? emptyTaskSelection()
-                  : {
-                      ids: [...ids],
-                      anchorId: ids[ids.length - 1]!,
-                      activeId: ids[ids.length - 1]!,
-                    },
-              );
+            selection={{
+              selectedTaskIds: selectedTaskIdSet,
+              selectedTaskId: schedule.selectedTaskId,
+              onSelectTask: handleSelectTask,
+              onClearSelection: schedule.clearSelection,
+              canEditDocument: scheduleFile.startupSettled,
             }}
-            commandKey={commandKey}
-            onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
-            speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
-            onSpeechBubbleRequestEditConsumed={
-              schedule.clearSpeechBubbleRequestEdit
-            }
-            speechBubbleEditingId={schedule.speechBubbleEditingId}
-            onSpeechBubbleEditingIdChange={schedule.setSpeechBubbleEditingId}
-            hoveredBubbleIdRef={hoveredBubbleIdRef}
-            onWheelBodyDom={onWheelBodyDom}
-            onSpeechBubbleTextEditingChange={setSpeechBubbleTextEditing}
-            onSpeechBubbleDraggingChange={setSpeechBubbleDragging}
-            speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
-            skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
-            bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
-            linkPolylinesRef={linkPolylinesRef}
-            collapsedBubbleIds={schedule.displayedCollapsedBubbleIdSet}
-            onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
-            bubblesHidden={schedule.bubblesHidden}
-            bubbleBorderWidth={bubbleBorderWidth}
+            bars={{
+              onMoveTask: handleMoveTask,
+              onResizeStart: handleResizeStart,
+              onResizeEnd: handleResizeEnd,
+              onOpenEdit: openTaskFromChart,
+              onTaskContextMenu: openTaskContextMenuFromChart,
+              onBarDragActiveChange: setChartBarDragging,
+            }}
+            milestone={{
+              milestones: showScheduleBody
+                ? schedule.milestonesForBandLayout
+                : [],
+              milestoneBandLayout,
+              milestoneBandHeight: showScheduleBody ? milestoneBandHeight : 0,
+              milestoneLaneHeight,
+              milestoneDiamondSize,
+              milestoneFontSize,
+              onMoveMilestone: schedule.moveMilestoneByDays,
+              onOpenMilestone: schedule.openMilestoneEdit,
+              onMilestoneContextMenu: openMilestoneContextMenu,
+              milestoneGuideLineIds,
+              onToggleMilestoneGuideLine: toggleMilestoneGuideLine,
+              diffMarkedMilestoneId: diffNavigationMark.chartMilestoneId,
+              diffMarkStrokeWidth: Math.max(2, Math.round(3 * uiScale)),
+              onAddMilestoneContextMenu: openAddMilestoneContextMenu,
+            }}
+            links={{
+              links,
+              connections: taskConnections,
+              linkSourceId,
+              chartLinkKind: linkKind,
+              onLinkTargetClick,
+              onLinkContextMenu: openLinkContextMenu,
+              linkPolylinesRef,
+            }}
+            speechBubbles={{
+              bubbles: schedule.bubbles,
+              onCommitSpeechBubbleText: schedule.commitSpeechBubbleText,
+              onCommitSpeechBubbleMove: schedule.commitSpeechBubbleMove,
+              onCommitSpeechBubbleRetarget: schedule.commitSpeechBubbleRetarget,
+              onCommitSpeechBubbleWidth: schedule.commitSpeechBubbleWidth,
+              onDeleteSpeechBubble: schedule.deleteSpeechBubble,
+              onSpeechBubbleContextMenu: openSpeechBubbleContextMenu,
+              speechBubbleAutoEditId: schedule.speechBubbleAutoEditId,
+              onSpeechBubbleAutoEditConsumed: schedule.clearSpeechBubbleAutoEdit,
+              selectedBubbleId: soleSelectedBubbleId(schedule.selectedBubbleIds),
+              selectedBubbleIds: schedule.selectedBubbleIds,
+              selectedTaskIdsForBubbles: schedule.selectedTaskIds,
+              setSelectedBubbleIds: schedule.setSelectedBubbleIds,
+              clearTaskSelection: schedule.clearSelection,
+              restoreTaskSelection: (ids) => {
+                schedule.setTaskSelection(
+                  ids.length === 0
+                    ? emptyTaskSelection()
+                    : {
+                        ids: [...ids],
+                        anchorId: ids[ids.length - 1]!,
+                        activeId: ids[ids.length - 1]!,
+                      },
+                );
+              },
+              commandKey,
+              onSelectedBubbleIdChange: schedule.setSelectedBubbleId,
+              speechBubbleRequestEditId: schedule.speechBubbleRequestEditId,
+              onSpeechBubbleRequestEditConsumed:
+                schedule.clearSpeechBubbleRequestEdit,
+              speechBubbleEditingId: schedule.speechBubbleEditingId,
+              onSpeechBubbleEditingIdChange: schedule.setSpeechBubbleEditingId,
+              hoveredBubbleIdRef,
+              onSpeechBubbleTextEditingChange: setSpeechBubbleTextEditing,
+              onSpeechBubbleDraggingChange: setSpeechBubbleDragging,
+              speechBubbleDiscardInProgressRef,
+              skipBubbleAutoSelectIdsRef: schedule.skipBubbleAutoSelectIdsRef,
+              bubbleMeasuredHeightsRef,
+              collapsedBubbleIds: schedule.displayedCollapsedBubbleIdSet,
+              onToggleSpeechBubbleCollapsed: schedule.toggleSpeechBubbleCollapsed,
+              bubblesHidden: schedule.bubblesHidden,
+              bubbleBorderWidth,
+            }}
+            explain={{
+              explanationOverlay: schedule.explanationOverlay,
+              explainOverlayCategories: schedule.categories,
+              explainOverlayOutline: schedule.outline,
+              explainOverlayLiveAnchorsRef,
+            }}
           />
         </div>
         {selectedDetailTask ? (

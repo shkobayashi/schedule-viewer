@@ -90,7 +90,7 @@ import {
 } from "../../shared/chart-space/model/chartDateScale";
 import { ChartSpaceProvider } from "../../shared/chart-space/components/ChartSpaceProvider";
 
-type TimelineProps = {
+type TimelineViewProps = {
   visibleRows: VisibleRow[];
   width: number;
   rowHeight: number;
@@ -106,6 +106,24 @@ type TimelineProps = {
   totalDays: number;
   dateToX: (d: Date) => number;
   xToDate: (x: number) => Date;
+  today: string;
+  statuses: readonly StatusItem[];
+  memberCatalog: Map<MemberId, Member> | null;
+  calendar: CalendarDocument | null;
+  colorScheme: ResolvedColorScheme;
+  rowColors: readonly ColorItem[] | null;
+  sticky: StickyLayout;
+  showLightningLine?: boolean;
+  uiScale?: number;
+  sidebarWidth: number;
+  onWheelBody: (e: Konva.KonvaEventObject<WheelEvent>) => void;
+  onWheelHeader: (e: Konva.KonvaEventObject<WheelEvent>) => void;
+  onPan: (dx: number, dy: number) => void;
+  onWheelBodyDom: (evt: WheelEvent) => void;
+  onChartPointer: (pointer: ChartPointer) => void;
+};
+
+type TimelineSelectionProps = {
   selectedTaskIds: ReadonlySet<ScheduleId>;
   selectedTaskId: ScheduleId | null;
   onSelectTask: (
@@ -113,6 +131,10 @@ type TimelineProps = {
     mod: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean },
   ) => void;
   onClearSelection: () => void;
+  canEditDocument: boolean;
+};
+
+type TimelineBarProps = {
   onMoveTask: (
     taskId: ScheduleId,
     deltaDays: number,
@@ -120,13 +142,12 @@ type TimelineProps = {
   ) => void;
   onResizeStart: (taskId: ScheduleId, groupX: number) => void;
   onResizeEnd: (taskId: ScheduleId, groupX: number, barWidth: number) => void;
-  links: DependencyLink[];
-  connections: TaskConnection[];
   onOpenEdit: (task: Task) => void;
   onTaskContextMenu: (taskId: ScheduleId, x: number, y: number) => void;
-  onWheelBody: (e: Konva.KonvaEventObject<WheelEvent>) => void;
-  onWheelHeader: (e: Konva.KonvaEventObject<WheelEvent>) => void;
-  onPan: (dx: number, dy: number) => void;
+  onBarDragActiveChange?: (active: boolean) => void;
+};
+
+type TimelineMilestoneProps = {
   milestones: Milestone[];
   milestoneBandLayout: import("../../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
   milestoneBandHeight: number;
@@ -140,12 +161,17 @@ type TimelineProps = {
   onToggleMilestoneGuideLine: (id: ScheduleId) => void;
   diffMarkedMilestoneId?: ScheduleId | null;
   diffMarkStrokeWidth?: number;
-  today: string;
-  statuses: readonly StatusItem[];
-  memberCatalog: Map<MemberId, Member> | null;
-  calendar: CalendarDocument | null;
-  colorScheme: ResolvedColorScheme;
-  rowColors: readonly ColorItem[] | null;
+  onAddMilestoneContextMenu: (
+    chartX: number,
+    clientX: number,
+    clientY: number,
+    bandY?: number,
+  ) => void;
+};
+
+type TimelineLinkProps = {
+  links: DependencyLink[];
+  connections: TaskConnection[];
   linkSourceId: ScheduleId | null;
   chartLinkKind: import("../../features/dependency-line/model/chartLinkMode").ChartLinkKind | null;
   onLinkTargetClick: (taskId: ScheduleId) => void;
@@ -156,25 +182,12 @@ type TimelineProps = {
     y: number,
     linkKind: "predecessor" | "connection",
   ) => void;
-  onAddMilestoneContextMenu: (
-    chartX: number,
-    clientX: number,
-    clientY: number,
-    bandY?: number,
-  ) => void;
-  onChartPointer: (pointer: ChartPointer) => void;
-  sticky: StickyLayout;
-  showLightningLine?: boolean;
-  onBarDragActiveChange?: (active: boolean) => void;
-  explanationOverlay?: ExplanationOverlayState | null;
-  explainOverlayCategories?: Category[];
-  explainOverlayOutline?: OutlineRoot;
-  explainOverlayLiveAnchorsRef?: React.MutableRefObject<
-    Map<ScheduleId, import("../../model/chartTextMetrics").TaskBarAnchor>
+  linkPolylinesRef?: MutableRefObject<
+    readonly import("../../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
   >;
-  uiScale?: number;
-  sidebarWidth: number;
-  canEditDocument: boolean;
+};
+
+type TimelineSpeechBubbleProps = {
   bubbles?: readonly SpeechBubble[];
   onCommitSpeechBubbleText: (bubbleId: ScheduleId, text: string) => void;
   onCommitSpeechBubbleMove: (
@@ -216,7 +229,6 @@ type TimelineProps = {
   speechBubbleEditingId?: ScheduleId | null;
   onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
   hoveredBubbleIdRef?: React.MutableRefObject<ScheduleId | null>;
-  onWheelBodyDom: (evt: WheelEvent) => void;
   onSpeechBubbleTextEditingChange?: (editing: boolean) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   speechBubbleDiscardInProgressRef?: MutableRefObject<(() => void) | null>;
@@ -224,114 +236,151 @@ type TimelineProps = {
   bubbleMeasuredHeightsRef?: MutableRefObject<
     ReadonlyMap<ScheduleId, number>
   >;
-  linkPolylinesRef?: MutableRefObject<
-    readonly import("../../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
-  >;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
   bubblesHidden?: boolean;
   bubbleBorderWidth?: BubbleBorderWidth;
 };
 
+type TimelineExplainProps = {
+  explanationOverlay?: ExplanationOverlayState | null;
+  explainOverlayCategories?: Category[];
+  explainOverlayOutline?: OutlineRoot;
+  explainOverlayLiveAnchorsRef?: React.MutableRefObject<
+    Map<ScheduleId, import("../../model/chartTextMetrics").TaskBarAnchor>
+  >;
+};
+
+type TimelineProps = {
+  view: TimelineViewProps;
+  selection: TimelineSelectionProps;
+  bars: TimelineBarProps;
+  milestone: TimelineMilestoneProps;
+  links: TimelineLinkProps;
+  speechBubbles: TimelineSpeechBubbleProps;
+  explain: TimelineExplainProps;
+};
+
 export function Timeline({
-  visibleRows,
-  width,
-  rowHeight,
-  barHeight,
-  headerHeight,
-  bodyHeight,
-  pxPerDay,
-  scrollX,
-  scrollY,
-  tier,
-  timelineStart,
-  timelineEnd,
-  totalDays,
-  dateToX,
-  xToDate,
-  selectedTaskIds,
-  selectedTaskId,
-  onSelectTask,
-  onClearSelection,
-  onMoveTask,
-  onResizeStart,
-  onResizeEnd,
-  links,
-  connections,
-  onOpenEdit,
-  onTaskContextMenu,
-  onWheelBody,
-  onWheelHeader,
-  onPan,
-  milestones,
-  milestoneBandLayout,
-  milestoneBandHeight,
-  milestoneLaneHeight,
-  milestoneDiamondSize,
-  milestoneFontSize,
-  onMoveMilestone,
-  onOpenMilestone,
-  onMilestoneContextMenu,
-  milestoneGuideLineIds,
-  onToggleMilestoneGuideLine,
-  diffMarkedMilestoneId = null,
-  diffMarkStrokeWidth = 3,
-  today,
-  statuses,
-  memberCatalog,
-  calendar,
-  colorScheme,
-  rowColors,
-  linkSourceId,
-  chartLinkKind,
-  onLinkTargetClick,
-  onLinkContextMenu,
-  onAddMilestoneContextMenu,
-  onChartPointer,
-  sticky,
-  showLightningLine = true,
-  onBarDragActiveChange,
-  explanationOverlay = null,
-  explainOverlayCategories = [],
-  explainOverlayOutline,
-  explainOverlayLiveAnchorsRef,
-  uiScale = 1,
-  sidebarWidth,
-  canEditDocument,
-  bubbles,
-  onCommitSpeechBubbleText,
-  onCommitSpeechBubbleMove,
-  onCommitSpeechBubbleRetarget,
-  onCommitSpeechBubbleWidth,
-  onDeleteSpeechBubble,
-  onSpeechBubbleContextMenu,
-  speechBubbleAutoEditId = null,
-  onSpeechBubbleAutoEditConsumed,
-  selectedBubbleId,
-  selectedBubbleIds: selectedBubbleIdsProp,
-  selectedTaskIdsForBubbles = [],
-  setSelectedBubbleIds,
-  clearTaskSelection,
-  restoreTaskSelection,
-  commandKey = false,
-  onSelectedBubbleIdChange,
-  speechBubbleRequestEditId = null,
-  onSpeechBubbleRequestEditConsumed,
-  speechBubbleEditingId = null,
-  onSpeechBubbleEditingIdChange,
-  hoveredBubbleIdRef,
-  onWheelBodyDom,
-  onSpeechBubbleTextEditingChange,
-  onSpeechBubbleDraggingChange,
-  speechBubbleDiscardInProgressRef,
-  skipBubbleAutoSelectIdsRef,
-  bubbleMeasuredHeightsRef,
-  linkPolylinesRef,
-  collapsedBubbleIds = new Set(),
-  onToggleSpeechBubbleCollapsed,
-  bubblesHidden = false,
-  bubbleBorderWidth = "standard",
+  view,
+  selection,
+  bars,
+  milestone,
+  links: linkProps,
+  speechBubbles,
+  explain,
 }: TimelineProps) {
+  const {
+    visibleRows,
+    width,
+    rowHeight,
+    barHeight,
+    headerHeight,
+    bodyHeight,
+    pxPerDay,
+    scrollX,
+    scrollY,
+    tier,
+    timelineStart,
+    timelineEnd,
+    totalDays,
+    dateToX,
+    xToDate,
+    today,
+    statuses,
+    memberCatalog,
+    calendar,
+    colorScheme,
+    rowColors,
+    sticky,
+    showLightningLine = true,
+    uiScale = 1,
+    sidebarWidth,
+    onWheelBody,
+    onWheelHeader,
+    onPan,
+    onWheelBodyDom,
+    onChartPointer,
+  } = view;
+  const {
+    selectedTaskIds,
+    selectedTaskId,
+    onSelectTask,
+    onClearSelection,
+    canEditDocument,
+  } = selection;
+  const {
+    onMoveTask,
+    onResizeStart,
+    onResizeEnd,
+    onOpenEdit,
+    onTaskContextMenu,
+    onBarDragActiveChange,
+  } = bars;
+  const {
+    milestones,
+    milestoneBandLayout,
+    milestoneBandHeight,
+    milestoneLaneHeight,
+    milestoneDiamondSize,
+    milestoneFontSize,
+    onMoveMilestone,
+    onOpenMilestone,
+    onMilestoneContextMenu,
+    milestoneGuideLineIds,
+    onToggleMilestoneGuideLine,
+    diffMarkedMilestoneId = null,
+    diffMarkStrokeWidth = 3,
+    onAddMilestoneContextMenu,
+  } = milestone;
+  const {
+    links,
+    connections,
+    linkSourceId,
+    chartLinkKind,
+    onLinkTargetClick,
+    onLinkContextMenu,
+    linkPolylinesRef,
+  } = linkProps;
+  const {
+    bubbles,
+    onCommitSpeechBubbleText,
+    onCommitSpeechBubbleMove,
+    onCommitSpeechBubbleRetarget,
+    onCommitSpeechBubbleWidth,
+    onDeleteSpeechBubble,
+    onSpeechBubbleContextMenu,
+    speechBubbleAutoEditId = null,
+    onSpeechBubbleAutoEditConsumed,
+    selectedBubbleId,
+    selectedBubbleIds: selectedBubbleIdsProp,
+    selectedTaskIdsForBubbles = [],
+    setSelectedBubbleIds,
+    clearTaskSelection,
+    restoreTaskSelection,
+    commandKey = false,
+    onSelectedBubbleIdChange,
+    speechBubbleRequestEditId = null,
+    onSpeechBubbleRequestEditConsumed,
+    speechBubbleEditingId = null,
+    onSpeechBubbleEditingIdChange,
+    hoveredBubbleIdRef,
+    onSpeechBubbleTextEditingChange,
+    onSpeechBubbleDraggingChange,
+    speechBubbleDiscardInProgressRef,
+    skipBubbleAutoSelectIdsRef,
+    bubbleMeasuredHeightsRef,
+    collapsedBubbleIds = new Set(),
+    onToggleSpeechBubbleCollapsed,
+    bubblesHidden = false,
+    bubbleBorderWidth = "standard",
+  } = speechBubbles;
+  const {
+    explanationOverlay = null,
+    explainOverlayCategories = [],
+    explainOverlayOutline,
+    explainOverlayLiveAnchorsRef,
+  } = explain;
   const linkMode = linkSourceId != null;
   const selectedBubbleIds = useMemo(
     () =>
