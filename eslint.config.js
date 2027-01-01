@@ -297,7 +297,7 @@ const taskEditPublicModelImportPath =
 
 /** 機能外から import してよい hierarchy-edit モジュール（拡張子なし・パスは features/hierarchy-edit/ 以降） */
 const hierarchyEditPublicImportPath =
-  "(?:model/hierarchyLevelEdit|model/hierarchyRowKind|model/outlineCrud|model/outlineTasks|components/DeleteHierarchyDialog|components/HierarchyLevelsDialog|components/HierarchyNameDialog|components/OutlineHeadingAddDialog)";
+  "(?:model/hierarchyLevelEdit|model/hierarchyRowKind|model/outlineCrud|model/outlineTasks|hooks/useHierarchyEditDialogs|hooks/useHierarchyEditMutations|components/DeleteHierarchyDialog|components/HierarchyLevelsDialog|components/HierarchyNameDialog|components/OutlineHeadingAddDialog)";
 
 /** 他機能から import してよい hierarchy-edit の公開 model のみ */
 const hierarchyEditPublicModelImportPath =

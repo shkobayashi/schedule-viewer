@@ -1,7 +1,7 @@
 import { rowSpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleLayout";
 import type { SpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleSnapAnchor";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
-import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { useCallback, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
 import {
   parseDate,
@@ -21,15 +21,12 @@ import {
 } from "../features/dependency-line/model/connectionGraph";
 import {
   bubbleRetargetWouldCycle,
-  collectDisappearingRowIdsForCategory,
-  collectDisappearingRowIdsForOutlineBranch,
   directChildrenOfBubble,
   moveSpeechBubbleToEnd,
   parseSpeechBubbleColor,
   removeBubblesForDeletedConnection,
   removeBubblesForDeletedMilestones,
   removeBubblesForDeletedPredecessorLink,
-  removeBubblesForDeletedRows,
   removeSpeechBubble,
   removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
@@ -52,7 +49,6 @@ import {
   taskParentBranchesInOutline,
 } from "../core/schedule/hierarchy";
 import {
-  applyLevelEditorCommit,
   documentHasExplicitLevels,
   levelDefsForEditor,
 } from "../features/hierarchy-edit/model/hierarchyLevelEdit";
@@ -62,19 +58,13 @@ import {
   dropPredecessorLinkInOutline,
   reorderTaskInOutlineParent,
   tasksInOutlineParent,
-  collectOutlineIds,
   tryAddPredecessorLinkInOutline,
 } from "../features/hierarchy-edit/model/outlineTasks";
 import {
-  appendOutlineChildBranch,
-  appendOutlineHeadingAtLevel,
   canDeleteOutlineBranch,
-  findOutlineBranchLevelIndex,
-  findOutlineBranchName,
-  insertOutlineSiblingAfter,
-  removeOutlineBranch,
-  renameOutlineBranch,
 } from "../features/hierarchy-edit/model/outlineCrud";
+import { useHierarchyEditDialogs } from "../features/hierarchy-edit/hooks/useHierarchyEditDialogs";
+import { useHierarchyEditMutations } from "../features/hierarchy-edit/hooks/useHierarchyEditMutations";
 import {
   computeVisibleRows,
 } from "../features/row/model/rows";
@@ -125,19 +115,10 @@ import {
 import {
   collectScheduleIds,
   findTaskOwner,
-  renameCategory,
-  renameGroup,
-  appendCategoryAtEnd,
-  appendLegacyHeadingFromToolbar,
-  appendGroupToCategory,
   canDeleteCategory,
   canDeleteGroup,
-  insertCategoryAfter,
-  insertGroupAfter,
   moveGroupToCategory,
   moveTaskToGroup,
-  removeCategory,
-  removeGroup,
   reorderCategories,
   reorderTaskInGroup,
   uniqueScheduleId,
@@ -162,9 +143,7 @@ import {
   type Category,
   type Milestone,
   type MilestoneGroup,
-  type OutlineRoot,
   type ScheduleId,
-  type ScheduleLevelDef,
   type SpeechBubble,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../model/types";
@@ -176,98 +155,6 @@ import {
 import {
   emptyTaskSelection,
 } from "../features/task-edit/model/taskSelection";
-
-type EditingHierarchy =
-  | { kind: "category" | "group" | "outline"; id: ScheduleId };
-
-export type AddingHierarchy =
-  | { kind: "category"; afterCategoryId: ScheduleId }
-  | { kind: "category-end" }
-  | { kind: "group"; categoryId: ScheduleId; afterGroupId: ScheduleId | null }
-  | { kind: "outline-toolbar" }
-  | { kind: "outline-sibling"; afterBranchId: ScheduleId }
-  | { kind: "outline-child"; parentBranchId: ScheduleId };
-
-function collectTakenIds(snapshot: DocumentSnapshot): Set<ScheduleId> {
-  const taken = collectScheduleIds(
-    snapshot.categories,
-    snapshot.milestoneGroups,
-    snapshot.milestones,
-  );
-  if (snapshot.outline != null) {
-    for (const id of collectOutlineIds(snapshot.outline)) {
-      taken.add(id);
-    }
-  }
-  return taken;
-}
-
-function hierarchyLevelLabel(
-  levels: ScheduleLevelDef[] | undefined,
-  levelIndex: number | null,
-  fallback: string,
-): string {
-  if (levels == null || levelIndex == null) return fallback;
-  return levels[levelIndex]?.name ?? fallback;
-}
-
-function findDeletingHierarchyTarget(
-  categories: Category[],
-  outline: OutlineRoot | undefined,
-  levels: ScheduleLevelDef[] | undefined,
-  deleting: { kind: "category" | "group" | "outline"; id: ScheduleId } | null,
-): { label: string; name: string } | null {
-  if (deleting == null) return null;
-  if (deleting.kind === "category") {
-    const category = categories.find((item) => item.id === deleting.id);
-    if (!category) return null;
-    return { label: "カテゴリ", name: category.name };
-  }
-  if (deleting.kind === "outline") {
-    const name = outline ? findOutlineBranchName(outline, deleting.id) : null;
-    if (!name) return null;
-    const levelIndex = outline
-      ? findOutlineBranchLevelIndex(outline, deleting.id)
-      : null;
-    return {
-      label: hierarchyLevelLabel(levels, levelIndex, "階層"),
-      name,
-    };
-  }
-  for (const category of categories) {
-    const group = category.groups.find((item) => item.id === deleting.id);
-    if (group) return { label: "グループ", name: group.name };
-  }
-  return null;
-}
-
-function findHierarchyTarget(
-  categories: Category[],
-  outline: OutlineRoot | undefined,
-  levels: ScheduleLevelDef[] | undefined,
-  editing: EditingHierarchy | null,
-): { title: string; name: string } | null {
-  if (editing == null) return null;
-  if (editing.kind === "category") {
-    const category = categories.find((item) => item.id === editing.id);
-    if (!category) return null;
-    return { title: "カテゴリ名", name: category.name };
-  }
-  if (editing.kind === "outline") {
-    const name = outline ? findOutlineBranchName(outline, editing.id) : null;
-    if (!name) return null;
-    const levelIndex = outline
-      ? findOutlineBranchLevelIndex(outline, editing.id)
-      : null;
-    const label = hierarchyLevelLabel(levels, levelIndex, "階層");
-    return { title: `${label}名`, name };
-  }
-  for (const category of categories) {
-    const group = category.groups.find((item) => item.id === editing.id);
-    if (group) return { title: "グループ名", name: group.name };
-  }
-  return null;
-}
 
 export function useSchedule(
   initialTitle: string,
@@ -322,15 +209,36 @@ export function useSchedule(
   const [editingMilestoneId, setEditingMilestoneId] = useState<ScheduleId | null>(
     null,
   );
-  const [editingHierarchy, setEditingHierarchy] = useState<EditingHierarchy | null>(
-    null,
-  );
-  const [addingHierarchy, setAddingHierarchy] = useState<AddingHierarchy | null>(
-    null,
-  );
-  const [deletingHierarchy, setDeletingHierarchy] = useState<
-    { kind: "category" | "group" | "outline"; id: ScheduleId } | null
-  >(null);
+  const {
+    editingHierarchy,
+    setEditingHierarchy,
+    addingHierarchy,
+    setAddingHierarchy,
+    deletingHierarchy,
+    setDeletingHierarchy,
+    pruneHierarchyDialogsForDocument,
+    openHierarchyEdit,
+    closeHierarchyEdit,
+    addingHierarchyTarget,
+    openAddCategoryAfter,
+    openAddCategoryAtEnd,
+    openAddOutlineHeadingFromToolbar,
+    openAddOutlineSiblingAfter,
+    openAddOutlineChild,
+    openAddGroupToCategory,
+    openAddGroupAfter,
+    closeAddingHierarchy,
+    outlineHeadingAddOpen,
+    openDeleteHierarchy,
+    closeDeleteHierarchy,
+    deletingHierarchyTarget,
+    editingHierarchyTarget,
+  } = useHierarchyEditDialogs({
+    categories,
+    outline,
+    levels,
+    documentRef,
+  });
   const prunedHiddenMilestoneGroupIdsRef = useRef<ScheduleId[]>([]);
   const displayedCollapsedRef = useRef<ReadonlySet<string>>(new Set());
   const visibleRowsRef = useRef<VisibleRow[]>([]);
@@ -497,8 +405,6 @@ export function useSchedule(
     | null
   >(null);
   const [diskEpoch, setDiskEpoch] = useState(0);
-  const [hierarchyEditorRelaxedMismatch, setHierarchyEditorRelaxedMismatch] =
-    useState(false);
   const today = useToday();
 
   const pruneUiForDocument = useCallback((snapshot: DocumentSnapshot) => {
@@ -523,22 +429,11 @@ export function useSchedule(
         ? current
         : null,
     );
-    setEditingHierarchy((current) => {
-      if (current == null) return null;
-      if (current.kind === "category") {
-        return snapshot.categories.some((category) => category.id === current.id)
-          ? current
-          : null;
-      }
-      const exists = snapshot.categories.some((category) =>
-        category.groups.some((group) => group.id === current.id),
-      );
-      return exists ? current : null;
-    });
+    pruneHierarchyDialogsForDocument(snapshot);
     setSelectedBubbleIds((current) =>
       pruneBubbleSelectionForDocument(snapshot, current),
     );
-  }, [pruneTaskEditDialogsForDocument, setLineageIncludesConnections, setLineageTaskId, setSelectedBubbleIds, setTaskSelection]);
+  }, [pruneHierarchyDialogsForDocument, pruneTaskEditDialogsForDocument, setLineageIncludesConnections, setLineageTaskId, setSelectedBubbleIds, setTaskSelection]);
 
   const documentSettersRef = useRef({
     setTitle,
@@ -622,22 +517,6 @@ export function useSchedule(
     onHistoryRedoApplied,
   });
 
-  const commitLevelDefinitions = useCallback(
-    (draft: ScheduleLevelDef[], hadDocumentLevels: boolean) => {
-      if (blockDocumentEditsRef?.current) return;
-      commitDocument((current) => {
-        const result = applyLevelEditorCommit(
-          current,
-          draft,
-          hadDocumentLevels,
-        );
-        setHierarchyEditorRelaxedMismatch(result.editorRelaxedMismatch);
-        return result.next;
-      });
-    },
-    [blockDocumentEditsRef, commitDocument],
-  );
-
   const commitTitle = useCallback(
     (rawInput: string): ScheduleTitleCommitResult => {
       const resolved = resolveScheduleTitleCommit(
@@ -671,6 +550,29 @@ export function useSchedule(
     [categories, levels, milestoneGroups, milestones, outline, title],
   );
 
+  const {
+    hierarchyEditorRelaxedMismatch,
+    commitLevelDefinitions,
+    saveHierarchyName,
+    saveHierarchyAdd,
+    saveOutlineHeadingAdd,
+    confirmDeleteHierarchy,
+  } = useHierarchyEditMutations({
+    commitDocument,
+    commitCategories,
+    documentRef,
+    blockDocumentEditsRef,
+    levels,
+    useLegacyCategoryRows: hierarchyLayout.useLegacyCategoryRows,
+    hierarchyLayoutAligned: hierarchyLayout.aligned,
+    editingHierarchy,
+    setEditingHierarchy,
+    addingHierarchy,
+    setAddingHierarchy,
+    deletingHierarchy,
+    setDeletingHierarchy,
+  });
+
   const hierarchyLayoutForMenus = useMemo(
     () =>
       hierarchyEditorRelaxedMismatch
@@ -678,12 +580,6 @@ export function useSchedule(
         : hierarchyLayout,
     [hierarchyEditorRelaxedMismatch, hierarchyLayout],
   );
-
-  useEffect(() => {
-    if (hierarchyLayout.aligned) {
-      setHierarchyEditorRelaxedMismatch(false);
-    }
-  }, [hierarchyLayout.aligned]);
 
   const hierarchyRowOptions = useMemo(
     () => ({
@@ -1183,352 +1079,6 @@ export function useSchedule(
   const editingMilestone = useMemo(
     () => milestones.find((milestone) => milestone.id === editingMilestoneId) ?? null,
     [editingMilestoneId, milestones],
-  );
-
-  const openHierarchyEdit = useCallback(
-    (kind: "category" | "group" | "outline", id: ScheduleId) => {
-      setEditingHierarchy({ kind, id });
-    },
-    [],
-  );
-
-  const closeHierarchyEdit = useCallback(() => {
-    setEditingHierarchy(null);
-  }, []);
-
-  const saveHierarchyName = useCallback(
-    (rawName: string): string | null => {
-      if (editingHierarchy == null) return "名前を保存できませんでした";
-      if (editingHierarchy.kind === "outline") {
-        const current = documentRef.current;
-        if (current.outline == null) return "名前を保存できませんでした";
-        const result = renameOutlineBranch(
-          current.outline,
-          editingHierarchy.id,
-          rawName,
-        );
-        if (result.error) return result.error;
-        if (result.changed) {
-          commitDocument((doc) => ({ ...doc, outline: result.outline }));
-        }
-        setEditingHierarchy(null);
-        return null;
-      }
-      const current = documentRef.current.categories;
-      const result =
-        editingHierarchy.kind === "category"
-          ? renameCategory(current, editingHierarchy.id, rawName)
-          : renameGroup(current, editingHierarchy.id, rawName);
-      if (result.error) return result.error;
-      if (result.changed) {
-        commitCategories(() => result.categories);
-      }
-      setEditingHierarchy(null);
-      return null;
-    },
-    [commitCategories, commitDocument, documentRef, editingHierarchy],
-  );
-
-  const addingHierarchyTarget = useMemo((): {
-    title: string;
-    initialName: string;
-  } | null => {
-    if (addingHierarchy == null) return null;
-    if (addingHierarchy.kind === "outline-toolbar") return null;
-    if (addingHierarchy.kind === "category" || addingHierarchy.kind === "category-end") {
-      return { title: "カテゴリを追加", initialName: "" };
-    }
-    if (addingHierarchy.kind === "group") {
-      return { title: "グループを追加", initialName: "" };
-    }
-    if (addingHierarchy.kind === "outline-sibling" && outline != null) {
-      const levelIndex = findOutlineBranchLevelIndex(
-        outline,
-        addingHierarchy.afterBranchId,
-      );
-      const label = hierarchyLevelLabel(levels, levelIndex, "階層");
-      return { title: `${label}を追加`, initialName: "" };
-    }
-    if (addingHierarchy.kind === "outline-child" && outline != null) {
-      const parentIndex = findOutlineBranchLevelIndex(
-        outline,
-        addingHierarchy.parentBranchId,
-      );
-      const childIndex =
-        parentIndex == null ? null : parentIndex + 1;
-      const label = hierarchyLevelLabel(levels, childIndex, "階層");
-      return { title: `${label}を追加`, initialName: "" };
-    }
-    return { title: "階層を追加", initialName: "" };
-  }, [addingHierarchy, levels, outline]);
-
-  const openAddCategoryAfter = useCallback((afterCategoryId: ScheduleId) => {
-    setAddingHierarchy({ kind: "category", afterCategoryId });
-  }, []);
-
-  const openAddCategoryAtEnd = useCallback(() => {
-    setAddingHierarchy({ kind: "category-end" });
-  }, []);
-
-  const openAddOutlineHeadingFromToolbar = useCallback(() => {
-    setAddingHierarchy({ kind: "outline-toolbar" });
-  }, []);
-
-  const openAddOutlineSiblingAfter = useCallback((afterBranchId: ScheduleId) => {
-    setAddingHierarchy({ kind: "outline-sibling", afterBranchId });
-  }, []);
-
-  const openAddOutlineChild = useCallback((parentBranchId: ScheduleId) => {
-    setAddingHierarchy({ kind: "outline-child", parentBranchId });
-  }, []);
-
-  const openAddGroupToCategory = useCallback((categoryId: ScheduleId) => {
-    setAddingHierarchy({ kind: "group", categoryId, afterGroupId: null });
-  }, []);
-
-  const openAddGroupAfter = useCallback((afterGroupId: ScheduleId) => {
-    for (const category of documentRef.current.categories) {
-      if (category.groups.some((group) => group.id === afterGroupId)) {
-        setAddingHierarchy({
-          kind: "group",
-          categoryId: category.id,
-          afterGroupId,
-        });
-        return;
-      }
-    }
-  }, [documentRef]);
-
-  const closeAddingHierarchy = useCallback(() => {
-    setAddingHierarchy(null);
-  }, []);
-
-  const saveHierarchyAdd = useCallback(
-    (rawName: string): string | null => {
-      if (addingHierarchy == null) return "追加できませんでした";
-      if (addingHierarchy.kind === "outline-toolbar") {
-        return "追加できませんでした";
-      }
-      const current = documentRef.current;
-      const taken = collectTakenIds(current);
-      const allocateId = () => {
-        const id = uniqueScheduleId(taken);
-        taken.add(id);
-        return id;
-      };
-      if (
-        addingHierarchy.kind === "outline-sibling" ||
-        addingHierarchy.kind === "outline-child"
-      ) {
-        if (current.outline == null || levels == null || levels.length <= 1) {
-          return "追加できませんでした";
-        }
-        const levelCount = levels.length;
-        const newBranchId = allocateId();
-        const result =
-          addingHierarchy.kind === "outline-sibling"
-            ? insertOutlineSiblingAfter(
-                current.outline,
-                addingHierarchy.afterBranchId,
-                levelCount,
-                levels,
-                rawName,
-                newBranchId,
-                allocateId,
-              )
-            : appendOutlineChildBranch(
-                current.outline,
-                addingHierarchy.parentBranchId,
-                levelCount,
-                levels,
-                rawName,
-                newBranchId,
-                allocateId,
-              );
-        if (result.error) return result.error;
-        if (result.changed) {
-          commitDocument((doc) => ({ ...doc, outline: result.outline }));
-        }
-        setAddingHierarchy(null);
-        return null;
-      }
-      if (addingHierarchy.kind === "category") {
-        const newCategoryId = allocateId();
-        const newGroupId = allocateId();
-        const result = insertCategoryAfter(
-          current.categories,
-          addingHierarchy.afterCategoryId,
-          rawName,
-          newCategoryId,
-          newGroupId,
-        );
-        if (result.error) return result.error;
-        if (result.changed) {
-          commitCategories(() => result.categories);
-        }
-        setAddingHierarchy(null);
-        return null;
-      }
-      if (addingHierarchy.kind === "category-end") {
-        const newCategoryId = allocateId();
-        const newGroupId = allocateId();
-        const result = appendCategoryAtEnd(
-          current.categories,
-          rawName,
-          newCategoryId,
-          newGroupId,
-        );
-        if (result.error) return result.error;
-        if (result.changed) {
-          commitCategories(() => result.categories);
-        }
-        setAddingHierarchy(null);
-        return null;
-      }
-      if (addingHierarchy.kind === "group") {
-        const newGroupId = allocateId();
-        const result =
-          addingHierarchy.afterGroupId == null
-            ? appendGroupToCategory(
-                current.categories,
-                addingHierarchy.categoryId,
-                rawName,
-                newGroupId,
-              )
-            : insertGroupAfter(
-                current.categories,
-                addingHierarchy.afterGroupId,
-                rawName,
-                newGroupId,
-              );
-        if (result.error) return result.error;
-        if (result.changed) {
-          commitCategories(() => result.categories);
-        }
-        setAddingHierarchy(null);
-        return null;
-      }
-      return "追加できませんでした";
-    },
-    [addingHierarchy, commitCategories, commitDocument, documentRef, levels],
-  );
-
-  const outlineHeadingAddOpen = addingHierarchy?.kind === "outline-toolbar";
-
-  const saveOutlineHeadingAdd = useCallback(
-    (
-      levelIndex: number,
-      parentBranchId: ScheduleId | null,
-      rawName: string,
-    ): string | null => {
-      const current = documentRef.current;
-      if (hierarchyLayout.useLegacyCategoryRows) {
-        const taken = collectTakenIds(current);
-        const allocateId = () => {
-          const id = uniqueScheduleId(taken);
-          taken.add(id);
-          return id;
-        };
-        const newCategoryId = allocateId();
-        const newGroupId = allocateId();
-        const result = appendLegacyHeadingFromToolbar(
-          current.categories,
-          levelIndex,
-          parentBranchId,
-          rawName,
-          newCategoryId,
-          newGroupId,
-        );
-        if (result.error) return result.error;
-        if (result.changed) {
-          commitCategories(() => result.categories);
-        }
-        setAddingHierarchy(null);
-        return null;
-      }
-      if (current.outline == null || levels == null || levels.length <= 1) {
-        return "追加できませんでした";
-      }
-      const levelCount = levels.length;
-      const taken = collectTakenIds(current);
-      const allocateId = () => {
-        const id = uniqueScheduleId(taken);
-        taken.add(id);
-        return id;
-      };
-      const newBranchId = allocateId();
-      const result = appendOutlineHeadingAtLevel(
-        current.outline,
-        levelCount,
-        levels,
-        levelIndex,
-        parentBranchId,
-        rawName,
-        newBranchId,
-        allocateId,
-      );
-      if (result.error) return result.error;
-      if (result.changed) {
-        commitDocument((doc) => ({ ...doc, outline: result.outline }));
-      }
-      setAddingHierarchy(null);
-      return null;
-    },
-    [commitCategories, commitDocument, documentRef, hierarchyLayout.useLegacyCategoryRows, levels],
-  );
-
-  const openDeleteHierarchy = useCallback(
-    (kind: "category" | "group" | "outline", id: ScheduleId) => {
-      setDeletingHierarchy({ kind, id });
-    },
-    [],
-  );
-
-  const closeDeleteHierarchy = useCallback(() => {
-    setDeletingHierarchy(null);
-  }, []);
-
-  const deletingHierarchyTarget = useMemo(
-    () =>
-      findDeletingHierarchyTarget(categories, outline, levels, deletingHierarchy),
-    [categories, deletingHierarchy, levels, outline],
-  );
-
-  const confirmDeleteHierarchy = useCallback(() => {
-    if (deletingHierarchy == null) return;
-    const { kind, id } = deletingHierarchy;
-    setDeletingHierarchy(null);
-    if (kind === "outline") {
-      commitDocument((current) => {
-        if (current.outline == null) return current;
-        const deleted = collectDisappearingRowIdsForOutlineBranch(current.outline, id);
-        return {
-          ...current,
-          outline: removeOutlineBranch(current.outline, id),
-          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
-        };
-      });
-      return;
-    }
-    commitDocument((current) => {
-      const deleted =
-        kind === "category"
-          ? collectDisappearingRowIdsForCategory(current.categories, id)
-          : new Set<ScheduleId>([id]);
-      return {
-        ...current,
-        categories:
-          kind === "category"
-            ? removeCategory(current.categories, id)
-            : removeGroup(current.categories, id),
-        bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
-      };
-    });
-  }, [commitDocument, deletingHierarchy]);
-
-  const editingHierarchyTarget = useMemo(
-    () => findHierarchyTarget(categories, outline, levels, editingHierarchy),
-    [categories, editingHierarchy, levels, outline],
   );
 
   const applyBulkTaskDraft = useCallback(
