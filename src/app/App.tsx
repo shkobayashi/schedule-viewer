@@ -8,22 +8,6 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import type Konva from "konva";
-import { DeleteMilestoneDialog } from "../features/milestone/components/DeleteMilestoneDialog";
-import { DeleteTaskDialog } from "../features/task-edit/components/DeleteTaskDialog";
-import { DiscardChangesDialog } from "../features/schedule-file/components/DiscardChangesDialog";
-import { ExternalChangeDialog } from "../features/schedule-file/components/ExternalChangeDialog";
-import { ExternalReloadDialog } from "../features/schedule-file/components/ExternalReloadDialog";
-import { MissingScheduleFileDialog } from "../features/schedule-file/components/MissingScheduleFileDialog";
-import { RecoveryConflictDialog } from "../features/schedule-file/components/RecoveryConflictDialog";
-import { RecoveryInvalidDialog } from "../features/schedule-file/components/RecoveryInvalidDialog";
-import { JsonDialog } from "../features/schedule-file/components/JsonDialog";
-import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
-import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
-import { DeleteHierarchyDialog } from "../features/hierarchy-edit/components/DeleteHierarchyDialog";
-import { HierarchyNameDialog } from "../features/hierarchy-edit/components/HierarchyNameDialog";
-import { OutlineHeadingAddDialog } from "../features/hierarchy-edit/components/OutlineHeadingAddDialog";
-import { MilestoneEditDialog } from "../features/milestone/components/MilestoneEditDialog";
-import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
 import type { TaskDetailPanelHandle } from "./layout/TaskDetailPanel";
 import { speechBubblePaletteTargetRow } from "../features/speech-bubble/model/bubbles";
 import {
@@ -39,19 +23,11 @@ import {
   visibleSpeechBubbleIdSet,
 } from "../features/speech-bubble/model/speechBubbleVisibility";
 import { visibleTaskIds } from "../features/task-edit/model/taskSelection";
-import { TaskEditDialog } from "./layout/TaskEditDialog";
-import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
-import { SettingsDialog } from "./layout/SettingsDialog";
-import { ExportFormatDialog } from "../features/export/components/ExportFormatDialog";
-import { GuideDialog } from "../features/onboarding/components/GuideDialog";
-import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
-import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
-import { CommandPalette } from "../features/commands/components/CommandPalette";
 import type { CommandPaletteRunTarget } from "../features/commands/model/commandPalette";
 import { AppChart } from "./layout/AppChart";
+import { AppCatalogOverlays, AppDialogs } from "./layout/AppDialogs";
 import { AppScreenBottom, AppScreenTop } from "./layout/AppScreenEnds";
 import type { ScheduleToolbarTitleHandle } from "../features/task-edit/components/ScheduleToolbarTitle";
-import { ContextMenu } from "../features/commands/components/ContextMenu";
 import { buildContextMenuItems } from "../features/commands/operations/contextMenuItems";
 import {
   dispatchCommandPaletteRunTarget,
@@ -86,17 +62,11 @@ import { useWindowTitle } from "../features/window/hooks/useWindowTitle";
 import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
 import { useStatusCatalog } from "../features/catalogs/hooks/useStatusCatalog";
 import { useStatusCatalogEditorOverlay } from "../features/catalogs/hooks/useStatusCatalogEditorOverlay";
-import { StatusCatalogEditorOverlay } from "../features/catalogs/components/StatusCatalogEditorOverlay";
 import { useColorCatalog } from "../features/catalogs/hooks/useColorCatalog";
 import { useColorCatalogEditorOverlay } from "../features/catalogs/hooks/useColorCatalogEditorOverlay";
 import { useMemberCatalogEditorOverlay } from "../features/catalogs/hooks/useMemberCatalogEditorOverlay";
-import { MemberCatalogEditorOverlay } from "../features/catalogs/components/MemberCatalogEditorOverlay";
 import type { MemberCatalogEditorPanelHandle } from "../features/catalogs/components/MemberCatalogEditorPanel";
-import { ColorCatalogEditorOverlay } from "../features/catalogs/components/ColorCatalogEditorOverlay";
-import {
-  FieldExtensionEditorOverlay,
-  type FieldExtensionEditorOverlayHandle,
-} from "../features/catalogs/components/FieldExtensionEditorOverlay";
+import type { FieldExtensionEditorOverlayHandle } from "../features/catalogs/components/FieldExtensionEditorOverlay";
 import { useFieldExtensionEditorOverlay } from "../features/catalogs/hooks/useFieldExtensionEditorOverlay";
 import {
   clearWorkspaceEditableFieldExtension,
@@ -221,13 +191,9 @@ import {
 } from "../features/catalogs/model/catalogMismatch";
 import { useFieldExtensionCatalog } from "../features/catalogs/hooks/useFieldExtensionCatalog";
 import {
-  firstFieldKeyCollision,
-  formatFieldKeyCollisionMessage,
   knownFieldKeysFromDefs,
   mergeExtensionFieldDefs,
 } from "../core/catalog/fieldExtensionMerge";
-import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
-import { readFieldExtensionDocumentsForIds } from "../features/catalogs/io/fieldExtensionAppData";
 import {
   chartCalendarForDisplay,
   chartMembersForDisplay,
@@ -273,9 +239,6 @@ import {
 import { useScheduleFile } from "./useScheduleFile";
 import {
   addTopLevelMenuLabel as addTopLevelMenuLabelFromLayout,
-  LEGACY_THREE_LEVEL_COUNT,
-  LEGACY_THREE_LEVEL_DEFS,
-  legacyCategoryParentSelectOptions,
   collectTasksFromDocument,
   findTaskInDocument,
   listTaskRefsFromDocument,
@@ -318,12 +281,10 @@ import {
 import { useMcpScreenBridge } from "../features/mcp/hooks/useMcpScreenBridge";
 import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
 import {
-  dependencyCountFromTasks,
   successorIdsFromTasks,
   visibleLinksFromTasks,
 } from "../features/dependency-line/model/dependencyGraph";
 import {
-  connectionAddCandidatesForAnchor,
   connectionPairRejection,
   visibleConnectionsFromTasks,
 } from "../features/dependency-line/model/connectionGraph";
@@ -332,8 +293,6 @@ import {
   requestChartLink,
   type ChartLinkKind,
 } from "../features/dependency-line/model/chartLinkMode";
-import { AddConnectionDialog } from "../features/dependency-line/components/AddConnectionDialog";
-import { milestoneLinkedByAnyTask } from "../features/milestone/model/milestones";
 import {
   ScheduleExportTooLargeError,
   type ScheduleExportFormat,
@@ -385,9 +344,6 @@ import {
   scrollYToShowSelectedTask,
 } from "../features/row/model/stickyRows";
 import {
-  findTaskPlace,
-} from "../features/task-edit/model/tasks";
-import {
   LAYOUT_HEADER_HEIGHT,
   scaledLayoutSizes,
 } from "../model/layoutSizes";
@@ -406,7 +362,6 @@ import {
 import {
   AUTO_UPDATE_LS_KEY,
   readAutoUpdateEnabled,
-  writeAutoUpdateEnabled,
 } from "../features/app-update/model/autoUpdate";
 import {
   applyResolvedColorScheme,
@@ -5851,118 +5806,16 @@ input[type="week"],
         setDiffFocusListOnMount={setDiffFocusListOnMount}
       />
         </div>
-        <FieldExtensionEditorOverlay
-          ref={fieldExtensionEditorPanelRef}
-          state={fieldExtensionEditorOverlay}
+        <AppCatalogOverlays
+          fieldExtensionEditorPanelRef={fieldExtensionEditorPanelRef}
+          fieldExtensionEditorOverlay={fieldExtensionEditorOverlay}
+          statusEditorOverlay={statusEditorOverlay}
+          statusCatalogEditorPanelRef={statusCatalogEditorPanelRef}
+          colorEditorOverlay={colorEditorOverlay}
+          colorCatalogEditorPanelRef={colorCatalogEditorPanelRef}
+          memberEditorOverlay={memberEditorOverlay}
+          memberCatalogEditorPanelRef={memberCatalogEditorPanelRef}
         />
-        {statusEditorOverlay.open ? (
-          <StatusCatalogEditorOverlay
-            mode={statusEditorOverlay.mode}
-            catalogs={statusEditorOverlay.catalogs}
-            editingCatalogId={statusEditorOverlay.editingCatalogId}
-            editingItems={statusEditorOverlay.editingItems}
-            itemsRevision={statusEditorOverlay.itemsRevision}
-            appliedCatalogId={statusEditorOverlay.appliedCatalogId}
-            workspaceFileLabel={statusEditorOverlay.workspaceFileLabel}
-            workspaceAppliedNote={statusEditorOverlay.workspaceAppliedNote}
-            busy={statusEditorOverlay.busy}
-            message={statusEditorOverlay.message}
-            setMessage={statusEditorOverlay.setMessage}
-            onDirtyChange={statusEditorOverlay.setDirty}
-            discardPrompt={statusEditorOverlay.discardPrompt}
-            copyConfirmOpen={statusEditorOverlay.copyConfirmOpen}
-            removeConfirmOpen={statusEditorOverlay.removeConfirmOpen}
-            dirty={statusEditorOverlay.dirty}
-            onConfirmDiscard={() => void statusEditorOverlay.confirmDiscard()}
-            onCancelDiscard={statusEditorOverlay.cancelDiscard}
-            onConfirmCopy={statusEditorOverlay.confirmCopy}
-            onCancelCopy={statusEditorOverlay.cancelCopy}
-            onRequestRemoveCatalog={statusEditorOverlay.requestRemoveCatalog}
-            onConfirmRemoveCatalog={() =>
-              void statusEditorOverlay.confirmRemoveCatalog()
-            }
-            onCancelRemoveCatalog={statusEditorOverlay.cancelRemoveCatalog}
-            onSelectCatalog={statusEditorOverlay.selectCatalog}
-            onRequestClose={statusEditorOverlay.requestClose}
-            onRequestNewList={statusEditorOverlay.requestNewList}
-            onRequestCopyList={statusEditorOverlay.requestCopyList}
-            onSaveApp={statusEditorOverlay.save}
-            onSaveWorkspace={statusEditorOverlay.saveWorkspace}
-            editorPanelRef={statusCatalogEditorPanelRef}
-          />
-        ) : null}
-        {colorEditorOverlay.open ? (
-          <ColorCatalogEditorOverlay
-            mode={colorEditorOverlay.mode}
-            catalogs={colorEditorOverlay.catalogs}
-            editingCatalogId={colorEditorOverlay.editingCatalogId}
-            editingItems={colorEditorOverlay.editingItems}
-            itemsRevision={colorEditorOverlay.itemsRevision}
-            appliedCatalogId={colorEditorOverlay.appliedCatalogId}
-            workspaceFileLabel={colorEditorOverlay.workspaceFileLabel}
-            workspaceAppliedNote={colorEditorOverlay.workspaceAppliedNote}
-            busy={colorEditorOverlay.busy}
-            message={colorEditorOverlay.message}
-            setMessage={colorEditorOverlay.setMessage}
-            onDirtyChange={colorEditorOverlay.setDirty}
-            discardPrompt={colorEditorOverlay.discardPrompt}
-            copyConfirmOpen={colorEditorOverlay.copyConfirmOpen}
-            removeConfirmOpen={colorEditorOverlay.removeConfirmOpen}
-            dirty={colorEditorOverlay.dirty}
-            onConfirmDiscard={() => void colorEditorOverlay.confirmDiscard()}
-            onCancelDiscard={colorEditorOverlay.cancelDiscard}
-            onConfirmCopy={colorEditorOverlay.confirmCopy}
-            onCancelCopy={colorEditorOverlay.cancelCopy}
-            onRequestRemoveCatalog={colorEditorOverlay.requestRemoveCatalog}
-            onConfirmRemoveCatalog={() =>
-              void colorEditorOverlay.confirmRemoveCatalog()
-            }
-            onCancelRemoveCatalog={colorEditorOverlay.cancelRemoveCatalog}
-            onSelectCatalog={colorEditorOverlay.selectCatalog}
-            onRequestClose={colorEditorOverlay.requestClose}
-            onRequestNewList={colorEditorOverlay.requestNewList}
-            onRequestCopyList={colorEditorOverlay.requestCopyList}
-            onSaveApp={colorEditorOverlay.save}
-            onSaveWorkspace={colorEditorOverlay.saveWorkspace}
-            editorPanelRef={colorCatalogEditorPanelRef}
-          />
-        ) : null}
-        {memberEditorOverlay.open ? (
-          <MemberCatalogEditorOverlay
-            mode={memberEditorOverlay.mode}
-            catalogs={memberEditorOverlay.catalogs}
-            editingCatalogId={memberEditorOverlay.editingCatalogId}
-            editingItems={memberEditorOverlay.editingItems}
-            itemsRevision={memberEditorOverlay.itemsRevision}
-            appliedCatalogId={memberEditorOverlay.appliedCatalogId}
-            workspaceFileLabel={memberEditorOverlay.workspaceFileLabel}
-            workspaceAppliedNote={memberEditorOverlay.workspaceAppliedNote}
-            busy={memberEditorOverlay.busy}
-            message={memberEditorOverlay.message}
-            setMessage={memberEditorOverlay.setMessage}
-            onDirtyChange={memberEditorOverlay.setDirty}
-            discardPrompt={memberEditorOverlay.discardPrompt}
-            copyConfirmOpen={memberEditorOverlay.copyConfirmOpen}
-            removeConfirmOpen={memberEditorOverlay.removeConfirmOpen}
-            dirty={memberEditorOverlay.dirty}
-            onConfirmDiscard={() => void memberEditorOverlay.confirmDiscard()}
-            onCancelDiscard={memberEditorOverlay.cancelDiscard}
-            onConfirmCopy={memberEditorOverlay.confirmCopy}
-            onCancelCopy={memberEditorOverlay.cancelCopy}
-            onRequestRemoveCatalog={memberEditorOverlay.requestRemoveCatalog}
-            onConfirmRemoveCatalog={() =>
-              void memberEditorOverlay.confirmRemoveCatalog()
-            }
-            onCancelRemoveCatalog={memberEditorOverlay.cancelRemoveCatalog}
-            onSelectCatalog={memberEditorOverlay.selectCatalog}
-            onRequestClose={memberEditorOverlay.requestClose}
-            onRequestNewList={memberEditorOverlay.requestNewList}
-            onRequestCopyList={memberEditorOverlay.requestCopyList}
-            onSaveApp={memberEditorOverlay.save}
-            onSaveWorkspace={memberEditorOverlay.saveWorkspace}
-            editorPanelRef={memberCatalogEditorPanelRef}
-          />
-        ) : null}
       </div>
       <p className="filter-panel-sr-only" role="status" aria-live="polite">
         {diffLiveStatus ?? ""}
@@ -6008,624 +5861,122 @@ input[type="week"],
         peerNoticeMessage={peerNoticeMessage}
         peerToastBottom={peerToastBottom}
       />
-      {contextMenu ? (
-        <ContextMenu
-          x={contextMenu.x}
-          y={contextMenu.y}
-          items={contextMenuItems}
-          onClose={closeContextMenu}
-        />
-      ) : null}
-      {schedule.editingNoteTask ? (
-        <TaskNoteDialog
-          key={`note-${schedule.editingNoteTask.id}:${schedule.diskEpoch}`}
-          task={schedule.editingNoteTask}
-          onClose={schedule.closeTaskNoteDialog}
-          onSave={(note) => {
-            const task = schedule.editingNoteTask;
-            if (task) schedule.saveTaskNote(task.id, note);
-          }}
-        />
-      ) : null}
-      {schedule.duplicatingTask ? (
-        <TaskEditDialog
-          statuses={displayStatuses}
-          colors={displayColors}
-          colorScheme={resolvedColorScheme}
-          key={`duplicate-${schedule.duplicatingTask.id}:${schedule.diskEpoch}`}
-          mode="duplicate"
-          task={schedule.duplicatingTask}
-          members={displayMembers ?? []}
-          memberCatalog={displayMemberMap}
-          tasks={taskRefs}
-          milestones={schedule.milestones}
-          successorIds={[]}
-          excludeTaskId={null}
-          onClose={schedule.closeDuplicateDialog}
-          onSave={(patch) => {
-            const result = schedule.duplicateTask(patch);
-            if (!result.ok) return result.error;
-            setFocusTaskId(result.id);
-            return null;
-          }}
-        />
-      ) : null}
-      {schedule.editingMilestone ? (
-        <MilestoneEditDialog
-          key={`${schedule.editingMilestone.id}:${schedule.diskEpoch}`}
-          milestone={schedule.editingMilestone}
-          milestoneGroups={schedule.milestoneGroups}
-          onClose={schedule.closeMilestoneEdit}
-          onSave={schedule.saveMilestoneEdit}
-        />
-      ) : null}
-      {schedule.editingHierarchyTarget ? (
-        <HierarchyNameDialog
-          key={`${schedule.editingHierarchyTarget.title}:${schedule.editingHierarchyTarget.name}:${schedule.diskEpoch}`}
-          title={schedule.editingHierarchyTarget.title}
-          initialName={schedule.editingHierarchyTarget.name}
-          onClose={schedule.closeHierarchyEdit}
-          onSave={schedule.saveHierarchyName}
-        />
-      ) : null}
-      {schedule.addingHierarchyTarget ? (
-        <HierarchyNameDialog
-          key={`add:${schedule.addingHierarchyTarget.title}:${schedule.diskEpoch}`}
-          title={schedule.addingHierarchyTarget.title}
-          initialName={schedule.addingHierarchyTarget.initialName}
-          primaryLabel="追加"
-          onClose={schedule.closeAddingHierarchy}
-          onSave={schedule.saveHierarchyAdd}
-        />
-      ) : null}
-      {schedule.outlineHeadingAddOpen &&
-      (schedule.hierarchyLayout.useLegacyCategoryRows ||
-        (schedule.outline != null && schedule.levels != null)) ? (
-        <OutlineHeadingAddDialog
-          key={`outline-heading:${schedule.diskEpoch}`}
-          levels={
-            schedule.hierarchyLayout.useLegacyCategoryRows
-              ? LEGACY_THREE_LEVEL_DEFS
-              : schedule.levels!
-          }
-          outline={schedule.outline}
-          categoryParentOptions={
-            schedule.hierarchyLayout.useLegacyCategoryRows
-              ? legacyCategoryParentSelectOptions(schedule.categories)
-              : undefined
-          }
-          levelCount={
-            schedule.hierarchyLayout.useLegacyCategoryRows
-              ? LEGACY_THREE_LEVEL_COUNT
-              : schedule.levels!.length
-          }
-          onClose={schedule.closeAddingHierarchy}
-          onSave={schedule.saveOutlineHeadingAdd}
-        />
-      ) : null}
-      {schedule.deletingHierarchyTarget ? (
-        <DeleteHierarchyDialog
-          label={schedule.deletingHierarchyTarget.label}
-          name={schedule.deletingHierarchyTarget.name}
-          onClose={schedule.closeDeleteHierarchy}
-          onConfirm={schedule.confirmDeleteHierarchy}
-        />
-      ) : null}
-      {addMilestoneOpen ? (
-        <MilestoneAddDialog
-          initialDate={addMilestoneInitialDate ?? schedule.today}
-          initialGroupId={addMilestoneInitialGroupId}
-          milestoneGroups={schedule.milestoneGroups}
-          onClose={() => {
-            setAddMilestoneOpen(false);
-            setAddMilestoneInitialDate(null);
-            setAddMilestoneInitialGroupId(null);
-          }}
-          onSave={(input) => {
-            const message = schedule.addMilestone(input);
-            if (message == null) {
-              setAddMilestoneOpen(false);
-              setAddMilestoneInitialDate(null);
-              setAddMilestoneInitialGroupId(null);
-            }
-            return message;
-          }}
-        />
-      ) : null}
-      {addOpen ? (
-        <TaskAddDialog
-          categories={schedule.categories}
-          parentBranches={
-            schedule.taskParentBranches.length > 0
-              ? schedule.taskParentBranches
-              : undefined
-          }
-          initialParentBranchId={schedule.taskParentBranches[0]?.id ?? null}
-          initialCategory={
-            (schedule.selectedTaskId
-              ? findTaskPlace(schedule.categories, schedule.selectedTaskId)
-              : null
-            )?.category ??
-            schedule.categories[0]?.name ??
-            ""
-          }
-          initialGroup={
-            (schedule.selectedTaskId
-              ? findTaskPlace(schedule.categories, schedule.selectedTaskId)
-              : null
-            )?.group ??
-            schedule.categories[0]?.groups[0]?.name ??
-            ""
-          }
-          initialStart={
-            findTaskInDocument(
-              schedule.categories,
-              schedule.outline,
-              schedule.selectedTaskId,
-            )?.start ?? schedule.today
-          }
-          initialEnd={
-            findTaskInDocument(
-              schedule.categories,
-              schedule.outline,
-              schedule.selectedTaskId,
-            )?.end ?? schedule.today
-          }
-          onClose={() => setAddOpen(false)}
-          onSave={(input) => {
-            const id = schedule.addTask({
-              ...input,
-              parentBranchId: input.parentBranchId,
-            });
-            setAddOpen(false);
-            if (id != null) setFocusTaskId(id);
-          }}
-        />
-      ) : null}
-      {deleteMilestoneId != null ? (
-        <DeleteMilestoneDialog
-          milestoneName={
-            schedule.milestones.find((item) => item.id === deleteMilestoneId)
-              ?.name ?? "このマイルストン"
-          }
-          hasLinkedTasks={milestoneLinkedByAnyTask(
-            schedule.categories,
-            deleteMilestoneId,
-          )}
-          onClose={() => setDeleteMilestoneId(null)}
-          onConfirm={() => {
-            schedule.deleteMilestone(deleteMilestoneId);
-            setDeleteMilestoneId(null);
-          }}
-        />
-      ) : null}
-      {chartConnectionOtherId != null &&
-      linkSourceId != null &&
-      findTaskInDocument(
-        schedule.categories,
-        schedule.outline,
-        linkSourceId,
-      ) != null ? (
-        <AddConnectionDialog
-          key={`${linkSourceId}:${chartConnectionOtherId}`}
-          anchorTaskId={linkSourceId}
-          anchorTaskName={
-            findTaskInDocument(
-              schedule.categories,
-              schedule.outline,
-              linkSourceId,
-            )!.name
-          }
-          initialOtherTaskId={chartConnectionOtherId}
-          candidates={connectionAddCandidatesForAnchor(
-            taskRefs,
-            linkSourceId,
-            schedule.connections,
-          )}
-          tasks={taskRefs}
-          onConfirm={(otherTaskId, label) => {
-            const error = addTaskConnection(linkSourceId, otherTaskId, label);
-            if (error) return error;
-            clearLinkMode();
-            return null;
-          }}
-          onClose={clearLinkMode}
-        />
-      ) : null}
-      {deleteOpen && schedule.selectedTaskIds.length > 0 ? (
-        <DeleteTaskDialog
-          taskName={
-            schedule.selectedTaskIds.length === 1
-              ? (findTaskInDocument(
-                  schedule.categories,
-                  schedule.outline,
-                  schedule.selectedTaskIds[0]!,
-                )?.name ?? "このタスク")
-              : undefined
-          }
-          bulkCount={
-            schedule.selectedTaskIds.length > 1
-              ? schedule.selectedTaskIds.length
-              : undefined
-          }
-          hasDependencies={schedule.selectedTaskIds.some(
-            (id) => dependencyCountFromTasks(documentTasks, id) > 0,
-          )}
-          onClose={() => setDeleteOpen(false)}
-          onConfirm={() => {
-            if (schedule.selectedTaskIds.length === 1) {
-              schedule.deleteTask(schedule.selectedTaskIds[0]!);
-            } else {
-              schedule.deleteTasks(schedule.selectedTaskIds);
-            }
-            setDeleteOpen(false);
-          }}
-        />
-      ) : null}
-      {settingsOpen ? (
-        <SettingsDialog
-          open={settingsOpen}
-          statusCatalog={{
-            settings: statusCatalogState.settings,
-            selectedCatalogLabel: statusCatalogState.selectedCatalogLabel,
-            onImport: handleStatusCatalogImport,
-            onSelectCatalog: statusCatalogState.selectCatalog,
-            onDeleteCatalog: handleStatusCatalogDelete,
-            onOpenEditor: () => {
-              setSettingsOpen(false);
-              statusEditorOverlay.openEditor();
-            },
-          }}
-          colorCatalog={{
-            settings: colorCatalogState.settings,
-            selectedCatalogLabel: colorCatalogState.selectedCatalogLabel,
-            onImport: handleColorCatalogImport,
-            onSelectCatalog: colorCatalogState.selectCatalog,
-            onDeleteCatalog: handleColorCatalogDelete,
-            onOpenEditor: () => {
-              setSettingsOpen(false);
-              colorEditorOverlay.openEditor();
-            },
-          }}
-          memberCatalog={{
-            settings: memberCatalogState.settings,
-            selectedCatalogLabel: memberCatalogState.selectedCatalogLabel,
-            onImport: handleMemberCatalogImport,
-            onSelectCatalog: memberCatalogState.selectCatalog,
-            onDeleteCatalog: handleMemberCatalogDelete,
-            onOpenEditor: () => {
-              setSettingsOpen(false);
-              memberEditorOverlay.openEditor();
-            },
-          }}
-          displayScalePreference={displayScalePreference}
-          onDisplayScaleChange={handleDisplayScaleChange}
-          colorSchemePreference={colorSchemePreference}
-          onColorSchemeChange={handleColorSchemeChange}
-          rowDensity={rowDensity}
-          onRowDensityChange={setRowDensity}
-          bubbleBorderWidth={bubbleBorderWidth}
-          onBubbleBorderWidthChange={setBubbleBorderWidth}
-          showLightningLine={showLightningLine}
-          onShowLightningLineChange={setShowLightningLine}
-          sidebarColumns={sidebarColumns}
-          onSidebarColumnsChange={setSidebarColumns}
-          initialSection={settingsSection}
-          onClose={handleSettingsClose}
-          calendarCatalog={{
-            settings: appCalendarState.settings,
-            selectedCatalogLabel: appCalendarState.selectedCatalogLabel,
-            loadError: appCalendarState.error,
-            onImport: appCalendarState.importCatalog,
-            onSelectCatalog: appCalendarState.selectCatalog,
-            onDeleteCatalog: appCalendarState.removeCatalog,
-            onCreateBlank: (catalogId, contents) =>
-              appCalendarState.saveCatalog(catalogId, contents, false),
-            onCopySelected: (catalogId, contents) =>
-              appCalendarState.saveCatalog(catalogId, contents, false),
-            readSelectedBody: async () => {
-              const id = appCalendarState.settings.selectedCatalogId;
-              if (!id) return null;
-              return invoke<string | null>("read_calendar_catalog", {
-                catalogId: id,
-              });
-            },
-          }}
-          workspaceBinding={workspaceBinding}
-          workspaceStatusEditor={
-            workspaceStatusEditTarget
-              ? {
-                  onOpenEditor: () => {
-                    setSettingsOpen(false);
-                    statusEditorOverlay.openEditor();
-                  },
-                }
-              : undefined
-          }
-          workspaceColorEditor={
-            workspaceColorEditTarget
-              ? {
-                  onOpenEditor: () => {
-                    setSettingsOpen(false);
-                    colorEditorOverlay.openEditor();
-                  },
-                }
-              : undefined
-          }
-          workspaceMemberEditor={
-            workspaceMemberEditTarget
-              ? {
-                  onOpenEditor: () => {
-                    setSettingsOpen(false);
-                    memberEditorOverlay.openEditor();
-                  },
-                }
-              : undefined
-          }
-          onCreateWorkspaceColorsCatalog={
-            workspaceBinding &&
-            workspaceBinding.document.colors == null &&
-            !workspaceColorsError(workspaceBinding.colors)
-              ? () => handleCreateWorkspaceColorsCatalog()
-              : undefined
-          }
-          autoUpdateEnabled={autoUpdateEnabled}
-          onAutoUpdateChange={(enabled) => {
-            writeAutoUpdateEnabled(enabled);
-            setAutoUpdateEnabled(enabled);
-          }}
-          onCheckForUpdates={() => handleCheckForUpdates(true)}
-          updateUiPhase={updateUiState.phase}
-          updateUiMessage={updateUiState.message ?? null}
-          onUpdateLater={onUpdateLater}
-          onUpdateInstall={() => void onUpdateInstall()}
-          updateOfferLiveAnnouncementKey={offerLiveAnnouncementKey}
-          registerOfferAnnouncement={registerOfferAnnouncement}
-          markOfferAnnounced={markOfferAnnounced}
-          onSaveBetaInstaller={() => void handleSaveBetaInstaller()}
-          betaInstallerStatusLine={betaInstallerStatusLine}
-          storeDistribution={storeDistribution}
-          fieldExtensionSettings={fieldExtensionCatalogState.settings}
-          fieldExtensionSelectedLabels={fieldExtensionCatalogState.selectedLabels}
-          fieldExtensionsError={fieldExtensionsCatalogError}
-          onImportFieldExtension={async (contents, overwrite) => {
-            const doc = parseFieldExtensionCatalogText(contents);
-            const current =
-              fieldExtensionCatalogState.settings.selectedCatalogIds;
-            const nextSelected = current.includes(doc.id)
-              ? current
-              : [...current, doc.id];
-            const documents = await readFieldExtensionDocumentsForIds(
-              nextSelected.filter((id) => id !== doc.id),
-            );
-            documents.push(doc);
-            const collision = firstFieldKeyCollision(documents);
-            if (collision != null) {
-              throw new Error(formatFieldKeyCollisionMessage(collision));
-            }
-            await fieldExtensionCatalogState.importCatalog(contents, overwrite);
-          }}
-          onToggleFieldExtension={async (catalogId, selected) => {
-            const current = fieldExtensionCatalogState.settings.selectedCatalogIds;
-            const next = selected
-              ? [...current, catalogId]
-              : current.filter((id) => id !== catalogId);
-            if (selected) {
-              const documents = await readFieldExtensionDocumentsForIds(next);
-              const collision = firstFieldKeyCollision(documents);
-              if (collision != null) {
-                throw new Error(formatFieldKeyCollisionMessage(collision));
-              }
-            }
-            await fieldExtensionCatalogState.setSelectedCatalogIds(next);
-          }}
-          onDeleteFieldExtension={fieldExtensionCatalogState.removeCatalog}
-          workspaceEditableFieldExtensionError={
-            workspaceEditableFieldExtensionErrorMessage
-          }
-          onCreateWorkspaceEditableFieldExtension={
-            workspaceBinding &&
-            workspaceBinding.editableFieldExtension.kind === "unset"
-              ? () => handleCreateWorkspaceEditableFieldExtension()
-              : undefined
-          }
-          onDeleteWorkspaceEditableFieldExtension={
-            workspaceBinding &&
-            workspaceBinding.editableFieldExtension.kind === "loaded"
-              ? () => handleDeleteWorkspaceEditableFieldExtension()
-              : undefined
-          }
-          onClearWorkspaceEditableFieldExtension={
-            workspaceBinding &&
-            workspaceBinding.document.editableFieldExtension != null &&
-            workspaceBinding.editableFieldExtension.kind === "error"
-              ? () => handleClearWorkspaceEditableFieldExtension()
-              : undefined
-          }
-          workspaceFieldExtensionEditor={
-            workspaceFieldExtensionEditTarget
-              ? {
-                  onOpenEditor: () => {
-                    setSettingsOpen(false);
-                    void fieldExtensionEditorOverlay.openEditor();
-                  },
-                }
-              : undefined
-          }
-          fieldExtensionEditor={
-            !workspaceBinding
-              ? {
-                  onOpenEditor: () => {
-                    setSettingsOpen(false);
-                    void fieldExtensionEditorOverlay.openEditor();
-                  },
-                }
-              : undefined
-          }
-          onMcpConfigCopied={() => markFirstRunStep("mcp")}
-          onJsonSkillsInstalled={() => {
-            revealPrepareLlmSteps();
-            markFirstRunStep("prepareSchedule");
-          }}
-        />
-      ) : null}
-      <HierarchyLevelsDialog
-        open={hierarchyLevelsOpen}
-        initialLevels={schedule.levelDefsForEditor()}
-        hadDocumentLevels={hierarchyHadDocumentLevels}
-        snapshot={schedule.getDocumentSnapshot()}
-        onClose={() => {
-          setHierarchyLevelsOpen(false);
-          hierarchyButtonRef.current?.focus();
-        }}
-        onCommit={(levels) => {
-          schedule.commitLevelDefinitions(levels, hierarchyHadDocumentLevels);
-        }}
+      <AppDialogs
+        contextMenu={contextMenu}
+        contextMenuItems={contextMenuItems}
+        closeContextMenu={closeContextMenu}
+        schedule={schedule}
+        scheduleFile={scheduleFile}
+        displayStatuses={displayStatuses}
+        displayColors={displayColors}
+        resolvedColorScheme={resolvedColorScheme}
+        displayMembers={displayMembers}
+        displayMemberMap={displayMemberMap}
+        taskRefs={taskRefs}
+        setFocusTaskId={setFocusTaskId}
+        addMilestoneOpen={addMilestoneOpen}
+        addMilestoneInitialDate={addMilestoneInitialDate}
+        addMilestoneInitialGroupId={addMilestoneInitialGroupId}
+        setAddMilestoneOpen={setAddMilestoneOpen}
+        setAddMilestoneInitialDate={setAddMilestoneInitialDate}
+        setAddMilestoneInitialGroupId={setAddMilestoneInitialGroupId}
+        addOpen={addOpen}
+        setAddOpen={setAddOpen}
+        deleteMilestoneId={deleteMilestoneId}
+        setDeleteMilestoneId={setDeleteMilestoneId}
+        chartConnectionOtherId={chartConnectionOtherId}
+        linkSourceId={linkSourceId}
+        addTaskConnection={addTaskConnection}
+        clearLinkMode={clearLinkMode}
+        deleteOpen={deleteOpen}
+        setDeleteOpen={setDeleteOpen}
+        documentTasks={documentTasks}
+        settingsOpen={settingsOpen}
+        statusCatalogState={statusCatalogState}
+        colorCatalogState={colorCatalogState}
+        memberCatalogState={memberCatalogState}
+        appCalendarState={appCalendarState}
+        fieldExtensionCatalogState={fieldExtensionCatalogState}
+        handleStatusCatalogImport={handleStatusCatalogImport}
+        handleStatusCatalogDelete={handleStatusCatalogDelete}
+        handleColorCatalogImport={handleColorCatalogImport}
+        handleColorCatalogDelete={handleColorCatalogDelete}
+        handleMemberCatalogImport={handleMemberCatalogImport}
+        handleMemberCatalogDelete={handleMemberCatalogDelete}
+        statusEditorOverlay={statusEditorOverlay}
+        colorEditorOverlay={colorEditorOverlay}
+        memberEditorOverlay={memberEditorOverlay}
+        fieldExtensionEditorOverlay={fieldExtensionEditorOverlay}
+        setSettingsOpen={setSettingsOpen}
+        displayScalePreference={displayScalePreference}
+        handleDisplayScaleChange={handleDisplayScaleChange}
+        colorSchemePreference={colorSchemePreference}
+        handleColorSchemeChange={handleColorSchemeChange}
+        rowDensity={rowDensity}
+        setRowDensity={setRowDensity}
+        bubbleBorderWidth={bubbleBorderWidth}
+        setBubbleBorderWidth={setBubbleBorderWidth}
+        showLightningLine={showLightningLine}
+        setShowLightningLine={setShowLightningLine}
+        sidebarColumns={sidebarColumns}
+        setSidebarColumns={setSidebarColumns}
+        settingsSection={settingsSection}
+        handleSettingsClose={handleSettingsClose}
+        workspaceBinding={workspaceBinding}
+        workspaceStatusEditTarget={workspaceStatusEditTarget}
+        workspaceColorEditTarget={workspaceColorEditTarget}
+        workspaceMemberEditTarget={workspaceMemberEditTarget}
+        workspaceFieldExtensionEditTarget={workspaceFieldExtensionEditTarget}
+        handleCreateWorkspaceColorsCatalog={handleCreateWorkspaceColorsCatalog}
+        autoUpdateEnabled={autoUpdateEnabled}
+        setAutoUpdateEnabled={setAutoUpdateEnabled}
+        handleCheckForUpdates={handleCheckForUpdates}
+        updateUiState={updateUiState}
+        onUpdateLater={onUpdateLater}
+        onUpdateInstall={onUpdateInstall}
+        offerLiveAnnouncementKey={offerLiveAnnouncementKey}
+        registerOfferAnnouncement={registerOfferAnnouncement}
+        markOfferAnnounced={markOfferAnnounced}
+        handleSaveBetaInstaller={handleSaveBetaInstaller}
+        betaInstallerStatusLine={betaInstallerStatusLine}
+        storeDistribution={storeDistribution}
+        fieldExtensionsCatalogError={fieldExtensionsCatalogError}
+        workspaceEditableFieldExtensionErrorMessage={workspaceEditableFieldExtensionErrorMessage}
+        handleCreateWorkspaceEditableFieldExtension={handleCreateWorkspaceEditableFieldExtension}
+        handleDeleteWorkspaceEditableFieldExtension={handleDeleteWorkspaceEditableFieldExtension}
+        handleClearWorkspaceEditableFieldExtension={handleClearWorkspaceEditableFieldExtension}
+        markFirstRunStep={markFirstRunStep}
+        revealPrepareLlmSteps={revealPrepareLlmSteps}
+        hierarchyLevelsOpen={hierarchyLevelsOpen}
+        hierarchyHadDocumentLevels={hierarchyHadDocumentLevels}
+        hierarchyButtonRef={hierarchyButtonRef}
+        setHierarchyLevelsOpen={setHierarchyLevelsOpen}
+        guideOpen={guideOpen}
+        setGuideOpen={setGuideOpen}
+        openShortcuts={openShortcuts}
+        shortcutsOpen={shortcutsOpen}
+        setShortcutsOpen={setShortcutsOpen}
+        commandPaletteOpen={commandPaletteOpen}
+        commandPaletteContext={commandPaletteContext}
+        setCommandPaletteOpen={setCommandPaletteOpen}
+        runCommandPalette={runCommandPalette}
+        jsonOpen={jsonOpen}
+        getCanonicalJson={getCanonicalJson}
+        setJsonOpen={setJsonOpen}
+        titleEditing={titleEditing}
+        detailPanelEditing={detailPanelEditing}
+        connectionAddDialogOpen={connectionAddDialogOpen}
+        setConnectionAddDialogOpen={setConnectionAddDialogOpen}
+        setDetailPanelEditing={setDetailPanelEditing}
+        exportOpen={exportOpen}
+        setExportOpen={setExportOpen}
+        editableFieldDefs={editableFieldDefs}
+        runScheduleExport={runScheduleExport}
+        exportError={exportError}
+        setExportError={setExportError}
+        diffError={diffError}
+        setDiffError={setDiffError}
       />
-      <GuideDialog
-        open={guideOpen}
-        onClose={() => setGuideOpen(false)}
-        onOpenShortcuts={openShortcuts}
-      />
-      <ShortcutsDialog
-        open={shortcutsOpen}
-        onClose={() => setShortcutsOpen(false)}
-      />
-      <CommandPalette
-        open={commandPaletteOpen}
-        context={commandPaletteContext}
-        onClose={() => setCommandPaletteOpen(false)}
-        onRun={runCommandPalette}
-      />
-      <JsonDialog
-        json={jsonOpen ? getCanonicalJson() : ""}
-        open={jsonOpen}
-        onClose={() => setJsonOpen(false)}
-      />
-      {scheduleFile.discardPromptOpen ? (
-        <DiscardChangesDialog
-          onConfirm={scheduleFile.confirmDiscardAndOpen}
-          onCancel={scheduleFile.cancelDiscard}
-        />
-      ) : null}
-      {scheduleFile.closePromptOpen ? (
-        <DiscardChangesDialog
-          title="未保存の変更があります"
-          message={
-            scheduleFile.closePromptForUpdate
-              ? "サンプルの変更は保存されていません。更新を入れると失われます。入れ直しますか？"
-              : "サンプルの変更は保存されていません。閉じると失われます。ウィンドウを閉じますか？"
-          }
-          confirmLabel={
-            scheduleFile.closePromptForUpdate ? "入れ直す" : "閉じる"
-          }
-          onConfirm={scheduleFile.confirmDiscardAndClose}
-          onCancel={scheduleFile.cancelClose}
-        />
-      ) : null}
-      {scheduleFile.recoveryConflictOpen &&
-      scheduleFile.recoveryConflictLabel ? (
-        <RecoveryConflictDialog
-          fileLabel={scheduleFile.recoveryConflictLabel}
-          missing={scheduleFile.recoveryConflictMissing}
-          onOpenDisk={scheduleFile.confirmRecoveryOpenDisk}
-          onRestoreEdits={scheduleFile.confirmRecoveryRestoreEdits}
-        />
-      ) : null}
-      {scheduleFile.missingScheduleLabel ? (
-        <MissingScheduleFileDialog
-          fileLabel={scheduleFile.missingScheduleLabel}
-          onClose={scheduleFile.dismissMissingSchedule}
-        />
-      ) : null}
-      {scheduleFile.recoveryInvalidOpen &&
-      scheduleFile.recoveryInvalidMessage ? (
-        <RecoveryInvalidDialog
-          message={scheduleFile.recoveryInvalidMessage}
-          onClose={scheduleFile.dismissRecoveryInvalid}
-          onDiscard={scheduleFile.discardRecoveryDraft}
-        />
-      ) : null}
-      {scheduleFile.externalChangeOpen ? (
-        <ExternalChangeDialog
-          onOverwrite={scheduleFile.confirmExternalOverwrite}
-          onSaveAs={scheduleFile.confirmExternalSaveAs}
-          onCancel={scheduleFile.cancelExternalChange}
-        />
-      ) : null}
-      {scheduleFile.externalReloadOpen && scheduleFile.externalReloadAssessment ? (
-        <ExternalReloadDialog
-          assessment={scheduleFile.externalReloadAssessment}
-          review={scheduleFile.externalReloadReview}
-          conflictReview={scheduleFile.externalReloadConflictReview}
-          hasOpenEditDialog={
-            titleEditing ||
-            detailPanelEditing ||
-            connectionAddDialogOpen ||
-            chartConnectionOtherId != null ||
-            hierarchyLevelsOpen ||
-            fieldExtensionEditorOverlay.open ||
-            statusEditorOverlay.open ||
-            colorEditorOverlay.open ||
-            memberEditorOverlay.open ||
-            schedule.editingNoteTask != null ||
-            schedule.editingMilestone != null ||
-            schedule.editingHierarchyTarget != null ||
-            schedule.addingHierarchyTarget != null ||
-            schedule.outlineHeadingAddOpen ||
-            schedule.deletingHierarchyTarget != null
-          }
-          diskUpdatedAgain={scheduleFile.diskUpdatedAgain}
-          onReload={() => {
-            setHierarchyLevelsOpen(false);
-            setConnectionAddDialogOpen(false);
-            fieldExtensionEditorOverlay.forceClose();
-            colorEditorOverlay.forceClose();
-            memberEditorOverlay.forceClose();
-            scheduleFile.confirmExternalReload();
-          }}
-          onKeepLocal={scheduleFile.keepLocalEditsOnExternalReload}
-          onApplyMerge={() => {
-            setDetailPanelEditing(false);
-            setConnectionAddDialogOpen(false);
-            setHierarchyLevelsOpen(false);
-            fieldExtensionEditorOverlay.forceClose();
-            colorEditorOverlay.forceClose();
-            memberEditorOverlay.forceClose();
-            scheduleFile.confirmBaselineMerge();
-          }}
-        />
-      ) : null}
-      {scheduleFile.errorMessage ? (
-        <ScheduleErrorDialog
-          title={scheduleFile.errorDialogTitle}
-          message={scheduleFile.errorMessage}
-          onClose={scheduleFile.dismissError}
-        />
-      ) : null}
-      {exportOpen ? (
-        <ExportFormatDialog
-          fieldDefs={editableFieldDefs}
-          onCancel={() => setExportOpen(false)}
-          onExport={(format, excelColumns, excelFieldColumns) => {
-            setExportOpen(false);
-            void runScheduleExport(format, excelColumns, excelFieldColumns);
-          }}
-        />
-      ) : null}
-      {exportError ? (
-        <ScheduleErrorDialog
-          title="書き出しに失敗しました"
-          message={exportError}
-          onClose={() => setExportError(null)}
-        />
-      ) : null}
-      {diffError ? (
-        <ScheduleErrorDialog
-          message={diffError}
-          onClose={() => setDiffError(null)}
-        />
-      ) : null}
     </div>
   );
 }
