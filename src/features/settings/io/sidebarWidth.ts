@@ -4,7 +4,7 @@ import {
   getDesktopWindowDisplayCache,
   isDesktopWindowDisplayHydrated,
   patchDesktopWindowDisplay,
-} from "../../../model/windowDisplayDesktopBridge";
+} from "../../window/model/windowDisplayDesktopBridge";
 import {
   SIDEBAR_WIDTH_DEFAULT,
   SIDEBAR_WIDTH_LS_KEY,

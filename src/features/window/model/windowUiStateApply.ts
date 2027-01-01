@@ -1,3 +1,4 @@
+// 責務: ファイルを開いたときのスクロールと選択の戻し方を決める。
 /** Path context when applying persisted scroll / selection / lineage (Issue #634). */
 
 export type WindowUiPathContext = {

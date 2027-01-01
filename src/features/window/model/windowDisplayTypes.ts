@@ -1,3 +1,4 @@
+// 責務: ウィンドウごとの表示状態の型と既定値を持つ。
 export type WindowDisplayScale = "auto" | 0.5 | 0.75 | 1 | 1.25 | 1.5 | 2;
 
 export type WindowRowDensity = "comfortable" | "compact";

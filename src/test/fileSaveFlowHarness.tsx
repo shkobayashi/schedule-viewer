@@ -19,7 +19,7 @@ import { useRecentFiles } from "../hooks/useRecentFiles";
 import { useSchedule } from "../hooks/useSchedule";
 import { useScheduleFile } from "../hooks/useScheduleFile";
 import { useTimelineView } from "../hooks/useTimelineView";
-import { shouldBumpTimelinePathEpochOnOpen } from "../model/windowUiStateApply";
+import { shouldBumpTimelinePathEpochOnOpen } from "../features/window/model/windowUiStateApply";
 import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import { successorIds } from "../features/dependency-line/model/dependencyGraph";

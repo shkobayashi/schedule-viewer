@@ -131,7 +131,7 @@ type UseScheduleFileOptions = {
   ) => { before: DocumentSnapshot; after: DocumentSnapshot } | null;
   reloadDocumentFromDisk: (document: ScheduleDocument) => void;
   onSchedulePathOpened: (
-    ctx: import("../model/windowUiStateApply").SchedulePathOpenContext,
+    ctx: import("../features/window/model/windowUiStateApply").SchedulePathOpenContext,
   ) => void;
   getWindowUiSnapshot: () => import("../model/windowUiState").WindowUiStateWrite;
   applyWindowUiState: (

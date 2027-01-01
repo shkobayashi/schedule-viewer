@@ -1,3 +1,4 @@
+// 責務: デスクトップ版の表示状態の控えを持つ。
 import { isTauri } from "@tauri-apps/api/core";
 import type { WindowDisplayState } from "./windowDisplayTypes";
 

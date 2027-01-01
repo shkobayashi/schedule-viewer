@@ -1,15 +1,18 @@
+// 責務: ウィンドウの表示状態を読み、変更を保存する。
 import { useCallback, useEffect, useRef } from "react";
-import { errorMessage } from "../model/errors";
-import { isTauri } from "../model/scheduleFile";
+import { errorMessage } from "../../../model/errors";
+import { isTauri } from "../../../model/scheduleFile";
+import { setDesktopWindowDisplayCache } from "../model/windowDisplayDesktopBridge";
 import {
   DEFAULT_WINDOW_DISPLAY_STATE,
+  type WindowDisplayState,
+} from "../model/windowDisplayTypes";
+import {
   migrateWindowDisplayViaTauri,
   readWindowDisplaySnapshotFromLocalStorage,
   readWindowDisplayStateViaTauri,
-  setDesktopWindowDisplayCache,
   writeWindowDisplayStateViaTauri,
-  type WindowDisplayState,
-} from "../model/windowDisplayState";
+} from "../io/windowDisplayIo";
 
 const DISPLAY_DEBOUNCE_MS = 400;
 

@@ -92,7 +92,7 @@ import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useS
 import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
-import { useWindowTitle } from "./hooks/useWindowTitle";
+import { useWindowTitle } from "./features/window/hooks/useWindowTitle";
 import { useMemberCatalog } from "./features/catalogs/hooks/useMemberCatalog";
 import { useStatusCatalog } from "./features/catalogs/hooks/useStatusCatalog";
 import { useStatusCatalogEditorOverlay } from "./features/catalogs/hooks/useStatusCatalogEditorOverlay";
@@ -233,7 +233,7 @@ import {
   scrollAfterWindowUiRestore,
   shouldBumpTimelinePathEpochOnOpen,
   type SchedulePathOpenContext,
-} from "./model/windowUiStateApply";
+} from "./features/window/model/windowUiStateApply";
 import {
   workspaceCalendarError,
   workspaceMemberCatalogLabel,
@@ -276,12 +276,12 @@ import {
   HIERARCHY_MISMATCH_MESSAGE,
 } from "./core/schedule/hierarchy";
 import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
-import { useWindowDisplayPersistence } from "./hooks/useWindowDisplayPersistence";
+import { useWindowDisplayPersistence } from "./features/window/hooks/useWindowDisplayPersistence";
 import {
   getDesktopWindowDisplayCache,
   registerWindowDisplayPersistListener,
-  type WindowDisplayState,
-} from "./model/windowDisplayState";
+} from "./features/window/model/windowDisplayDesktopBridge";
+import type { WindowDisplayState } from "./features/window/model/windowDisplayTypes";
 import { useTimelineView } from "./hooks/useTimelineView";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./features/diff/model/scheduleDiff";
 import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./features/diff/model/scheduleDiffLoad";

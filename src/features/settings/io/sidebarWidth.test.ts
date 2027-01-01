@@ -5,10 +5,10 @@ import {
 } from "../model/sidebarWidth";
 import { readSidebarWidth, writeSidebarWidth } from "./sidebarWidth";
 import {
-  DEFAULT_WINDOW_DISPLAY_STATE,
   resetDesktopWindowDisplayCacheForTests,
   setDesktopWindowDisplayCache,
-} from "../../../model/windowDisplayState";
+} from "../../window/model/windowDisplayDesktopBridge";
+import { DEFAULT_WINDOW_DISPLAY_STATE } from "../../window/model/windowDisplayTypes";
 
 const tauriEnv = vi.hoisted(() => ({ desktop: false }));
 
