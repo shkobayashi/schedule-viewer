@@ -14,7 +14,10 @@ import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/Hie
 import { JsonDialog } from "../features/schedule-file/components/JsonDialog";
 import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
 import { StatusBar } from "../components/StatusBar";
-import { useAppKeyboard } from "../hooks/useAppKeyboard";
+import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
+import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
+import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
+import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useRecentFiles } from "../features/schedule-file/hooks/useRecentFiles";
 import { useSchedule } from "../hooks/useSchedule";
 import { useScheduleFile } from "../hooks/useScheduleFile";
@@ -261,6 +264,11 @@ export const FileSaveFlowHarness = forwardRef<
     displayScalePreferenceRef: { current: "auto" },
     uiScaleRef: { current: 1 },
     onDisplayScaleChange: () => {},
+    writeDisplayScalePreference,
+    requestApplicationQuit: () => {
+      void requestApplicationQuitViaTauri();
+    },
+    isSpeechBubbleDragInteractionLocked,
     onOpenShortcuts: () => {},
     commandPaletteOpen: false,
     onOpenCommandPalette: () => {},
