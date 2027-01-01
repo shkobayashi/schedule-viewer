@@ -1,3 +1,4 @@
+// 責務: 拡張項目の書き出しファイル名と本文を整える。
 export const MAX_FIELD_EXTENSION_EXPORT_BYTES = 2 * 1024 * 1024;
 
 export type FieldExtensionExportFile = {

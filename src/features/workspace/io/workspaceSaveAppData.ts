@@ -1,3 +1,4 @@
+// 責務: 設定ファイル保存の Tauri 呼び出しを扱う。
 import { invoke } from "@tauri-apps/api/core";
 
 export type WorkspaceSaveCopyPayload = {

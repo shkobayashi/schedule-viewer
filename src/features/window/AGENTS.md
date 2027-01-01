@@ -1,6 +1,6 @@
 # ウィンドウ機能（`src/features/window/`）
 
-ウィンドウ見出し、ファイルを開いたときのスクロールと選択の戻し方、ウィンドウごとの表示状態の型と控え、表示状態の読み書き、見出しと表示状態のフックはこのディレクトリに置く。ウィンドウ生成、起動、閉じる、終了などの Tauri 呼び出しは、他機能が呼ぶので段階 5 まで `src/model/windowSession.ts` に残る。ウィンドウの見方の読み書きも、スケジュールファイルのフックが呼ぶので段階 5 まで `src/model/windowUiState.ts` に残る。閉じる操作のフックは、MCP が読むので段階 5／6 まで `src/hooks/useWindowSession.ts` に残る。前面になったときの作業領域の読み直しは、作業領域の関心なので `src/model/workspaceReloadOnWindowFocus.ts` に残る。画面の組み立てホストは外に残る（`App.tsx`）。Excel 列と表示の控えを一緒に見る試験は機能外に残る。
+ウィンドウ見出し、ファイルを開いたときのスクロールと選択の戻し方、ウィンドウごとの表示状態の型と控え、表示状態の読み書き、見出しと表示状態のフックはこのディレクトリに置く。ウィンドウ生成、起動、閉じる、終了などの Tauri 呼び出しは、他機能が呼ぶので段階 5 まで `src/model/windowSession.ts` に残る。ウィンドウの見方の読み書きも、スケジュールファイルのフックが呼ぶので段階 5 まで `src/model/windowUiState.ts` に残る。閉じる操作のフックは、MCP が読むので段階 5／6 まで `src/hooks/useWindowSession.ts` に残る。前面になったときの作業領域の読み直しは、作業領域機能の `src/features/workspace/model/workspaceReloadOnWindowFocus.ts` にある。画面の組み立てホストは外に残る（`App.tsx`）。Excel 列と表示の控えを一緒に見る試験は機能外に残る。
 
 ## 層と依存
 
