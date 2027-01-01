@@ -19,7 +19,6 @@ export function scrollXForToday(
   const dayIdx = daysBetween(timelineStart, parseDate(todayIso));
   /* Stryker disable next-line ConditionalExpression,EqualityOperator: dayIdx が 0 のとき dateToContentX は 0 で clamp 後も 0 */
   if (dayIdx < 0) return 0;
-  /* Stryker disable next-line ConditionalExpression,EqualityOperator: 範囲外の dayIdx も clamp(x - CHART_HEADER_HEIGHT, 0, maxScrollX) は maxScrollX */
   if (dayIdx >= totalDays) return maxScrollX;
   const x = dateToContentX(timelineStart, parseDate(todayIso), pxPerDay);
   return clamp(x - CHART_HEADER_HEIGHT, 0, maxScrollX);

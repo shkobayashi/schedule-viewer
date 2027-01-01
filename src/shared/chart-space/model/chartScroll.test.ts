@@ -26,6 +26,14 @@ describe("scrollXForToday", () => {
     expect(scrollXForToday("2026-05-15", start, 30, pxPerDay, width)).toBe(max);
   });
 
+  it("returns max scroll when today is the first day after the range and the viewport is narrower than the header", () => {
+    expect(scrollXForToday("2026-05-01", start, 30, pxPerDay, 20)).toBe(640);
+  });
+
+  it("returns max scroll when today is past the range and a narrow viewport would otherwise clamp short", () => {
+    expect(scrollXForToday("2026-05-02", start, 30, 8, 20)).toBe(220);
+  });
+
   it("returns zero when the viewport is wider than the timeline", () => {
     expect(scrollXForToday("2026-04-15", start, 5, pxPerDay, 500)).toBe(0);
   });
