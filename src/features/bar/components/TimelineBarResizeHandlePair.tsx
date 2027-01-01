@@ -2,7 +2,7 @@
 import { Rect } from "react-konva";
 import type Konva from "konva";
 import type { RefObject } from "react";
-import { resizeExclusiveInside } from "../../../model/chartHitTest";
+import { resizeExclusiveInside } from "../model/chartHitTest";
 import {
   exclusiveResizeHit,
   swallowResizeClick,

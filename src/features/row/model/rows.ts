@@ -1,7 +1,7 @@
 // 責務: 可視行の組み立てと折りたたみキーを扱う。
 
 import { brokenLinkTaskIdsFromTasks } from "../../dependency-line/model/dependencyGraph";
-import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_ROW_HEIGHT } from "../../settings/model/layoutSizes";
 import { hierarchyRowKind } from "../../hierarchy-edit/model/hierarchyRowKind";
 import {
   isOutlineBranch,

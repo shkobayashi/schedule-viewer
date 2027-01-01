@@ -69,7 +69,7 @@ import type {
   ScheduleId,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
+import type { TaskBarAnchor } from "../../bar/model/chartTextMetrics";
 import {
   mcpFilteredTasksPayloadInputFromSnap,
   mcpSelectedTaskPayloadInputFromSnap,

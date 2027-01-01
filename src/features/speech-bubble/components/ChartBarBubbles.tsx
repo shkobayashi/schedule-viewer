@@ -12,7 +12,7 @@ import {
   chartBarSpeechBubbles,
   layoutVisibleChartBarBubblePaints,
 } from "../model/chartBarBubbleLayout";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import type { StickyLayout } from "../../row/model/stickyRows";
 import type { ScheduleId } from "../../../core/schedule/types";
 import type { VisibleRow } from "../../row/model/visibleRow";

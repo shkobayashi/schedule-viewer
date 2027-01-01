@@ -2,7 +2,7 @@
 import { chartPxToDays } from "../../../shared/chart-space/model/chartDateScale";
 import { parseDate } from "../../../shared/date/dates";
 import { addDays, isoDate } from "../../../shared/date/utcDays";
-import { hatchStripeColor } from "../../../model/hatch";
+import { hatchStripeColor } from "./hatch";
 import { barColors } from "../../../core/schedule/timeline";
 import type { Task } from "../../../core/schedule/types";
 import type { GridTier } from "../../../core/schedule/timeline";

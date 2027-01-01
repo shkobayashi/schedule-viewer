@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../shared/date/dates";
-import type { DragDatePreview } from "../features/bar/model/dragDates";
+import { parseDate } from "../../../shared/date/dates";
+import type { DragDatePreview } from "./dragDates";
 import {
   applyDragPreviewsToTimelineAnchors,
   buildTimelineTaskAnchors,
 } from "./timelineLiveAnchors";
-import type { Task } from "../core/schedule/types";
-import type { VisibleRow } from "../features/row/model/visibleRow";
+import type { Task } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",

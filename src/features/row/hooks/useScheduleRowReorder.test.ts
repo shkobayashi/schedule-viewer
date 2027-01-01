@@ -6,7 +6,7 @@ import type { DocumentSnapshot } from "../../../core/schedule/history";
 import { sampleScheduleDocument } from "../../../sample/schedule";
 import { SAMPLE_CATEGORY_IDS, SAMPLE_GROUP_IDS, SAMPLE_TASK_IDS } from "../../../sample/ids";
 import { DEFAULT_FILTERS } from "../../filter/model/filterChips";
-import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_ROW_HEIGHT } from "../../settings/model/layoutSizes";
 import { snapshotFromDocument } from "../../document/model/documentSnapshot";
 import { computeVisibleRows } from "../model/rows";
 import {

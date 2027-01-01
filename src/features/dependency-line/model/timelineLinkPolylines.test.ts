@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DependencyLink } from "./dependencyGraph";
 import { buildTimelineLinkPolylines } from "./timelineLinkPolylines";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import type {
   ScheduleId,
   Task,

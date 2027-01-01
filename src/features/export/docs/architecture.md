@@ -19,7 +19,7 @@
 - **画面マウント** — `App.tsx`
 - **JSON の提案名** — `src/features/schedule-file/model/scheduleFileName.ts`
 - **MCP** — `src/features/mcp/hooks/useMcpActionExecutor.ts`
-- **斜線** — `src/model/hatch.ts`
+- **斜線** — `src/features/bar/model/hatch.ts`
 - **フォルダ書き出し** — `src/features/workspace/io/workspaceExport.ts`、`src/features/workspace/model/workspaceFieldExtensionExport.ts`
 - **Excel の図形** — `src/features/bar/model/excelBar.ts`、`src/features/summary-bar/model/excelSummaryBar.ts`、`src/features/milestone/model/excelMilestone.ts`、`src/features/lightning-line/model/excelLightning.ts`、`src/features/dependency-line/model/excelConnector.ts`、`src/features/dependency-line/model/excelConnectionCurve.ts`、`src/features/speech-bubble/model/exportSpeechBubble.ts`
 

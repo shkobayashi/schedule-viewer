@@ -2,7 +2,7 @@
 import {
   estimateChartTextWidth,
   type TextObstacleRect,
-} from "../../../model/chartTextMetrics";
+} from "../../bar/model/chartTextMetrics";
 
 export const CONNECTION_LABEL_GAP_PX = 2;
 

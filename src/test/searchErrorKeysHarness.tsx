@@ -36,7 +36,7 @@ import {
 } from "../features/catalogs/model/assigneeDisplay";
 import { parseCalendarText } from "../features/catalogs/io/calendarAppData";
 import { defaultFieldFilterCondition } from "../features/filter/model/fieldFilters";
-import type { ChartPointer } from "../model/chartHitTest";
+import type { ChartPointer } from "../features/bar/model/chartHitTest";
 import { parseDate, todayIso } from "../shared/date/dates";
 import { addDays, isoDate } from "../shared/date/utcDays";
 import { listTasks } from "../core/schedule/listTasks";

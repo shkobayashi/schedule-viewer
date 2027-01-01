@@ -1,4 +1,5 @@
-import type { VisibleRow } from "../features/row/model/visibleRow";
+// 責務: 階層行の縦線の本数と、折りたたみや絞り込みのあとの案内を返す。
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 /** 1px 線、中心間 5px（すきま 4px）。最大 4 本でレール幅 20px。 */
 export const HIERARCHY_GUIDE_LINE_STEP_PX = 5;

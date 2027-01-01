@@ -12,7 +12,7 @@ const speechBubblePublicImportPath =
 
 /** 機能外から import してよい milestone モジュール（拡張子なし・パスは features/milestone/ 以降） */
 const milestonePublicImportPath =
-  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover|hooks/useMilestoneEditDialogs|hooks/useMilestoneMutations|operations/milestoneContextMenu)";
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|model/timelineRightPadding|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover|hooks/useMilestoneEditDialogs|hooks/useMilestoneMutations|operations/milestoneContextMenu)";
 
 /** 他機能から import してよい speech-bubble の公開 model のみ */
 const speechBubblePublicModelImportPath =
@@ -20,7 +20,7 @@ const speechBubblePublicModelImportPath =
 
 /** 他機能から import してよい milestone の公開 model のみ */
 const milestonePublicModelImportPath =
-  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones)";
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|model/timelineRightPadding)";
 
 /** 機能外から import してよい row モジュール（拡張子なし・パスは features/row/ 以降） */
 const rowPublicImportPath =
@@ -32,11 +32,11 @@ const rowPublicModelImportPath =
 
 /** 機能外から import してよい bar モジュール（拡張子なし・パスは features/bar/ 以降） */
 const barPublicImportPath =
-  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout|hooks/useTimelineDragDates|components/TimelineTaskBar|components/TimelineResizeHandles|components/TimelineDragDateLabels|components/timelineBarResizeHit)";
+  "(?:model/chartHitTest|model/chartTextMetrics|model/timelineLiveAnchors|model/hatch|model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout|hooks/useTimelineDragDates|components/TimelineTaskBar|components/TimelineResizeHandles|components/TimelineDragDateLabels|components/timelineBarResizeHit)";
 
 /** 他機能から import してよい bar の公開 model のみ */
 const barPublicModelImportPath =
-  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout)";
+  "(?:model/chartHitTest|model/chartTextMetrics|model/timelineLiveAnchors|model/hatch|model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout)";
 
 /** 機能外から features/<feature>/ へ import するときの no-restricted-imports パターン */
 function featureExternalImportPattern(featureSlug, publicImportPath, message) {
@@ -130,10 +130,10 @@ const barCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 );
 
 /** 機能外から import してよい sidebar モジュール（拡張子なし・パスは features/sidebar/ 以降） */
-const sidebarPublicImportPath = "(?:components/Sidebar)";
+const sidebarPublicImportPath = "(?:model/hierarchyGuide|components/Sidebar)";
 
 /** 他機能から import してよい sidebar の公開 model のみ */
-const sidebarPublicModelImportPath = "(?:model/__no_public_model__)";
+const sidebarPublicModelImportPath = "(?:model/hierarchyGuide)";
 
 const sidebarExternalImportPattern = featureExternalImportPattern(
   "sidebar",
@@ -333,11 +333,11 @@ const catalogsPublicModelImportPath =
 
 /** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
 const settingsPublicImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences|io/tauriRuntime)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|model/layoutSizes|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences|io/tauriRuntime)";
 
 /** 他機能から import してよい settings の公開 model のみ */
 const settingsPublicModelImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|model/layoutSizes)";
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
 const appUpdatePublicImportPath =

@@ -19,7 +19,7 @@ import {
   TASK_DRAG_THRESHOLD_PX,
   TASK_HANDLE_WIDTH,
 } from "./chartHitTest";
-import type { LinkPolyline } from "../features/dependency-line/model/dependencyLineGeometry";
+import type { LinkPolyline } from "../../dependency-line/model/dependencyLineGeometry";
 
 const anchors = new Map([
   ["task-a", { x: 10, right: 50, y: 20 }],

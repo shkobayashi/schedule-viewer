@@ -24,7 +24,7 @@ import { useScheduleFile } from "../app/useScheduleFile";
 import { useTimelineView } from "../app/layout/useTimelineView";
 import { shouldBumpTimelinePathEpochOnOpen } from "../features/window/model/windowUiStateApply";
 import { computeTimelineRange, gridTier } from "../core/schedule/timeline";
-import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
+import { extraTimelineDaysForRightEdge } from "../features/milestone/model/timelineRightPadding";
 import { successorIds } from "../features/dependency-line/model/dependencyGraph";
 import { listTasks } from "../core/schedule/listTasks";
 import { findTaskInDocument, levelBannerText } from "../core/schedule/hierarchy";

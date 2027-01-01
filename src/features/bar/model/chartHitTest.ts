@@ -1,10 +1,11 @@
-import { parseDate } from "../shared/date/dates";
+// 責務: チャート上の棒・菱形・線・空白の当たりと、操作を始める移動量を返す。
+import { parseDate } from "../../../shared/date/dates";
 import {
   nearestLinkHit,
   type LinkPolyline,
-} from "../features/dependency-line/model/dependencyLineGeometry";
-import { MILESTONE_LABEL_GAP, milestoneLabelWidth } from "../features/milestone/model/milestoneBandLayout";
-import type { ScheduleId } from "../core/schedule/types";
+} from "../../dependency-line/model/dependencyLineGeometry";
+import { MILESTONE_LABEL_GAP, milestoneLabelWidth } from "../../milestone/model/milestoneBandLayout";
+import type { ScheduleId } from "../../../core/schedule/types";
 
 /** ひし形の当たり円が、見た目の半径へ足す余裕。 */
 const MILESTONE_HIT_SLOP = 2;

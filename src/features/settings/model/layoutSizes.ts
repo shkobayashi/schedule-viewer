@@ -1,9 +1,9 @@
 // 責務: 表示倍率と行の密度から、画面が使う行・バー・ヘッダー・マイルストン段の高さを返す。
-import type { RowDensity } from "../features/settings/model/viewPreferences";
+import type { RowDensity } from "./viewPreferences";
 import {
   CHART_HEADER_HEIGHT,
   scaledChartHeaderHeight,
-} from "../shared/chart-space/model/chartLayoutTokens";
+} from "../../../shared/chart-space/model/chartLayoutTokens";
 
 export const LAYOUT_HEADER_HEIGHT = CHART_HEADER_HEIGHT;
 export const LAYOUT_ROW_HEIGHT = 32;

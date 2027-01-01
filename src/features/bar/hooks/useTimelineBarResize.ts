@@ -11,7 +11,7 @@ import {
   resizeWidthFromRightHandle,
   rightResizeMinHandleX,
 } from "../model/timelineBarResize";
-import { TASK_HANDLE_WIDTH } from "../../../model/chartHitTest";
+import { TASK_HANDLE_WIDTH } from "../model/chartHitTest";
 
 const HANDLE_WIDTH = TASK_HANDLE_WIDTH;
 

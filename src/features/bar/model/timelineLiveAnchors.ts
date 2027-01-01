@@ -1,12 +1,14 @@
+// 責務: 可視行からチャート本体のタスク棒アンカーとリンク右端を返す。
 import type { ChartTaskAnchor } from "./chartHitTest";
-import type { DragDatePreview } from "../features/bar/model/dragDates";
-import { linkRight } from "../features/dependency-line/model/dependencyLineGeometry";
-import { taskBarAnchorInBody } from "../features/bar/model/taskBarLayout";
+import type { DragDatePreview } from "./dragDates";
+import { linkRight } from "../../dependency-line/model/dependencyLineGeometry";
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
+import { taskBarAnchorInBody } from "./taskBarLayout";
 import type {
   ScheduleId,
   Task,
-} from "../core/schedule/types";
-import type { VisibleRow } from "../features/row/model/visibleRow";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export type TimelineLiveAnchor = ChartTaskAnchor & { linkRight: number };
 
@@ -33,7 +35,7 @@ export function buildTimelineTaskAnchors(input: {
     if (input.skipRow?.(row)) continue;
     const anchor = taskBarAnchorInBody({
       task: row.task,
-      viewportRowTop: row.y - input.scrollY,
+      viewportRowTop: contentYToViewportY(row.y, input.scrollY),
       rowHeight: input.rowHeight,
       barHeight: input.barHeight,
       pxPerDay: input.pxPerDay,
@@ -67,7 +69,7 @@ export function applyDragPreviewsToTimelineAnchors(input: {
     if (row == null) continue;
     const anchor = taskBarAnchorInBody({
       task: row.task as Task,
-      viewportRowTop: row.y - input.scrollY,
+      viewportRowTop: contentYToViewportY(row.y, input.scrollY),
       rowHeight: input.rowHeight,
       barHeight: input.barHeight,
       pxPerDay: input.pxPerDay,

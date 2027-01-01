@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scaledChartHeaderHeight } from "../shared/chart-space/model/chartLayoutTokens";
+import { scaledChartHeaderHeight } from "../../../shared/chart-space/model/chartLayoutTokens";
 import {
   LAYOUT_HEADER_HEIGHT,
   MILESTONE_BAND_OFFSCREEN_CULL_PX,

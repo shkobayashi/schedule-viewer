@@ -17,19 +17,19 @@ import { SCHEDULE_SCHEMA_VERSION } from "../../../../core/schedule/types";
 import {
   hitTaskAnchor,
   hitTaskResizeEdge,
-} from "../../../../model/chartHitTest";
+} from "../../../bar/model/chartHitTest";
 import { isBrokenLink } from "../../../dependency-line/model/dependencyGraph";
 import {
   nearestLinkHit,
   pointOnPolylineAtRatio,
 } from "../../../dependency-line/model/dependencyLineGeometry";
-import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../../../model/layoutSizes";
+import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../../settings/model/layoutSizes";
 import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
 } from "../../../dependency-line/model/timelineLinkPolylines";
 import { prepareTimelineConnectionArcs } from "../../../dependency-line/model/timelinePreparedConnectionArcs";
-import type { TimelineLiveAnchor } from "../../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../../bar/model/timelineLiveAnchors";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

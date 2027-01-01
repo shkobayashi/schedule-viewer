@@ -20,7 +20,7 @@ import {
 } from "../model/explainOverlayPatterns";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
 import { assignExplainOverlayLiveAnchorsRef } from "../model/timelineExplainLiveAnchorsRef";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import { milestoneIdsWithTrialMoveFromLayouts } from "../model/timelineExplanationTrialIds";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type { StickyLayout } from "../../row/model/stickyRows";
@@ -38,7 +38,7 @@ type UseTimelineExplanationLayersOptions = {
   explainOverlayCategories?: Category[];
   explainOverlayOutline?: OutlineRoot;
   explainOverlayLiveAnchorsRef?: MutableRefObject<
-    Map<ScheduleId, import("../../../model/chartTextMetrics").TaskBarAnchor>
+    Map<ScheduleId, import("../../bar/model/chartTextMetrics").TaskBarAnchor>
   > | null;
   visibleRows: readonly VisibleRow[];
   dateToX: (d: Date) => number;

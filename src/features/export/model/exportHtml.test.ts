@@ -18,12 +18,12 @@ import {
   milestoneBandStageYFromAccumulated,
   milestoneGroupLocalYFromLane,
 } from "../../milestone/model/milestoneBandY";
-import { hatchPatternId } from "../../../model/hatch";
+import { hatchPatternId } from "../../bar/model/hatch";
 import {
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   monthHeaderLabelWidth,
 } from "../../../shared/chart-space/model/monthHeader";
-import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_HEADER_HEIGHT } from "../../settings/model/layoutSizes";
 import { parseDate } from "../../../shared/date/dates";
 import { daysBetween } from "../../../shared/date/utcDays";
 import type {

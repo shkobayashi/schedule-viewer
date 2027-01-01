@@ -21,7 +21,7 @@
 - **画面マウントと並べ替え配線** — `App.tsx` が `viewportRef`（`sidebarViewportRef`）を所有し `useSidebarRowReorder` を呼ぶ。`Sidebar.tsx` は hook の戻りを受け取り、握りと並べ替えゴーストを描く
 - **可視行、固定段、並べ替え位置、握りドラッグの状態機械** — `src/features/row/`（`hooks/useSidebarRowReorder.ts`）
 - **一覧の幅の計算と保存** — 計算は `src/features/settings/model/sidebarWidth.ts`。保存は `App.tsx` が `src/features/settings/io/sidebarWidth.ts` を呼ぶ。本機能は model だけを読む
-- **階層の縦線の本数** — `src/model/hierarchyGuide.ts` の計算。描画は本機能の `components/HierarchyGuideRail.tsx`
+- **階層の縦線の本数** — 本機能の `model/hierarchyGuide.ts` の計算。描画は本機能の `components/HierarchyGuideRail.tsx`
 - **担当とステータスの文言** — `src/features/catalogs/model/assigneeDisplay.ts`、`src/features/catalogs/model/statusDisplay.ts`
 - **吹き出しの重ね** — `src/features/speech-bubble/`
 - **マイルストン帯の高さと超過判定** — `src/features/milestone/`

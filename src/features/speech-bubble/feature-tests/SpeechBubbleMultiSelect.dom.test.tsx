@@ -3,7 +3,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import { TASK_DRAG_THRESHOLD_PX } from "../../../model/chartHitTest";
+import { TASK_DRAG_THRESHOLD_PX } from "../../bar/model/chartHitTest";
 import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SELECTED_TASKS,

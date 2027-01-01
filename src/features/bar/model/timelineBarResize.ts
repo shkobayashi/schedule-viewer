@@ -1,5 +1,5 @@
 // 責務: タスク棒リサイズ取っ手の寸法とドラッグ位置から新しい左端・幅を求める純粋な式。
-import { TASK_HANDLE_WIDTH } from "../../../model/chartHitTest";
+import { TASK_HANDLE_WIDTH } from "./chartHitTest";
 
 export function timelineBarHandleHeight(barHeight: number): number {
   return Math.max(10, Math.round(barHeight * 0.7));

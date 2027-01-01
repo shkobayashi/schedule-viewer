@@ -2,7 +2,7 @@
 import {
   HIERARCHY_GUIDE_LINE_STEP_PX,
   type HierarchyGuideSpec,
-} from "../../../model/hierarchyGuide";
+} from "../model/hierarchyGuide";
 
 export function HierarchyGuideRail({ spec }: { spec: HierarchyGuideSpec }) {
   const lines: { index: number; full: boolean; half: boolean; stem: boolean }[] =

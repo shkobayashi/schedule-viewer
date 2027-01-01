@@ -82,7 +82,7 @@ import {
 } from "../../speech-bubble/model/chartLinkBubbleLayout";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
 import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
-import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../../bar/model/timelineLiveAnchors";
 import {
   createChartSpace,
   dateToContentX,

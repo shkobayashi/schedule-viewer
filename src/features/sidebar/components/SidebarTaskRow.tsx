@@ -16,7 +16,7 @@ import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import { rowFillForColorId } from "../../../core/catalog/colorCatalog";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
 import { isOverdue } from "../../../core/schedule/timeline";
-import type { HierarchyGuideSpec } from "../../../model/hierarchyGuide";
+import type { HierarchyGuideSpec } from "../model/hierarchyGuide";
 import { HierarchyGuideRail } from "./HierarchyGuideRail";
 import type { ExplanationSidebarMarkDisplay } from "../../explain/model/explainOverlayLayout";
 import {

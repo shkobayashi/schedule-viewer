@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeVisibleRows } from "./rows";
-import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_ROW_HEIGHT } from "../../settings/model/layoutSizes";
 import type {
   Category,
   Task,
