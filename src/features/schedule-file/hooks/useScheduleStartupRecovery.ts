@@ -25,11 +25,6 @@ import {
   type WindowStartupRead,
 } from "../../window/model/windowSessionTypes";
 import { recordRecentWorkspaceViaTauri } from "../../../model/recentFilesAppData";
-import {
-  acceptOpenedWorkspaceViaTauri,
-  openWorkspaceFromFile,
-  readJsonFileLimitedViaTauri,
-} from "../../../model/workspaceLoad";
 import { WORKSPACE_STARTUP_FAILED_MESSAGE } from "../../workspace/model/workspaceBindingDisplay";
 import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 import { applyAfterAccept } from "./recoveryApply";
@@ -80,6 +75,29 @@ type UseScheduleStartupRecoveryOptions = {
     ) => Promise<void>;
     takePendingScheduleWindowOpenViaTauri: () => Promise<PendingScheduleWindowOpen | null>;
   };
+  workspaceLoad: {
+    readJsonFileLimitedViaTauri: (
+      path: string,
+      maxBytes: number,
+    ) => Promise<string>;
+    openWorkspaceFromFile: (
+      workspacePath: string,
+      workspaceText: string,
+    ) => Promise<
+      | {
+          ok: true;
+          binding: WorkspaceWindowBinding;
+          schedulePath: string;
+          scheduleContents: string;
+        }
+      | { ok: false; message: string }
+    >;
+    acceptOpenedWorkspaceViaTauri: (
+      workspacePath: string,
+      schedulePath: string,
+      scheduleContents: string,
+    ) => Promise<void>;
+  };
   applyOpenedFile: (
     pick: {
       path: string | null;
@@ -121,6 +139,7 @@ export function useScheduleStartupRecovery({
   markMissingFilePrompted,
   beginOpen,
   windowSession,
+  workspaceLoad,
   applyOpenedFile,
   restoreFiltersForPath,
   restoreWindowUiForOpen,
@@ -128,6 +147,8 @@ export function useScheduleStartupRecovery({
 }: UseScheduleStartupRecoveryOptions) {
   const windowSessionRef = useRef(windowSession);
   windowSessionRef.current = windowSession;
+  const workspaceLoadRef = useRef(workspaceLoad);
+  workspaceLoadRef.current = workspaceLoad;
   const [recoveryConflictOpen, setRecoveryConflictOpen] = useState(false);
   const [recoveryInvalidOpen, setRecoveryInvalidOpen] = useState(false);
   const [recoveryInvalidMessage, setRecoveryInvalidMessage] = useState<
@@ -227,8 +248,14 @@ export function useScheduleStartupRecovery({
         return true;
       }
       try {
-        const text = await readJsonFileLimitedViaTauri(workspacePath, 64 * 1024);
-        const opened = await openWorkspaceFromFile(workspacePath, text);
+        const text = await workspaceLoadRef.current.readJsonFileLimitedViaTauri(
+          workspacePath,
+          64 * 1024,
+        );
+        const opened = await workspaceLoadRef.current.openWorkspaceFromFile(
+          workspacePath,
+          text,
+        );
         if (opened.ok) {
           onWorkspaceBindingChangeRef.current?.(opened.binding);
           return true;
@@ -295,7 +322,7 @@ export function useScheduleStartupRecovery({
               releaseStartupBusy();
               return;
             }
-            await acceptOpenedWorkspaceViaTauri(
+            await workspaceLoadRef.current.acceptOpenedWorkspaceViaTauri(
               pending.workspacePath,
               pending.path,
               pending.contents,

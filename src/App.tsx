@@ -151,7 +151,7 @@ import {
 import {
   acceptOpenedWorkspaceViaTauri,
   loadWorkspaceBinding,
-} from "./model/workspaceLoad";
+} from "./features/workspace/io/workspaceLoad";
 import { recordRecentWorkspaceViaTauri } from "./model/recentFilesAppData";
 import {
   buildFieldExtensionExportFiles,
@@ -264,7 +264,7 @@ import {
   WORKSPACE_FIELD_EXTENSIONS_MAX_BYTES,
   WORKSPACE_MEMBERS_MAX_BYTES,
   WORKSPACE_STATUSES_MAX_BYTES,
-} from "./model/workspaceLoad";
+} from "./features/workspace/io/workspaceLoad";
 import { useSchedule } from "./hooks/useSchedule";
 import { useAppUpdateFlow } from "./hooks/useAppAutoUpdate";
 import { readStoreDistribution } from "./model/storeDistribution";

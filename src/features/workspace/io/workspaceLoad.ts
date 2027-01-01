@@ -1,23 +1,25 @@
+// 責務: 設定ファイルの読み込み、受理、開き分けの Tauri 呼び出しを扱う。
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { stripUtf8Bom } from "../features/catalogs/model/stripUtf8Bom";
-import { validateMembers, formatMembersValidationErrors } from "../core/catalog/validateMembers";
-import { validateCalendar, formatCalendarValidationErrors } from "../core/catalog/validateCalendar";
+import { stripUtf8Bom } from "../../catalogs/model/stripUtf8Bom";
+import { validateMembers, formatMembersValidationErrors } from "../../../core/catalog/validateMembers";
+import { validateCalendar, formatCalendarValidationErrors } from "../../../core/catalog/validateCalendar";
 import {
+  classifyOpenedJson,
   parseWorkspaceText,
   resolveWorkspacePaths,
-} from "../features/workspace/model/workspaceJson";
+} from "../model/workspaceJson";
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "../core/catalog/validateStatuses";
+} from "../../../core/catalog/validateStatuses";
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "../core/catalog/validateColors";
+} from "../../../core/catalog/validateColors";
 import {
   formatFieldExtensionsValidationErrors,
   validateFieldExtensions,
-} from "../core/catalog/validateFieldExtensions";
+} from "../../../core/catalog/validateFieldExtensions";
 import type {
   WorkspaceCalendarState,
   WorkspaceColorsState,
@@ -26,15 +28,14 @@ import type {
   WorkspaceMemberState,
   WorkspaceStatusesState,
   WorkspaceWindowBinding,
-} from "../core/catalog/workspaceTypes";
-import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
-import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
-import { SCHEDULE_FILE_NOT_FOUND } from "../features/schedule-file/model/scheduleFileErrors";
-import { MAX_SCHEDULE_BYTES } from "../features/schedule-file/model/scheduleFileLimits";
-import { scheduleJsonFilename } from "../features/schedule-file/model/scheduleFileName";
-import { schedulePathKey } from "../features/schedule-file/model/schedulePathKey";
-import { classifyOpenedJson } from "../features/workspace/model/workspaceJson";
-import { errorMessage } from "./errors";
+} from "../../../core/catalog/workspaceTypes";
+import type { FieldExtensionDocument } from "../../../core/catalog/fieldExtensionTypes";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
+import { SCHEDULE_FILE_NOT_FOUND } from "../../schedule-file/model/scheduleFileErrors";
+import { MAX_SCHEDULE_BYTES } from "../../schedule-file/model/scheduleFileLimits";
+import { scheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";
+import { schedulePathKey } from "../../schedule-file/model/schedulePathKey";
+import { errorMessage } from "../../../model/errors";
 
 export const WORKSPACE_MEMBERS_MAX_BYTES = 2 * 1024 * 1024;
 export const WORKSPACE_CALENDAR_MAX_BYTES = 2 * 1024 * 1024;
