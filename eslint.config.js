@@ -407,11 +407,11 @@ const windowPublicModelImportPath =
 
 /** 機能外から import してよい workspace モジュール（拡張子なし・パスは features/workspace/ 以降） */
 const workspacePublicImportPath =
-  "(?:model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave|hooks/useWorkspaceBinding|io/workspaceExport|io/workspaceSaveAppData)";
+  "(?:model/workspaceBindingDisplay|model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave|hooks/useWorkspaceBinding|io/workspaceExport|io/workspaceSaveAppData)";
 
 /** 他機能から import してよい workspace の公開 model のみ */
 const workspacePublicModelImportPath =
-  "(?:model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave)";
+  "(?:model/workspaceBindingDisplay|model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave)";
 
 const scheduleFileExternalImportPattern = featureExternalImportPattern("schedule-file", scheduleFilePublicImportPath, "features/schedule-file の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
 const scheduleFileCrossFeatureImportPattern = featureCrossFeatureImportPattern("schedule-file", scheduleFilePublicModelImportPath, "他機能から schedule-file/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
