@@ -50,16 +50,12 @@ import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog"
 import { Timeline } from "./layout/Timeline";
 import { SettingsDialog } from "./layout/SettingsDialog";
 import { ExportFormatDialog } from "../features/export/components/ExportFormatDialog";
-import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
-import { AppToast } from "../shared/ui/AppToast";
 import { GuideDialog } from "../features/onboarding/components/GuideDialog";
-import { FirstRunHintCard } from "../features/onboarding/components/FirstRunHintCard";
 import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
 import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
 import { CommandPalette } from "../features/commands/components/CommandPalette";
 import type { CommandPaletteRunTarget } from "../features/commands/model/commandPalette";
-import { StatusBar } from "./layout/StatusBar";
-import { Toolbar } from "./layout/Toolbar";
+import { AppScreenBottom, AppScreenTop } from "./layout/AppScreenEnds";
 import type { ScheduleToolbarTitleHandle } from "../features/task-edit/components/ScheduleToolbarTitle";
 import { ContextMenu } from "../features/commands/components/ContextMenu";
 import { buildContextMenuItems } from "../features/commands/operations/contextMenuItems";
@@ -273,7 +269,6 @@ import {
 import { useSchedule } from "./useSchedule";
 import { useAppUpdateFlow } from "../features/app-update/hooks/useAppAutoUpdate";
 import { readStoreDistribution } from "../model/storeDistribution";
-import { UpdateOfferNotice } from "./layout/UpdateOfferNotice";
 import { getVersion } from "@tauri-apps/api/app";
 import { pickSaveableBetaVersion } from "../model/betaRelease";
 import { normalizeVersionLabel } from "../model/releaseNotes";
@@ -5689,163 +5684,60 @@ input[type="week"],
               : undefined
           }
         >
-      <Toolbar
-        title={showScheduleBody ? schedule.title : ""}
-        titleDiffMarked={diffNavigationMark.title}
-        statuses={displayStatuses}
-        filters={schedule.filters}
-        searchField={schedule.searchField}
-        onSearchFieldChange={schedule.setSearchField}
-        milestones={schedule.milestones}
-        milestoneGroups={schedule.milestoneGroups}
-        hiddenMilestoneGroupIds={schedule.hiddenMilestoneGroupIds}
-        hiddenMilestoneIds={schedule.hiddenMilestoneIds}
-        onMilestoneGroupVisible={schedule.setMilestoneGroupVisible}
-        onMilestoneMarkVisible={schedule.setMilestoneMarkVisible}
-        onShowAllMilestoneMarks={schedule.showAllMilestoneMarks}
-        assigneeFilterOptions={schedule.assigneeFilterOptions}
-        scheduleTags={schedule.scheduleTags}
-        scheduleFields={editableFieldDefs}
+      <AppScreenTop
+        showScheduleBody={showScheduleBody}
+        schedule={schedule}
+        diffNavigationMark={diffNavigationMark}
+        displayStatuses={displayStatuses}
+        editableFieldDefs={editableFieldDefs}
         tier={tier}
-        lineageName={schedule.lineageTask?.name ?? null}
-        canStartLineage={schedule.selectedTaskId != null}
-        canStartLineageWithConnections={schedule.selectedTaskIds.length === 1}
-        onToggleLineage={schedule.toggleLineage}
-        onShowLineageWithConnections={() => {
-          const id = schedule.selectedTaskIds[0];
-          if (id != null) schedule.showLineageWithConnections(id);
-        }}
-        linkSourceName={
-          linkSourceId == null
-            ? null
-            : (findTaskInDocument(
-                schedule.categories,
-                schedule.outline,
-                linkSourceId,
-              )?.name ?? null)
-        }
+        linkSourceId={linkSourceId}
         linkKind={linkKind}
-        canStartLink={schedule.selectedTaskId != null || linkSourceId != null}
         onLinkMainButton={onLinkMainButton}
-        onRequestChartLink={applyChartLinkRequest}
-        onFiltersChange={schedule.updateFilters}
-        onPatchFieldFilter={schedule.patchFieldFilter}
-        onUpdateFieldFilters={schedule.updateFieldFilters}
-        onGoToday={scrollToToday}
-        onSetTier={setTierZoom}
-        onFit={fitToWidth}
-        onUndo={undo}
-        onRedo={redo}
-        canUndo={schedule.canUndo}
-        canRedo={schedule.canRedo}
-        onOpenGuide={openGuide}
-        onOpenShortcuts={openShortcuts}
-        onShowJson={() => {
-          flushTitleEdit();
-          setJsonOpen(true);
-        }}
-        onShowDiff={showScheduleDiff}
-        onCopyDiff={() => {
-          flushTitleEdit();
-          copyScheduleDiff();
-        }}
-        onOpen={() => {
-          flushTitleEdit();
-          scheduleFile.requestOpen();
-        }}
+        applyChartLinkRequest={applyChartLinkRequest}
+        scrollToToday={scrollToToday}
+        setTierZoom={setTierZoom}
+        fitToWidth={fitToWidth}
+        undo={undo}
+        redo={redo}
+        openGuide={openGuide}
+        openShortcuts={openShortcuts}
+        flushTitleEdit={flushTitleEdit}
+        setJsonOpen={setJsonOpen}
+        showScheduleDiff={showScheduleDiff}
+        copyScheduleDiff={copyScheduleDiff}
+        scheduleFile={scheduleFile}
         recentFilesStore={recentFilesStore}
-        onRefreshRecentFiles={refreshRecentFiles}
-        onOpenRecent={requestOpenFromRecentWithTitleFlush}
-        onClearRecentHistory={handleClearRecentHistory}
-        onOpenInNewWindow={() => {
-          flushTitleEdit();
-          scheduleFile.requestOpenInNewWindow();
-        }}
-        onSave={() => {
-          flushTitleEdit();
-          void scheduleFile.save(false);
-        }}
-        onSaveAs={() => {
-          flushTitleEdit();
-          void scheduleFile.save(true);
-        }}
+        refreshRecentFiles={refreshRecentFiles}
+        requestOpenFromRecentWithTitleFlush={requestOpenFromRecentWithTitleFlush}
+        handleClearRecentHistory={handleClearRecentHistory}
         onCommitTitle={onCommitTitle}
-        onTitleEditingChange={setTitleEditing}
-        onTitleBlankCommit={showTitleBlankNotice}
+        setTitleEditing={setTitleEditing}
+        showTitleBlankNotice={showTitleBlankNotice}
         titleEditHandleRef={titleEditHandleRef}
         titleEditRequestToken={titleEditRequestToken}
-        hierarchyEditDisabled={
-          scheduleFile.fileBusy || !scheduleFile.startupSettled
-        }
         hierarchyButtonRef={hierarchyButtonRef}
-        onOpenHierarchy={() => {
-          flushTitleEdit();
-          setHierarchyHadDocumentLevels(schedule.documentHasExplicitLevels());
-          setHierarchyLevelsOpen(true);
-        }}
+        setHierarchyHadDocumentLevels={setHierarchyHadDocumentLevels}
+        setHierarchyLevelsOpen={setHierarchyLevelsOpen}
         filterPanelOpen={filterPanelOpen}
-        onFilterPanelOpenChange={setFilterPanelOpen}
-        onOpenSettings={() => {
-          setSettingsSection("display");
-          setSettingsOpen(true);
-        }}
-        onCheckForUpdates={
-          isTauri() && !storeDistribution
-            ? () => handleCheckForUpdates(false)
-            : undefined
-        }
-        bubblesHidden={schedule.bubblesHidden}
-        onToggleSpeechBubblesHidden={() => schedule.toggleSpeechBubblesHidden()}
-        onExportHtml={() => {
-          flushTitleEdit();
-          setExportOpen(true);
-        }}
-        onExportWorkspace={
-          isTauri() && !workspaceBinding ? handleExportWorkspace : undefined
-        }
-        onSaveWorkspace={isTauri() ? handleSaveWorkspace : undefined}
-        canDelete={schedule.selectedTaskIds.length > 0}
-        onAdd={() => setAddOpen(true)}
-        onAddMilestone={() => {
-          setAddMilestoneInitialDate(null);
-          setAddMilestoneInitialGroupId(null);
-          setAddMilestoneOpen(true);
-        }}
+        setFilterPanelOpen={setFilterPanelOpen}
+        setSettingsSection={setSettingsSection}
+        setSettingsOpen={setSettingsOpen}
+        storeDistribution={storeDistribution}
+        handleCheckForUpdates={handleCheckForUpdates}
+        workspaceBinding={workspaceBinding}
+        handleExportWorkspace={handleExportWorkspace}
+        handleSaveWorkspace={handleSaveWorkspace}
+        setExportOpen={setExportOpen}
+        setAddOpen={setAddOpen}
+        setAddMilestoneInitialDate={setAddMilestoneInitialDate}
+        setAddMilestoneInitialGroupId={setAddMilestoneInitialGroupId}
+        setAddMilestoneOpen={setAddMilestoneOpen}
         addTopLevelMenuLabel={addTopLevelMenuLabel}
-        onAddTopLevel={() => {
-          if (
-            schedule.hierarchyLayout.useLegacyCategoryRows ||
-            schedule.usesOutlineStorage
-          ) {
-            schedule.openAddOutlineHeadingFromToolbar();
-          }
-        }}
-        onDelete={() => {
-          if (schedule.selectedTaskIds.length > 0) setDeleteOpen(true);
-        }}
-        fileBusy={scheduleFile.fileBusy}
-        startupSettled={scheduleFile.startupSettled}
-        recentFilesEmptyHint={recentFilesMenuEmptyHint}
+        setDeleteOpen={setDeleteOpen}
+        recentFilesMenuEmptyHint={recentFilesMenuEmptyHint}
         taskSearchRef={taskSearchRef}
-      />
-      <ActiveFilterBar
-        statuses={displayStatuses}
-        filters={schedule.filters}
-        milestones={schedule.milestones}
-        milestoneGroups={schedule.milestoneGroups}
-        hiddenMilestoneGroupIds={schedule.hiddenMilestoneGroupIds}
-        hiddenMilestoneIds={schedule.hiddenMilestoneIds}
-        assigneeLabel={filterAssigneeLabel}
-        lineageName={schedule.lineageTask?.name ?? null}
-        lineageIncludesConnections={schedule.lineageIncludesConnections}
-        onFiltersChange={schedule.updateFilters}
-        onClearLineage={schedule.clearLineage}
-        onMilestoneGroupVisible={schedule.setMilestoneGroupVisible}
-        onMilestoneMarkVisible={schedule.setMilestoneMarkVisible}
-        onShowAllMilestoneGroups={schedule.showAllMilestoneGroups}
-        onShowAllMilestoneMarks={schedule.showAllMilestoneMarks}
-        scheduleTags={schedule.scheduleTags}
-        scheduleFields={editableFieldDefs}
+        filterAssigneeLabel={filterAssigneeLabel}
       />
       <div ref={mainRef} className="main">
         <Sidebar
@@ -6326,86 +6218,46 @@ input[type="week"],
       <p className="filter-panel-sr-only" role="status" aria-live="polite">
         {diffLiveStatus ?? ""}
       </p>
-      <StatusBar
-        fileName={scheduleFile.displayFileName}
-        saveStatus={scheduleFile.saveStatusLabel}
-        saveStatusClickable={scheduleFile.isDirty}
-        onSaveStatusClick={showScheduleDiff}
+      <AppScreenBottom
+        scheduleFile={scheduleFile}
+        showScheduleDiff={showScheduleDiff}
         membersCatalogLabel={membersCatalogLabel}
         membersCatalogError={membersCatalogError}
-        statusesCatalogError={
-          workspaceBinding ? null : statusCatalogState.error
-        }
-        fieldExtensionsCatalogError={
-          workspaceBinding ? null : fieldExtensionsCatalogError
-        }
-        calendarError={calendarDisplayError}
+        workspaceBinding={workspaceBinding}
+        statusCatalogState={statusCatalogState}
+        fieldExtensionsCatalogError={fieldExtensionsCatalogError}
+        calendarDisplayError={calendarDisplayError}
         colorsCatalogError={colorsCatalogError}
         tier={tier}
         visibleTaskCount={visibleTaskCount}
         totalTaskCount={totalTaskCount}
-        showDeferredReload={scheduleFile.showDeferredReload}
-        onDeferredReload={scheduleFile.requestDeferredConfirm}
-        onOpenSettingsMembers={() => {
-          setSettingsSection("members");
-          setSettingsOpen(true);
-        }}
-        onOpenSettingsCalendar={() => {
-          setSettingsSection("calendar");
-          setSettingsOpen(true);
-        }}
-        onOpenShortcuts={openShortcuts}
-        saveHint={statusBarSaveHint}
-      />
-      {showFirstRunHintCard ? (
-        <FirstRunHintCard
-          commandKey={commandKey}
-          showingSample={showingBuiltInSample}
-          checklist={firstRunChecklist}
-          showPrepareLlmSteps={prepareLlmStepsVisible}
-          hasOpenedScheduleFile={scheduleFile.filePath != null}
-          openExistingJsonDisabled={
-            scheduleFile.fileBusy || !scheduleFile.startupSettled
-          }
-          onDismiss={dismissFirstRunHintCard}
-          onPrepareWithLlm={openFirstRunJsonSkills}
-          onOpenExistingJson={onFirstRunOpenFile}
-          onOpenGuide={onFirstRunOpenGuide}
-          onOpenMcpSettings={onFirstRunOpenMcpSettings}
-        />
-      ) : null}
-      {showCornerNotice && updateCornerMessage ? (
-        updateCornerMode === "offer" || updateCornerMode === "installing" ? (
-          <UpdateOfferNotice
-            message={updateCornerMessage}
-            mode={updateCornerMode}
-            onLater={onUpdateLater}
-            onInstall={() => void onUpdateInstall()}
-            onHeightChange={setUpdateOfferHeight}
-            liveAnnouncementKey={offerLiveAnnouncementKey}
-            shouldAnnounceOffer={registerOfferAnnouncement}
-            onOfferAnnounced={markOfferAnnounced}
-          />
-        ) : (
-          <p
-            className="app-update-offer app-update-offer--status"
-            role="status"
-            aria-live="polite"
-          >
-            {updateCornerMessage}
-          </p>
-        )
-      ) : null}
-      <AppToast
-        message={toastMessage}
-        style={
-          ephemeralToastBottom ? { bottom: ephemeralToastBottom } : undefined
-        }
-      />
-      <AppToast
-        message={peerNoticeMessage}
-        onClick={() => void scheduleFile.peerNotice.focusPeerTarget()}
-        style={peerNoticeMessage ? { bottom: peerToastBottom } : undefined}
+        setSettingsSection={setSettingsSection}
+        setSettingsOpen={setSettingsOpen}
+        openShortcuts={openShortcuts}
+        statusBarSaveHint={statusBarSaveHint}
+        showFirstRunHintCard={showFirstRunHintCard}
+        commandKey={commandKey}
+        showingBuiltInSample={showingBuiltInSample}
+        firstRunChecklist={firstRunChecklist}
+        prepareLlmStepsVisible={prepareLlmStepsVisible}
+        dismissFirstRunHintCard={dismissFirstRunHintCard}
+        openFirstRunJsonSkills={openFirstRunJsonSkills}
+        onFirstRunOpenFile={onFirstRunOpenFile}
+        onFirstRunOpenGuide={onFirstRunOpenGuide}
+        onFirstRunOpenMcpSettings={onFirstRunOpenMcpSettings}
+        showCornerNotice={showCornerNotice}
+        updateCornerMessage={updateCornerMessage}
+        updateCornerMode={updateCornerMode}
+        onUpdateLater={onUpdateLater}
+        onUpdateInstall={onUpdateInstall}
+        setUpdateOfferHeight={setUpdateOfferHeight}
+        offerLiveAnnouncementKey={offerLiveAnnouncementKey}
+        registerOfferAnnouncement={registerOfferAnnouncement}
+        markOfferAnnounced={markOfferAnnounced}
+        toastMessage={toastMessage}
+        ephemeralToastBottom={ephemeralToastBottom}
+        peerNoticeMessage={peerNoticeMessage}
+        peerToastBottom={peerToastBottom}
       />
       {contextMenu ? (
         <ContextMenu
