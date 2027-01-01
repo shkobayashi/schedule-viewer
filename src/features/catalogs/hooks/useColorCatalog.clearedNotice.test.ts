@@ -34,7 +34,7 @@ describe("useColorCatalog cleared notice", () => {
     read.mockResolvedValue({ schemaVersion: 1, colors: [] });
     select.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useColorCatalog());
+    const { result } = renderHook(() => useColorCatalog(vi.fn()));
 
     await waitFor(() => {
       expect(result.current.settings.selectedCatalogId).toBe("gone");

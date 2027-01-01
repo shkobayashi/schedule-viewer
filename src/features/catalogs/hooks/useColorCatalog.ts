@@ -13,10 +13,9 @@ import {
   setSelectedColorCatalog,
   type AppColorsSettings,
 } from "../io/colorAppData";
-import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 
 /** 選んだ一覧の項目。未選択のときは null。 */
-export function useColorCatalog() {
+export function useColorCatalog(bumpSharedSettingsRevision: () => void) {
   const [settings, setSettings] = useState<AppColorsSettings>({
     selectedCatalogId: null,
     catalogs: [],
@@ -81,7 +80,7 @@ export function useColorCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const saveCatalog = useCallback(
@@ -90,7 +89,7 @@ export function useColorCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const removeCatalog = useCallback(
@@ -99,7 +98,7 @@ export function useColorCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const selectedCatalogLabel = useMemo(() => {

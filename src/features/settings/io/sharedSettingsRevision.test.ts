@@ -22,8 +22,10 @@ describe("bumpSharedSettingsRevision", () => {
   });
 
   it("emits cross-window revision after localStorage bump", async () => {
-    const { bumpSharedSettingsRevision, SETTINGS_REVISION_KEY, SHARED_SETTINGS_REVISION_EVENT } =
-      await import("./sharedSettingsRevision");
+    const { bumpSharedSettingsRevision } = await import("./sharedSettingsRevision");
+    const { SETTINGS_REVISION_KEY, SHARED_SETTINGS_REVISION_EVENT } = await import(
+      "../model/sharedSettingsRevision"
+    );
 
     bumpSharedSettingsRevision();
 

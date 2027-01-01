@@ -313,11 +313,11 @@ const catalogsPublicModelImportPath =
 
 /** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
 const settingsPublicImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sidebarWidth|model/uiScale|model/viewPreferences|io/sidebarWidth|io/uiScale|io/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences)";
 
 /** 他機能から import してよい settings の公開 model のみ */
 const settingsPublicModelImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sidebarWidth|model/uiScale|model/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences)";
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
 const appUpdatePublicImportPath =
