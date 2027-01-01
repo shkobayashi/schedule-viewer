@@ -1,6 +1,6 @@
 # ウィンドウ機能（`src/features/window/`）
 
-ウィンドウ見出し、ファイルを開いたときのスクロールと選択の戻し方、ウィンドウごとの表示状態の型と控え、表示状態の読み書き、見出しと表示状態のフック、ウィンドウ生成・起動・閉じる・終了の Tauri 呼び出し、見方の読み書きはこのディレクトリに置く。閉じる操作のフックは、MCP が読むので段階 5／6 まで `src/hooks/useWindowSession.ts` に残る。前面になったときの作業領域の読み直しは、作業領域機能の `src/features/workspace/model/workspaceReloadOnWindowFocus.ts` にある。画面の組み立てホストは外に残る（`App.tsx`）。Excel 列と表示の控えを一緒に見る試験は機能外に残る。
+ウィンドウ見出し、ファイルを開いたときのスクロールと選択の戻し方、ウィンドウごとの表示状態の型と控え、表示状態の読み書き、見出しと表示状態のフック、ウィンドウ生成・起動・閉じる・終了の Tauri 呼び出し、見方の読み書きはこのディレクトリに置く。閉じる操作のフックは、MCP が読むので段階 5／6 まで `src/hooks/useWindowSession.ts` に残る。閉じるときの登録解除は、組み立て側が本機能の io から渡す。前面になったときの作業領域の読み直しは、作業領域機能の `src/features/workspace/model/workspaceReloadOnWindowFocus.ts` にある。画面の組み立てホストは外に残る（`App.tsx`）。Excel 列と表示の控えを一緒に見る試験は機能外に残る。
 
 ## 層と依存
 
@@ -13,7 +13,7 @@
 - **画面マウント** — `App.tsx` が見出しと表示状態のフック、表示の控え、開き直しの戻し方を呼ぶ
 - **他機能** — settings と export の読み書きが表示の控えと型を呼ぶ。schedule-file の起動復旧フックが開き直しの文脈の型と、起動・ドロップの型を呼ぶ。schedule-file のフックは窓操作と見方の読み書きを、画面の組み立てから関数で受け取る
 - **窓の呼び出し** — `App.tsx` と `src/hooks/` が本機能の `io/` を読む。MCP と catalogs の編集覆いと、アプリ更新の流れは、画面の組み立てから窓の関数を受け取る
-- **残るフック** — 閉じる操作は `src/hooks/useWindowSession.ts` に残る。MCP と `useScheduleFile.ts` が読む
+- **残るフック** — 閉じる操作は `src/hooks/useWindowSession.ts` に残る。MCP と `useScheduleFile.ts` が読む。登録解除は `useScheduleFile.ts` が本機能の io から渡す
 - **残る試験** — Excel 列と表示の控えの混合試験は `src/model/windowDisplayExcelPerWindow.test.ts` に残る
 
 ## import 境界
