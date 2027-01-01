@@ -808,7 +808,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 消す前は両方のファイルが出る。消したあと、開いているスケジュールは残る。履歴の項目は押せない。
 
-扱い: 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#clear history leaves the open schedule and the recovery file。自動:src/features/schedule-file/model/recentFiles.test.ts#drops the oldest on the sixth add。自動:src/components/AppMenu.recent.dom.test.tsx#lists schedule and workspace recent files, shows the path on hover, and clears history。ファイルダイアログ部分は手動のまま。時間と手順数の引き算には含めない。
+扱い: 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#clear history leaves the open schedule and the recovery file。自動:src/features/schedule-file/model/recentFiles.test.ts#drops the oldest on the sixth add。自動:src/features/commands/components/AppMenu.recent.dom.test.tsx#lists schedule and workspace recent files, shows the path on hover, and clears history。ファイルダイアログ部分は手動のまま。時間と手順数の引き算には含めない。
 
 ### RG-F9-3
 

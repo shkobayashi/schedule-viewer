@@ -20,7 +20,7 @@ import {
   settingsShortcutHint,
   undoShortcutHint,
   viewTierShortcutHint,
-} from "../../../model/shortcuts";
+} from "./shortcuts";
 
 /** コマンドパレットの行右に出すショートカット（無いときは null）。 */
 export function commandPaletteCommandShortcut(

@@ -10,7 +10,7 @@ import {
   shortcutReferenceColumnGroups,
   type ShortcutReferenceGroup,
   usesCommandKey,
-} from "../../../model/shortcuts";
+} from "../../commands/model/shortcuts";
 
 type ShortcutsDialogProps = {
   open: boolean;

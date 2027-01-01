@@ -26,7 +26,7 @@ const outsideFiles = [
   "src/features/export/model/exportHtml.test.ts",
   "src/features/export/model/exportExcel.test.ts",
   "src/features/explain/model/explainOverlayLayout.test.ts",
-  "src/hooks/appKeyboard.test.ts",
+  "src/features/commands/model/appKeyboard.test.ts",
   "src/features/filter/hooks/useScheduleFilters.explainBubbleCollapse.test.ts",
   "src/features/speech-bubble/model/chartBubbleRetarget.test.ts",
   "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",

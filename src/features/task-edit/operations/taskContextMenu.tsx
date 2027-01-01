@@ -16,7 +16,7 @@ import {
   editShortcutHint,
   lineageToggleShortcutHint,
   noteShortcutHint,
-} from "../../../model/shortcuts";
+} from "../../commands/model/shortcuts";
 import { contextMenuLabel } from "../../../shared/operations/operationLabelLink";
 import { OPERATION_ID } from "../../../shared/operations/operationIds";
 import type {
