@@ -58,7 +58,6 @@ function runTableTestsWithCoverage() {
     "--coverage.thresholds.branches=0",
     "--coverage.thresholds.statements=0",
     "--coverage.thresholds.functions=0",
-    "--coverage.exclude=src/shared/date/**",
     "src/shared/chart-space/model/chartSpaceConcreteTable.test.ts",
     "src/shared/chart-space/components/ChartDomOverlay.test.tsx",
     "-t",

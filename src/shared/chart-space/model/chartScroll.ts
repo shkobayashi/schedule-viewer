@@ -1,8 +1,14 @@
 // 責務: 今日位置、見える棒の区間、選択タスクへの横スクロール位置を求める。
 
-import { dateToContentX } from "./chartDateScale";
+import { chartDaysToPx, dateToContentX } from "./chartDateScale";
 import { clamp, parseDate } from "../../date/dates";
 import { daysBetween } from "../../date/utcDays";
+import { CHART_HEADER_HEIGHT } from "./chartLayoutTokens";
+import {
+  chartContentSpanWidth,
+  scrollPreserveTargetLow,
+  viewportXToContentX,
+} from "./chartScrollMap";
 
 /** 今日の日付がチャートの左寄りに見える横スクロール位置。期間外は端で止める。 */
 export function scrollXForToday(
@@ -12,16 +18,19 @@ export function scrollXForToday(
   pxPerDay: number,
   viewportWidth: number,
 ): number {
-  const maxScrollX = Math.max(0, totalDays * pxPerDay - viewportWidth);
-  /* Stryker disable next-line all: maxScrollX が 0 のとき clamp が同じ値になる */
+  const maxScrollX = Math.max(
+    0,
+    chartDaysToPx(totalDays, pxPerDay) - viewportWidth,
+  );
+  /* Stryker disable next-line all: maxScrollX が 0 のとき後続の clamp も 0 になる */
   if (maxScrollX <= 0 || pxPerDay <= 0) return 0;
   const dayIdx = daysBetween(timelineStart, parseDate(todayIso));
-  /* Stryker disable next-line all: 開始日と重なる日も clamp 後 0 になる */
+  /* Stryker disable next-line all: 開始日と重なる日も clamp 後は 0 になる */
   if (dayIdx < 0) return 0;
-  /* Stryker disable next-line all: 範囲外の clamp は maxScrollX と一致する */
+  /* Stryker disable next-line all: dayIdx === totalDays も dateToContentX 後の clamp は maxScrollX と等しい */
   if (dayIdx >= totalDays) return maxScrollX;
   const x = dateToContentX(timelineStart, parseDate(todayIso), pxPerDay);
-  return clamp(x - 40, 0, maxScrollX);
+  return clamp(x - CHART_HEADER_HEIGHT, 0, maxScrollX);
 }
 
 export type VisibleBarSpan = { visLeft: number; visRight: number };
@@ -36,11 +45,11 @@ export function visibleBarSpanInChart(
   /* Stryker disable next-line all: 幅 0 以下は重なり計算でも null になる */
   if (chartWidth <= 0) return null;
   const viewLeft = scrollX;
-  const viewRight = scrollX + chartWidth;
+  const viewRight = viewportXToContentX(chartWidth, scrollX);
   const visLeft = Math.max(barLeft, viewLeft);
   const visRight = Math.min(barRight, viewRight);
   /* Stryker disable next-line all: 1e-6 境界は単体試験で固定 */
-  if (visRight - visLeft <= 1e-6) return null;
+  if (chartContentSpanWidth(visLeft, visRight) <= 1e-6) return null;
   return { visLeft, visRight };
 }
 
@@ -56,11 +65,7 @@ export function scrollXToPreserveVisibleBarSpan(
   if (narrowedChartWidth <= 0) {
     return clamp(currentScrollX, 0, maxX);
   }
-  const spanWidth = visRight - visLeft;
-  const low =
-    spanWidth <= narrowedChartWidth + 1e-6
-      ? visRight - narrowedChartWidth
-      : visLeft - narrowedChartWidth + 1;
+  const low = scrollPreserveTargetLow(visLeft, visRight, narrowedChartWidth);
   const high = visLeft;
   const targetLow = Math.min(low, high);
   const targetHigh = Math.max(low, high);
@@ -78,15 +83,18 @@ export function scrollXToRevealTask(
   pxPerDay: number,
   viewportWidth: number,
 ): number {
-  const maxScrollX = Math.max(0, totalDays * pxPerDay - viewportWidth);
+  const maxScrollX = Math.max(
+    0,
+    chartDaysToPx(totalDays, pxPerDay) - viewportWidth,
+  );
   /* Stryker disable next-line all: maxScrollX が 0 のときは寄せても 0 になる */
   if (maxScrollX <= 0 || pxPerDay <= 0) return 0;
   const barLeft = dateToContentX(timelineStart, taskStart, pxPerDay);
   const barRight = barLeft + barWidthPx;
   const viewLeft = currentScrollX;
-  const viewRight = currentScrollX + viewportWidth;
+  const viewRight = viewportXToContentX(viewportWidth, currentScrollX);
   if (barRight > viewLeft && barLeft < viewRight) {
     return currentScrollX;
   }
-  return clamp(barLeft - 40, 0, maxScrollX);
+  return clamp(barLeft - CHART_HEADER_HEIGHT, 0, maxScrollX);
 }

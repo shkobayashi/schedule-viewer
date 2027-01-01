@@ -10,6 +10,24 @@ export function viewportXToContentX(viewportX: number, scrollX: number): number 
   return viewportX + scrollX;
 }
 
+/** 内容座標の閉区間 [left, right] の幅。 */
+export function chartContentSpanWidth(left: number, right: number): number {
+  return right - left;
+}
+
+/** 見えていた棒の区間を保つときの scrollX 下限候補。 */
+export function scrollPreserveTargetLow(
+  visLeft: number,
+  visRight: number,
+  narrowedChartWidth: number,
+): number {
+  const spanWidth = chartContentSpanWidth(visLeft, visRight);
+  if (spanWidth <= narrowedChartWidth + 1e-6) {
+    return visRight - narrowedChartWidth;
+  }
+  return visLeft - narrowedChartWidth + 1;
+}
+
 /**
  * 表示 x が含まれる日のインデックス（timelineStart からの暦日数）。
  * pxPerDay が正でない、または座標が非有限なら null。

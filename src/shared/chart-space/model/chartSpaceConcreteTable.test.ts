@@ -507,9 +507,9 @@ describe("chartSpaceConcreteTable", () => {
     ).toBe(0);
     expect(
       scrollXForToday("2026-05-20", origin, totalDays, pxPerDay, viewportWidth),
-    ).toBe(totalDays * pxPerDay - viewportWidth);
+    ).toBe(850);
     expect(scrollXForToday("2026-03-18", origin, totalDays, pxPerDay, viewportWidth)).toBe(
-      7 * pxPerDay - 40,
+      79,
     );
     expect(scrollXForToday("2026-03-18", origin, totalDays, 0, viewportWidth)).toBe(
       0,
@@ -520,11 +520,11 @@ describe("chartSpaceConcreteTable", () => {
     expect(visibleBarSpanInChart(90, 91, scrollX, visibleWidth)).toBeNull();
     expect(visibleBarSpanInChart(130, 210, scrollX, visibleWidth)).toEqual({
       visLeft: 130,
-      visRight: scrollX + visibleWidth,
+      visRight: 152,
     });
     expect(visibleBarSpanInChart(50, 250, scrollX, visibleWidth)).toEqual({
       visLeft: scrollX,
-      visRight: scrollX + visibleWidth,
+      visRight: 152,
     });
 
     expect(scrollXToPreserveVisibleBarSpan(130, 180, 88, 0, 900)).toBe(88);
@@ -533,7 +533,7 @@ describe("chartSpaceConcreteTable", () => {
     expect(scrollXToPreserveVisibleBarSpan(130, 180, 88, 55, 900)).toBe(125);
 
     const taskStart = parseDate("2026-03-17");
-    const barWidthPx = 3 * pxPerDay;
+    const barWidthPx = 51;
     const revealingScrollX = 80;
     expect(
       scrollXToRevealTask(
@@ -557,7 +557,7 @@ describe("chartSpaceConcreteTable", () => {
         pxPerDay,
         viewportWidth,
       ),
-    ).toBe(14 * pxPerDay - 40);
+    ).toBe(198);
     expect(
       scrollXToRevealTask(
         taskStart,
@@ -602,10 +602,8 @@ describe("chartSpaceConcreteTable", () => {
         pxPerDay,
         headerHeight: 60,
       }),
-    ).toEqual({ x: 7 * pxPerDay - scrollX, y: 0, width: pxPerDay, height: 60 });
-    expect(milestoneMarkGroupX("2026-03-18", dateToX)).toBe(
-      7 * pxPerDay - scrollX,
-    );
+    ).toEqual({ x: 18, y: 0, width: 17, height: 60 });
+    expect(milestoneMarkGroupX("2026-03-18", dateToX)).toBe(18);
     expect(milestoneMarkLaneCenterY(2, 19)).toBe(47.5);
     expect(
       milestoneBandBlockRectInBand({
@@ -622,7 +620,7 @@ describe("chartSpaceConcreteTable", () => {
         diamondSize: 15,
       }),
     ).toEqual({
-      x: 7 * pxPerDay - scrollX - 7.5,
+      x: 10.5,
       y: 21.5,
       width: 15,
       height: 15,

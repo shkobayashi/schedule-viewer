@@ -34,6 +34,14 @@ describe("scrollXForToday", () => {
     expect(scrollXForToday("2026-04-10", start, 30, -3, width)).toBe(0);
   });
 
+  it("returns zero when pxPerDay is zero", () => {
+    expect(scrollXForToday("2026-04-10", start, 30, 0, width)).toBe(0);
+  });
+
+  it("returns zero when the timeline fits without scrolling even for a mid-range day", () => {
+    expect(scrollXForToday("2026-04-08", start, 10, pxPerDay, 400)).toBe(0);
+  });
+
   it("scrolls for an in-range day before the right clamp", () => {
     expect(scrollXForToday("2026-04-11", start, 30, pxPerDay, width)).toBe(
       10 * pxPerDay - 40,
@@ -49,6 +57,10 @@ describe("visibleBarSpanInChart", () => {
   // feature: EDIT-01
   it("returns null when the chart has no width", () => {
     expect(visibleBarSpanInChart(10, 200, 0, 0)).toBeNull();
+  });
+
+  it("returns null when the chart width is negative", () => {
+    expect(visibleBarSpanInChart(10, 200, 0, -2)).toBeNull();
   });
 
   // feature: EDIT-01
@@ -351,6 +363,20 @@ describe("scrollXToRevealTask", () => {
         start,
         30,
         -5,
+        width,
+      ),
+    ).toBe(0);
+  });
+
+  it("returns zero when pxPerDay is zero", () => {
+    expect(
+      scrollXToRevealTask(
+        parseDate("2026-04-10"),
+        44,
+        12,
+        start,
+        30,
+        0,
         width,
       ),
     ).toBe(0);

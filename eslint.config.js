@@ -2051,14 +2051,6 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/shared/chart-space/model/chartScroll.ts"],
-    rules: {
-      "chart-space/no-scroll-x-math-outside-helper": "off",
-      "chart-space/no-header-height-literal": "off",
-      "chart-space/no-px-per-day-date-math": "off",
-    },
-  },
-  {
     files: [
       "src/features/speech-bubble/model/bubbleSnapAnchor.ts",
       "src/features/speech-bubble/model/chartBubbleRetarget.ts",
