@@ -11,7 +11,7 @@
 次は種類だけ列挙する。確定、置き換え、取り消しの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面の組み立て** — `src/app/useSchedule.ts` が文書の状態、選択、確定、スケジュール名の確定のフックを呼び、絞り込みや系統など画面の状態の更新を渡す
-- **MCP の試験** — `src/hooks/useMcpActionExecutor.bubblesHidden.explainView.test.ts` が文書から控えを作る処理を呼ぶ
+- **MCP の試験** — `src/app/useMcpActionExecutor.bubblesHidden.explainView.test.ts` が文書から控えを作る処理を呼ぶ
 - **他機能** — MCP の編集計画と置き換え、スケジュールファイルの直列化、吹き出し、依存線、絞り込み、タスク編集、説明の公開 model を本機能のフックが読む
 
 ## import 境界

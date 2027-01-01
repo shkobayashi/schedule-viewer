@@ -14,7 +14,7 @@
 - **ファイル操作** — `useScheduleFile.ts` が開き分けと前面読み直しの判定と、読み込みの Tauri 呼び出しを呼ぶ。起動復旧へは読み込みの関数を渡す
 - **設定** — `src/app/layout/SettingsDialog.tsx` が表示名、束縛の要約、エラー文を呼ぶ
 - **他機能** — mcp が保存計画を呼ぶ。catalogs の表示は本機能の表示用関数を呼ぶ。schedule-file の起動復旧は、組み立て側から渡された読み込みの関数と、本機能の起動失敗の文を呼ぶ
-- **残る試験** — 前面読み直しの混合 DOM 試験は `src/hooks/scheduleFile/` に残る
+- **残る試験** — 前面読み直しの混合 DOM 試験は `src/app/` に残る
 
 ## import 境界
 
