@@ -6,7 +6,7 @@ import {
   hierarchyLayoutContext,
   scheduleStoresTasksInOutline,
 } from "../../../core/schedule/hierarchy";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import {
   findOutlineTaskOwner,
   mapAllTasksInOutline,

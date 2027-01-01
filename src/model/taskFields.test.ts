@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateSchedule } from "./validateSchedule";
+import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
 import validateSchema from "../core/validation/generated/scheduleValidator.js";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { sampleScheduleDocument } from "../sample/schedule";

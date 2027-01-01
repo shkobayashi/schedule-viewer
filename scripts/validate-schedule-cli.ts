@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   formatValidationErrors,
   validateSchedule,
-} from "../src/model/validateSchedule";
+} from "../src/features/schedule-file/model/validateSchedule";
 
 const file = process.argv[2];
 if (!file) {

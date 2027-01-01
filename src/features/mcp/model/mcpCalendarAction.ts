@@ -6,7 +6,7 @@ import {
   collectWorkspaceSaveSlots,
   type CollectWorkspaceSaveSlotsInput,
 } from "../../../model/collectWorkspaceSaveSlots";
-import { planWorkspaceSave } from "../../../model/workspaceSave";
+import { planWorkspaceSave } from "../../workspace/model/workspaceSave";
 
 export type McpCalendarActionResult =
   | { ok: true; text: string }

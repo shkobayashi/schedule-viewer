@@ -22,8 +22,8 @@ import {
   readDroppedScheduleFileViaTauri,
 } from "../../../model/windowSession";
 import { beginMcpWindowCloseUnregisterWait } from "../../../hooks/useWindowSession";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import {
-  parseScheduleText,
   saveScheduleAtPathViaTauri,
   checkScheduleFileChangedViaTauri,
   DISK_HASH_MISMATCH,
@@ -33,7 +33,7 @@ import { isAbsoluteFilesystemPath } from "../../../core/catalog/workspaceRelativ
 import {
   assessWorkspaceSaveReady,
   WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,
-} from "../../../model/workspaceSave";
+} from "../../workspace/model/workspaceSave";
 import { assessHierarchySave } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,

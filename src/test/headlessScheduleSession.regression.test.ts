@@ -14,7 +14,7 @@ import {
   pruneScheduleFilterViewState,
   type ScheduleFilterViewState,
 } from "../features/filter/model/scheduleFilterPersistence";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../core/schedule/serialize";
 import {
   addTaskTag,

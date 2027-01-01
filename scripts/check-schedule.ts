@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   formatValidationErrors,
   validateSchedule,
-} from "../src/model/validateSchedule";
+} from "../src/features/schedule-file/model/validateSchedule";
 import { sampleScheduleDocument } from "../src/sample/schedule";
 import { SAMPLE_REFERENCE_TODAY } from "../src/sample/anchorSample";
 

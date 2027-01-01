@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartMilestoneBubbles } from "../components/ChartMilestoneBubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { shouldCaptureNodeForMcp } from "../../mcp/model/captureMainForMcp";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";

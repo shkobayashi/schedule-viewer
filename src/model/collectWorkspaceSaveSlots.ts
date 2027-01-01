@@ -3,14 +3,14 @@ import { isTauri } from "@tauri-apps/api/core";
 import {
   fieldExtensionExportFileName,
   normalizeFieldExtensionExportContents,
-} from "./workspaceFieldExtensionExport";
-import type { WorkspaceSaveCatalogSlot } from "./workspaceSave";
+} from "../features/workspace/model/workspaceFieldExtensionExport";
+import type { WorkspaceSaveCatalogSlot } from "../features/workspace/model/workspaceSave";
 import {
   workspaceSaveCalendarSiblingName,
   workspaceSaveColorsSiblingName,
   workspaceSaveMembersSiblingName,
   workspaceSaveStatusesSiblingName,
-} from "./workspaceSave";
+} from "../features/workspace/model/workspaceSave";
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 export type CollectWorkspaceSaveSlotsInput = {

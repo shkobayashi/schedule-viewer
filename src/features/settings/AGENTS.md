@@ -4,7 +4,7 @@
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`io/` は本機能の `model/` と共有 `src/model/` を読んでよい。`hooks/`・`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`io/` は本機能の `model/`、共有 `src/model/`、および他機能の公開 model を読んでよい。`hooks/`・`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
@@ -12,8 +12,8 @@
 
 - **画面マウント** — `App.tsx` が配色と表示の好みの読み書きと適用を呼ぶ。設定ダイアログは外に残る
 - **キーボード** — `useAppKeyboard.ts` が表示サイズの書き込みを呼ぶ
-- **ファイルを開く** — `useScheduleFile.ts` と `applyOpenedFileOptions.ts` が見方の引き継ぎ計画を呼ぶ
-- **他機能** — mcp、sidebar、speech-bubble が表示の好みの型と定数を呼び、mcp が配色と表示サイズの型を呼び、sidebar が一覧の幅の定数を呼び、speech-bubble の試験が配色の適用と表示サイズの保存キーを呼ぶ
+- **ファイルを開く** — `useScheduleFile.ts` と `src/features/schedule-file/hooks/applyOpenedFileOptions.ts` が見方の引き継ぎ計画を呼ぶ
+- **他機能** — mcp、sidebar、speech-bubble が表示の好みの型と定数を呼び、mcp が配色と表示サイズの型を呼び、sidebar が一覧の幅の定数を呼び、speech-bubble の試験が配色の適用と表示サイズの保存キーを呼ぶ。本機能の読み書きは `src/features/window/model/` の表示の控えと型を呼ぶ
 - **設定変更の通知** — `useSharedSettingsRevision.ts` が配色の保存キーを読む
 
 ## import 境界

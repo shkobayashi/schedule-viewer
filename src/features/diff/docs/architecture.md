@@ -16,7 +16,7 @@
 次は `src/features/diff/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **画面マウント** — `App.tsx`
-- **外部更新の確認** — `ExternalReloadDialog.tsx`、`src/hooks/scheduleFile/useScheduleExternalReload.ts`
+- **外部更新の確認** — `src/features/schedule-file/components/ExternalReloadDialog.tsx`、`src/features/schedule-file/hooks/useScheduleExternalReload.ts`
 - **ファイル読み** — `src/model/scheduleFile.ts`
 - **吹き出しの差分追記** — `src/features/speech-bubble/model/bubbleScheduleDiff.ts`、`src/features/speech-bubble/model/baselineDiffsBubbles.ts`
 - **依存線の差分追記** — `src/features/dependency-line/model/connectionScheduleDiff.ts`、`src/features/dependency-line/model/baselineDiffsConnections.ts`

@@ -11,7 +11,7 @@
 次は種類だけ列挙する。階層編集の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `App.tsx` が階層・見出し追加・改名・削除のダイアログを載せる
-- **文書確定** — `useSchedule.ts` と `useScheduleSave.ts` がアウトライン操作と保存判定を呼ぶ
+- **文書確定** — `useSchedule.ts` と `src/features/schedule-file/hooks/useScheduleSave.ts` がアウトライン操作と保存判定を呼ぶ
 - **他機能** — task-edit、row、mcp、explain、diff、speech-bubble が公開 model を呼ぶ
 - **縦線の案内** — `src/model/hierarchyGuide.ts` は左一覧の描画が読む
 

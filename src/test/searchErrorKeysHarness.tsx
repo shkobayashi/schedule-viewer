@@ -16,7 +16,7 @@ import { GuideDialog } from "../features/onboarding/components/GuideDialog";
 import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
 import { HierarchyNameDialog } from "../features/hierarchy-edit/components/HierarchyNameDialog";
 import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
-import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
+import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
 import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
 import { StatusBar } from "../components/StatusBar";
 import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
@@ -45,7 +45,7 @@ import {
 import type { Member } from "../core/catalog/memberTypes";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../features/settings/model/sidebarWidth";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";

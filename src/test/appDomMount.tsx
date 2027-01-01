@@ -2,7 +2,7 @@ import { dirname, join } from "node:path";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
 import App from "../App";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../core/schedule/types";
 import { EXTERNAL_RELOAD_POLL_MS } from "../hooks/scheduleFile/constants";
 import { createAppDomInvoke, type AppDomInvoke } from "./appDomInvoke";
