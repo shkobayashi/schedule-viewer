@@ -12,7 +12,7 @@
 
 - **画面マウント** — `App.tsx` が初回カード、案内、ショートカット一覧、初回ガイドのフックを載せる
 - **設定** — `SettingsDialog.tsx` と `SettingsDesktopSectionButtons.tsx` がデスクトップ実行かどうかの判定を呼ぶ
-- **メニュー** — `useMacOSAppMenu.ts` が履歴が空のときの補足文を呼ぶ
+- **メニュー** — commands の macOS メニューが履歴が空のときの補足文を呼ぶ
 - **状態バー** — `StatusBar` の試験が保存ヒントの文言を呼ぶ
 
 ## import 境界

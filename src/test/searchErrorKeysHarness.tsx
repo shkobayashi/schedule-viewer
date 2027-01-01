@@ -23,7 +23,10 @@ import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
 import { TaskEditDialog } from "../components/TaskEditDialog";
 import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
 import { Toolbar } from "../components/Toolbar";
-import { useAppKeyboard } from "../hooks/useAppKeyboard";
+import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
+import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
+import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
+import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import {
   assigneeSidebarLabel,
   duplicateMemberNames,
@@ -396,6 +399,11 @@ export const SearchErrorKeysChrome = forwardRef<
     onDisplayScaleChange: (preference) => {
       displayScalePreferenceRef.current = preference;
     },
+    writeDisplayScalePreference,
+    requestApplicationQuit: () => {
+      void requestApplicationQuitViaTauri();
+    },
+    isSpeechBubbleDragInteractionLocked,
     onOpenShortcuts: () => setShortcutsOpen(true),
     visibleRows,
     selectTask: (taskId) => setSelection({ ids: [taskId], anchorId: taskId, activeId: taskId }),

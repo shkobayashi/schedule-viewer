@@ -86,11 +86,11 @@ import {
 import {
   usesCommandKey,
 } from "./features/commands/model/shortcuts";
-import { useAppKeyboard } from "./hooks/useAppKeyboard";
+import { useAppKeyboard } from "./features/commands/hooks/useAppKeyboard";
 import { useTextSelectionLock } from "./shared/ui/useTextSelectionLock";
 import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";
 import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
-import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
+import { useMacOSAppMenu } from "./features/commands/hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./features/schedule-file/hooks/useRecentFiles";
 import { useWindowTitle } from "./features/window/hooks/useWindowTitle";
 import { useMemberCatalog } from "./features/catalogs/hooks/useMemberCatalog";
@@ -191,6 +191,7 @@ import {
   readDroppedScheduleFileViaTauri,
   readFocusedWindowLabelViaTauri,
   reportStartupSettledViaTauri,
+  requestApplicationQuitViaTauri,
 } from "./features/window/io/windowSessionIo";
 import { errorMessage } from "./model/errors";
 import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
@@ -4862,6 +4863,11 @@ function App() {
     displayScalePreferenceRef,
     uiScaleRef,
     onDisplayScaleChange: handleDisplayScaleChange,
+    writeDisplayScalePreference,
+    requestApplicationQuit: () => {
+      void requestApplicationQuitViaTauri();
+    },
+    isSpeechBubbleDragInteractionLocked,
     onOpenShortcuts: openShortcuts,
     commandPaletteOpen,
     onOpenCommandPalette: () => setCommandPaletteOpen(true),
@@ -5088,6 +5094,9 @@ function App() {
       redo();
     },
     onToggleSpeechBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
+    onQuitApplication: () => {
+      void requestApplicationQuitViaTauri();
+    },
     },
     recentFilesStore,
     schedule.bubblesHidden,

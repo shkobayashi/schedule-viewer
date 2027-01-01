@@ -59,7 +59,7 @@ const MCP_FILE_ACTIONS = [
 const MCP_HISTORY_ACTIONS = ["undo", "redo"] as const;
 
 function parseMacOSPredefinedMenuIds(): string[] {
-  const text = readFileSync("src/hooks/useMacOSAppMenu.ts", "utf8");
+  const text = readFileSync("src/features/commands/io/macOSAppMenuIo.ts", "utf8");
   const ids = new Set<string>();
   for (const match of text.matchAll(
     /PredefinedMenuItem\.new\(\{\s*item:\s*"([^"]+)"/g,
