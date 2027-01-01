@@ -6,10 +6,10 @@ import {
   loadExampleSchedule,
   loadRegressionSchedule,
   readRegressionText,
-} from "../test/searchErrorKeysFixtures";
+} from "../test-support/searchErrorKeysFixtures";
 import packageJson from "../../package.json";
 import { normalizeVersionLabel } from "../features/app-update/model/releaseNotes";
-import { SettingsHierarchyDiffHarness } from "../test/settingsHierarchyDiffHarness";
+import { SettingsHierarchyDiffHarness } from "../test-support/settingsHierarchyDiffHarness";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => false,

@@ -9,13 +9,13 @@ import type {
   ScheduleId,
   Task,
 } from "../../../core/schedule/types";
-import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
-import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
+import { createReactKonvaDomMock } from "../../../test-support/reactKonvaDomMock";
+import type { KonvaMockDomElement } from "../../../test-support/reactKonvaDomMockNodes";
 import { TimelineTaskBar } from "./TimelineTaskBar";
 
 vi.mock("react-konva", async () => {
   const { createReactKonvaDomMock: createMock } = await import(
-    "../../../test/reactKonvaDomMock"
+    "../../../test-support/reactKonvaDomMock"
   );
   return createMock();
 });

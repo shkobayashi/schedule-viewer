@@ -520,7 +520,7 @@ node:test と Vitest の試験名の表は置かない（識別はソースの `
 
 ## 画面なしの操作列
 
-`src/test/headlessScheduleSession` は、起動中の窓を使わない。見本を一時ファイルへ書き、`edit_plan` と履歴は MCP と同じ実行関数を呼ぶ。保存はダイアログを通さず、アプリが書くのと同じ JSON をそのファイルへ置く。タスク、カテゴリ、グループ、マイルストンの追加は、画面が呼ぶ関数のあと、同じ履歴の確定を使う。`run` では `deleteTask`、`commitDocument`（画面と同じ確定。`pushDocumentHistory` で履歴へ積む。選択の整理と説明セッションの消去は画面の `useScheduleDocumentCommit` が行い、この実行器は行わない）、`insertValidatedTask`、`removeGroup`、`apply_explanation_pattern`、`setTitle`、`setDetailPanelEditing` なども呼べる。
+`src/test-support/headlessScheduleSession` は、起動中の窓を使わない。見本を一時ファイルへ書き、`edit_plan` と履歴は MCP と同じ実行関数を呼ぶ。保存はダイアログを通さず、アプリが書くのと同じ JSON をそのファイルへ置く。タスク、カテゴリ、グループ、マイルストンの追加は、画面が呼ぶ関数のあと、同じ履歴の確定を使う。`run` では `deleteTask`、`commitDocument`（画面と同じ確定。`pushDocumentHistory` で履歴へ積む。選択の整理と説明セッションの消去は画面の `useScheduleDocumentCommit` が行い、この実行器は行わない）、`insertValidatedTask`、`removeGroup`、`apply_explanation_pattern`、`setTitle`、`setDetailPanelEditing` なども呼べる。
 
 この自動テストで見るのは、次である。
 

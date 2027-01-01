@@ -907,7 +907,7 @@ export default tseslint.config(
       "src/components/**/*.{ts,tsx}",
       "src/*.{ts,tsx}",
       "src/app/**/*.{ts,tsx}",
-      "src/test/**/*.{ts,tsx}",
+      "src/test-support/**/*.{ts,tsx}",
       "src/hooks/**/*.tsx",
       "e2e/**/*.{ts,tsx}",
     ],

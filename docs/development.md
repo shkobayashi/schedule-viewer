@@ -395,7 +395,7 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
 - ソースから関連テスト: `node scripts/compile-validators.mjs && npx vitest related ソースのパス`
 - `scripts/*.test.mjs` を触ったとき: `node --test scripts/そのファイル.test.mjs`
 
-`package.json`、`vitest.config.ts`、`vite.config.ts` が変わるとき、Vitest は全部回す。`src/test/setupDomTests.ts` を変えたときは、dom のテストが全部対象になる。
+`package.json`、`vitest.config.ts`、`vite.config.ts` が変わるとき、Vitest は全部回す。`src/test-support/setupDomTests.ts` を変えたときは、dom のテストが全部対象になる。
 
 **PR 前の一回**
 

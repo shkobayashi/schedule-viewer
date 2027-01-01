@@ -9,8 +9,8 @@ import {
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
 import type { ScheduleDocument } from "../core/schedule/types";
-import { openHeadlessSchedule, type HeadlessSchedule } from "./headlessScheduleSession";
-import { commitDocument } from "./headlessScheduleSessionTestUtil";
+import { openHeadlessSchedule, type HeadlessSchedule } from "../test-support/headlessScheduleSession";
+import { commitDocument } from "../test-support/headlessScheduleSessionTestUtil";
 
 const HIERARCHY_DIR = `${import.meta.dirname}/../../examples/hierarchy`;
 

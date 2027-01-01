@@ -4,18 +4,18 @@ import {
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
-} from "../test/appDomMount";
+} from "../test-support/appDomMount";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
   TASK_DESIGN,
   TASK_SURVEY,
-} from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+} from "../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test-support/scheduleFileFlowInvoke";
 import {
   loadRegressionSchedule,
   readRegressionText,
-} from "../test/searchErrorKeysFixtures";
+} from "../test-support/searchErrorKeysFixtures";
 import { documentToJsonString } from "../core/schedule/serialize";
 
 function smokeScheduleWithTodosOnDesign(): string {

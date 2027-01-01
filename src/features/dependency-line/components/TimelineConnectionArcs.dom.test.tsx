@@ -4,14 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import { paletteFor } from "../../../shared/design/palette";
 import {
   type KonvaMockDomElement,
-} from "../../../test/reactKonvaDomMockNodes";
-import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
+} from "../../../test-support/reactKonvaDomMockNodes";
+import { createReactKonvaDomMock } from "../../../test-support/reactKonvaDomMock";
 import type { PreparedTimelineConnectionArc } from "../model/timelinePreparedConnectionArcs";
 import { TimelineConnectionArcs } from "./TimelineConnectionArcs";
 
 vi.mock("react-konva", async () => {
   const { createReactKonvaDomMock: createMock } = await import(
-    "../../../test/reactKonvaDomMock"
+    "../../../test-support/reactKonvaDomMock"
   );
   return createMock();
 });

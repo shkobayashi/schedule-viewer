@@ -1,11 +1,11 @@
 import { createRef, type ComponentProps, type RefObject } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadRegressionSchedule } from "../../../test/searchErrorKeysFixtures";
+import { loadRegressionSchedule } from "../../../test-support/searchErrorKeysFixtures";
 import {
   SearchErrorKeysChrome,
   type SearchErrorKeysHandle,
-} from "../../../test/searchErrorKeysHarness";
+} from "../../../test-support/searchErrorKeysHarness";
 
 class ResizeObserverStub {
   observe(): void {}

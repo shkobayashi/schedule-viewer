@@ -6,8 +6,8 @@ import {
   EXPLAIN_OVERLAY_PATTERNS_REJECT,
 } from "../features/explain/model/explainOverlayPatterns";
 import type { ScheduleId } from "../core/schedule/types";
-import { openHeadlessSchedule, type HeadlessSchedule, type HeadlessStep } from "./headlessScheduleSession";
-import { readRegressionText } from "./searchErrorKeysFixtures";
+import { openHeadlessSchedule, type HeadlessSchedule, type HeadlessStep } from "../test-support/headlessScheduleSession";
+import { readRegressionText } from "../test-support/searchErrorKeysFixtures";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 

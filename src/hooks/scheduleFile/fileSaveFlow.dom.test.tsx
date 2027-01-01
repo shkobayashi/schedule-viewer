@@ -14,18 +14,18 @@ import { parseScheduleText } from "../../features/schedule-file/model/parseSched
 import {
   FileSaveFlowHarness,
   type FileSaveFlowHandle,
-} from "../../test/fileSaveFlowHarness";
+} from "../../test-support/fileSaveFlowHarness";
 import {
   SAVE_AS_PATH,
   LEVELS_3_PATH,
   type FileSaveFlowInvoke,
-} from "../../test/fileSaveFlowInvoke";
+} from "../../test-support/fileSaveFlowInvoke";
 import {
   FLOW_SCHEDULE_PATH,
   FLOW_WINDOW_LABEL,
   recoveryDraftStoreKey,
   type ScheduleFileTauriInvoke,
-} from "../../test/scheduleFileFlowInvoke";
+} from "../../test-support/scheduleFileFlowInvoke";
 import {
   TASK_DESIGN,
   createSaveFlowEnv,
@@ -35,7 +35,7 @@ import {
   levels3Text,
   seedRegressionCatalogs,
   smokeDocument,
-} from "../../test/fileSaveFlowTestEnv";
+} from "../../test-support/fileSaveFlowTestEnv";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 

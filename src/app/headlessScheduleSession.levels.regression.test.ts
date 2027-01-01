@@ -9,8 +9,8 @@ import {
   levelDefsForEditor,
 } from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import type { ScheduleDocument } from "../core/schedule/types";
-import { openHeadlessSchedule } from "./headlessScheduleSession";
-import { commitDocument } from "./headlessScheduleSessionTestUtil";
+import { openHeadlessSchedule } from "../test-support/headlessScheduleSession";
+import { commitDocument } from "../test-support/headlessScheduleSessionTestUtil";
 
 const LEVELS_3 = `${import.meta.dirname}/../../examples/hierarchy/levels-3.schedule.json`;
 const LEVELS_3_ORIGINAL = readFileSync(LEVELS_3, "utf8");

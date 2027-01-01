@@ -304,7 +304,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「調査」が戻る。ノート、未割当が削除前と同じである。先行が「調査」だった「設計」の線も戻る。選択が削除前と同じになることは、アプリはまだ保証しない（`pruneTaskSelection` のあと空のまま残る）。
 
-扱い: 自動:src/test/headlessScheduleSession.regression.test.ts#restores 調査 note and 設計 predecessor after delete undo and redo。自動:e2e/browser-regression/specs/view-appearance.spec.ts#restores the survey note and the design link after delete and undo, and leaves the selection empty。この手順は手で行わない。
+扱い: 自動:src/app/headlessScheduleSession.regression.test.ts#restores 調査 note and 設計 predecessor after delete undo and redo。自動:e2e/browser-regression/specs/view-appearance.spec.ts#restores the survey note and the design link after delete and undo, and leaves the selection empty。この手順は手で行わない。
 
 ### RG-S3-11
 
@@ -312,7 +312,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: やり直しで「調査」が消え、取り消しで RG-S3-10 の戻りと同じになる（選択の復元を除く）。
 
-扱い: 自動:src/test/headlessScheduleSession.regression.test.ts#restores 調査 note and 設計 predecessor after delete undo and redo。自動:e2e/browser-regression/specs/view-appearance.spec.ts#removes the survey on redo and restores it again on undo, with the selection still empty。この手順は手で行わない。
+扱い: 自動:src/app/headlessScheduleSession.regression.test.ts#restores 調査 note and 設計 predecessor after delete undo and redo。自動:e2e/browser-regression/specs/view-appearance.spec.ts#removes the survey on redo and restores it again on undo, with the selection still empty。この手順は手で行わない。
 
 ### RG-S3-12
 
@@ -330,7 +330,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 削除のあと「後半」は消え、取り消し 1 回で空のグループとして戻る。
 
-扱い: 自動:src/test/headlessScheduleSession.regression.test.ts#restores empty group 後半 after removeGroup and one undo。この手順の期待はこのテストが断言している。
+扱い: 自動:src/app/headlessScheduleSession.regression.test.ts#restores empty group 後半 after removeGroup and one undo。この手順の期待はこのテストが断言している。
 
 ## RG-S4 保存して開き直す
 
@@ -846,7 +846,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「回帰の見出し」が足る。取り消し 1 回で消える。
 
-扱い: 自動:src/test/headlessScheduleSession.hierarchy.regression.test.ts#appendOutlineHeadingAtLevel on levels-2.schedule.json commits, saves, and parses。取り消しも同じテスト。自動:src/components/settingsHierarchyDiff.dom.test.tsx#adds an outline heading from the context menu。自動:e2e/browser-regression/specs/hierarchy-reorder.spec.ts#adds a heading from the toolbar menu and from the row menu, then undoes。この手順は手で行わない。
+扱い: 自動:src/app/headlessScheduleSession.hierarchy.regression.test.ts#appendOutlineHeadingAtLevel on levels-2.schedule.json commits, saves, and parses。取り消しも同じテスト。自動:src/components/settingsHierarchyDiff.dom.test.tsx#adds an outline heading from the context menu。自動:e2e/browser-regression/specs/hierarchy-reorder.spec.ts#adds a heading from the toolbar menu and from the row menu, then undoes。この手順は手で行わない。
 
 ### RG-F10-3
 
@@ -968,7 +968,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: ドラッグ中は拒否され、離したあともドラッグ前の日付は文書に入らない。
 
-扱い: 自動:src/test/headlessScheduleSession.test.ts#rejects a backwards period, a busy drag, and a filled category without writing。この手順は手で行わない。人がバーをドラッグしながら別アプリから計画を送る同時操作は、この試験の対象ではない。
+扱い: 自動:src/app/headlessScheduleSession.test.ts#rejects a backwards period, a busy drag, and a filled category without writing。この手順は手で行わない。人がバーをドラッグしながら別アプリから計画を送る同時操作は、この試験の対象ではない。
 
 ### RG-F12-8
 

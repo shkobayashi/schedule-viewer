@@ -23,7 +23,7 @@ import {
   TASK_CHOSA_ID,
   TASK_JISSO_ID,
   taskRowByName,
-} from "../../../test/sidebarDomTestHelpers";
+} from "../../../test-support/sidebarDomTestHelpers";
 
 describe("Sidebar dom render", () => {
   // feature: VIEW-03, NAV-04

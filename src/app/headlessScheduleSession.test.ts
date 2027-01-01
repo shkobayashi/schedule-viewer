@@ -8,7 +8,7 @@ import {
   type HeadlessSchedule,
   type HeadlessStep,
   type HeadlessStepResult,
-} from "./headlessScheduleSession";
+} from "../test-support/headlessScheduleSession";
 import { documentToJsonString } from "../core/schedule/serialize";
 import type {
   ScheduleDocument,

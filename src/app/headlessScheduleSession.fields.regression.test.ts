@@ -6,8 +6,8 @@ import {
 } from "../core/schedule/taskFields";
 import { findTaskById } from "../features/task-edit/model/tasks";
 
-import { openHeadlessSchedule } from "./headlessScheduleSession";
-import { commitDocument } from "./headlessScheduleSessionTestUtil";
+import { openHeadlessSchedule } from "../test-support/headlessScheduleSession";
+import { commitDocument } from "../test-support/headlessScheduleSessionTestUtil";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 const FIELDS_SCHEDULE = `${import.meta.dirname}/../../examples/fields.schedule.json`;

@@ -3,15 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { documentToJsonString } from "../../core/schedule/serialize";
 import {
   ScheduleFileFlowHarness,
-} from "../../test/scheduleFileFlowHarness";
+} from "../../test-support/scheduleFileFlowHarness";
 import {
   createSaveFlowEnv,
   FLOW_SCHEDULE_PATH,
   installDomFlowPrereqs,
   seedRegressionCatalogs,
-} from "../../test/fileSaveFlowTestEnv";
-import { loadRegressionSchedule, readRegressionText } from "../../test/searchErrorKeysFixtures";
-import type { ScheduleFileTauriInvoke } from "../../test/scheduleFileFlowInvoke";
+} from "../../test-support/fileSaveFlowTestEnv";
+import { loadRegressionSchedule, readRegressionText } from "../../test-support/searchErrorKeysFixtures";
+import type { ScheduleFileTauriInvoke } from "../../test-support/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 
