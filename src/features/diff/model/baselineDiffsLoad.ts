@@ -1,15 +1,13 @@
 // 責務: 開いているファイルを読み、起点・画面・ファイルの分類を返す。
 
+import { isTauri } from "@tauri-apps/api/core";
 import { formatBaselineDiffsText } from "./baselineDiffs";
 import { errorMessage } from "../../../model/errors";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./scheduleDiff";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
-import {
-  isTauri,
-  readOpenScheduleFileViaTauri,
-} from "../../../model/scheduleFile";
 import { safeScheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
+import type { OpenScheduleFileRead } from "./scheduleDiffLoad";
 
 export type BaselineDiffsLoadResult =
   | { ok: true; text: string }
@@ -19,7 +17,8 @@ export async function loadBaselineDiffsText(
   filePath: string | null,
   baselineJson: string,
   screenJson: string,
-  fields?: readonly ScheduleFieldDef[],
+  fields: readonly ScheduleFieldDef[] | undefined,
+  fileRead: OpenScheduleFileRead,
 ): Promise<BaselineDiffsLoadResult> {
   const canCompareOnDisk =
     filePath != null &&
@@ -56,7 +55,7 @@ export async function loadBaselineDiffsText(
         ? ((await import("../../../../scripts/manual-screenshot/tauri-invoke")).manualScreenshotInvoke(
             "read_open_schedule_file",
           ) as Promise<string>)
-        : readOpenScheduleFileViaTauri();
+        : fileRead.readOpenFile();
     const fileText = await contents;
     const fileParsed = parseScheduleText(fileText);
     if (!fileParsed.ok) {

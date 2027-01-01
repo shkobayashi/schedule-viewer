@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { shouldAttachDesktopFileBridge } from "../model/browserFileBridge";
-import { isTauri } from "../../../model/scheduleFile";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   canAcceptScheduleDrop,
   domModalDialogBlocksScheduleDrop,

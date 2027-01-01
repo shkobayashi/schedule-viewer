@@ -77,6 +77,12 @@ function baseMcpInput(
     mcpUiBlocking: () => false,
     readExcelExportColumns,
     readExcelExportFieldColumns,
+    scheduleFileAccess: {
+      resolveComparisonPath: async (path) => path,
+      readOpenFile: async () => "",
+      checkChanged: async () => false,
+      saveAtPath: async (path) => path,
+    },
     ...overrides,
   };
 }

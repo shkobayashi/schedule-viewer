@@ -31,6 +31,10 @@ import {
 } from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import { loadScheduleDiffText } from "../features/diff/model/scheduleDiffLoad";
 import {
+  readOpenScheduleFileViaTauri,
+  resolveScheduleComparisonPath,
+} from "../features/schedule-file/io/scheduleFileIo";
+import {
   resolveStripAfterAutoLoad,
   resolveStripAfterExplicitLoad,
   type DiffStripView,
@@ -341,6 +345,10 @@ export const FileSaveFlowHarness = forwardRef<
       scheduleFile.filePath,
       scheduleFile.currentJson,
       schedule.fieldDefs,
+      {
+        resolveComparisonPath: resolveScheduleComparisonPath,
+        readOpenFile: readOpenScheduleFileViaTauri,
+      },
     ).then((result) => {
       if (diffRequestRef.current !== requestId) return;
       processDiffLoadResult(result, "explicit");
@@ -371,6 +379,10 @@ export const FileSaveFlowHarness = forwardRef<
       scheduleFile.filePath,
       scheduleFile.currentJson,
       schedule.fieldDefs,
+      {
+        resolveComparisonPath: resolveScheduleComparisonPath,
+        readOpenFile: readOpenScheduleFileViaTauri,
+      },
     ).then((result) => {
       if (diffRequestRef.current !== requestId) return;
       processDiffLoadResult(result, "auto");

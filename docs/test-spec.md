@@ -475,7 +475,7 @@ node:test と Vitest の試験名の表は置かない（識別はソースの `
 | `src/features/milestone/model/milestones.ts` | マイルストン超過は未テスト。追加・編集・削除とグループ生成はテストしている |
 | `src/features/filter/model/taskFilters.ts` | 担当、ステータス、期限、破綻の組み合わせは未テスト。ノート、マイルストン、確度、タグと、追加と複製で外す絞り込みはテストしている |
 | `exportFilename.ts` | 未テスト。Rust 側が似たファイル名処理をテストしている |
-| `scheduleFile.ts` | Tauri とブラウザの I/O は未テスト |
+| `src/features/schedule-file/io/scheduleFileIo.ts` | Tauri とブラウザの I/O は未テスト |
 | `tasks.ts` | 末尾への追加と削除は未テスト。複製の直後挿入と先行の写しはテストしている |
 | `validationMessages.ts` | 文言の組み立ては未テスト |
 | `errors.ts` | `errors.test.ts` が `errorMessage` をテストする |

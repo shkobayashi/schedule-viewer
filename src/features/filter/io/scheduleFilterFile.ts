@@ -1,7 +1,6 @@
 // 責務: 絞り込みの保存ファイルを Tauri で読み書きする。
 
-import { invoke } from "@tauri-apps/api/core";
-import { isTauri } from "../../../model/scheduleFile";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 
 export async function readScheduleFilterViaTauri(
   path?: string,

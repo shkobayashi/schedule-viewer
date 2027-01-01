@@ -3,11 +3,11 @@ import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef } from "react";
 import { errorMessage } from "../../../model/errors";
 import { parseScheduleText } from "../model/parseScheduleText";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   deleteScheduleRecoveryViaTauri,
-  isTauri,
   writeScheduleRecoveryViaTauri,
-} from "../../../model/scheduleFile";
+} from "../io/scheduleFileIo";
 import {
   completeApplicationExitRecoveryFlushViaTauri,
   recoveryLiveActionViaTauri,

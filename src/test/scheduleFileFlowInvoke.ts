@@ -4,7 +4,7 @@ import type {
   PendingScheduleWindowOpen,
   WindowStartupRead,
 } from "../model/windowSession";
-import type { PollScheduleFileUpdateResult } from "../model/scheduleFile";
+import type { PollScheduleFileUpdateResult } from "../features/schedule-file/io/scheduleFileIo";
 import type { ScheduleDocument } from "../core/schedule/types";
 
 export const FLOW_SCHEDULE_PATH = "/tmp/regression/plan.json";
