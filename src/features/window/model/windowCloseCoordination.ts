@@ -1,5 +1,4 @@
-import { isTauri } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+// 責務: MCP の閉じる待ちと、閉じる処理へ渡す登録解除・破棄の関数を保持する。
 
 type McpCloseUnregisterWait = {
   resolve: () => void;
@@ -14,6 +13,12 @@ export function setUnregisterWindowSessionForClose(
   fn: (() => Promise<void>) | null,
 ): void {
   unregisterWindowSession = fn;
+}
+
+export function getUnregisterWindowSessionForClose():
+  | (() => Promise<void>)
+  | null {
+  return unregisterWindowSession;
 }
 
 export function setMcpWindowCloseFinishDestroy(
@@ -68,22 +73,4 @@ export function resetMcpWindowCloseCoordinationForTest(): void {
 export async function finishWindowDestroyAfterMcpReply(): Promise<void> {
   if (!mcpFinishDestroy) return;
   await mcpFinishDestroy();
-}
-
-export async function unregisterWindowSessionForClose(): Promise<void> {
-  if (!isTauri()) return;
-  if (!unregisterWindowSession) {
-    throw new Error("ウィンドウの登録解除が組み立てから渡されていません。");
-  }
-  await unregisterWindowSession();
-}
-
-export async function destroyWindowAfterUnregister(): Promise<void> {
-  if (!isTauri()) return;
-  await getCurrentWindow().close();
-}
-
-export async function finalizeWindowClose(): Promise<void> {
-  await unregisterWindowSessionForClose();
-  await destroyWindowAfterUnregister();
 }

@@ -51,15 +51,17 @@ import {
 } from "../features/workspace/model/workspaceReloadOnWindowFocus";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import {
-  destroyWindowAfterUnregister,
   isMcpWindowCloseUnregisterWaitActive,
   rejectActiveMcpWindowCloseUnregisterWait,
   rejectMcpWindowCloseUnregisterWait,
   resolveMcpWindowCloseUnregisterWait,
   setMcpWindowCloseFinishDestroy,
   setUnregisterWindowSessionForClose,
+} from "../features/window/model/windowCloseCoordination";
+import {
+  destroyWindowAfterUnregister,
   unregisterWindowSessionForClose,
-} from "./useWindowSession";
+} from "../features/window/io/windowCloseIo";
 import { listen } from "@tauri-apps/api/event";
 import {
   cancelApplicationUpdateViaTauri,

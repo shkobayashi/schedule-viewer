@@ -420,11 +420,11 @@ const scheduleFilePublicModelImportPath =
 
 /** 機能外から import してよい window モジュール（拡張子なし・パスは features/window/ 以降） */
 const windowPublicImportPath =
-  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes|hooks/useWindowDisplayPersistence|hooks/useWindowTitle|io/windowDisplayIo|io/windowSessionIo|io/windowUiStateIo)";
+  "(?:model/windowCloseCoordination|model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes|hooks/useWindowDisplayPersistence|hooks/useWindowTitle|io/windowCloseIo|io/windowDisplayIo|io/windowSessionIo|io/windowUiStateIo)";
 
 /** 他機能から import してよい window の公開 model のみ */
 const windowPublicModelImportPath =
-  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes)";
+  "(?:model/windowCloseCoordination|model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes)";
 
 /** 機能外から import してよい workspace モジュール（拡張子なし・パスは features/workspace/ 以降） */
 const workspacePublicImportPath =

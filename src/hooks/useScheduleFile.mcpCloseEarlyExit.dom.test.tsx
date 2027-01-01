@@ -22,7 +22,7 @@ import {
   isMcpWindowCloseUnregisterWaitActive,
   MCP_CLOSE_ABORTED_BEFORE_UNREGISTER,
   resetMcpWindowCloseCoordinationForTest,
-} from "./useWindowSession";
+} from "../features/window/model/windowCloseCoordination";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 

@@ -15,7 +15,7 @@ import {
   resetMcpWindowCloseCoordinationForTest,
   resolveMcpWindowCloseUnregisterWait,
   setMcpWindowCloseFinishDestroy,
-} from "../../../hooks/useWindowSession";
+} from "../../window/model/windowCloseCoordination";
 
 const closeMock = vi.hoisted(() => vi.fn(async () => {}));
 const invokeMock = vi.hoisted(() =>

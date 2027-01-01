@@ -1,6 +1,6 @@
 # ウィンドウ機能（`src/features/window/`）
 
-ウィンドウ見出し、ファイルを開いたときのスクロールと選択の戻し方、ウィンドウごとの表示状態の型と控え、表示状態の読み書き、見出しと表示状態のフック、ウィンドウ生成・起動・閉じる・終了の Tauri 呼び出し、見方の読み書きはこのディレクトリに置く。閉じる操作のフックは、MCP が読むので段階 5／6 まで `src/hooks/useWindowSession.ts` に残る。閉じるときの登録解除は、組み立て側が本機能の io から渡す。前面になったときの作業領域の読み直しは、作業領域機能の `src/features/workspace/model/workspaceReloadOnWindowFocus.ts` にある。画面の組み立てホストは外に残る（`App.tsx`）。Excel 列と表示の控えを一緒に見る試験は機能外に残る。
+ウィンドウ見出し、ファイルを開いたときのスクロールと選択の戻し方、ウィンドウごとの表示状態の型と控え、表示状態の読み書き、見出しと表示状態のフック、ウィンドウ生成・起動・閉じる・終了の Tauri 呼び出し、見方の読み書き、MCP の閉じる待ちはこのディレクトリに置く。閉じる待ちは公開 model にあり、登録解除と破棄は io にある。閉じるときの登録解除は、組み立て側が本機能の io から渡す。前面になったときの作業領域の読み直しは、作業領域機能の `src/features/workspace/model/workspaceReloadOnWindowFocus.ts` にある。画面の組み立てホストは外に残る（`App.tsx`）。Excel 列と表示の控えを一緒に見る試験は機能外に残る。
 
 ## 層と依存
 
@@ -13,7 +13,7 @@
 - **画面マウント** — `App.tsx` が見出しと表示状態のフック、表示の控え、開き直しの戻し方を呼ぶ
 - **他機能** — settings と export の読み書きが表示の控えと型を呼ぶ。schedule-file の起動復旧フックが開き直しの文脈の型と、起動・ドロップの型を呼ぶ。schedule-file のフックは窓操作と見方の読み書きを、画面の組み立てから関数で受け取る
 - **窓の呼び出し** — `App.tsx` と `src/hooks/` が本機能の `io/` を読む。MCP と catalogs の編集覆いと、アプリ更新の流れと、commands のキーボードと macOS メニューは、画面の組み立てから窓の関数を受け取る
-- **残るフック** — 閉じる操作は `src/hooks/useWindowSession.ts` に残る。MCP と `useScheduleFile.ts` が読む。登録解除は `useScheduleFile.ts` が本機能の io から渡す
+- **閉じる待ち** — MCP と `useScheduleFile.ts` が本機能の公開 model を読む。登録解除と破棄は `useScheduleFile.ts` が本機能の io を呼ぶ。登録解除の関数は `useScheduleFile.ts` が本機能の io から渡す
 - **残る試験** — Excel 列と表示の控えの混合試験は `src/model/windowDisplayExcelPerWindow.test.ts` に残る
 
 ## import 境界
@@ -22,7 +22,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/windowDisplayTypes.ts`、`model/windowDisplayDesktopBridge.ts`、`model/windowDisplayState.ts`、`model/windowSessionTypes.ts`、`model/windowUiStateTypes.ts`、`io/windowDisplayIo.ts`、`io/windowSessionIo.ts`、`io/windowUiStateIo.ts`、`hooks/useWindowTitle.ts` は専用の単体試験を置かない。表示状態の読み書きの試験は `hooks/useWindowDisplayPersistence.test.ts` にある。Excel 列と表示の控えの混合試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/windowDisplayTypes.ts`、`model/windowDisplayDesktopBridge.ts`、`model/windowDisplayState.ts`、`model/windowSessionTypes.ts`、`model/windowUiStateTypes.ts`、`io/windowCloseIo.ts`、`io/windowDisplayIo.ts`、`io/windowSessionIo.ts`、`io/windowUiStateIo.ts`、`hooks/useWindowTitle.ts` は専用の単体試験を置かない。表示状態の読み書きの試験は `hooks/useWindowDisplayPersistence.test.ts` にある。閉じる待ちの早期終了の試験は `model/windowCloseCoordination.test.ts` にある。Excel 列と表示の控えの混合試験は機能外に残る。
 
 ## ファイル索引
 
@@ -33,9 +33,11 @@
 | --- | --- |
 | [hooks/useWindowDisplayPersistence.ts](hooks/useWindowDisplayPersistence.ts) | ウィンドウの表示状態を読み、変更を保存する。 |
 | [hooks/useWindowTitle.ts](hooks/useWindowTitle.ts) | ウィンドウ見出しを文書名と未保存に合わせて更新する。 |
+| [io/windowCloseIo.ts](io/windowCloseIo.ts) | 閉じるときの登録解除と、登録解除後のウィンドウ破棄を行う。 |
 | [io/windowDisplayIo.ts](io/windowDisplayIo.ts) | 表示状態の Tauri 呼び出しとブラウザ保存の読み取りを扱う。 |
 | [io/windowSessionIo.ts](io/windowSessionIo.ts) | ウィンドウの起動、閉じる、終了、ドロップ、前面の Tauri 呼び出しを扱う。 |
 | [io/windowUiStateIo.ts](io/windowUiStateIo.ts) | ウィンドウの見方の読み書きを Tauri で行う。 |
+| [model/windowCloseCoordination.ts](model/windowCloseCoordination.ts) | MCP の閉じる待ちと、閉じる処理へ渡す登録解除・破棄の関数を保持する。 |
 | [model/windowDisplayDesktopBridge.ts](model/windowDisplayDesktopBridge.ts) | デスクトップ版の表示状態の控えを持つ。 |
 | [model/windowDisplayState.ts](model/windowDisplayState.ts) | 表示状態と保存用の形を相互に変換する。 |
 | [model/windowDisplayTypes.ts](model/windowDisplayTypes.ts) | ウィンドウごとの表示状態の型と既定値を持つ。 |
