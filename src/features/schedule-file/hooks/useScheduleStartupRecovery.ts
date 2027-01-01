@@ -8,12 +8,12 @@ import {
   decideRecoveryStartup,
   parseRecoveryDraft,
 } from "../model/scheduleRecovery";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
   deleteScheduleRecoveryViaTauri,
-  isTauri,
-} from "../../../model/scheduleFile";
+} from "../io/scheduleFileIo";
 import {
   scheduleJsonFilename,
   scheduleParentDirectory,

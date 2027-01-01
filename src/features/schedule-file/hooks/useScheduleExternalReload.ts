@@ -24,11 +24,11 @@ import {
   parseScheduleText,
   type ParseScheduleResult,
 } from "../model/parseScheduleText";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   acknowledgeScheduleFileContentsViaTauri,
-  isTauri,
   pollScheduleFileUpdateViaTauri,
-} from "../../../model/scheduleFile";
+} from "../io/scheduleFileIo";
 import { hashTextSha256 } from "../model/hashTextSha256";
 import { scheduleFilePoll } from "../model/browserFileBridge";
 import { EXTERNAL_RELOAD_POLL_MS, RELOAD_NOTICE_MS } from "../model/constants";

@@ -1,5 +1,6 @@
 // 責務: 開いているファイルを読み、画面との差分を返す。
 
+import { isTauri } from "@tauri-apps/api/core";
 import { errorMessage } from "../../../model/errors";
 import {
   NO_OPEN_SCHEDULE_FILE_MESSAGE,
@@ -9,13 +10,13 @@ import {
 import type { ScheduleDiffEntry } from "./scheduleDiffEntry";
 
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
-import {
-  isTauri,
-  readOpenScheduleFileViaTauri,
-  resolveScheduleComparisonPath,
-} from "../../../model/scheduleFile";
 import { safeScheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
+
+export type OpenScheduleFileRead = {
+  resolveComparisonPath: (filePath: string | null) => Promise<string | null>;
+  readOpenFile: () => Promise<string>;
+};
 
 export type ScheduleDiffLoadResult =
   | { ok: true; text: string; entries: ScheduleDiffEntry[] }
@@ -24,9 +25,10 @@ export type ScheduleDiffLoadResult =
 export async function loadScheduleDiffText(
   filePath: string | null,
   screenJson: string,
-  fields?: readonly ScheduleFieldDef[],
+  fields: readonly ScheduleFieldDef[] | undefined,
+  fileRead: OpenScheduleFileRead,
 ): Promise<ScheduleDiffLoadResult> {
-  const resolvedPath = await resolveScheduleComparisonPath(filePath);
+  const resolvedPath = await fileRead.resolveComparisonPath(filePath);
   const canCompareOnDisk =
     resolvedPath != null &&
     (isTauri() || import.meta.env.MODE === "manual-screenshot");
@@ -44,7 +46,7 @@ export async function loadScheduleDiffText(
         ? ((await import("../../../../scripts/manual-screenshot/tauri-invoke")).manualScreenshotInvoke(
             "read_open_schedule_file",
           ) as Promise<string>)
-        : readOpenScheduleFileViaTauri();
+        : fileRead.readOpenFile();
     const fileText = await contents;
     const fileParsed = parseScheduleText(fileText);
     if (!fileParsed.ok) {

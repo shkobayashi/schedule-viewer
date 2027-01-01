@@ -20,7 +20,7 @@ import {
   type ScheduleFilterViewState,
 } from "../model/scheduleFilterPersistence";
 import type { ScheduleDocument } from "../../../core/schedule/types";
-import { isTauri } from "../../../model/scheduleFile";
+import { isTauri } from "@tauri-apps/api/core";
 import { scheduleFilterWrite } from "../../schedule-file/model/browserFileBridge";
 import { RECOVERY_DEBOUNCE_MS } from "../../schedule-file/model/constants";
 

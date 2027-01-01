@@ -11,9 +11,6 @@ const invokeMock = vi.fn();
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: (...args: unknown[]) => invokeMock(...args),
-}));
-
-vi.mock("../../../model/scheduleFile", () => ({
   isTauri: () => true,
 }));
 

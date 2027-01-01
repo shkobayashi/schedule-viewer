@@ -14,13 +14,13 @@ import type {
 import { errorMessage } from "../model/errors";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
-  isTauri,
   openScheduleViaBrowserInput,
   openScheduleViaTauri,
-} from "../model/scheduleFile";
+} from "../features/schedule-file/io/scheduleFileIo";
 import { SCHEDULE_FILE_NOT_FOUND } from "../features/schedule-file/model/scheduleFileErrors";
 import {
   scheduleJsonFilename,

@@ -1,6 +1,7 @@
+// 責務: スケジュールの開く、保存、監視、控えの書き込みを Tauri とブラウザで行う。
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { MAX_SCHEDULE_BYTES } from "../features/schedule-file/model/scheduleFileLimits";
-import type { ScheduleRecoveryDraft } from "../features/schedule-file/model/scheduleRecovery";
+import { MAX_SCHEDULE_BYTES } from "../model/scheduleFileLimits";
+import type { ScheduleRecoveryDraft } from "../model/scheduleRecovery";
 
 export type ScheduleFilePick = {
   path: string | null;
@@ -31,8 +32,6 @@ export async function acceptOpenedScheduleViaTauri(
     preserveWorkspaceBinding: options?.preserveWorkspaceBinding ?? false,
   });
 }
-
-export const DISK_HASH_MISMATCH = "DISK_HASH_MISMATCH";
 
 export async function checkScheduleFileChangedViaTauri(): Promise<boolean> {
   return invoke<boolean>("check_schedule_file_changed");
@@ -137,14 +136,6 @@ export function downloadScheduleJson(filename: string, contents: string): void {
   URL.revokeObjectURL(url);
 }
 
-export async function readScheduleRecoveryViaTauri(
-  path?: string | null,
-): Promise<string | null> {
-  return invoke<string | null>("read_schedule_recovery", {
-    path: path ?? null,
-  });
-}
-
 export async function writeScheduleRecoveryViaTauri(
   draft: ScheduleRecoveryDraft,
 ): Promise<void> {
@@ -155,12 +146,6 @@ export async function writeScheduleRecoveryViaTauri(
 
 export async function deleteScheduleRecoveryViaTauri(path: string): Promise<void> {
   await invoke("delete_schedule_recovery", { path });
-}
-
-export async function readScheduleFileAtPathViaTauri(
-  path: string,
-): Promise<string> {
-  return invoke<string>("read_schedule_file_at_path", { path });
 }
 
 export type LastScheduleRead = {
@@ -194,6 +179,3 @@ export async function clearLastSchedulePathViaTauri(): Promise<void> {
 export async function readOpenScheduleFileViaTauri(): Promise<string> {
   return invoke<string>("read_open_schedule_file");
 }
-
-export { isTauri };
-

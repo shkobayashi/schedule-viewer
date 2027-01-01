@@ -7,7 +7,7 @@ import {
   type WindowUiStateRead,
   type WindowUiStateWrite,
 } from "../../../model/windowUiState";
-import { isTauri } from "../../../model/scheduleFile";
+import { isTauri } from "@tauri-apps/api/core";
 import { RECOVERY_DEBOUNCE_MS } from "../model/constants";
 
 type UseWindowUiPersistenceOptions = {

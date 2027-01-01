@@ -127,7 +127,7 @@ import { colorsToJson } from "./features/catalogs/model/colorEdit";
 import { useAppCalendar } from "./features/catalogs/hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./features/workspace/hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exportWorkspaceBundleViaTauri } from "./features/workspace/io/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
@@ -186,7 +186,13 @@ import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor"
 import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
 import { errorMessage } from "./model/errors";
 import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
-import { acceptOpenedScheduleViaTauri } from "./model/scheduleFile";
+import {
+  acceptOpenedScheduleViaTauri,
+  checkScheduleFileChangedViaTauri,
+  readOpenScheduleFileViaTauri,
+  resolveScheduleComparisonPath,
+  saveScheduleAtPathViaTauri,
+} from "./features/schedule-file/io/scheduleFileIo";
 import type { McpSetViewPatch } from "./features/mcp/model/mcpSetView";
 import { cloneDocumentForMcpEditPlan } from "./features/mcp/model/mcpEditPlan";
 import {
@@ -312,7 +318,6 @@ import {
 } from "./features/diff/model/diffStripVisibility";
 import { useMcpScreenBridge } from "./features/mcp/hooks/useMcpScreenBridge";
 import { serializeScheduleDocument } from "./features/schedule-file/model/serializeScheduleDocument";
-import { isTauri } from "./model/scheduleFile";
 import {
   dependencyCountFromTasks,
   successorIdsFromTasks,
@@ -3631,6 +3636,10 @@ function App() {
       scheduleFile.filePath,
       getCanonicalJson(),
       editableFieldDefs,
+      {
+        resolveComparisonPath: resolveScheduleComparisonPath,
+        readOpenFile: readOpenScheduleFileViaTauri,
+      },
     );
     if (result.ok) {
       return { ok: true, text: result.text, entries: result.entries };
@@ -4017,6 +4026,12 @@ function App() {
     mcpUiBlocking,
     readExcelExportColumns,
     readExcelExportFieldColumns,
+    scheduleFileAccess: {
+      resolveComparisonPath: resolveScheduleComparisonPath,
+      readOpenFile: readOpenScheduleFileViaTauri,
+      checkChanged: checkScheduleFileChangedViaTauri,
+      saveAtPath: saveScheduleAtPathViaTauri,
+    },
   });
 
   useMcpScreenBridge({
@@ -4104,6 +4119,10 @@ function App() {
     collapsedBubbleIds: schedule.getDisplayedCollapsedBubbleIdsForMcp(),
     userCollapsedBubbleIds: schedule.getCollapsedBubbleIdsForMcp(),
     bubblesHidden: schedule.bubblesHidden,
+    openScheduleFileRead: {
+      resolveComparisonPath: resolveScheduleComparisonPath,
+      readOpenFile: readOpenScheduleFileViaTauri,
+    },
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {

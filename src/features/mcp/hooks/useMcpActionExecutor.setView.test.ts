@@ -73,6 +73,12 @@ function baseInput(
     readExcelExportColumns: () => ({ ...DEFAULT_EXCEL_EXPORT_COLUMNS }),
     readExcelExportFieldColumns: (fieldDefs) =>
       defaultExcelExportFieldColumns(fieldDefs.map((field) => field.key)),
+    scheduleFileAccess: {
+      resolveComparisonPath: async (path) => path,
+      readOpenFile: async () => "{}",
+      checkChanged: async () => false,
+      saveAtPath: async (path) => path,
+    },
     ...overrides,
   };
 }

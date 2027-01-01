@@ -4,7 +4,7 @@
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/scheduleDiff.ts`、`model/scheduleDiffEntry.ts`、`model/scheduleDiffLoad.ts`、`model/baselineDiffs.ts`、`model/baselineDiffsOutline.ts`、`model/baselineDiffsLoad.ts`、`model/baselineDiffsClassification.ts`、`model/diffNavigation.ts`、`model/diffStripVisibility.ts`、`model/fieldValuesDiff.ts`、`model/baselineMerge.ts`、`model/baselineMergeDeferred.ts`、`model/baselineMergeReview.ts` | 画面とファイルの差分、分類、寄せ、列の表示、外部更新の合成判定。読み込みは当面 `scheduleFile.ts` を呼ぶ |
+| model | `model/scheduleDiff.ts`、`model/scheduleDiffEntry.ts`、`model/scheduleDiffLoad.ts`、`model/baselineDiffs.ts`、`model/baselineDiffsOutline.ts`、`model/baselineDiffsLoad.ts`、`model/baselineDiffsClassification.ts`、`model/diffNavigation.ts`、`model/diffStripVisibility.ts`、`model/fieldValuesDiff.ts`、`model/baselineMerge.ts`、`model/baselineMergeDeferred.ts`、`model/baselineMergeReview.ts` | 画面とファイルの差分、分類、寄せ、列の表示、外部更新の合成判定。読み込みは画面の組み立てから渡された関数を呼ぶ |
 | components | `components/DiffStrip.tsx` | 差分列の取っ手、一覧、空の結果 |
 
 ## 本機能の `model/` が import しないもの
@@ -17,7 +17,7 @@
 
 - **画面マウント** — `App.tsx`
 - **外部更新の確認** — `src/features/schedule-file/components/ExternalReloadDialog.tsx`、`src/features/schedule-file/hooks/useScheduleExternalReload.ts`
-- **ファイル読み** — `src/model/scheduleFile.ts`
+- **ファイル読み** — 画面の組み立てが渡す関数
 - **吹き出しの差分追記** — `src/features/speech-bubble/model/bubbleScheduleDiff.ts`、`src/features/speech-bubble/model/baselineDiffsBubbles.ts`
 - **依存線の差分追記** — `src/features/dependency-line/model/connectionScheduleDiff.ts`、`src/features/dependency-line/model/baselineDiffsConnections.ts`
 - **左一覧の印** — `src/features/sidebar/components/Sidebar.tsx`

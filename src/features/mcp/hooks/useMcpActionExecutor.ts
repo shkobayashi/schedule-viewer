@@ -23,12 +23,7 @@ import {
 } from "../../../model/windowSession";
 import { beginMcpWindowCloseUnregisterWait } from "../../../hooks/useWindowSession";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
-import {
-  saveScheduleAtPathViaTauri,
-  checkScheduleFileChangedViaTauri,
-  DISK_HASH_MISMATCH,
-  resolveScheduleComparisonPath,
-} from "../../../model/scheduleFile";
+import { DISK_HASH_MISMATCH } from "../../schedule-file/model/scheduleFileErrors";
 import { isAbsoluteFilesystemPath } from "../../../core/catalog/workspaceRelativePath";
 import {
   assessWorkspaceSaveReady,
@@ -52,7 +47,10 @@ import {
   type ReplaceScheduleDocumentResult,
 } from "../model/replaceSchedule";
 import type { ExplanationOverlayState } from "../../explain/model/explainOverlay";
-import { loadScheduleDiffText } from "../../diff/model/scheduleDiffLoad";
+import {
+  loadScheduleDiffText,
+  type OpenScheduleFileRead,
+} from "../../diff/model/scheduleDiffLoad";
 import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
 import type {
   ScheduleDocument,
@@ -126,6 +124,14 @@ export type UseMcpActionExecutorInput = {
   readExcelExportFieldColumns: (
     fieldDefs: readonly Pick<ScheduleFieldDef, "key">[],
   ) => ExcelExportFieldColumnsPreference;
+  scheduleFileAccess: OpenScheduleFileRead & {
+    checkChanged: () => Promise<boolean>;
+    saveAtPath: (
+      path: string,
+      contents: string,
+      skipDiskHashCheck: boolean,
+    ) => Promise<string>;
+  };
 };
 
 export function useMcpActionExecutor(
@@ -217,6 +223,7 @@ export function useMcpActionExecutor(
           input.getScheduleFilePath(),
           replaceResult.screenJson,
           input.fields,
+          input.scheduleFileAccess,
         );
         const diffText = diff.ok ? diff.text : diff.message;
         if (!diff.ok && diff.isError) {
@@ -232,7 +239,9 @@ export function useMcpActionExecutor(
           const path =
             typeof envelope.path === "string"
               ? envelope.path
-              : await resolveScheduleComparisonPath(input.getScheduleFilePath());
+              : await input.scheduleFileAccess.resolveComparisonPath(
+                input.getScheduleFilePath(),
+              );
           if (!path) {
             return { ok: false, message: "保存先がありません。" };
           }
@@ -253,8 +262,13 @@ export function useMcpActionExecutor(
             return { ok: false, message: conformanceGate.message };
           }
           let skipDiskHashCheck = envelope.skipExternalCheck === true;
-          if (!skipDiskHashCheck && (await resolveScheduleComparisonPath(input.getScheduleFilePath())) != null) {
-            const changed = await checkScheduleFileChangedViaTauri();
+          if (
+            !skipDiskHashCheck &&
+            (await input.scheduleFileAccess.resolveComparisonPath(
+              input.getScheduleFilePath(),
+            )) != null
+          ) {
+            const changed = await input.scheduleFileAccess.checkChanged();
             if (changed) {
               const externalDecision = envelope.externalDecision;
               if (externalDecision !== "overwrite" && externalDecision !== "saveAs") {
@@ -264,7 +278,7 @@ export function useMcpActionExecutor(
             }
           }
           try {
-            const written = await saveScheduleAtPathViaTauri(
+            const written = await input.scheduleFileAccess.saveAtPath(
               path,
               parsed.canonicalJson,
               skipDiskHashCheck,
@@ -286,7 +300,7 @@ export function useMcpActionExecutor(
           const parsed = parseScheduleText(input.getCanonicalJson());
           if (!parsed.ok) return { ok: false, message: parsed.message };
           try {
-            const written = await saveScheduleAtPathViaTauri(
+            const written = await input.scheduleFileAccess.saveAtPath(
               envelope.path,
               parsed.canonicalJson,
               true,
