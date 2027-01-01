@@ -44,7 +44,7 @@
 
 `feature-tests/` の外でも主 FT として走査する試験は次の 6 ファイルである。`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`。これらの `// spec:` も対応の正本に含む。
 
-アプリ横断の DOM 試験でマイルストン文脈を含むが主 FT ではないもの（`src/components/searchErrorKeys.dom.test.tsx` のキーボード・追加・保存 walk、`App.flows.dom.test.tsx` のマイルストン追加、MCP の `hiddenMilestoneIds`、`ChartMilestoneBubbles` など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
+アプリ横断の DOM 試験でマイルストン文脈を含むが主 FT ではないもの（`src/app/searchErrorKeys.dom.test.tsx` のキーボード・追加・保存 walk、`App.flows.dom.test.tsx` のマイルストン追加、MCP の `hiddenMilestoneIds`、`ChartMilestoneBubbles` など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
 
 ## ファイル索引
 

@@ -20,9 +20,9 @@
 
 左一覧だけを含むわけではない試験は、引き続き機能外に置きます。代表例は次のとおりです。
 
-- `src/components/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
+- `src/app/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
 - `src/app/App.dom.test.tsx` — アプリ横断の DOM 試験
-- `src/components/settingsHierarchyDiff.dom.test.tsx` — 設定と階層の DOM 試験
+- `src/app/settingsHierarchyDiff.dom.test.tsx` — 設定と階層の DOM 試験
 - 吹き出しの feature-tests（`src/features/speech-bubble/feature-tests/`）
 
 ## 主 FT・spec-units・ft-map
