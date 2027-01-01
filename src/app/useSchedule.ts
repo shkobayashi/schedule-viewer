@@ -71,7 +71,7 @@ import {
   type MilestoneGroup,
   type ScheduleId,
 } from "../core/schedule/types";
-import type { VisibleRow } from "../model/types";
+import type { VisibleRow } from "../features/row/model/visibleRow";
 
 export function useSchedule(
   initialTitle: string,

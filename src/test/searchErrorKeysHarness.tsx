@@ -70,7 +70,7 @@ import type {
   ScheduleId,
   Task,
 } from "../core/schedule/types";
-import type { ScheduleFilters } from "../model/types";
+import type { ScheduleFilters } from "../features/filter/model/scheduleFilters";
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,

@@ -6,7 +6,7 @@ import {
   layoutMilestoneBand,
   MILESTONE_LABEL_GAP,
 } from "../features/milestone/model/milestoneBandLayout";
-import { computeTimelineRange } from "./timeline";
+import { computeTimelineRange } from "../core/schedule/timeline";
 import { extraTimelineDaysForRightEdge } from "./timelineRightPadding";
 import type {
   Category,

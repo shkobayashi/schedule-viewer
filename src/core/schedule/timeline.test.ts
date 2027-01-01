@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../shared/date/dates";
-import { addDays } from "../shared/date/utcDays";
+import { parseDate } from "../../shared/date/dates";
+import { addDays } from "../../shared/date/utcDays";
 import {
   barColors,
   barLabelFill,
@@ -14,12 +14,12 @@ import type {
   Milestone,
   OutlineRoot,
   Task,
-} from "../core/schedule/types";
+} from "./types";
 import {
   BUILTIN_STATUS_ITEMS,
   type StatusItem,
-} from "../core/catalog/statusCatalog";
-import { paletteFor } from "../shared/design/palette";
+} from "../catalog/statusCatalog";
+import { paletteFor } from "../../shared/design/palette";
 
 describe("computeTimelineRange", () => {
   const ms: Milestone = {

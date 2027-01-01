@@ -41,7 +41,7 @@ import {
   taskIndexInGroup,
   visibleGroupTaskRows,
 } from "../model/taskOrder";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../model/visibleRow";
 import type { ReorderPreview } from "./useRowReorderPreview";
 
 export type UseScheduleRowReorderParams = {

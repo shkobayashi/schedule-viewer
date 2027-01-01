@@ -5,7 +5,7 @@ import type {
   Category,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   CAT_ID,
   GROUP_ID,

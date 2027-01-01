@@ -28,7 +28,7 @@ import type {
   ScheduleDocument,
   Task,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 

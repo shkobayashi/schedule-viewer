@@ -7,7 +7,7 @@ import type {
   OutlineRoot,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "./visibleRow";
 import { insertIndexForReorder } from "./taskOrder";
 
 export type TaskDropTarget = {

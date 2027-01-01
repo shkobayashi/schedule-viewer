@@ -23,7 +23,7 @@ import { useSchedule } from "../app/useSchedule";
 import { useScheduleFile } from "../app/useScheduleFile";
 import { useTimelineView } from "../app/layout/useTimelineView";
 import { shouldBumpTimelinePathEpochOnOpen } from "../features/window/model/windowUiStateApply";
-import { computeTimelineRange, gridTier } from "../model/timeline";
+import { computeTimelineRange, gridTier } from "../core/schedule/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import { successorIds } from "../features/dependency-line/model/dependencyGraph";
 import { listTasks } from "../core/schedule/listTasks";

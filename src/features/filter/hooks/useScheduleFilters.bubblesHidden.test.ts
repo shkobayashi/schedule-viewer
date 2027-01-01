@@ -5,7 +5,7 @@ import type { ExplanationViewState } from "../../explain/model/explainView";
 import { BUILTIN_STATUS_ITEMS } from "../../../core/catalog/statusCatalog";
 import { buildSelectedBubblesPayload } from "../../mcp/model/screenContext";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
 import { dispatchPaletteCommandId } from "../../commands/model/dispatchPaletteCommand";
 import { useScheduleFilters, type UseScheduleFiltersParams } from "./useScheduleFilters";

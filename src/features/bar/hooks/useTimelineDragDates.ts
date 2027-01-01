@@ -12,7 +12,7 @@ import type { DragBarGeometry, DragDatePreview } from "../model/dragDates";
 import { buildTimelineDragDatePreviews } from "../model/timelineDragDatePreviews";
 import { timelineVisibleBarObstacles } from "../model/timelineVisibleBarObstacles";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 type UseTimelineDragDatesOptions = {
   visibleRows: readonly VisibleRow[];

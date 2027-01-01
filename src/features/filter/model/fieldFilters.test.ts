@@ -14,7 +14,7 @@ import { activeFilterChips, activeFilterCount, DEFAULT_FILTERS } from "./filterC
 import { buildActiveFilterConditions } from "../../mcp/model/screenContext";
 import { taskMatchesFilter } from "./taskFilters";
 import type { Task } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "./scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 const fields: ScheduleFieldDef[] = [

@@ -32,7 +32,7 @@ import type {
   ScheduleDocument,
   ScheduleLevelDef,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export type McpActionResult =
   | { ok: true; text: string }

@@ -12,7 +12,7 @@ import {
   MILESTONE_FIELD_CANDIDATE_LIMIT,
   stepMilestoneFieldActiveIndex,
 } from "./milestoneField";
-import { NO_MILESTONE_FILTER } from "../../../model/types";
+import { NO_MILESTONE_FILTER } from "../../filter/model/scheduleFilters";
 import type { Milestone } from "../../../core/schedule/types";
 
 function milestone(

@@ -4,7 +4,7 @@
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/rows.ts`、`model/reorderDragBlock.ts`、`model/stickyRows.ts`、`model/taskOrder.ts`、`model/groupOrder.ts`、`model/categoryOrder.ts`、`model/outlineTaskOrder.ts` | 可視行、折りたたみキー、並べ替えドラッグの塊、固定見出し、選択行の縦スクロール、カテゴリ・グループ・タスク・アウトラインタスクの並べ替え位置 |
+| model | `model/rows.ts`、`model/visibleRow.ts`、`model/reorderDragBlock.ts`、`model/stickyRows.ts`、`model/taskOrder.ts`、`model/groupOrder.ts`、`model/categoryOrder.ts`、`model/outlineTaskOrder.ts` | 可視行、折りたたみキー、並べ替えドラッグの塊、固定見出し、選択行の縦スクロール、カテゴリ・グループ・タスク・アウトラインタスクの並べ替え位置 |
 | hooks | `hooks/useStickyRowLayout.ts`、`hooks/useSidebarRowReorder.ts`、`hooks/useRowReorderPreview.ts`、`hooks/useScheduleRowReorder.ts` | 固定見出しの段の配線。左一覧の握りドラッグによる並べ替えの開始・プレビュー・確定・取り消し。文書側の仮の行、確定、挿入マーカーの縦位置 |
 | components | `components/TimelineStickyParentRows.tsx` | スクロールで固定する親行のチャート描画内容 |
 

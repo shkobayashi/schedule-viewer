@@ -12,7 +12,7 @@ import { FirstRunHintCard } from "../../features/onboarding/components/FirstRunH
 import type { RecentFilesStore } from "../../features/schedule-file/model/recentFiles";
 import type { ScheduleTitleCommitResult } from "../../features/task-edit/model/scheduleTitleEdit";
 import type { ScheduleToolbarTitleHandle } from "../../features/task-edit/components/ScheduleToolbarTitle";
-import type { GridTier } from "../../model/timeline";
+import type { GridTier } from "../../core/schedule/timeline";
 import { AppToast } from "../../shared/ui/AppToast";
 import type { useSchedule } from "../useSchedule";
 import type { useScheduleFile } from "../useScheduleFile";

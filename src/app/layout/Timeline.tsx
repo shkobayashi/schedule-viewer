@@ -37,7 +37,7 @@ import type {
   Task,
   TaskConnection,
 } from "../../core/schedule/types";
-import type { VisibleRow } from "../../model/types";
+import type { VisibleRow } from "../../features/row/model/visibleRow";
 import type { CalendarDocument } from "../../core/catalog/calendarTypes";
 import { paletteFor, type ResolvedColorScheme } from "../../shared/design/palette";
 import { MilestoneBand } from "../../features/milestone/components/MilestoneBand";

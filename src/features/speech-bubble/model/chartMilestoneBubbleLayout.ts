@@ -26,7 +26,7 @@ import type {
   ScheduleId,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const CHART_MILESTONE_SNAP_SIDES: readonly BubbleAttach["side"][] = [
   "top",

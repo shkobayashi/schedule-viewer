@@ -9,7 +9,7 @@ import {
   visibleTaskIds,
 } from "./taskSelection";
 import type { Task } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 function task(id: string): Task {
   return {

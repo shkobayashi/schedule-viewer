@@ -16,8 +16,8 @@ import type {
   ScheduleDocument,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
-import type { GridTier } from "../../../model/timeline";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
+import type { GridTier } from "../../../core/schedule/timeline";
 
 export type McpSetViewLineagePatch = {
   taskId: ScheduleId | null;

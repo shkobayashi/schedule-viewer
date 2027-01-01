@@ -38,7 +38,7 @@ import { emptyTaskSelection } from "../../features/task-edit/model/taskSelection
 import type { StickyLayout } from "../../features/row/model/stickyRows";
 import type { ChartPointer } from "../../model/chartHitTest";
 import type { TaskBarAnchor } from "../../model/chartTextMetrics";
-import type { VisibleRow } from "../../model/types";
+import type { VisibleRow } from "../../features/row/model/visibleRow";
 import type { ResolvedColorScheme } from "../../shared/design/resolvedColorScheme";
 import type { useSchedule } from "../useSchedule";
 import type { useScheduleFile } from "../useScheduleFile";

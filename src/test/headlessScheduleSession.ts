@@ -59,7 +59,7 @@ import {
   type ScheduleDocument,
   type Task,
 } from "../core/schedule/types";
-import type { ScheduleFilters } from "../model/types";
+import type { ScheduleFilters } from "../features/filter/model/scheduleFilters";
 
 const OPEN_FILTERS: ScheduleFilters = {
   assignee: "all",

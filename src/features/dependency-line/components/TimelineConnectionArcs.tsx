@@ -17,7 +17,7 @@ import type { PreparedTimelineConnectionArc } from "../model/timelinePreparedCon
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function TimelineConnectionArcs({
   preparedConnectionArcs,

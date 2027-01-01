@@ -18,7 +18,7 @@ import {
   pxPerDayForTier,
   resolveTimelineOrigin,
   tierLabel,
-} from "../../model/timeline";
+} from "../../core/schedule/timeline";
 
 type TimelineRange = {
   timelineStart: Date;

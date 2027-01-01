@@ -2,7 +2,7 @@
 
 import { isIsoDateString } from "../../../shared/date/dates";
 import type { Task } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "./scheduleFilters";
 import {
   DEFAULT_FIELD_FILTER_EMPTY,
   type FieldFilterCondition,

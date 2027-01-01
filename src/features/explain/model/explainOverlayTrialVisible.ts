@@ -1,5 +1,5 @@
 // 責務: 試しの行かどうかを判定し、並べ替えの座標を戻す。
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function isExplanationTrialVisibleRow(
   row: VisibleRow,

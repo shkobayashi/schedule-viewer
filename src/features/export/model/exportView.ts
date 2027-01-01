@@ -8,11 +8,9 @@ import type {
   MilestoneGroup,
   ScheduleId,
 } from "../../../core/schedule/types";
-import {
-  NO_MILESTONE_FILTER,
-  type ScheduleFilters,
-  type VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import { NO_MILESTONE_FILTER } from "../../filter/model/scheduleFilters";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 
 /** 絞り込み後の行に合わせて、書き出しに載せるマイルストンを決める。 */
 export function milestonesForExport(

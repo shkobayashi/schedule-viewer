@@ -9,7 +9,7 @@ import {
 import { scrollXToRevealTask } from "../../../shared/chart-space/model/chartScroll";
 import { scrollYToRevealTask } from "../../row/model/stickyRows";
 import { layoutStickyHeaders } from "../../row/model/stickyRows";
-import { taskBarWidthPx } from "../../../model/timeline";
+import { taskBarWidthPx } from "../../../core/schedule/timeline";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,
@@ -49,7 +49,7 @@ import type {
   Category,
   OutlineRoot,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function buildTaskBarAnchorsForOverlay(input: {
   visibleRows: readonly VisibleRow[];

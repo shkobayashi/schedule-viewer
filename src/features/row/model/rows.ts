@@ -28,10 +28,8 @@ import type {
   ScheduleLevelDef,
   Task,
 } from "../../../core/schedule/types";
-import type {
-  ScheduleFilters,
-  VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "./visibleRow";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export function categoryCollapseKey(id: ScheduleId): string {

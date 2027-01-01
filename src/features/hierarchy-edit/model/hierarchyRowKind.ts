@@ -1,5 +1,5 @@
 // 責務: 段の位置から行の種類を返す。
-import type { HierarchyRowKind } from "../../../model/types";
+import type { HierarchyRowKind } from "../../row/model/visibleRow";
 
 export function hierarchyRowKind(
   levelIndex: number,

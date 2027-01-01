@@ -351,7 +351,7 @@ import {
   computeTimelineRange,
   gridTier,
   taskBarWidthPx,
-} from "../model/timeline";
+} from "../core/schedule/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import {
   SCHEDULE_SCHEMA_VERSION,

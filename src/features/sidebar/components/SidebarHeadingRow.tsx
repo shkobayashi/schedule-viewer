@@ -11,7 +11,7 @@ import { CollapseButton } from "./CollapseButton";
 import { RowGrip } from "./RowGrip";
 import { HierarchyNameWithRollup } from "./SidebarName";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function OutlineHierarchySidebarRow({
   row,

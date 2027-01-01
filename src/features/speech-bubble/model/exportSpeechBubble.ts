@@ -34,7 +34,7 @@ import type {
 } from "../../export/model/excelExportTypes";
 import type { ExcelTimeColumn } from "../../export/model/excelTimeColumns";
 import { mapChartDateXToExcelDateAreaX } from "../../bar/model/excelBar";
-import type { GridTier } from "../../../model/timeline";
+import type { GridTier } from "../../../core/schedule/timeline";
 import { paletteFor, type ResolvedColorScheme } from "../../../shared/design/palette";
 import type { DependencyLink } from "../../dependency-line/model/dependencyGraph";
 import type {
@@ -43,7 +43,7 @@ import type {
   SpeechBubble,
   TaskConnection,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 /** `ScheduleExportInput` のうち吹き出し描画に使う欄（exportHtml への依存を避ける）。 */
 export type SpeechBubbleExportInput = {

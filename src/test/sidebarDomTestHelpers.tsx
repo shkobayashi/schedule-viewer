@@ -10,7 +10,7 @@ import type {
   ScheduleId,
   Task,
 } from "../core/schedule/types";
-import type { VisibleRow } from "../model/types";
+import type { VisibleRow } from "../features/row/model/visibleRow";
 import type { SidebarColumnsPreference } from "../features/settings/model/viewPreferences";
 import { SidebarRowReorderHost } from "./sidebarRowReorderHost";
 
