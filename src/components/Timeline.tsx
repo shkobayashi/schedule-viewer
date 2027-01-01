@@ -14,11 +14,11 @@ import {
   type ChartPointer,
 } from "../model/chartHitTest";
 import type { DependencyLink } from "../features/dependency-line/model/dependencyGraph";
-import { useTimelinePointer } from "../hooks/useTimelinePointer";
-import { useTimelineChartPan } from "../hooks/useTimelineChartPan";
+import { useTimelinePointer } from "../app/layout/useTimelinePointer";
+import { useTimelineChartPan } from "../app/layout/useTimelineChartPan";
 import { useTimelineDragDates } from "../features/bar/hooks/useTimelineDragDates";
 import { useTimelineLinkGesture } from "../features/dependency-line/hooks/useTimelineLinkGesture";
-import { useTimelineSpacePanArm } from "../hooks/useTimelineSpacePanArm";
+import { useTimelineSpacePanArm } from "../app/layout/useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../features/milestone/hooks/useTimelineMilestoneHover";
 import type { StatusItem } from "../core/catalog/statusCatalog";
 import type { ColorItem } from "../core/catalog/colorCatalog";

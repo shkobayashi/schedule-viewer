@@ -1,6 +1,6 @@
 # 絞り込み機能（`src/features/filter/`）
 
-絞り込みの判定、保存形式、系統、パネル、札、候補一覧、状態のフック、絞り込みファイルの Tauri 呼び出しに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`useSchedule.ts`、`useScheduleFile.ts`）。
+絞り込みの判定、保存形式、系統、パネル、札、候補一覧、状態のフック、絞り込みファイルの Tauri 呼び出しに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`src/app/useSchedule.ts`、`src/app/useScheduleFile.ts`）。
 
 ## 層と依存
 

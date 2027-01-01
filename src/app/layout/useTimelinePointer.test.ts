@@ -9,9 +9,9 @@ import {
   date,
   stageX,
   stageY,
-} from "../shared/chart-space/chartSpaceFixture";
-import type { ChartStageRects } from "../shared/chart-space/model/chartDateScale";
-import type { ScheduleId } from "../core/schedule/types";
+} from "../../shared/chart-space/chartSpaceFixture";
+import type { ChartStageRects } from "../../shared/chart-space/model/chartDateScale";
+import type { ScheduleId } from "../../core/schedule/types";
 import { useTimelinePointer } from "./useTimelinePointer";
 
 const MILESTONE_ID = "m-chart-space-fixture" as ScheduleId;

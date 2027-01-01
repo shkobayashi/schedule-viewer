@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { listen } from "@tauri-apps/api/event";
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { isTauri } from "@tauri-apps/api/core";
 import { RELOAD_NOTICE_MS } from "../features/schedule-file/model/constants";
 import {
+  currentWindowLabel,
   emitSchedulePeerNoticeViaTauri,
   focusScheduleWindowViaTauri,
+  isTauriRuntime,
+  listenCurrentWindowFocusChanged,
+  listenTauriEvent,
   registerWindowFocusViaTauri,
 } from "../features/window/io/windowSessionIo";
 import type { SchedulePeerNotice } from "../features/window/model/windowSessionTypes";
@@ -40,16 +41,15 @@ export function useSchedulePeerNotice({
   onWindowFocused,
 }: UseSchedulePeerNoticeOptions) {
   const [peerNotice, setPeerNotice] = useState<ActivePeerNotice | null>(null);
-  const selfLabelRef = useRef(isTauri() ? getCurrentWindow().label : "main");
+  const selfLabelRef = useRef(isTauriRuntime() ? currentWindowLabel() : "main");
   const onWindowFocusedRef = useRef(onWindowFocused);
   onWindowFocusedRef.current = onWindowFocused;
 
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauriRuntime()) return;
     let disposed = false;
     let unlisten: (() => void) | undefined;
-    void getCurrentWindow()
-      .onFocusChanged(({ payload: focused }) => {
+    void listenCurrentWindowFocusChanged((focused) => {
         if (!focused) return;
         void registerWindowFocusViaTauri()
           .then(() => {
@@ -68,10 +68,10 @@ export function useSchedulePeerNotice({
   }, []);
 
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauriRuntime()) return;
     let disposed = false;
     let unlisten: (() => void) | undefined;
-    void listen<SchedulePeerNotice>("schedule-peer-notice", (event) => {
+    void listenTauriEvent<SchedulePeerNotice>("schedule-peer-notice", (event) => {
       const payload = event.payload;
       if (payload.status === "cleared") {
         setPeerNotice((current) =>
@@ -102,7 +102,7 @@ export function useSchedulePeerNotice({
 
   const notifyPeers = useCallback(
     async (status: SchedulePeerNotice["status"]) => {
-      if (!isTauri() || !filePath) return;
+      if (!isTauriRuntime() || !filePath) return;
       const label = selfLabelRef.current;
       const fileName = displayFileName;
       await emitSchedulePeerNoticeViaTauri(label, fileName, status);

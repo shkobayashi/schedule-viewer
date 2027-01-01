@@ -1,13 +1,13 @@
 /** @vitest-environment jsdom */
 import { renderHook, act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { clamp } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
-import { DEFAULT_PX_PER_DAY } from "../model/timeline";
+import { clamp } from "../../shared/date/dates";
+import { daysBetween } from "../../shared/date/utcDays";
+import { DEFAULT_PX_PER_DAY } from "../../model/timeline";
 import {
   dateToContentX,
   viewportXToDate,
-} from "../shared/chart-space/model/chartDateScale";
+} from "../../shared/chart-space/model/chartDateScale";
 import { useTimelineView } from "./useTimelineView";
 
 const range = {

@@ -543,7 +543,7 @@ function extractToolbarSourceLabels() {
   return extractToolbarSourceLabelsFromText(
     readFileSync("src/components/Toolbar.tsx", "utf8"),
     readFileSync("src/features/filter/components/ActiveFilterBar.tsx", "utf8"),
-    readFileSync("src/hooks/useScheduleFile.ts", "utf8"),
+    readFileSync("src/app/useScheduleFile.ts", "utf8"),
   );
 }
 

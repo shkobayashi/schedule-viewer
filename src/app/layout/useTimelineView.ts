@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { clamp } from "../shared/date/dates";
-import { addDays, daysBetween } from "../shared/date/utcDays";
+import { clamp } from "../../shared/date/dates";
+import { addDays, daysBetween } from "../../shared/date/utcDays";
 import {
   dateToContentX,
   dateToViewportX,
   viewportXToDate,
-} from "../shared/chart-space/model/chartDateScale";
-import { scrollXForToday, scrollXToRevealTask } from "../model/chartScroll";
-import { resolveWheelScroll } from "../model/wheelScroll";
+} from "../../shared/chart-space/model/chartDateScale";
+import { scrollXForToday, scrollXToRevealTask } from "../../model/chartScroll";
+import { resolveWheelScroll } from "../../model/wheelScroll";
 import {
   DEFAULT_PX_PER_DAY,
   fitPxPerDayToViewport,
@@ -18,7 +18,7 @@ import {
   pxPerDayForTier,
   resolveTimelineOrigin,
   tierLabel,
-} from "../model/timeline";
+} from "../../model/timeline";
 
 type TimelineRange = {
   timelineStart: Date;
