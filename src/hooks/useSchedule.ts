@@ -1,28 +1,14 @@
-import { rowSpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleLayout";
-import type { SpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleSnapAnchor";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
 import { useCallback, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
 import { useDependencyLineMutations } from "../features/dependency-line/hooks/useDependencyLineMutations";
+import { useSpeechBubbleEditRequests } from "../features/speech-bubble/hooks/useSpeechBubbleEditRequests";
+import { useSpeechBubbleMutations } from "../features/speech-bubble/hooks/useSpeechBubbleMutations";
 import {
-  bubbleRetargetWouldCycle,
-  directChildrenOfBubble,
-  moveSpeechBubbleToEnd,
-  parseSpeechBubbleColor,
-  removeSpeechBubble,
-  removeSpeechBubbleAndDescendants,
-  replaceSpeechBubble,
-  type SpeechBubblePatch,
-  SPEECH_BUBBLE_DEFAULT_DX,
-  SPEECH_BUBBLE_DEFAULT_DY,
-  SPEECH_BUBBLE_DEFAULT_TEXT,
-  SPEECH_BUBBLE_DEFAULT_WIDTH,
-  speechBubblesOrEmpty,
   stepVisibleSpeechBubbleSelection,
   visibleSpeechBubbleOrder,
 } from "../features/speech-bubble/model/bubbles";
 import { soleSelectedBubbleId } from "../features/speech-bubble/model/speechBubbleSelection";
-import type { BubbleAttach } from "../core/schedule/types";
 import { type DocumentSnapshot } from "../core/schedule/history";
 import {
   hierarchyLayoutContext,
@@ -86,10 +72,8 @@ import {
 import { useMilestoneEditDialogs } from "../features/milestone/hooks/useMilestoneEditDialogs";
 import { useMilestoneMutations } from "../features/milestone/hooks/useMilestoneMutations";
 import {
-  collectScheduleIds,
   canDeleteCategory,
   canDeleteGroup,
-  uniqueScheduleId,
 } from "../features/task-edit/model/tasks";
 import type { Member } from "../core/catalog/memberTypes";
 import {
@@ -98,7 +82,6 @@ import {
   type Milestone,
   type MilestoneGroup,
   type ScheduleId,
-  type SpeechBubble,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../model/types";
 import {
@@ -751,6 +734,38 @@ export function useSchedule(
     rowHeight,
   });
 
+  const {
+    speechBubbleAutoEditId,
+    setSpeechBubbleAutoEditId,
+    clearSpeechBubbleAutoEdit,
+    speechBubbleRequestEditId,
+    clearSpeechBubbleRequestEdit,
+    speechBubbleEditingId,
+    setSpeechBubbleEditingId,
+    requestSpeechBubbleEdit,
+  } = useSpeechBubbleEditRequests({
+    selectedBubbleIds,
+    collapsedBubbleIdSet,
+    expandSpeechBubble,
+  });
+
+  const {
+    createSpeechBubbleForRow,
+    createSpeechBubbleForBar,
+    createSpeechBubbleFromOffer,
+    commitSpeechBubbleText,
+    commitSpeechBubbleMove,
+    commitSpeechBubbleRetarget,
+    commitSpeechBubbleWidth,
+    commitSpeechBubbleStyle,
+    deleteSpeechBubble,
+  } = useSpeechBubbleMutations({
+    commitDocument,
+    applyPartialFilterViewState,
+    setSelectedBubbleIds,
+    setSpeechBubbleAutoEditId,
+  });
+
   const applyBulkTaskDraft = useCallback(
     (taskIds: readonly ScheduleId[], draft: BulkTaskDraft): string | null => {
       const current = documentRef.current;
@@ -786,29 +801,6 @@ export function useSchedule(
     [commitDocument, documentRef, title, usesOutlineStorage],
   );
 
-  const [speechBubbleAutoEditId, setSpeechBubbleAutoEditId] =
-    useState<ScheduleId | null>(null);
-  const clearSpeechBubbleAutoEdit = useCallback(() => {
-    setSpeechBubbleAutoEditId(null);
-  }, []);
-  const [speechBubbleRequestEditId, setSpeechBubbleRequestEditId] =
-    useState<ScheduleId | null>(null);
-  const clearSpeechBubbleRequestEdit = useCallback(() => {
-    setSpeechBubbleRequestEditId(null);
-  }, []);
-  const [speechBubbleEditingId, setSpeechBubbleEditingId] =
-    useState<ScheduleId | null>(null);
-  const requestSpeechBubbleEdit = useCallback(
-    (bubbleId?: ScheduleId) => {
-      const id = bubbleId ?? soleSelectedBubbleId(selectedBubbleIds);
-      if (id == null) return;
-      if (collapsedBubbleIdSet.has(id)) {
-        expandSpeechBubble(id);
-      }
-      setSpeechBubbleRequestEditId(id);
-    },
-    [collapsedBubbleIdSet, expandSpeechBubble, selectedBubbleIds],
-  );
   const stepSpeechBubbleSelection = useCallback(
     (
       visibleRows: readonly VisibleRow[],
@@ -825,234 +817,6 @@ export function useSchedule(
       if (next != null) setSelectedBubbleId(next);
     },
     [bubbles, selectedBubbleIds, setSelectedBubbleId],
-  );
-
-  const createSpeechBubbleForRow = useCallback(
-    (rowId: ScheduleId) => {
-      let createdId: ScheduleId | null = null;
-      commitDocument((doc) => {
-        const taken = collectScheduleIds(
-          doc.categories,
-          doc.milestoneGroups,
-          doc.milestones,
-        );
-        for (const existing of doc.bubbles ?? []) taken.add(existing.id);
-        const offer = rowSpeechBubbleAddOffer(rowId);
-        const bubble: SpeechBubble = {
-          id: uniqueScheduleId(taken),
-          target: offer.target,
-          attach: offer.attach,
-          dx: SPEECH_BUBBLE_DEFAULT_DX,
-          dy: SPEECH_BUBBLE_DEFAULT_DY,
-          width: SPEECH_BUBBLE_DEFAULT_WIDTH,
-          text: SPEECH_BUBBLE_DEFAULT_TEXT,
-        };
-        createdId = bubble.id;
-        const list = speechBubblesOrEmpty(doc.bubbles);
-        return { ...doc, bubbles: [...list, bubble] };
-      });
-      if (createdId != null) {
-        applyPartialFilterViewState({ bubblesHidden: false });
-        setSpeechBubbleAutoEditId(createdId);
-      }
-    },
-    [applyPartialFilterViewState, commitDocument],
-  );
-
-  const createSpeechBubbleFromOffer = useCallback(
-    (offer: SpeechBubbleAddOffer) => {
-      let createdId: ScheduleId | null = null;
-      commitDocument((doc) => {
-        const taken = collectScheduleIds(
-          doc.categories,
-          doc.milestoneGroups,
-          doc.milestones,
-        );
-        for (const existing of doc.bubbles ?? []) taken.add(existing.id);
-        const bubble: SpeechBubble = {
-          id: uniqueScheduleId(taken),
-          target: offer.target,
-          attach: offer.attach,
-          dx: SPEECH_BUBBLE_DEFAULT_DX,
-          dy: SPEECH_BUBBLE_DEFAULT_DY,
-          width: SPEECH_BUBBLE_DEFAULT_WIDTH,
-          text: SPEECH_BUBBLE_DEFAULT_TEXT,
-        };
-        createdId = bubble.id;
-        const list = speechBubblesOrEmpty(doc.bubbles);
-        return { ...doc, bubbles: [...list, bubble] };
-      });
-      if (createdId != null) {
-        applyPartialFilterViewState({ bubblesHidden: false });
-        setSpeechBubbleAutoEditId(createdId);
-      }
-    },
-    [applyPartialFilterViewState, commitDocument],
-  );
-
-  const createSpeechBubbleForBar = useCallback(
-    (taskId: ScheduleId, attach: SpeechBubble["attach"]) => {
-      createSpeechBubbleFromOffer({
-        target: { kind: "bar", id: taskId },
-        attach,
-      });
-    },
-    [createSpeechBubbleFromOffer],
-  );
-
-  const commitSpeechBubbleText = useCallback(
-    (bubbleId: ScheduleId, text: string) => {
-      commitDocument((doc) => {
-        const list = speechBubblesOrEmpty(doc.bubbles);
-        const next = replaceSpeechBubble(list, bubbleId, { text });
-        if (next == null) return doc;
-        return { ...doc, bubbles: next };
-      });
-    },
-    [commitDocument],
-  );
-
-  const commitSpeechBubbleMove = useCallback(
-    (
-      bubbleId: ScheduleId,
-      dx: number,
-      dy: number,
-      touchOrder: boolean,
-    ) => {
-      commitDocument((doc) => {
-        const list = speechBubblesOrEmpty(doc.bubbles);
-        const bubble = list.find((item) => item.id === bubbleId);
-        if (bubble == null) return doc;
-        const alreadyLast = list[list.length - 1]?.id === bubbleId;
-        const sameGeometry = bubble.dx === dx && bubble.dy === dy;
-        if (sameGeometry && (!touchOrder || alreadyLast)) return doc;
-        let next = replaceSpeechBubble(list, bubbleId, { dx, dy });
-        if (next == null) next = list;
-        if (touchOrder && !alreadyLast) {
-          next = moveSpeechBubbleToEnd(next, bubbleId);
-        }
-        if (next === list) return doc;
-        return { ...doc, bubbles: next };
-      });
-    },
-    [commitDocument],
-  );
-
-  const commitSpeechBubbleRetarget = useCallback(
-    (
-      bubbleId: ScheduleId,
-      target: SpeechBubble["target"],
-      attach: BubbleAttach,
-      dx: number,
-      dy: number,
-    ) => {
-      commitDocument((doc) => {
-        const list = speechBubblesOrEmpty(doc.bubbles);
-        const bubble = list.find((item) => item.id === bubbleId);
-        if (bubble == null) return doc;
-        if (
-          target.kind === "bubble" &&
-          bubbleRetargetWouldCycle(list, bubbleId, target.id)
-        ) {
-          return doc;
-        }
-        const unchanged =
-          bubble.target.kind === target.kind &&
-          bubble.target.id === target.id &&
-          bubble.attach.side === attach.side &&
-          bubble.attach.ratio === attach.ratio &&
-          bubble.dx === dx &&
-          bubble.dy === dy;
-        if (unchanged) return doc;
-        const next = replaceSpeechBubble(list, bubbleId, {
-          target,
-          attach,
-          dx,
-          dy,
-        });
-        if (next == null) return doc;
-        return { ...doc, bubbles: next };
-      });
-    },
-    [commitDocument],
-  );
-
-  const commitSpeechBubbleWidth = useCallback(
-    (bubbleId: ScheduleId, width: number, dx?: number) => {
-      if (width < 72) return;
-      commitDocument((doc) => {
-        const list = speechBubblesOrEmpty(doc.bubbles);
-        const patch: { width: number; dx?: number } = { width };
-        if (dx !== undefined) patch.dx = dx;
-        let next = replaceSpeechBubble(list, bubbleId, patch) ?? list;
-        next = moveSpeechBubbleToEnd(next, bubbleId);
-        return { ...doc, bubbles: next };
-      });
-    },
-    [commitDocument],
-  );
-
-  const commitSpeechBubbleStyle = useCallback(
-    (
-      bubbleId: ScheduleId,
-      patch: Pick<
-        SpeechBubblePatch,
-        "fill" | "textColor" | "bold" | "fontSize" | "textAlign"
-      >,
-    ) => {
-      commitDocument((doc) => {
-        const list = speechBubblesOrEmpty(doc.bubbles);
-        const normalized: SpeechBubblePatch = {};
-        if ("fill" in patch) {
-          if (patch.fill === null) normalized.fill = null;
-          else {
-            const color = parseSpeechBubbleColor(patch.fill);
-            if (color == null) return doc;
-            normalized.fill = color;
-          }
-        }
-        if ("textColor" in patch) {
-          if (patch.textColor === null) normalized.textColor = null;
-          else {
-            const color = parseSpeechBubbleColor(patch.textColor);
-            if (color == null) return doc;
-            normalized.textColor = color;
-          }
-        }
-        if ("bold" in patch) {
-          normalized.bold =
-            patch.bold === true ? true : patch.bold === null ? null : false;
-        }
-        if ("fontSize" in patch) {
-          normalized.fontSize = patch.fontSize;
-        }
-        if ("textAlign" in patch) {
-          normalized.textAlign = patch.textAlign;
-        }
-        const next = replaceSpeechBubble(list, bubbleId, normalized);
-        if (next == null) return doc;
-        return { ...doc, bubbles: next };
-      });
-    },
-    [commitDocument],
-  );
-
-  const deleteSpeechBubble = useCallback(
-    (bubbleId: ScheduleId) => {
-      setSelectedBubbleIds((prev) => prev.filter((id) => id !== bubbleId));
-      commitDocument((doc) => {
-        const list = speechBubblesOrEmpty(doc.bubbles);
-        const children = directChildrenOfBubble(list, bubbleId);
-        if (children.length === 0) {
-          return { ...doc, bubbles: removeSpeechBubble(doc.bubbles, bubbleId) };
-        }
-        return {
-          ...doc,
-          bubbles: removeSpeechBubbleAndDescendants(list, bubbleId),
-        };
-      });
-    },
-    [commitDocument, setSelectedBubbleIds],
   );
 
   return {
