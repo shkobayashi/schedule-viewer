@@ -1,7 +1,7 @@
 // 責務: 絞り込みパネルの条件欄と候補一覧を描く。
 
-import { StatusOptions } from "../../../components/StatusOptions";
-import type { StatusItem } from "../../../core/catalog/statusCatalog";
+import { StatusOptions } from "../../../shared/ui/StatusOptions";
+import { statusLabel, type StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   useCallback,
   useEffect,
@@ -1073,7 +1073,19 @@ export function FilterPanel({
           >
             <option value="all">すべて</option>
             <option value="not-done">完了以外</option>
-            <StatusOptions statuses={statuses} current={filters.status === "all" || filters.status === "not-done" ? undefined : filters.status} />
+            <StatusOptions
+              statuses={statuses}
+              current={
+                filters.status === "all" || filters.status === "not-done"
+                  ? undefined
+                  : filters.status
+              }
+              currentLabel={
+                filters.status === "all" || filters.status === "not-done"
+                  ? undefined
+                  : statusLabel(statuses, filters.status)
+              }
+            />
           </select>
         </label>
         <label className="filter-panel-field">

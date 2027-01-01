@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StatusOptions } from "./StatusOptions";
-import type { StatusItem } from "../core/catalog/statusCatalog";
-import type { TaskRef } from "../features/filter/model/dependencies";
-import { AssigneeListField } from "../features/task-edit/components/AssigneeListField";
+import { StatusOptions } from "../../shared/ui/StatusOptions";
+import type { StatusItem } from "../../core/catalog/statusCatalog";
+import type { TaskRef } from "../../features/filter/model/dependencies";
+import { AssigneeListField } from "../../features/task-edit/components/AssigneeListField";
 import {
   BULK_COLOR_CLEAR,
   commonAssigneeIds,
@@ -10,28 +10,28 @@ import {
   commonMilestoneId,
   commonStringField,
   type BulkTaskDraft,
-} from "../features/task-edit/model/bulkTaskEdit";
-import type { ColorItem } from "../core/catalog/colorCatalog";
-import type { ResolvedColorScheme } from "../shared/design/palette";
-import { ColorSelectField } from "../features/task-edit/components/ColorSelectField";
+} from "../../features/task-edit/model/bulkTaskEdit";
+import type { ColorItem } from "../../core/catalog/colorCatalog";
+import type { ResolvedColorScheme } from "../../shared/design/palette";
+import { ColorSelectField } from "../../features/task-edit/components/ColorSelectField";
 import {
   colorSelectOptionsForBulk,
   type ColorSelectOption,
-} from "../features/task-edit/components/ColorOptions";
-import { parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
-import { DateInput } from "../shared/ui/DateInput";
-import { isDatePopoverTarget } from "../shared/ui/datePopover";
-import type { Member } from "../core/catalog/memberTypes";
-import type { MemberId } from "../core/catalog/memberTypes";
+} from "../../features/task-edit/components/ColorOptions";
+import { parseDate } from "../../shared/date/dates";
+import { daysBetween } from "../../shared/date/utcDays";
+import { DateInput } from "../../shared/ui/DateInput";
+import { isDatePopoverTarget } from "../../shared/ui/datePopover";
+import type { Member } from "../../core/catalog/memberTypes";
+import type { MemberId } from "../../core/catalog/memberTypes";
 import type {
   Milestone,
   ScheduleId,
   Task,
   TaskConfidence,
   TaskStatus,
-} from "../core/schedule/types";
-import { MilestoneField } from "../features/milestone/components/MilestoneField";
+} from "../../core/schedule/types";
+import { MilestoneField } from "../../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
 
 type LocalDraft = {

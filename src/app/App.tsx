@@ -26,11 +26,11 @@ import { OutlineHeadingAddDialog } from "../features/hierarchy-edit/components/O
 import { MilestoneEditDialog } from "../features/milestone/components/MilestoneEditDialog";
 import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
 import { Sidebar } from "../features/sidebar/components/Sidebar";
-import { BulkTaskDetailPanel } from "../components/BulkTaskDetailPanel";
+import { BulkTaskDetailPanel } from "./layout/BulkTaskDetailPanel";
 import {
   TaskDetailPanel,
   type TaskDetailPanelHandle,
-} from "../components/TaskDetailPanel";
+} from "./layout/TaskDetailPanel";
 import { speechBubblePaletteTargetRow } from "../features/speech-bubble/model/bubbles";
 import {
   bubbleSpeechBubbleAddOffer,
@@ -45,7 +45,7 @@ import {
   visibleSpeechBubbleIdSet,
 } from "../features/speech-bubble/model/speechBubbleVisibility";
 import { emptyTaskSelection, visibleTaskIds } from "../features/task-edit/model/taskSelection";
-import { TaskEditDialog } from "../components/TaskEditDialog";
+import { TaskEditDialog } from "./layout/TaskEditDialog";
 import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
 import { Timeline } from "./layout/Timeline";
 import { SettingsDialog } from "../components/SettingsDialog";

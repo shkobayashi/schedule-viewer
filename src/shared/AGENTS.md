@@ -22,6 +22,7 @@
 | メニューのフォーカス | メニュー項目を端へ移し、↑↓ と Home/End で動かす。 | `menuItems`、`focusMenuEdge`、`moveMenuFocus` | `src/shared/ui/menuFocus.ts` |
 | 知らせの帯 | 短い知らせを画面の帯として出す。押せる帯にもできる。 | `AppToast` | `src/shared/ui/AppToast.tsx` |
 | 日付欄 | ISO 日付の入力とカレンダーからの選択を一か所で持つ。 | `DateInput` | `src/shared/ui/DateInput.tsx` |
+| ステータスの選択肢 | 渡されたステータス一覧と、一覧に無い現在値の表示名から option を並べる。 | `StatusOptions` | `src/shared/ui/StatusOptions.tsx` |
 | 日付カレンダーの位置 | 月のマスを作り、欄の下か上へカレンダーを置き、画面内へずらす。 | `monthCells`、`datePopoverAnchorTop`、`placeDatePopover`、`isDatePopoverTarget` | `src/shared/ui/datePopover.ts` |
 | 入力欄の判定 | 文字を入力する欄かどうかを、要素の種類と input の type から決める。 | `isTextEntryElement` | `src/shared/ui/textSelectionLock.ts` |
 | 文字選択の止め | 入力欄の外では文字の反転とドラッグ開始を止め、押したときに選択範囲を消す。 | `useTextSelectionLock` | `src/shared/ui/useTextSelectionLock.ts` |

@@ -28,8 +28,8 @@ flowchart TD
 | `src/app/useToday.ts` | 今日の日付 |
 | `src/app/useScheduleFile.ts` | ファイル操作の組み立て。閉じる待ちは `src/features/window/model/windowCloseCoordination.ts` を読み、登録解除と破棄と残った窓の Tauri 呼び出しは window の io を呼ぶ。登録解除は組み立て側が window の io から渡す |
 | `src/app/useSchedulePeerNotice.ts` | 他ウィンドウの知らせ。前面と通知の購読は window の io を呼ぶ |
-| `src/app/layout/` | タイムライン、ツールバー、状態バー、更新の知らせ、タイムラインの表示、パン、ポインタ、スペースキーのパン待ち |
-| `src/components/` | 各ダイアログ。左一覧は `src/features/sidebar/`。詳細パネル、編集ダイアログ、`StatusOptions.tsx`、設定ダイアログは段階 6 まで残る |
+| `src/app/layout/` | タイムライン、ツールバー、状態バー、更新の知らせ、タイムラインの表示、パン、ポインタ、スペースキーのパン待ち、詳細パネル、一括の詳細パネル、編集ダイアログ |
+| `src/components/` | 各ダイアログ。左一覧は `src/features/sidebar/`。設定ダイアログは段階 6 まで残る |
 | `src/hooks/` | ファイル操作と MCP の混合試験。本番のファイル組み立ては `src/app/useScheduleFile.ts` にある |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
@@ -39,7 +39,7 @@ flowchart TD
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
 | `src/shared/operations/` | 複数箇所が読む操作 ID とラベル。入口定義（いつ出すか、何を呼ぶか）は置かない |
-| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、ステータスの選択肢、入力欄の判定と文字選択の止め |
 | `src/sample/` | 起動時のサンプル。同梱テンプレートの日付を `SAMPLE_REFERENCE_TODAY` から開いた日までの暦日差だけずらす（`anchorSampleSchedule`）。`App.tsx` は起動時の `todayIso()` で一度だけ載せ、`useToday` が日付変更で更新してもサンプル JSON は作り直さない |
 | `src-tauri/src/lib.rs` | ダイアログ、一時ファイルを使った安全な置き換え、アプリデータ、内容ハッシュ、MCP 待ち受け |
 | `src-tauri/src/mcp_stdio.rs` | `--mcp` 起動の標準入出力 JSON-RPC（`initialize`、`tools/list`、`tools/call`） |
@@ -79,7 +79,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の純粋計算 | なし（同層のみ） |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS | 同層のみ |
 | `src/shared/operations/` | 操作 ID とラベル | 同層のみ |
-| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め | 同層、`src/shared/date`、React、react-dom、lucide-react。`model` / `hooks` / `components` / 機能は import しない |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、ステータスの選択肢、入力欄の判定と文字選択の止め | 同層、`src/shared/date`、React、react-dom、lucide-react。`model` / `hooks` / `components` / 機能は import しない |
 | `src/shared/chart-space/model/` | チャート座標の型、レイヤー定数、寸法トークン、日付と横座標の変換、クライアント変換、縦変換、重ね配置計算 | `src/shared/date/`、同層と、必要なときだけ Konva の型。`src/model` は読まない。機能の hooks / components は import しない |
 | `src/shared/chart-space/components/` | Konva の絶対座標ヘルパ（横ドラッグの y 固定）、DOM 重ね部品と Provider | chart-space の model、Konva の型。React を使ってよい |
 | `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない。`commands` の model は、他機能の hooks・io・components を import しない |
@@ -109,8 +109,8 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/app/useToday.ts` | 今日の日付 |
 | `src/app/useScheduleFile.ts` | ファイル操作の組み立て。閉じる待ちは `src/features/window/model/windowCloseCoordination.ts` を読み、登録解除と破棄と残った窓の Tauri 呼び出しは window の io を呼ぶ。登録解除は組み立て側が window の io から渡す |
 | `src/app/useSchedulePeerNotice.ts` | 他ウィンドウの知らせ。前面と通知の購読は window の io を呼ぶ |
-| `src/app/layout/` | タイムライン、ツールバー、状態バー、更新の知らせ、タイムラインの表示、パン、ポインタ、スペースキーのパン待ち |
-| `src/components/` | 各ダイアログなど、機能フォルダへ未移行の UI。`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`、`StatusOptions.tsx`、`SettingsDialog.tsx` は段階 6 までここに残る |
+| `src/app/layout/` | タイムライン、ツールバー、状態バー、更新の知らせ、タイムラインの表示、パン、ポインタ、スペースキーのパン待ち、詳細パネル、一括の詳細パネル、編集ダイアログ |
+| `src/components/` | 各ダイアログなど、機能フォルダへ未移行の UI。`SettingsDialog.tsx` は段階 6 までここに残る |
 | `src/hooks/` | ファイル操作と MCP の混合試験。本番のファイル組み立ては `src/app/useScheduleFile.ts` にある |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。残る Tauri 呼び出しは段階 5 までここに残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
@@ -122,7 +122,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
 | `src/shared/operations/` | 操作 ID とラベル |
-| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、入力欄の判定と文字選択の止め |
+| `src/shared/ui/` | ボタン、ダイアログ枠、閉じるボタン、背景の inert、プリミティブ CSS、メニューの位置とフォーカス、知らせの帯、日付欄とカレンダー、ステータスの選択肢、入力欄の判定と文字選択の止め |
 | `src/sample/` | 起動時のサンプル。同梱テンプレートの日付を開いた日までの暦日差だけずらす |
 | `src-tauri/` | ダイアログ、一時ファイルを使った安全な置き換え、アプリデータ、内容ハッシュ、MCP 待ち受けなどデスクトップの Rust 側 |
 | `scripts/` | 検証器の生成、サンプル検査、バージョン同期、操作マニュアルの GitHub Pages 用サイトビルドなど |
