@@ -1,30 +1,31 @@
+// 責務: スケジュールと作業領域のドロップを受け、開く先を決める。
 import { useCallback, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { shouldAttachDesktopFileBridge } from "./browserFileBridge";
-import { isTauri } from "../../model/scheduleFile";
+import { shouldAttachDesktopFileBridge } from "../../../hooks/scheduleFile/browserFileBridge";
+import { isTauri } from "../../../model/scheduleFile";
 import {
   canAcceptScheduleDrop,
   domModalDialogBlocksScheduleDrop,
   type ScheduleDropGateInput,
-} from "../../model/droppedScheduleOpenGate";
+} from "../../../model/droppedScheduleOpenGate";
 import {
   DROP_SCHEDULE_INVALID_SELECTION,
   DROP_SCHEDULE_UI_BUSY,
-} from "../../model/droppedScheduleMessages";
-import { resolveScheduleExternalDrop } from "../../model/droppedScheduleExternalDispatch";
-import { classifyDroppedSchedulePaths } from "../../model/droppedSchedulePaths";
+} from "../../../model/droppedScheduleMessages";
+import { resolveScheduleExternalDrop } from "../../../model/droppedScheduleExternalDispatch";
+import { classifyDroppedSchedulePaths } from "../../../model/droppedSchedulePaths";
 import {
   routeExternalScheduleDrop,
   routeExternalWorkspaceDrop,
-} from "../../model/droppedScheduleOpenRoute";
+} from "../../../model/droppedScheduleOpenRoute";
 import {
   ackExternalScheduleDropViaTauri,
   emitWorkspaceReloadViaTauri,
   focusScheduleWindowViaTauri,
   forwardScheduleExternalDropViaTauri,
   readOpenWindowsSnapshotViaTauri,
-} from "../../model/windowSession";
+} from "../../../model/windowSession";
 
 export type ScheduleDropOpenHandlers = {
   beginOpenFromDroppedPath: (path: string) => void;

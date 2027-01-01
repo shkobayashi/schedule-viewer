@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: 未保存の変更を破棄してよいかを確認する。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type DiscardChangesDialogProps = {
   onConfirm: () => void;

@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: 前回のファイルが見つからないことを知らせる。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type MissingScheduleFileDialogProps = {
   fileLabel: string;

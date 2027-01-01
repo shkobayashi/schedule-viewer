@@ -9,13 +9,13 @@ import {
 } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { ExternalReloadDialog } from "../components/ExternalReloadDialog";
+import { ExternalReloadDialog } from "../features/schedule-file/components/ExternalReloadDialog";
 import { MemberCatalogEditorOverlay } from "../features/catalogs/components/MemberCatalogEditorOverlay";
 import { ColorCatalogEditorOverlay } from "../features/catalogs/components/ColorCatalogEditorOverlay";
 import { FieldExtensionEditorOverlay } from "../features/catalogs/components/FieldExtensionEditorOverlay";
-import { RecoveryConflictDialog } from "../components/RecoveryConflictDialog";
-import { RecoveryInvalidDialog } from "../components/RecoveryInvalidDialog";
-import { MissingScheduleFileDialog } from "../components/MissingScheduleFileDialog";
+import { RecoveryConflictDialog } from "../features/schedule-file/components/RecoveryConflictDialog";
+import { RecoveryInvalidDialog } from "../features/schedule-file/components/RecoveryInvalidDialog";
+import { MissingScheduleFileDialog } from "../features/schedule-file/components/MissingScheduleFileDialog";
 import { StatusBar } from "../components/StatusBar";
 import { useAppKeyboard } from "../hooks/useAppKeyboard";
 import { useScheduleFile } from "../hooks/useScheduleFile";

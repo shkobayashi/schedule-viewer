@@ -24,20 +24,20 @@ import {
   scheduleParentDirectory,
   SCHEDULE_FILE_NOT_FOUND,
 } from "../model/scheduleFile";
-import { useScheduleExternalReload } from "./scheduleFile/useScheduleExternalReload";
-import { useScheduleRecoveryDraft } from "./scheduleFile/useScheduleRecoveryDraft";
+import { useScheduleExternalReload } from "../features/schedule-file/hooks/useScheduleExternalReload";
+import { useScheduleRecoveryDraft } from "../features/schedule-file/hooks/useScheduleRecoveryDraft";
 import {
   SCHEDULE_SAVE_ERROR_DIALOG_TITLE,
   useScheduleSave,
-} from "./scheduleFile/useScheduleSave";
+} from "../features/schedule-file/hooks/useScheduleSave";
 import { useScheduleFilterPersistence } from "../features/filter/hooks/useScheduleFilterPersistence";
-import { useWindowUiPersistence } from "./scheduleFile/useWindowUiPersistence";
-import type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
-import { useScheduleStartupRecovery } from "./scheduleFile/useScheduleStartupRecovery";
+import { useWindowUiPersistence } from "../features/schedule-file/hooks/useWindowUiPersistence";
+import type { ApplyOpenedFileOptions } from "../features/schedule-file/hooks/applyOpenedFileOptions";
+import { useScheduleStartupRecovery } from "../features/schedule-file/hooks/useScheduleStartupRecovery";
 import {
   shouldPromptDiscardBeforeCloseSample,
   shouldPromptDiscardBeforeOpen,
-} from "./scheduleFile/scheduleOpenDiscardScope";
+} from "../features/schedule-file/hooks/scheduleOpenDiscardScope";
 import {
   planFileBoundViewOnOpen,
   shouldResetFileBoundViewOnSavePathChange,
@@ -80,8 +80,8 @@ import {
   runWithinBudget,
   shouldPromptDiscardBeforeWindowClose,
   withTimeout,
-} from "./scheduleFile/scheduleWindowCloseIntent";
-import { useScheduleDropOpen } from "./scheduleFile/useScheduleDropOpen";
+} from "../features/schedule-file/hooks/scheduleWindowCloseIntent";
+import { useScheduleDropOpen } from "../features/schedule-file/hooks/useScheduleDropOpen";
 import {
   recordRecentScheduleViaTauri,
   recordRecentWorkspaceViaTauri,
@@ -98,7 +98,7 @@ import {
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import type { RecentFilesStore } from "../model/recentFiles";
 
-export type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
+export type { ApplyOpenedFileOptions } from "../features/schedule-file/hooks/applyOpenedFileOptions";
 
 async function forceDestroyWindowCap(): Promise<void> {
   try {

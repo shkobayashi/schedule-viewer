@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: 復旧用の控えが読めないことを知らせ、破棄させる。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type RecoveryInvalidDialogProps = {
   message: string;

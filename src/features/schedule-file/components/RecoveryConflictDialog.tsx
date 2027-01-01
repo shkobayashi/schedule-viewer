@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: 未保存の控えとディスクの内容が違うとき、どちらを開くか選ばせる。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type RecoveryConflictDialogProps = {
   fileLabel: string;

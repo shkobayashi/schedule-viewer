@@ -1,12 +1,13 @@
+// 責務: 起動時に控えと前回のファイルを読み、画面へ戻す。
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApplyOpenedFileOptions } from "./applyOpenedFileOptions";
-import type { ScheduleDocument } from "../../core/schedule/types";
-import { errorMessage } from "../../model/errors";
+import type { ScheduleDocument } from "../../../core/schedule/types";
+import { errorMessage } from "../../../model/errors";
 import {
   actionIgnoresDraft,
   decideRecoveryStartup,
   parseRecoveryDraft,
-} from "../../model/scheduleRecovery";
+} from "../../../model/scheduleRecovery";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
@@ -14,7 +15,7 @@ import {
   isTauri,
   scheduleJsonFilename,
   scheduleParentDirectory,
-} from "../../model/scheduleFile";
+} from "../../../model/scheduleFile";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   ackPendingScheduleWindowOpenViaTauri,
@@ -22,15 +23,15 @@ import {
   readWindowStartupViaTauri,
   recordPendingWorkspaceStartupStageViaTauri,
   takePendingScheduleWindowOpenViaTauri,
-} from "../../model/windowSession";
-import { recordRecentWorkspaceViaTauri } from "../../model/recentFilesAppData";
+} from "../../../model/windowSession";
+import { recordRecentWorkspaceViaTauri } from "../../../model/recentFilesAppData";
 import {
   acceptOpenedWorkspaceViaTauri,
   openWorkspaceFromFile,
   readJsonFileLimitedViaTauri,
   WORKSPACE_STARTUP_FAILED_MESSAGE,
-} from "../../model/workspaceLoad";
-import type { WorkspaceWindowBinding } from "../../core/catalog/workspaceTypes";
+} from "../../../model/workspaceLoad";
+import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 import { applyAfterAccept } from "./recoveryApply";
 
 type RecoveryConflictPayload = {
@@ -51,7 +52,7 @@ type RecoverySession = {
 type UseScheduleStartupRecoveryOptions = {
   replaceDocument: (document: ScheduleDocument) => void;
   onSchedulePathOpened: (
-    ctx: import("../../model/windowUiStateApply").SchedulePathOpenContext,
+    ctx: import("../../../model/windowUiStateApply").SchedulePathOpenContext,
   ) => void;
   setFilePath: (path: string | null) => void;
   setBrowserFileLabel: (label: string | null) => void;

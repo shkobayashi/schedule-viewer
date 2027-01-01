@@ -16,7 +16,7 @@ import { GuideDialog } from "../features/onboarding/components/GuideDialog";
 import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
 import { HierarchyNameDialog } from "../features/hierarchy-edit/components/HierarchyNameDialog";
 import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
-import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
+import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
 import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
 import { StatusBar } from "../components/StatusBar";
 import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";

@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: 保存時にファイルが外部で更新されていたとき、上書きか別名保存かを選ばせる。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type ExternalChangeDialogProps = {
   onOverwrite: () => void;

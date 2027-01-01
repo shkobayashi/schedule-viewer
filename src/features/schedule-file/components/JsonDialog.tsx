@@ -1,4 +1,5 @@
-import { ModalDialog } from "../shared/ui/ModalDialog";
+// 責務: いまのスケジュール JSON を読み取り専用で出す。
+import { ModalDialog } from "../../../shared/ui/ModalDialog";
 
 type JsonDialogProps = {
   json: string;

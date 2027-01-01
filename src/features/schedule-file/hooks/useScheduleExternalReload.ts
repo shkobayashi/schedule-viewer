@@ -1,34 +1,35 @@
+// 責務: 開いているファイルの外部更新を監視し、読み直しと確認を進める。
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   createBaselineMergeDeferredTracking,
   shouldClearExternalReloadBanner,
   shouldRestoreExternalReloadBanner,
   type BaselineMergeDeferredTracking,
-} from "../../features/diff/model/baselineMergeDeferred";
-import type { DocumentSnapshot } from "../../core/schedule/history";
-import type { ScheduleDocument } from "../../core/schedule/types";
-import type { BaselineMergeAssessment } from "../../features/diff/model/baselineMerge";
-import { assessBaselineMerge } from "../../features/diff/model/baselineMerge";
+} from "../../diff/model/baselineMergeDeferred";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import type { ScheduleDocument } from "../../../core/schedule/types";
+import type { BaselineMergeAssessment } from "../../diff/model/baselineMerge";
+import { assessBaselineMerge } from "../../diff/model/baselineMerge";
 import {
   buildBaselineMergeConflictReview,
   buildBaselineMergeReview,
   type BaselineMergeConflictItem,
   type BaselineMergeReviewView,
-} from "../../features/diff/model/baselineMergeReview";
+} from "../../diff/model/baselineMergeReview";
 import {
   decideExternalReload,
   shouldKeepExternalReloadConfirmation,
-} from "../../model/scheduleExternalReload";
+} from "../../../model/scheduleExternalReload";
 import {
   parseScheduleText,
   type ParseScheduleResult,
-} from "../../features/schedule-file/model/parseScheduleText";
+} from "../model/parseScheduleText";
 import {
   acknowledgeScheduleFileContentsViaTauri,
   hashTextSha256,
   isTauri,
   pollScheduleFileUpdateViaTauri,
-} from "../../model/scheduleFile";
+} from "../../../model/scheduleFile";
 
 function parseScheduleErrorMessage(
   baselineParsed: ParseScheduleResult,
@@ -40,15 +41,15 @@ function parseScheduleErrorMessage(
   if (!baselineParsed.ok) return baselineParsed.message;
   return "スケジュールを読み込めません。";
 }
-import { scheduleFilePoll } from "./browserFileBridge";
-import { EXTERNAL_RELOAD_POLL_MS, RELOAD_NOTICE_MS } from "./constants";
+import { scheduleFilePoll } from "../../../hooks/scheduleFile/browserFileBridge";
+import { EXTERNAL_RELOAD_POLL_MS, RELOAD_NOTICE_MS } from "../../../hooks/scheduleFile/constants";
 import {
   recordPollReadFailure,
   shouldDropExternalReload,
   shouldIgnorePolledContents,
   shouldSkipPollTick,
 } from "./pollGate";
-import type { ScheduleFieldDef } from "../../core/schedule/types";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 type UseScheduleExternalReloadOptions = {
   filePath: string | null;
