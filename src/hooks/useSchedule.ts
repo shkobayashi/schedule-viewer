@@ -124,12 +124,10 @@ import {
   type PlanExplanationScrollInput,
 } from "../features/explain/model/explainOverlayLayout";
 import {
-  initialDocumentSnapshot,
-} from "../features/document/model/documentSnapshot";
-import {
   useScheduleDocumentCommit,
   type ScheduleDocumentCommitBridge,
 } from "../features/document/hooks/useScheduleDocumentCommit";
+import { useScheduleDocumentState } from "../features/document/hooks/useScheduleDocumentState";
 import { pruneSelectionAndLineageForDocument } from "./schedule/scheduleViewPrune";
 import { useScheduleSelection } from "./schedule/useScheduleSelection";
 import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
@@ -202,7 +200,6 @@ import {
   type ScheduleLevelDef,
   type SpeechBubble,
   type Task,
-  type TaskConnection,
   type TaskTodoItem,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../model/types";
@@ -329,37 +326,30 @@ export function useSchedule(
     applyScroll: (plan: ExplanationScrollPlan) => void;
   } | null>,
 ) {
-  const documentRef = useRef(
-    initialDocumentSnapshot(
-      initialTitle,
-      initialCategories,
-      initialMilestoneGroups,
-      initialMilestones,
-    ),
-  );
-
-  const [title, setTitle] = useState(() => initialTitle);
-  const [categories, setCategories] = useState(
-    () => documentRef.current.categories,
-  );
-  const [milestoneGroups, setMilestoneGroups] = useState(
-    () => documentRef.current.milestoneGroups,
-  );
-  const [milestones, setMilestones] = useState(
-    () => documentRef.current.milestones,
-  );
-  const [levels, setLevels] = useState<ScheduleLevelDef[] | undefined>(
-    () => documentRef.current.levels,
-  );
-  const [outline, setOutline] = useState<OutlineRoot | undefined>(
-    () => documentRef.current.outline,
-  );
-  const [connections, setConnections] = useState<
-    TaskConnection[] | undefined
-  >(() => documentRef.current.connections);
-  const [bubbles, setBubbles] = useState<SpeechBubble[] | undefined>(
-    () => documentRef.current.bubbles,
-  );
+  const {
+    documentRef,
+    title,
+    setTitle,
+    categories,
+    setCategories,
+    milestoneGroups,
+    setMilestoneGroups,
+    milestones,
+    setMilestones,
+    levels,
+    setLevels,
+    outline,
+    setOutline,
+    connections,
+    setConnections,
+    bubbles,
+    setBubbles,
+  } = useScheduleDocumentState({
+    initialTitle,
+    initialCategories,
+    initialMilestoneGroups,
+    initialMilestones,
+  });
   const [selectedBubbleIds, setSelectedBubbleIds] = useState<ScheduleId[]>(
     () => [],
   );
@@ -591,8 +581,7 @@ export function useSchedule(
     });
   }, [setLineageIncludesConnections]);
 
-  const documentCommitBridgeRef = useRef<ScheduleDocumentCommitBridge>(null!);
-  documentCommitBridgeRef.current = {
+  const documentSettersRef = useRef({
     setTitle,
     setCategories,
     setMilestoneGroups,
@@ -601,6 +590,20 @@ export function useSchedule(
     setOutline,
     setConnections,
     setBubbles,
+  });
+  documentSettersRef.current = {
+    setTitle,
+    setCategories,
+    setMilestoneGroups,
+    setMilestones,
+    setLevels,
+    setOutline,
+    setConnections,
+    setBubbles,
+  };
+
+  const documentCommitBridgeRef = useRef<ScheduleDocumentCommitBridge>(null!);
+  documentCommitBridgeRef.current = {
     setHiddenMilestoneGroupIds,
     setHiddenMilestoneIds,
     setTaskSelection,
@@ -646,6 +649,7 @@ export function useSchedule(
     initialMilestones,
     effectiveFieldDefs,
     documentRef,
+    documentSettersRef,
     bridgeRef: documentCommitBridgeRef,
     blockDocumentEditsRef,
     onHistoryUndoApplied,
@@ -684,7 +688,7 @@ export function useSchedule(
       setTitle(resolved.title);
       return resolved;
     },
-    [blockDocumentEditsRef, commitDocument],
+    [blockDocumentEditsRef, commitDocument, documentRef, setTitle],
   );
 
   const hierarchyLayout = useMemo(
@@ -1242,7 +1246,7 @@ export function useSchedule(
       setEditingMilestoneId(null);
       return true;
     },
-    [commitMilestones, editingMilestoneId, hiddenMilestoneGroupIds],
+    [commitMilestones, documentRef, editingMilestoneId, hiddenMilestoneGroupIds],
   );
 
   const setMilestoneConfidence = useCallback(
@@ -1302,7 +1306,7 @@ export function useSchedule(
       setEditingHierarchy(null);
       return null;
     },
-    [commitCategories, commitDocument, editingHierarchy],
+    [commitCategories, commitDocument, documentRef, editingHierarchy],
   );
 
   const addingHierarchyTarget = useMemo((): {
@@ -1373,7 +1377,7 @@ export function useSchedule(
         return;
       }
     }
-  }, []);
+  }, [documentRef]);
 
   const closeAddingHierarchy = useCallback(() => {
     setAddingHierarchy(null);
@@ -1486,7 +1490,7 @@ export function useSchedule(
       }
       return "追加できませんでした";
     },
-    [addingHierarchy, commitCategories, commitDocument, levels],
+    [addingHierarchy, commitCategories, commitDocument, documentRef, levels],
   );
 
   const outlineHeadingAddOpen = addingHierarchy?.kind === "outline-toolbar";
@@ -1550,7 +1554,7 @@ export function useSchedule(
       setAddingHierarchy(null);
       return null;
     },
-    [commitCategories, commitDocument, hierarchyLayout.useLegacyCategoryRows, levels],
+    [commitCategories, commitDocument, documentRef, hierarchyLayout.useLegacyCategoryRows, levels],
   );
 
   const openDeleteHierarchy = useCallback(
@@ -1740,7 +1744,7 @@ export function useSchedule(
       commitCategories(() => result.categories);
       return null;
     },
-    [commitCategories, commitDocument, title, usesOutlineStorage],
+    [commitCategories, commitDocument, documentRef, title, usesOutlineStorage],
   );
 
   const applyBulkTaskDraft = useCallback(
@@ -1775,7 +1779,7 @@ export function useSchedule(
       }));
       return null;
     },
-    [commitDocument, title, usesOutlineStorage],
+    [commitDocument, documentRef, title, usesOutlineStorage],
   );
 
   const appendTaskTag = useCallback(
@@ -1800,7 +1804,7 @@ export function useSchedule(
       if (duplicate) return "このタスクには、同じタグが付いています。";
       return null;
     },
-    [commitCategories, commitDocument, usesOutlineStorage],
+    [commitCategories, commitDocument, documentRef, usesOutlineStorage],
   );
 
   const setTaskFieldValue = useCallback(
@@ -1839,7 +1843,7 @@ export function useSchedule(
       );
       return null;
     },
-    [commitCategories, commitDocument, effectiveFieldDefs, usesOutlineStorage],
+    [commitCategories, commitDocument, documentRef, effectiveFieldDefs, usesOutlineStorage],
   );
 
   const setTaskTodos = useCallback(
@@ -1857,7 +1861,7 @@ export function useSchedule(
       );
       return null;
     },
-    [commitCategories, commitDocument, usesOutlineStorage],
+    [commitCategories, commitDocument, documentRef, usesOutlineStorage],
   );
 
   const dropTaskTag = useCallback(
@@ -1872,7 +1876,7 @@ export function useSchedule(
       }
       commitCategories((prev) => removeTaskTag(prev, taskId, tag));
     },
-    [commitCategories, commitDocument, usesOutlineStorage],
+    [commitCategories, commitDocument, documentRef, usesOutlineStorage],
   );
 
   const addMilestone = useCallback(
@@ -1919,7 +1923,7 @@ export function useSchedule(
       });
       return null;
     },
-    [commitDocument],
+    [commitDocument, documentRef],
   );
 
   const deleteMilestone = useCallback(
@@ -2053,7 +2057,7 @@ export function useSchedule(
       setDuplicatingTaskId(null);
       return id;
     },
-    [commitCategories, commitDocument, effectiveFieldDefs, memberMap, statuses, today, usesOutlineStorage],
+    [commitCategories, commitDocument, documentRef, effectiveFieldDefs, memberMap, statuses, today, usesOutlineStorage],
   );
 
   const duplicateTask = useCallback(
@@ -2176,6 +2180,7 @@ export function useSchedule(
     [
       commitCategories,
       commitDocument,
+      documentRef,
       duplicatingTaskId,
       memberMap,
       statuses,
@@ -2209,7 +2214,7 @@ export function useSchedule(
       commitCategories(() => result.categories);
       return null;
     },
-    [commitCategories, commitDocument, title, usesOutlineStorage],
+    [commitCategories, commitDocument, documentRef, title, usesOutlineStorage],
   );
 
   const removePredecessorLink = useCallback(
@@ -2245,7 +2250,7 @@ export function useSchedule(
         ),
       }));
     },
-    [commitDocument, usesOutlineStorage],
+    [commitDocument, documentRef, usesOutlineStorage],
   );
 
   const addTaskConnection = useCallback(
@@ -2264,7 +2269,7 @@ export function useSchedule(
       commitDocument((doc) => ({ ...doc, connections: result.connections }));
       return null;
     },
-    [commitDocument],
+    [commitDocument, documentRef],
   );
 
   const updateTaskConnectionLabel = useCallback(
@@ -2283,7 +2288,7 @@ export function useSchedule(
       commitDocument((doc) => ({ ...doc, connections: result.connections }));
       return null;
     },
-    [commitDocument],
+    [commitDocument, documentRef],
   );
 
   const removeTaskConnection = useCallback(

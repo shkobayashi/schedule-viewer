@@ -423,7 +423,7 @@ const workspaceCrossFeatureImportPattern = featureCrossFeatureImportPattern("wor
 
 /** 機能外から import してよい document モジュール（拡張子なし・パスは features/document/ 以降） */
 const documentPublicImportPath =
-  "(?:model/documentSnapshot|hooks/useScheduleDocumentCommit)";
+  "(?:model/documentSnapshot|hooks/useScheduleDocumentCommit|hooks/useScheduleDocumentState)";
 
 /** 他機能から import してよい document の公開 model のみ */
 const documentPublicModelImportPath = "(?:model/documentSnapshot)";

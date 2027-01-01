@@ -8,8 +8,9 @@ import {
   useScheduleDocumentCommit,
   type ScheduleDocumentCommitBridge,
 } from "./useScheduleDocumentCommit";
+import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
 
-function makeBridge(): ScheduleDocumentCommitBridge {
+function makeDocumentSetters(): ScheduleDocumentSetters {
   return {
     setTitle: vi.fn(),
     setCategories: vi.fn(),
@@ -19,6 +20,11 @@ function makeBridge(): ScheduleDocumentCommitBridge {
     setOutline: vi.fn(),
     setConnections: vi.fn(),
     setBubbles: vi.fn(),
+  };
+}
+
+function makeBridge(): ScheduleDocumentCommitBridge {
+  return {
     setHiddenMilestoneGroupIds: vi.fn(),
     setHiddenMilestoneIds: vi.fn(),
     setTaskSelection: vi.fn(),
@@ -61,6 +67,7 @@ function initialSnapshot(): DocumentSnapshot {
 describe("replaceDocument file-bound view reset", () => {
   it("resets filters and band marks to defaults without touching display prefs", () => {
     const documentRef = { current: initialSnapshot() };
+    const documentSetters = makeDocumentSetters();
     const bridgeRef = { current: makeBridge() };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
@@ -70,11 +77,19 @@ describe("replaceDocument file-bound view reset", () => {
         initialMilestones: documentRef.current.milestones,
         effectiveFieldDefs: [],
         documentRef,
+        documentSettersRef: { current: documentSetters },
         bridgeRef,
       }),
     );
     const defaults = defaultScheduleFilterViewState();
-    result.current.replaceDocument(sampleScheduleDocument());
+    const opened = sampleScheduleDocument();
+    result.current.replaceDocument(opened);
+    expect(documentSetters.setTitle).toHaveBeenCalledWith(opened.title);
+    expect(documentSetters.setCategories).toHaveBeenCalledWith(opened.categories);
+    expect(documentSetters.setMilestoneGroups).toHaveBeenCalledWith(
+      opened.milestoneGroups,
+    );
+    expect(documentSetters.setMilestones).toHaveBeenCalledWith(opened.milestones);
     expect(bridgeRef.current.setFilters).toHaveBeenCalledWith(defaults.filters);
     expect(bridgeRef.current.setSearchField).toHaveBeenCalledWith(
       defaults.searchField,
@@ -92,6 +107,7 @@ describe("replaceDocument file-bound view reset", () => {
 
   it("keeps filters and collapse when resetFileBoundView is false (same file reopen)", () => {
     const documentRef = { current: initialSnapshot() };
+    const documentSetters = makeDocumentSetters();
     const bridgeRef = { current: makeBridge() };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
@@ -101,6 +117,7 @@ describe("replaceDocument file-bound view reset", () => {
         initialMilestones: documentRef.current.milestones,
         effectiveFieldDefs: [],
         documentRef,
+        documentSettersRef: { current: documentSetters },
         bridgeRef,
       }),
     );
