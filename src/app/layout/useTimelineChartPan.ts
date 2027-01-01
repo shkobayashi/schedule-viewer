@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CHART_PAN_THRESHOLD_PX } from "../model/chartHitTest";
+import { CHART_PAN_THRESHOLD_PX } from "../../model/chartHitTest";
 
 type UseTimelineChartPanOptions = {
   onPan: (dx: number, dy: number) => void;

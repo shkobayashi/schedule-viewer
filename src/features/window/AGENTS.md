@@ -12,8 +12,8 @@
 
 - **画面マウント** — `App.tsx` が見出しと表示状態のフック、表示の控え、開き直しの戻し方を呼ぶ
 - **他機能** — settings と export の読み書きが表示の控えと型を呼ぶ。schedule-file の起動復旧フックが開き直しの文脈の型と、起動・ドロップの型を呼ぶ。schedule-file のフックは窓操作と見方の読み書きを、画面の組み立てから関数で受け取る
-- **窓の呼び出し** — `App.tsx` と `src/hooks/` が本機能の `io/` を読む。MCP と catalogs の編集覆いと、アプリ更新の流れと、commands のキーボードと macOS メニューは、画面の組み立てから窓の関数を受け取る
-- **閉じる待ち** — MCP と `useScheduleFile.ts` が本機能の公開 model を読む。登録解除と破棄は `useScheduleFile.ts` が本機能の io を呼ぶ。登録解除の関数は `useScheduleFile.ts` が本機能の io から渡す
+- **窓の呼び出し** — `App.tsx` と `src/app/useScheduleFile.ts` と `src/app/useSchedulePeerNotice.ts` が本機能の `io/` を読む。MCP と catalogs の編集覆いと、アプリ更新の流れと、commands のキーボードと macOS メニューは、画面の組み立てから窓の関数を受け取る
+- **閉じる待ち** — MCP と `src/app/useScheduleFile.ts` が本機能の公開 model を読む。登録解除と破棄は `src/app/useScheduleFile.ts` が本機能の io を呼ぶ。登録解除の関数は `src/app/useScheduleFile.ts` が本機能の io から渡す
 - **残る試験** — Excel 列と表示の控えの混合試験は `src/model/windowDisplayExcelPerWindow.test.ts` に残る
 
 ## import 境界

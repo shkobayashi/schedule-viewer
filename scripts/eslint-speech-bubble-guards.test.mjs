@@ -382,7 +382,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
 
   // feature: EDIT-24
   it("does not run scroll layout rule outside App.tsx for dateToX scrollX math", async () => {
-    const hookPath = path.join(repoRootResolved, "src/hooks/useTimelineView.ts");
+    const hookPath = path.join(repoRootResolved, "src/app/layout/useTimelineView.ts");
     const neutral = await eslint.lintText("const a = x + scrollX;", {
       filePath: hookPath,
     });

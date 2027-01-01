@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildTimelineBodyBackgroundContent } from "./TimelineBodyBackground";
 import { buildTimelineStickyParentRowContent } from "../../features/row/components/TimelineStickyParentRows";
 import { TimelineChartBodyStage } from "./TimelineChartBodyStage";
-import { useTimelineSpacePanArm } from "../../hooks/useTimelineSpacePanArm";
+import { useTimelineSpacePanArm } from "../../app/layout/useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../../features/milestone/hooks/useTimelineMilestoneHover";
 import { buildTimelineLightningPolyline } from "../../features/lightning-line/model/lightningPolyline";
 import { timelineDragDateChipMetrics } from "../../features/bar/model/timelineDragDateChipMetrics";

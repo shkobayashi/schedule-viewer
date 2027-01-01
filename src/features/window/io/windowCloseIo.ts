@@ -1,7 +1,20 @@
 // 責務: 閉じるときの登録解除と、登録解除後のウィンドウ破棄を行う。
 import { isTauri } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import {
+  getCurrentWindow,
+  type CloseRequestedEvent,
+} from "@tauri-apps/api/window";
 import { getUnregisterWindowSessionForClose } from "../model/windowCloseCoordination";
+
+export function listenCurrentWindowCloseRequested(
+  handler: (event: CloseRequestedEvent) => void | Promise<void>,
+): Promise<() => void> {
+  return getCurrentWindow().onCloseRequested(handler);
+}
+
+export async function destroyCurrentWindow(): Promise<void> {
+  await getCurrentWindow().destroy();
+}
 
 export async function unregisterWindowSessionForClose(): Promise<void> {
   if (!isTauri()) return;

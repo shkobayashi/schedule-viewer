@@ -281,7 +281,7 @@ import {
   fetchBetaReleaseTagsViaTauri,
   saveBetaInstallerViaTauri,
 } from "../features/app-update/io/applicationUpdate";
-import { useScheduleFile } from "../hooks/useScheduleFile";
+import { useScheduleFile } from "./useScheduleFile";
 import {
   addTopLevelMenuLabel as addTopLevelMenuLabelFromLayout,
   LEGACY_THREE_LEVEL_COUNT,
@@ -299,7 +299,7 @@ import {
   registerWindowDisplayPersistListener,
 } from "../features/window/model/windowDisplayDesktopBridge";
 import type { WindowDisplayState } from "../features/window/model/windowDisplayTypes";
-import { useTimelineView } from "../hooks/useTimelineView";
+import { useTimelineView } from "./layout/useTimelineView";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "../features/diff/model/scheduleDiff";
 import { loadScheduleDiffText as loadScheduleDiffTextCore } from "../features/diff/model/scheduleDiffLoad";
 import {

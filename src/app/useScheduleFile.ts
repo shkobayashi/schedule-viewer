@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { DocumentSnapshot } from "../core/schedule/history";
 import type {
   Category,
@@ -14,7 +13,6 @@ import type {
 import { errorMessage } from "../model/errors";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
-import { isTauri } from "@tauri-apps/api/core";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
@@ -59,10 +57,11 @@ import {
   setUnregisterWindowSessionForClose,
 } from "../features/window/model/windowCloseCoordination";
 import {
+  destroyCurrentWindow,
   destroyWindowAfterUnregister,
+  listenCurrentWindowCloseRequested,
   unregisterWindowSessionForClose,
 } from "../features/window/io/windowCloseIo";
-import { listen } from "@tauri-apps/api/event";
 import {
   cancelApplicationUpdateViaTauri,
   completeApplicationUpdateRecoveryViaTauri,
@@ -88,6 +87,8 @@ import {
   unregisterWindowSessionViaTauri,
   windowCloseQuitEquivalentViaTauri,
   reportExternalScheduleDropReadyViaTauri,
+  isTauriRuntime,
+  listenTauriEvent,
 } from "../features/window/io/windowSessionIo";
 import {
   readWindowUiStateViaTauri,
@@ -126,7 +127,7 @@ export type { ApplyOpenedFileOptions } from "../features/schedule-file/hooks/app
 async function forceDestroyWindowCap(): Promise<void> {
   try {
     await withTimeout(
-      () => getCurrentWindow().destroy(),
+      () => destroyCurrentWindow(),
       CLOSE_PROBE_ATTEMPT_MS,
     );
   } catch {
@@ -238,10 +239,10 @@ export function useScheduleFile({
   const [closePromptOpen, setClosePromptOpen] = useState(false);
   const [closePromptForUpdate, setClosePromptForUpdate] = useState(false);
   const [fileBusy, setFileBusy] = useState(false);
-  const [startupSettled, setStartupSettled] = useState(!isTauri());
+  const [startupSettled, setStartupSettled] = useState(!isTauriRuntime());
   const startupSettledRef = useRef(startupSettled);
   startupSettledRef.current = startupSettled;
-  const [startupContentReady, setStartupContentReady] = useState(!isTauri());
+  const [startupContentReady, setStartupContentReady] = useState(!isTauriRuntime());
   const initialDirectoryRef = useRef<string | null>(null);
   const allowCloseRef = useRef(false);
 
@@ -374,7 +375,7 @@ export function useScheduleFile({
   restoreFiltersForPathRef.current = filterPersistence.restoreFiltersForPath;
   const restoreWindowUiForOpenRef = useRef(
     async (ctx: { previousPath: string | null; nextPath: string | null }) => {
-      if (!isTauri() || !ctx.nextPath) return;
+      if (!isTauriRuntime() || !ctx.nextPath) return;
       try {
         const state = await import("../features/window/io/windowUiStateIo").then((m) =>
           m.readWindowUiStateViaTauri(),
@@ -388,7 +389,7 @@ export function useScheduleFile({
     },
   );
   restoreWindowUiForOpenRef.current = async (ctx) => {
-    if (!isTauri() || !ctx.nextPath) return;
+    if (!isTauriRuntime() || !ctx.nextPath) return;
     try {
       const { readWindowUiStateViaTauri } = await import("../features/window/io/windowUiStateIo");
       const state = await readWindowUiStateViaTauri();
@@ -626,7 +627,7 @@ export function useScheduleFile({
           nextPath: pick.path,
         });
       }
-      if (isTauri() && previousPath && previousPath !== pick.path) {
+      if (isTauriRuntime() && previousPath && previousPath !== pick.path) {
         void releaseScheduleRecoveryViaTauri(previousPath).catch((error) => {
           setErrorMessageText(
             errorMessage(error, "復旧用の控えを削除できませんでした。"),
@@ -636,7 +637,7 @@ export function useScheduleFile({
       if (viewPlan.restoreFileBoundView && pick.path) {
         await restoreFiltersForPathRef.current(pick.path, parsed.document);
       }
-      if (options?.recordRecent && pick.path && isTauri()) {
+      if (options?.recordRecent && pick.path && isTauriRuntime()) {
         void recordRecentScheduleViaTauri(pick.path)
           .then((store) => onRecentFilesStoreUpdated?.(store))
           .catch(() => {});
@@ -760,7 +761,7 @@ export function useScheduleFile({
     initialDirectoryRef.current = null;
     setFileBusy(true);
     try {
-      const pick = isTauri()
+      const pick = isTauriRuntime()
         ? await openScheduleViaTauri(initialDirectory)
         : await openScheduleViaBrowserInput();
       if (!pick) return;
@@ -773,7 +774,7 @@ export function useScheduleFile({
       }
       const kind = classifyOpenedJson(data);
       if (kind === "workspace") {
-        if (!isTauri() || !pick.path) {
+        if (!isTauriRuntime() || !pick.path) {
           setErrorDialogTitle(WORKSPACE_DESKTOP_ONLY_DIALOG_TITLE);
           setErrorMessageText(WORKSPACE_DESKTOP_ONLY_MESSAGE);
           return;
@@ -808,11 +809,11 @@ export function useScheduleFile({
         setErrorMessageText(parsed.message);
         return;
       }
-      if (isTauri() && pick.path) {
+      if (isTauriRuntime() && pick.path) {
         await acceptOpenedScheduleViaTauri(pick.path, pick.contents);
       }
       await applyOpenedFile(pick, {
-        recordRecent: Boolean(isTauri() && pick.path),
+        recordRecent: Boolean(isTauriRuntime() && pick.path),
       });
     } catch (error) {
       setErrorMessageText(errorMessage(error, "ファイルを開けませんでした。"));
@@ -847,7 +848,7 @@ export function useScheduleFile({
   };
 
   const runOpenInNewWindow = useCallback(async () => {
-    if (fileBusy || !startupSettledRef.current || !isTauri()) return;
+    if (fileBusy || !startupSettledRef.current || !isTauriRuntime()) return;
     const initialDirectory = initialDirectoryRef.current;
     initialDirectoryRef.current = null;
     setFileBusy(true);
@@ -903,7 +904,7 @@ export function useScheduleFile({
   }, [fileBusy, onRecentFilesStoreUpdated]);
 
   const requestOpenInNewWindow = useCallback(() => {
-    if (fileBusyRef.current || !isTauri()) return;
+    if (fileBusyRef.current || !isTauriRuntime()) return;
     void runOpenInNewWindow();
   }, [runOpenInNewWindow]);
 
@@ -1160,7 +1161,7 @@ export function useScheduleFile({
   clearRecoveryDraftRef.current = clearRecoveryDraft;
 
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauriRuntime()) return;
     setMcpWindowCloseFinishDestroy(async () => {
       allowCloseRef.current = true;
       await destroyWindowAfterUnregister();
@@ -1169,7 +1170,7 @@ export function useScheduleFile({
   }, []);
 
   useEffect(() => {
-    if (isTauri()) return;
+    if (isTauriRuntime()) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!isDirty) return;
       event.preventDefault();
@@ -1179,11 +1180,10 @@ export function useScheduleFile({
   }, [isDirty]);
 
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauriRuntime()) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
-    void getCurrentWindow()
-      .onCloseRequested(async (event) => {
+    void listenCurrentWindowCloseRequested(async (event) => {
         let prevented = false;
         const prevent = () => {
           prevented = true;
@@ -1344,11 +1344,11 @@ export function useScheduleFile({
   ]);
 
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauriRuntime()) return;
     let unlistenQuit: (() => void) | undefined;
     let unlistenCancel: (() => void) | undefined;
     let cancelled = false;
-    void listen("application-quit-requested", () => {
+    void listenTauriEvent("application-quit-requested", () => {
       applicationQuitRef.current = true;
       if (
         !filePathRef.current &&
@@ -1366,7 +1366,7 @@ export function useScheduleFile({
       }
       unlistenQuit = fn;
     });
-    void listen("application-quit-cancelled", () => {
+    void listenTauriEvent("application-quit-cancelled", () => {
       applicationQuitRef.current = false;
       closePromptForQuitRef.current = false;
       quitDiscardedRef.current = false;
@@ -1386,10 +1386,10 @@ export function useScheduleFile({
   }, []);
 
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauriRuntime()) return;
     let unlistenRecovery: (() => void) | undefined;
     let cancelled = false;
-    void listen("application-update-write-recovery", () => {
+    void listenTauriEvent("application-update-write-recovery", () => {
       void (async () => {
         applicationUpdatingRef.current = true;
         try {
@@ -1438,7 +1438,7 @@ export function useScheduleFile({
   }, []);
 
   const prepareForApplicationUpdate = useCallback(async (): Promise<boolean> => {
-    if (!isTauri()) return false;
+    if (!isTauriRuntime()) return false;
     await waitForBlockingFileDialogs();
     if (
       !filePathRef.current &&
@@ -1466,7 +1466,7 @@ export function useScheduleFile({
 
   const confirmDiscardAndClose = useCallback(() => {
     setClosePromptOpen(false);
-    if (!isTauri()) return;
+    if (!isTauriRuntime()) return;
     const forUpdate = closePromptForUpdateRef.current;
     const forQuit = closePromptForQuitRef.current;
     closePromptForUpdateRef.current = false;
@@ -1553,7 +1553,7 @@ export function useScheduleFile({
     startup.missingScheduleLabel != null;
 
   useEffect(() => {
-    if (!isTauri() || !startupSettled || startupRecoveryDialogOpen) return;
+    if (!isTauriRuntime() || !startupSettled || startupRecoveryDialogOpen) return;
     void reportExternalScheduleDropReadyViaTauri();
   }, [startupSettled, startupRecoveryDialogOpen]);
 

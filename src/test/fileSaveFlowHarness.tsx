@@ -20,8 +20,8 @@ import { requestApplicationQuitViaTauri } from "../features/window/io/windowSess
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useRecentFiles } from "../features/schedule-file/hooks/useRecentFiles";
 import { useSchedule } from "../app/useSchedule";
-import { useScheduleFile } from "../hooks/useScheduleFile";
-import { useTimelineView } from "../hooks/useTimelineView";
+import { useScheduleFile } from "../app/useScheduleFile";
+import { useTimelineView } from "../app/layout/useTimelineView";
 import { shouldBumpTimelinePathEpochOnOpen } from "../features/window/model/windowUiStateApply";
 import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";

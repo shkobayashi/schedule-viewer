@@ -21,7 +21,7 @@ import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
 import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
-import { useScheduleFile } from "../hooks/useScheduleFile";
+import { useScheduleFile } from "../app/useScheduleFile";
 import { useSchedule } from "../app/useSchedule";
 import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
 import { useMemberCatalogEditorOverlay } from "../features/catalogs/hooks/useMemberCatalogEditorOverlay";
