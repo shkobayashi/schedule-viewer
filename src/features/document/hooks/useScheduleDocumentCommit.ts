@@ -49,16 +49,9 @@ import {
   pruneHiddenMilestoneIds,
 } from "../../filter/model/filterChips";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
+import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
 
 export type ScheduleDocumentCommitBridge = {
-  setTitle: (title: string) => void;
-  setCategories: (categories: Category[]) => void;
-  setMilestoneGroups: (groups: MilestoneGroup[]) => void;
-  setMilestones: (milestones: Milestone[]) => void;
-  setLevels: (levels: DocumentSnapshot["levels"]) => void;
-  setOutline: (outline: DocumentSnapshot["outline"]) => void;
-  setConnections: (connections: DocumentSnapshot["connections"]) => void;
-  setBubbles: (bubbles: DocumentSnapshot["bubbles"]) => void;
   setHiddenMilestoneGroupIds: Dispatch<SetStateAction<ScheduleId[]>>;
   setHiddenMilestoneIds: Dispatch<SetStateAction<ScheduleId[]>>;
   setTaskSelection: Dispatch<SetStateAction<TaskSelectionState>>;
@@ -91,24 +84,33 @@ export type UseScheduleDocumentCommitParams = {
   initialMilestones: Milestone[];
   effectiveFieldDefs: readonly ScheduleFieldDef[];
   documentRef: MutableRefObject<DocumentSnapshot>;
+  documentSettersRef: MutableRefObject<ScheduleDocumentSetters>;
   bridgeRef: MutableRefObject<ScheduleDocumentCommitBridge>;
   blockDocumentEditsRef?: { current: boolean };
   onHistoryUndoApplied?: (landed: DocumentSnapshot) => void;
   onHistoryRedoApplied?: (landed: DocumentSnapshot) => void;
 };
 
+function applyDocumentSnapshotFields(
+  setters: ScheduleDocumentSetters,
+  snapshot: DocumentSnapshot,
+): void {
+  setters.setTitle(snapshot.title);
+  setters.setCategories(snapshot.categories);
+  setters.setMilestoneGroups(snapshot.milestoneGroups);
+  setters.setMilestones(snapshot.milestones);
+  setters.setLevels(snapshot.levels);
+  setters.setOutline(snapshot.outline);
+  setters.setConnections(snapshot.connections);
+  setters.setBubbles(snapshot.bubbles);
+}
+
 function applySnapshotFields(
+  setters: ScheduleDocumentSetters,
   bridge: ScheduleDocumentCommitBridge,
   snapshot: DocumentSnapshot,
 ): void {
-  bridge.setTitle(snapshot.title);
-  bridge.setCategories(snapshot.categories);
-  bridge.setMilestoneGroups(snapshot.milestoneGroups);
-  bridge.setMilestones(snapshot.milestones);
-  bridge.setLevels(snapshot.levels);
-  bridge.setOutline(snapshot.outline);
-  bridge.setConnections(snapshot.connections);
-  bridge.setBubbles(snapshot.bubbles);
+  applyDocumentSnapshotFields(setters, snapshot);
   bridge.setReorderPreview(null);
   bridge.pruneUiForDocument(snapshot);
   if (
@@ -122,6 +124,7 @@ function applySnapshotFields(
 export function useScheduleDocumentCommit({
   effectiveFieldDefs,
   documentRef,
+  documentSettersRef,
   bridgeRef,
   blockDocumentEditsRef,
   onHistoryUndoApplied,
@@ -188,15 +191,15 @@ export function useScheduleDocumentCommit({
         bridge.clearExplanationSession();
       }
       documentRef.current = pushed.applied;
-      bridge.setCategories(pushed.applied.categories);
-      bridge.setMilestoneGroups(pushed.applied.milestoneGroups);
-      bridge.setMilestones(pushed.applied.milestones);
-      bridge.setLevels(pushed.applied.levels);
-      bridge.setOutline(pushed.applied.outline);
-      bridge.setConnections(pushed.applied.connections);
-      bridge.setBubbles(pushed.applied.bubbles);
+      documentSettersRef.current.setCategories(pushed.applied.categories);
+      documentSettersRef.current.setMilestoneGroups(pushed.applied.milestoneGroups);
+      documentSettersRef.current.setMilestones(pushed.applied.milestones);
+      documentSettersRef.current.setLevels(pushed.applied.levels);
+      documentSettersRef.current.setOutline(pushed.applied.outline);
+      documentSettersRef.current.setConnections(pushed.applied.connections);
+      documentSettersRef.current.setBubbles(pushed.applied.bubbles);
     },
-    [blockDocumentEditsRef, bridgeRef, syncHistoryUi],
+    [blockDocumentEditsRef, bridgeRef, documentSettersRef, syncHistoryUi],
   );
 
   const commitCategories = useCallback(
@@ -228,9 +231,9 @@ export function useScheduleDocumentCommit({
     (snapshot: DocumentSnapshot) => {
       const cloned = cloneSnapshot(snapshot);
       documentRef.current = cloned;
-      applySnapshotFields(bridgeRef.current, cloned);
+      applySnapshotFields(documentSettersRef.current, bridgeRef.current, cloned);
     },
-    [bridgeRef],
+    [bridgeRef, documentSettersRef],
   );
 
   const replaceScheduleDocument = useCallback(
@@ -267,14 +270,7 @@ export function useScheduleDocumentCommit({
         bridge.applyPartialFilterViewState({ bubblesHidden: false });
       }
       documentRef.current = pushed.applied;
-      bridge.setTitle(pushed.applied.title);
-      bridge.setCategories(pushed.applied.categories);
-      bridge.setMilestoneGroups(pushed.applied.milestoneGroups);
-      bridge.setMilestones(pushed.applied.milestones);
-      bridge.setLevels(pushed.applied.levels);
-      bridge.setOutline(pushed.applied.outline);
-      bridge.setConnections(pushed.applied.connections);
-      bridge.setBubbles(pushed.applied.bubbles);
+      applyDocumentSnapshotFields(documentSettersRef.current, pushed.applied);
       bridge.pruneUiForDocument(pushed.applied);
       if (
         bridge.explanationViewRef.current != null ||
@@ -292,6 +288,7 @@ export function useScheduleDocumentCommit({
     [
       blockDocumentEditsRef,
       bridgeRef,
+      documentSettersRef,
       snapshotCanonicalJson,
       syncHistoryUi,
     ],
@@ -311,14 +308,7 @@ export function useScheduleDocumentCommit({
       syncHistoryUi();
       if (!pushed.applied) return null;
       documentRef.current = pushed.applied;
-      bridge.setTitle(pushed.applied.title);
-      bridge.setCategories(pushed.applied.categories);
-      bridge.setMilestoneGroups(pushed.applied.milestoneGroups);
-      bridge.setMilestones(pushed.applied.milestones);
-      bridge.setLevels(pushed.applied.levels);
-      bridge.setOutline(pushed.applied.outline);
-      bridge.setConnections(pushed.applied.connections);
-      bridge.setBubbles(pushed.applied.bubbles);
+      applyDocumentSnapshotFields(documentSettersRef.current, pushed.applied);
       bridge.setTaskSelection((current) =>
         pruneTaskSelection(
           pushed.applied!.categories,
@@ -342,7 +332,7 @@ export function useScheduleDocumentCommit({
       }
       return { before, after: pushed.applied };
     },
-    [blockDocumentEditsRef, bridgeRef, syncHistoryUi],
+    [blockDocumentEditsRef, bridgeRef, documentSettersRef, syncHistoryUi],
   );
 
   const replaceDocument = useCallback(
@@ -355,14 +345,10 @@ export function useScheduleDocumentCommit({
       historyRef.current = createDocumentHistory();
       const snapshot = snapshotFromDocument(document);
       documentRef.current = snapshot;
-      bridge.setTitle(document.title);
-      bridge.setCategories(snapshot.categories);
-      bridge.setMilestoneGroups(snapshot.milestoneGroups);
-      bridge.setMilestones(snapshot.milestones);
-      bridge.setLevels(snapshot.levels);
-      bridge.setOutline(snapshot.outline);
-      bridge.setConnections(snapshot.connections);
-      bridge.setBubbles(snapshot.bubbles);
+      applyDocumentSnapshotFields(documentSettersRef.current, {
+        ...snapshot,
+        title: document.title,
+      });
       if (resetFileBoundView) {
         bridge.setHiddenMilestoneGroupIds([]);
         bridge.setHiddenMilestoneIds([]);
@@ -383,7 +369,7 @@ export function useScheduleDocumentCommit({
       bridge.setReorderPreview(null);
       syncHistoryUi();
     },
-    [bridgeRef, syncHistoryUi],
+    [bridgeRef, documentSettersRef, syncHistoryUi],
   );
 
   const reloadDocumentFromDisk = useCallback(
@@ -392,14 +378,10 @@ export function useScheduleDocumentCommit({
       historyRef.current = createDocumentHistory();
       const snapshot = snapshotFromDocument(document);
       documentRef.current = snapshot;
-      bridge.setTitle(document.title);
-      bridge.setCategories(snapshot.categories);
-      bridge.setMilestoneGroups(snapshot.milestoneGroups);
-      bridge.setMilestones(snapshot.milestones);
-      bridge.setLevels(snapshot.levels);
-      bridge.setOutline(snapshot.outline);
-      bridge.setConnections(snapshot.connections);
-      bridge.setBubbles(snapshot.bubbles);
+      applyDocumentSnapshotFields(documentSettersRef.current, {
+        ...snapshot,
+        title: document.title,
+      });
       bridge.setHiddenMilestoneGroupIds((hidden) =>
         pruneHiddenMilestoneGroupIds(hidden, snapshot.milestoneGroups),
       );
@@ -417,7 +399,7 @@ export function useScheduleDocumentCommit({
       }
       syncHistoryUi();
     },
-    [bridgeRef, syncHistoryUi],
+    [bridgeRef, documentSettersRef, syncHistoryUi],
   );
 
   const undo = useCallback((): boolean => {
