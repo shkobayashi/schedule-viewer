@@ -15,7 +15,7 @@ const rule = {
   },
   create(context) {
     const normalized = context.filename.replace(/\\/g, "/");
-    const isApp = normalized.endsWith("src/App.tsx");
+    const isApp = normalized.endsWith("src/app/App.tsx");
 
     /**
      * @param {import('estree').Expression | import('estree').PrivateIdentifier | import('estree').Super | null | undefined} node

@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../../model/bubbles";
 import { parseScheduleText } from "../../../schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../../../../core/schedule/types";
-import App from "../../../../App";
+import App from "../../../../app/App";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

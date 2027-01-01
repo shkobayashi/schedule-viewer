@@ -82,7 +82,7 @@ function ensureBaselineWorktree(baselineRoot) {
 }
 
 function applyBaselineExplainHook(baselineRoot) {
-  const target = path.join(baselineRoot, "src/hooks/useSchedule.ts");
+  const target = path.join(baselineRoot, "src/app/useSchedule.ts");
   if (!fs.existsSync(target)) return;
   const src = fs.readFileSync(target, "utf8");
   if (src.includes("__manualScreenshotShowExplainOverlay")) return;

@@ -14,7 +14,7 @@ import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
-import App from "../../../App";
+import App from "../../../app/App";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

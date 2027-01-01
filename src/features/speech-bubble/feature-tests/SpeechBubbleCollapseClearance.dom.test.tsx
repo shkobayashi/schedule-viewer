@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import "../../../App.css";
+import "../../../app/App.css";
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -64,7 +64,7 @@ function ensureAppCssInDocument() {
   if (document.getElementById(APP_CSS_STYLE_ID) != null) return;
   const style = document.createElement("style");
   style.id = APP_CSS_STYLE_ID;
-  style.textContent = readFileSync("src/App.css", "utf8");
+  style.textContent = readFileSync("src/app/App.css", "utf8");
   document.head.appendChild(style);
 }
 

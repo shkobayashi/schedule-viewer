@@ -19,7 +19,7 @@ import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useRecentFiles } from "../features/schedule-file/hooks/useRecentFiles";
-import { useSchedule } from "../hooks/useSchedule";
+import { useSchedule } from "../app/useSchedule";
 import { useScheduleFile } from "../hooks/useScheduleFile";
 import { useTimelineView } from "../hooks/useTimelineView";
 import { shouldBumpTimelinePathEpochOnOpen } from "../features/window/model/windowUiStateApply";

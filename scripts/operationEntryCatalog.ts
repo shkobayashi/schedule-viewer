@@ -391,7 +391,7 @@ function parseToolbarUiSource() {
   return parseToolbarUiSourceFromText(
     readFileSync("src/components/Toolbar.tsx", "utf8"),
     readFileSync("src/components/StatusBar.tsx", "utf8"),
-    readFileSync("src/App.tsx", "utf8"),
+    readFileSync("src/app/App.tsx", "utf8"),
   );
 }
 

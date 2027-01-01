@@ -22,10 +22,12 @@ flowchart TD
 
 | 場所 | 責務 |
 | --- | --- |
-| `src/main.tsx` | React のマウント |
-| `src/App.tsx` | 画面の組み立て、ダイアログの接続。右クリックメニュー、コマンドパレット、☰、ショートカットの判定、キーボードの購読、macOS メニューは `src/features/commands/` |
+| `src/app/main.tsx` | React のマウント |
+| `src/app/App.tsx` | 画面の組み立て、ダイアログの接続。右クリックメニュー、コマンドパレット、☰、ショートカットの判定、キーボードの購読、macOS メニューは `src/features/commands/` |
+| `src/app/useSchedule.ts` | フックの呼び出しと渡し、可視行、またがる配線。文書の状態、選択、確定、取り消し、スケジュール名の確定は `src/features/document/` にある |
+| `src/app/useToday.ts` | 今日の日付 |
 | `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/`。詳細パネル、編集ダイアログ、`StatusOptions.tsx`、設定ダイアログは段階 6 まで残る |
-| `src/hooks/` | 画面の組み立て、ファイル組み立て、ズーム、今日、メンバー、カレンダーの状態。文書の状態、選択、確定、取り消し、スケジュール名の確定は `src/features/document/` にある。`useSchedule.ts` は段階 6 までここに残り、フックの呼び出しと渡し、可視行、またがる配線だけを持つ。`useScheduleFile.ts` は段階 5 まで残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 まで残る。登録解除は組み立て側が window の io から渡す |
+| `src/hooks/` | ファイル組み立て、ズーム、メンバー、カレンダーの状態。`useScheduleFile.ts` は段階 5 まで残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 まで残る。登録解除は組み立て側が window の io から渡す |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、確定と取り消しの型、カテゴリの複製、意味規則 |
@@ -65,7 +67,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | 層 | 置くもの | import してよい先 |
 | --- | --- | --- |
 | `src/operations/` | いまは空。パレット／☰／macOS ファイルメニューの dispatch は `src/features/commands/model/dispatchPaletteCommand.ts`。操作 ID とラベルは `src/shared/operations/` | hooks / components は import しない |
-| `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/chart-space/components`、`src/shared/date`、`src/shared/design`、`src/shared/operations`、`src/shared/ui` |
+| `src/components/`、`src/app/App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/chart-space/components`、`src/shared/date`、`src/shared/design`、`src/shared/operations`、`src/shared/ui` |
 | `src/hooks/` | 状態、副作用、ファイル | `model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/operations`、`operations`（入口定義の参照のみ可）。`components` は import しない |
 | `src/model/` | 純粋関数、表示用の型、検証、座標 | 同層の model、`src/core/catalog`、`src/core/schedule`、`src/core/validation`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、`src/shared/operations`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
 | `src/core/catalog/` | カタログの型と検証、ステータス・色の参照、稼働日の判定 | 同層、`src/core/schedule`、`src/core/validation`、`src/shared/date`、`src/shared/design`。`hooks` / `components` / `operations` と機能は import しない |
@@ -98,10 +100,12 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 
 | 場所 | 責務 |
 | --- | --- |
-| `src/main.tsx` | React のマウント |
-| `src/App.tsx` | 画面の組み立て、ダイアログの接続。右クリックメニュー、コマンドパレット、☰、ショートカットの判定、キーボードの購読、macOS メニューは `src/features/commands/` |
+| `src/app/main.tsx` | React のマウント |
+| `src/app/App.tsx` | 画面の組み立て、ダイアログの接続。右クリックメニュー、コマンドパレット、☰、ショートカットの判定、キーボードの購読、macOS メニューは `src/features/commands/` |
+| `src/app/useSchedule.ts` | フックの呼び出しと渡し、可視行、またがる配線。文書の状態、選択、確定、取り消し、スケジュール名の確定は `src/features/document/` にある |
+| `src/app/useToday.ts` | 今日の日付 |
 | `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI。`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`、`StatusOptions.tsx`、`SettingsDialog.tsx` は段階 6 までここに残る |
-| `src/hooks/` | 画面の組み立て、ファイル組み立て、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用。文書の状態、選択、確定、取り消し、スケジュール名の確定は `src/features/document/` にある。`useSchedule.ts` は段階 6 までここに残り、フックの呼び出しと渡し、可視行、またがる配線だけを持つ。`useScheduleFile.ts` は段階 5 までここに残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 までここに残る。登録解除は組み立て側が window の io から渡す |
+| `src/hooks/` | ファイル組み立て、ズーム、メンバー、カレンダーなど、未移行の状態と副作用。`useScheduleFile.ts` は段階 5 までここに残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 までここに残る。登録解除は組み立て側が window の io から渡す |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。残る Tauri 呼び出しは段階 5 までここに残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、確定と取り消しの型、カテゴリの複製、意味規則 |

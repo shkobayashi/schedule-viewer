@@ -9,13 +9,13 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DISPLAY_SCALE_LS_KEY } from "./features/settings/model/uiScale";
+import { DISPLAY_SCALE_LS_KEY } from "../features/settings/model/uiScale";
 import {
   BUBBLE_BORDER_WIDTH_LS_KEY,
   ROW_DENSITY_LS_KEY,
-} from "./features/settings/model/viewPreferences";
-import { getDesktopWindowDisplayCache } from "./features/window/model/windowDisplayDesktopBridge";
-import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
+} from "../features/settings/model/viewPreferences";
+import { getDesktopWindowDisplayCache } from "../features/window/model/windowDisplayDesktopBridge";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
   expandSidebarUntilTask,
   installMatchMedia,
@@ -24,18 +24,18 @@ import {
   openMenu,
   pressKey,
   saveViaShortcut,
-} from "./test/appDomMount";
-import { expectExpandedBubbleBorderWidths } from "./features/speech-bubble/test/expectExpandedBubbleBorderWidths";
+} from "../test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "../features/speech-bubble/test/expectExpandedBubbleBorderWidths";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
   TASK_DESIGN,
   TASK_SURVEY,
-} from "./test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "./test/scheduleFileFlowInvoke";
-import { readRegressionText } from "./test/searchErrorKeysFixtures";
+} from "../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../test/searchErrorKeysFixtures";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 vi.mock("react-konva", () => {
   const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
@@ -284,7 +284,7 @@ describe("App flows (Issue 548 coverage)", () => {
     const path = "/tmp/flows/border-width/reopen.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
     if (!parsed.ok) throw new Error(parsed.message);
-    const doc = JSON.parse(parsed.canonicalJson) as import("./core/schedule/types").ScheduleDocument;
+    const doc = JSON.parse(parsed.canonicalJson) as import("../core/schedule/types").ScheduleDocument;
     doc.bubbles = [
       {
         id: "f1000001-0000-4000-8000-000000000099",
@@ -368,7 +368,7 @@ describe("App flows (Issue 548 coverage)", () => {
     const path = "/tmp/flows/border-width/scale2.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
     if (!parsed.ok) throw new Error(parsed.message);
-    const doc = JSON.parse(parsed.canonicalJson) as import("./core/schedule/types").ScheduleDocument;
+    const doc = JSON.parse(parsed.canonicalJson) as import("../core/schedule/types").ScheduleDocument;
     doc.bubbles = [
       {
         id: "f1000001-0000-4000-8000-000000000099",

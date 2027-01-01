@@ -1,6 +1,6 @@
 # 文書機能（`src/features/document/`）
 
-スケジュール文書の状態、控え、確定、置き換え、取り消し、やり直し、タスク選択、吹き出し選択、スケジュール名の確定、文書差し替え時の選択と吹き出し選択の整理、文書から控えを作る処理はこのディレクトリに置く。確定と取り消しの型は `src/core/schedule/documentCommit.ts` にある。選択の純粋計算は `src/features/task-edit/model/` と `src/features/speech-bubble/model/` に残る。系統の状態と、文書差し替え時の系統の整理は `src/features/filter/` に残る。文書差し替え時の選択と系統の計算は本機能の model にある。画面の組み立ては、いまは `src/hooks/useSchedule.ts` が本機能のフックを呼ぶ。段階 6 でその組み立てを `src/app/` へ移すときも、同じ呼び方のまま持って行ける。
+スケジュール文書の状態、控え、確定、置き換え、取り消し、やり直し、タスク選択、吹き出し選択、スケジュール名の確定、文書差し替え時の選択と吹き出し選択の整理、文書から控えを作る処理はこのディレクトリに置く。確定と取り消しの型は `src/core/schedule/documentCommit.ts` にある。選択の純粋計算は `src/features/task-edit/model/` と `src/features/speech-bubble/model/` に残る。系統の状態と、文書差し替え時の系統の整理は `src/features/filter/` に残る。文書差し替え時の選択と系統の計算は本機能の model にある。画面の組み立ては `src/app/useSchedule.ts` が本機能のフックを呼ぶ。
 
 ## 層と依存
 
@@ -10,7 +10,7 @@
 
 次は種類だけ列挙する。確定、置き換え、取り消しの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面の組み立て** — `src/hooks/useSchedule.ts` が文書の状態、選択、確定、スケジュール名の確定のフックを呼び、絞り込みや系統など画面の状態の更新を渡す
+- **画面の組み立て** — `src/app/useSchedule.ts` が文書の状態、選択、確定、スケジュール名の確定のフックを呼び、絞り込みや系統など画面の状態の更新を渡す
 - **MCP の試験** — `src/hooks/useMcpActionExecutor.bubblesHidden.explainView.test.ts` が文書から控えを作る処理を呼ぶ
 - **他機能** — MCP の編集計画と置き換え、スケジュールファイルの直列化、吹き出し、依存線、絞り込み、タスク編集、説明の公開 model を本機能のフックが読む
 

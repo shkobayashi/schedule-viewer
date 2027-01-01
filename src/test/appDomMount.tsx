@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
-import App from "../App";
+import App from "../app/App";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../core/schedule/types";
 import { EXTERNAL_RELOAD_POLL_MS } from "../features/schedule-file/model/constants";
