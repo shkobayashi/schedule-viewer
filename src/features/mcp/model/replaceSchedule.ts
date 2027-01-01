@@ -7,10 +7,8 @@ import {
   REPLACE_SCHEDULE_UI_BUSY,
 } from "./mcpOperationGate";
 import { MCP_SCREEN_CONTEXT_MAX_BYTES } from "./screenContext";
-import {
-  MAX_SCHEDULE_BYTES,
-  parseScheduleText,
-} from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
+import { MAX_SCHEDULE_BYTES } from "../../../model/scheduleFile";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 
 export const REPLACE_SCHEDULE_APPLIED_TOAST =

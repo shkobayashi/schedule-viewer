@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeExcelExportFieldColumns } from "./excelExportColumnsStore";
 import {
-  DEFAULT_WINDOW_DISPLAY_STATE,
   getDesktopWindowDisplayCache,
   resetDesktopWindowDisplayCacheForTests,
   setDesktopWindowDisplayCache,
-} from "../../../model/windowDisplayState";
+} from "../../window/model/windowDisplayDesktopBridge";
+import { DEFAULT_WINDOW_DISPLAY_STATE } from "../../window/model/windowDisplayTypes";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,

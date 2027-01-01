@@ -1,8 +1,8 @@
 import { dirname } from "node:path";
 import { vi } from "vitest";
 import type { ScheduleDocument } from "../core/schedule/types";
-import { parseWorkspaceText } from "../model/workspaceJson";
-import { resolveWorkspaceRelativePath } from "../model/workspacePath";
+import { parseWorkspaceText } from "../features/workspace/model/workspaceJson";
+import { resolveWorkspaceRelativePath } from "../features/workspace/model/workspacePath";
 import { createFileSaveFlowInvoke, type FileSaveFlowInvoke } from "./fileSaveFlowInvoke";
 import type { ScheduleFileTauriInvoke } from "./scheduleFileFlowInvoke";
 

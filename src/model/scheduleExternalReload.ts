@@ -1,4 +1,4 @@
-import { parseScheduleText } from "./scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../core/schedule/types";
 
 export type ExternalReloadAction =

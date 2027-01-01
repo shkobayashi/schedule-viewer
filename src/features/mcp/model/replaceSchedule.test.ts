@@ -20,7 +20,8 @@ import {
 } from "./replaceSchedule";
 import { MCP_OPERATION_STARTUP_NOT_SETTLED } from "./mcpOperationGate";
 import { mcpToolErrorBody } from "./screenContext";
-import { MAX_SCHEDULE_BYTES, serializeScheduleDocument } from "../../../model/scheduleFile";
+import { serializeScheduleDocument } from "../../schedule-file/model/serializeScheduleDocument";
+import { MAX_SCHEDULE_BYTES } from "../../../model/scheduleFile";
 
 const validScheduleJson = JSON.stringify({
   schemaVersion: 8,

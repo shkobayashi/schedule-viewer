@@ -8,18 +8,18 @@ import {
   useState,
 } from "react";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
-import { DiscardChangesDialog } from "../components/DiscardChangesDialog";
-import { ExternalChangeDialog } from "../components/ExternalChangeDialog";
+import { DiscardChangesDialog } from "../features/schedule-file/components/DiscardChangesDialog";
+import { ExternalChangeDialog } from "../features/schedule-file/components/ExternalChangeDialog";
 import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
-import { JsonDialog } from "../components/JsonDialog";
-import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
+import { JsonDialog } from "../features/schedule-file/components/JsonDialog";
+import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
 import { StatusBar } from "../components/StatusBar";
 import { useAppKeyboard } from "../hooks/useAppKeyboard";
 import { useRecentFiles } from "../hooks/useRecentFiles";
 import { useSchedule } from "../hooks/useSchedule";
 import { useScheduleFile } from "../hooks/useScheduleFile";
 import { useTimelineView } from "../hooks/useTimelineView";
-import { shouldBumpTimelinePathEpochOnOpen } from "../model/windowUiStateApply";
+import { shouldBumpTimelinePathEpochOnOpen } from "../features/window/model/windowUiStateApply";
 import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import { successorIds } from "../features/dependency-line/model/dependencyGraph";
@@ -35,7 +35,7 @@ import {
   resolveStripAfterExplicitLoad,
   type DiffStripView,
 } from "../features/diff/model/diffStripVisibility";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { emptyTaskSelection, type TaskSelectionState } from "../features/task-edit/model/taskSelection";

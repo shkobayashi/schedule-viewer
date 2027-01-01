@@ -4,7 +4,7 @@ import {
   getDesktopWindowDisplayCache,
   isDesktopWindowDisplayHydrated,
   patchDesktopWindowDisplay,
-} from "../../../model/windowDisplayDesktopBridge";
+} from "../../window/model/windowDisplayDesktopBridge";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 import {
   DEFAULT_EXCEL_EXPORT_COLUMNS,

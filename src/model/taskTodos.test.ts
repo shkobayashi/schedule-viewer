@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseScheduleText } from "./scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { scheduleToJson } from "../core/schedule/serialize";
 import type {
   Category,

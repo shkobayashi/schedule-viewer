@@ -1,23 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type {
-  Category,
-  Milestone,
-  MilestoneGroup,
-  ScheduleDocument,
-  SpeechBubble,
-  TaskConnection,
-} from "../core/schedule/types";
-import {
-  formatValidationErrors,
-  validateSchedule,
-} from "./validateSchedule";
 import { scheduleJsonFilename as jsonFilenameFromTitle } from "../features/export/model/exportFilename";
-import { documentToJsonString, scheduleToJson } from "../core/schedule/serialize";
-import type {
-  OutlineRoot,
-  ScheduleLevelDef,
-} from "../core/schedule/types";
-import type { ScheduleFieldDef } from "../core/schedule/types";
 
 export type ScheduleFilePick = {
   path: string | null;
@@ -25,10 +7,6 @@ export type ScheduleFilePick = {
   displayName?: string | null;
   contents: string;
 };
-
-export type ParseScheduleResult =
-  | { ok: true; document: ScheduleDocument; canonicalJson: string }
-  | { ok: false; message: string };
 
 export function scheduleJsonFilename(path: string | null): string | null {
   if (!path) return null;
@@ -42,53 +20,6 @@ export function safeScheduleJsonFilename(path: string | null): string {
   if (!name) return "schedule.json";
   if (name.includes("/") || name.includes("\\")) return "schedule.json";
   return name;
-}
-
-export function serializeScheduleDocument(
-  title: string,
-  categories: Category[],
-  milestoneGroups: MilestoneGroup[],
-  milestones: Milestone[],
-  levels?: ScheduleLevelDef[] | null,
-  outline?: OutlineRoot | null,
-  fields?: ScheduleFieldDef[] | null,
-  connections?: TaskConnection[] | null,
-  bubbles?: SpeechBubble[] | null,
-): string {
-  return documentToJsonString(
-    scheduleToJson(
-      title,
-      categories,
-      milestoneGroups,
-      milestones,
-      levels,
-      outline,
-      fields,
-      connections,
-      bubbles,
-    ),
-  );
-}
-
-export function parseScheduleText(text: string): ParseScheduleResult {
-  const normalized = text.replace(/^\uFEFF/, "");
-  let data: unknown;
-  try {
-    data = JSON.parse(normalized);
-  } catch {
-    return { ok: false, message: "JSON の形式が正しくありません。" };
-  }
-
-  const result = validateSchedule(data);
-  if (!result.ok) {
-    return {
-      ok: false,
-      message: formatValidationErrors(result.errors),
-    };
-  }
-
-  const canonicalJson = documentToJsonString(result.document);
-  return { ok: true, document: result.document, canonicalJson };
 }
 
 export function scheduleParentDirectory(path: string): string | null {

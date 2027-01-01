@@ -8,7 +8,7 @@ import {
   parseWorkspaceText,
   resolveWorkspacePaths,
   workspaceSidecarLabel,
-} from "./workspaceJson";
+} from "../features/workspace/model/workspaceJson";
 import {
   formatStatusesValidationErrors,
   validateStatuses,
@@ -31,15 +31,15 @@ import type {
   WorkspaceWindowBinding,
 } from "../core/catalog/workspaceTypes";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
   MAX_SCHEDULE_BYTES,
-  parseScheduleText,
   SCHEDULE_FILE_NOT_FOUND,
   scheduleJsonFilename,
 } from "./scheduleFile";
 import { schedulePathKey } from "./schedulePathKey";
-import { workspaceFileDisplayLabel } from "./workspaceDisplay";
-import { classifyOpenedJson } from "./workspaceJson";
+import { workspaceFileDisplayLabel } from "../features/workspace/model/workspaceDisplay";
+import { classifyOpenedJson } from "../features/workspace/model/workspaceJson";
 import { errorMessage } from "./errors";
 
 export const WORKSPACE_MEMBERS_MAX_BYTES = 2 * 1024 * 1024;

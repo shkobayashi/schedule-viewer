@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateSchedule } from "../../../model/validateSchedule";
+import { validateSchedule } from "../../schedule-file/model/validateSchedule";
 import { removeCategory } from "../../task-edit/model/tasks";
 import { removeOutlineBranch } from "../../hierarchy-edit/model/outlineCrud";
 import {

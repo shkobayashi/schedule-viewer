@@ -12,32 +12,32 @@ import type {
   TaskConnection,
 } from "../core/schedule/types";
 import { errorMessage } from "../model/errors";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
+import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
   isTauri,
   openScheduleViaBrowserInput,
   openScheduleViaTauri,
-  parseScheduleText,
   scheduleJsonFilename,
   scheduleParentDirectory,
-  serializeScheduleDocument,
   SCHEDULE_FILE_NOT_FOUND,
 } from "../model/scheduleFile";
-import { useScheduleExternalReload } from "./scheduleFile/useScheduleExternalReload";
-import { useScheduleRecoveryDraft } from "./scheduleFile/useScheduleRecoveryDraft";
+import { useScheduleExternalReload } from "../features/schedule-file/hooks/useScheduleExternalReload";
+import { useScheduleRecoveryDraft } from "../features/schedule-file/hooks/useScheduleRecoveryDraft";
 import {
   SCHEDULE_SAVE_ERROR_DIALOG_TITLE,
   useScheduleSave,
-} from "./scheduleFile/useScheduleSave";
+} from "../features/schedule-file/hooks/useScheduleSave";
 import { useScheduleFilterPersistence } from "../features/filter/hooks/useScheduleFilterPersistence";
-import { useWindowUiPersistence } from "./scheduleFile/useWindowUiPersistence";
-import type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
-import { useScheduleStartupRecovery } from "./scheduleFile/useScheduleStartupRecovery";
+import { useWindowUiPersistence } from "../features/schedule-file/hooks/useWindowUiPersistence";
+import type { ApplyOpenedFileOptions } from "../features/schedule-file/hooks/applyOpenedFileOptions";
+import { useScheduleStartupRecovery } from "../features/schedule-file/hooks/useScheduleStartupRecovery";
 import {
   shouldPromptDiscardBeforeCloseSample,
   shouldPromptDiscardBeforeOpen,
-} from "./scheduleFile/scheduleOpenDiscardScope";
+} from "../features/schedule-file/hooks/scheduleOpenDiscardScope";
 import {
   planFileBoundViewOnOpen,
   shouldResetFileBoundViewOnSavePathChange,
@@ -46,7 +46,7 @@ import type { ScheduleFilterViewState } from "../features/filter/model/scheduleF
 import {
   shouldFlushDeferredWorkspaceFocusReload,
   workspaceFocusReloadOnFocus,
-} from "../model/workspaceReloadOnWindowFocus";
+} from "../features/workspace/model/workspaceReloadOnWindowFocus";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import {
   destroyWindowAfterUnregister,
@@ -80,13 +80,13 @@ import {
   runWithinBudget,
   shouldPromptDiscardBeforeWindowClose,
   withTimeout,
-} from "./scheduleFile/scheduleWindowCloseIntent";
-import { useScheduleDropOpen } from "./scheduleFile/useScheduleDropOpen";
+} from "../features/schedule-file/hooks/scheduleWindowCloseIntent";
+import { useScheduleDropOpen } from "../features/schedule-file/hooks/useScheduleDropOpen";
 import {
   recordRecentScheduleViaTauri,
   recordRecentWorkspaceViaTauri,
 } from "../model/recentFilesAppData";
-import { classifyOpenedJson } from "../model/workspaceJson";
+import { classifyOpenedJson } from "../features/workspace/model/workspaceJson";
 import {
   acceptOpenedWorkspaceViaTauri,
   openWorkspaceFromFile,
@@ -98,7 +98,7 @@ import {
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import type { RecentFilesStore } from "../model/recentFiles";
 
-export type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
+export type { ApplyOpenedFileOptions } from "../features/schedule-file/hooks/applyOpenedFileOptions";
 
 async function forceDestroyWindowCap(): Promise<void> {
   try {
@@ -131,7 +131,7 @@ type UseScheduleFileOptions = {
   ) => { before: DocumentSnapshot; after: DocumentSnapshot } | null;
   reloadDocumentFromDisk: (document: ScheduleDocument) => void;
   onSchedulePathOpened: (
-    ctx: import("../model/windowUiStateApply").SchedulePathOpenContext,
+    ctx: import("../features/window/model/windowUiStateApply").SchedulePathOpenContext,
   ) => void;
   getWindowUiSnapshot: () => import("../model/windowUiState").WindowUiStateWrite;
   applyWindowUiState: (

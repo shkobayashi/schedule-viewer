@@ -6,8 +6,8 @@ import {
   insertOutlineSiblingAfter,
   renameOutlineBranch,
 } from "../features/hierarchy-edit/model/outlineCrud";
-import { parseScheduleText } from "../model/scheduleFile";
-import { validateSchedule } from "../model/validateSchedule";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
+import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
 import type { ScheduleDocument } from "../core/schedule/types";
 import { openHeadlessSchedule, type HeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";

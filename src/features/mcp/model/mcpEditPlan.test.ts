@@ -24,7 +24,7 @@ import type {
   VisibleRow,
 } from "../../../model/types";
 import { cloneOutlineRoot, findTaskInDocument } from "../../../core/schedule/hierarchy";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import {
   createDocumentHistory,

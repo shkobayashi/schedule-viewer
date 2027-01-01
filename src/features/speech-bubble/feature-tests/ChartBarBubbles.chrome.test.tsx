@@ -23,7 +23,7 @@ import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
 } from "../../../model/mcpToolNames";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import { DISPLAY_SCALE_LS_KEY } from "../../settings/model/uiScale";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";

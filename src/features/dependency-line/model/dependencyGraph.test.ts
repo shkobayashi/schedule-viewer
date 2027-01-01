@@ -16,7 +16,7 @@ import {
   type ScheduleDocument,
   type Task,
 } from "../../../core/schedule/types";
-import { formatValidationErrors } from "../../../model/validateSchedule";
+import { formatValidationErrors } from "../../schedule-file/model/validateSchedule";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";

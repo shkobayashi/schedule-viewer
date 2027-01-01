@@ -10,15 +10,15 @@ import { flushSync } from "react-dom";
 import type Konva from "konva";
 import { DeleteMilestoneDialog } from "./features/milestone/components/DeleteMilestoneDialog";
 import { DeleteTaskDialog } from "./features/task-edit/components/DeleteTaskDialog";
-import { DiscardChangesDialog } from "./components/DiscardChangesDialog";
-import { ExternalChangeDialog } from "./components/ExternalChangeDialog";
-import { ExternalReloadDialog } from "./components/ExternalReloadDialog";
-import { MissingScheduleFileDialog } from "./components/MissingScheduleFileDialog";
-import { RecoveryConflictDialog } from "./components/RecoveryConflictDialog";
-import { RecoveryInvalidDialog } from "./components/RecoveryInvalidDialog";
+import { DiscardChangesDialog } from "./features/schedule-file/components/DiscardChangesDialog";
+import { ExternalChangeDialog } from "./features/schedule-file/components/ExternalChangeDialog";
+import { ExternalReloadDialog } from "./features/schedule-file/components/ExternalReloadDialog";
+import { MissingScheduleFileDialog } from "./features/schedule-file/components/MissingScheduleFileDialog";
+import { RecoveryConflictDialog } from "./features/schedule-file/components/RecoveryConflictDialog";
+import { RecoveryInvalidDialog } from "./features/schedule-file/components/RecoveryInvalidDialog";
 import { DiffStrip } from "./features/diff/components/DiffStrip";
-import { JsonDialog } from "./components/JsonDialog";
-import { ScheduleErrorDialog } from "./components/ScheduleErrorDialog";
+import { JsonDialog } from "./features/schedule-file/components/JsonDialog";
+import { ScheduleErrorDialog } from "./features/schedule-file/components/ScheduleErrorDialog";
 import { MilestoneAddDialog } from "./features/milestone/components/MilestoneAddDialog";
 import { DeleteHierarchyDialog } from "./features/hierarchy-edit/components/DeleteHierarchyDialog";
 import { HierarchyNameDialog } from "./features/hierarchy-edit/components/HierarchyNameDialog";
@@ -92,7 +92,7 @@ import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useS
 import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
-import { useWindowTitle } from "./hooks/useWindowTitle";
+import { useWindowTitle } from "./features/window/hooks/useWindowTitle";
 import { useMemberCatalog } from "./features/catalogs/hooks/useMemberCatalog";
 import { useStatusCatalog } from "./features/catalogs/hooks/useStatusCatalog";
 import { useStatusCatalogEditorOverlay } from "./features/catalogs/hooks/useStatusCatalogEditorOverlay";
@@ -125,11 +125,11 @@ import { starterColorCatalogDocument } from "./core/catalog/colorCatalog";
 import { createWorkspaceColorsCatalog } from "./features/catalogs/io/colorAppData";
 import { colorsToJson } from "./features/catalogs/model/colorEdit";
 import { useAppCalendar } from "./features/catalogs/hooks/useAppCalendar";
-import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
+import { useWorkspaceBinding } from "./features/workspace/hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
+import { exportWorkspaceBundleViaTauri } from "./features/workspace/io/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
 import { executeMcpCalendarAction } from "./features/mcp/model/mcpCalendarAction";
 import {
@@ -139,15 +139,15 @@ import {
   WORKSPACE_SAVE_ERROR_TITLE,
   WORKSPACE_SAVE_MCP_SUCCESS,
   WORKSPACE_SAVE_SUCCESS_TOAST,
-} from "./model/workspaceSave";
+} from "./features/workspace/model/workspaceSave";
 import {
   pickWorkspaceSavePathViaTauri,
   saveWorkspaceAtPathViaTauri,
-} from "./model/workspaceSaveAppData";
+} from "./features/workspace/io/workspaceSaveAppData";
 import {
   workspaceSaveDefaultDirectory,
   workspaceSaveDefaultSuggestedName,
-} from "./model/workspacePath";
+} from "./features/workspace/model/workspacePath";
 import {
   acceptOpenedWorkspaceViaTauri,
   loadWorkspaceBinding,
@@ -157,7 +157,7 @@ import {
   buildFieldExtensionExportFiles,
   fieldExtensionExportTooLargeMessage,
   type FieldExtensionExportFile,
-} from "./model/workspaceFieldExtensionExport";
+} from "./features/workspace/model/workspaceFieldExtensionExport";
 import {
   MAX_SCHEDULE_BYTES,
   SCHEDULE_FILE_NOT_FOUND,
@@ -185,10 +185,8 @@ import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor";
 import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
 import { errorMessage } from "./model/errors";
-import {
-  acceptOpenedScheduleViaTauri,
-  parseScheduleText,
-} from "./model/scheduleFile";
+import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
+import { acceptOpenedScheduleViaTauri } from "./model/scheduleFile";
 import type { McpSetViewPatch } from "./features/mcp/model/mcpSetView";
 import { cloneDocumentForMcpEditPlan } from "./features/mcp/model/mcpEditPlan";
 import {
@@ -235,7 +233,7 @@ import {
   scrollAfterWindowUiRestore,
   shouldBumpTimelinePathEpochOnOpen,
   type SchedulePathOpenContext,
-} from "./model/windowUiStateApply";
+} from "./features/window/model/windowUiStateApply";
 import {
   workspaceCalendarError,
   workspaceMemberCatalogLabel,
@@ -278,12 +276,12 @@ import {
   HIERARCHY_MISMATCH_MESSAGE,
 } from "./core/schedule/hierarchy";
 import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
-import { useWindowDisplayPersistence } from "./hooks/useWindowDisplayPersistence";
+import { useWindowDisplayPersistence } from "./features/window/hooks/useWindowDisplayPersistence";
 import {
   getDesktopWindowDisplayCache,
   registerWindowDisplayPersistListener,
-  type WindowDisplayState,
-} from "./model/windowDisplayState";
+} from "./features/window/model/windowDisplayDesktopBridge";
+import type { WindowDisplayState } from "./features/window/model/windowDisplayTypes";
 import { useTimelineView } from "./hooks/useTimelineView";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./features/diff/model/scheduleDiff";
 import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./features/diff/model/scheduleDiffLoad";
@@ -313,10 +311,8 @@ import {
   shouldDeferBodyUpdate,
 } from "./features/diff/model/diffStripVisibility";
 import { useMcpScreenBridge } from "./features/mcp/hooks/useMcpScreenBridge";
-import {
-  isTauri,
-  serializeScheduleDocument,
-} from "./model/scheduleFile";
+import { serializeScheduleDocument } from "./features/schedule-file/model/serializeScheduleDocument";
+import { isTauri } from "./model/scheduleFile";
 import {
   dependencyCountFromTasks,
   successorIdsFromTasks,

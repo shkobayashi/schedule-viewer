@@ -13,7 +13,7 @@
 - **画面マウント** — `App.tsx` が本機能の hooks と編集覆いを載せる。設定ダイアログと設定のカタログ節は外に残る
 - **文書確定** — `useSchedule.ts` が追加項目の初期値を呼ぶ
 - **他機能** — sidebar、bar、filter、export、explain、mcp、dependency-line が公開 model を呼ぶ
-- **作業領域** — `src/model/workspaceJson.ts`、`workspaceLoad.ts`、`workspaceSave.ts` が BOM 除去の公開 model を呼ぶ
+- **作業領域** — `src/features/workspace/model/workspaceJson.ts`、`workspaceSave.ts` と、段階 5 まで残る `src/model/workspaceLoad.ts` が BOM 除去の公開 model を呼ぶ
 
 ## import 境界
 

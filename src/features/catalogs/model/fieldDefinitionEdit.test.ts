@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import levels2Sample from "../../../../examples/hierarchy/levels-2.schedule.json";
-import { validateSchedule } from "../../../model/validateSchedule";
+import { validateSchedule } from "../../schedule-file/model/validateSchedule";
 import {
   applyFieldDefinitionEditorCommit,
   cloneFieldDefinitionDrafts,

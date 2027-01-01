@@ -25,8 +25,8 @@ flowchart TD
 | `src/main.tsx` | React のマウント |
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/`。詳細パネル、編集ダイアログ、`StatusOptions.tsx`、設定ダイアログは段階 6 まで残る |
-| `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーの状態 |
-| `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る |
+| `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーの状態。`useScheduleFile.ts` は段階 5 まで残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 まで残る |
+| `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る。スケジュールの読み書きは `scheduleFile.ts`、窓セッションは `windowSession.ts`、見方の読み書きは `windowUiState.ts`、設定ファイルの読み込みは `workspaceLoad.ts`、保存スロットの収集は `collectWorkspaceSaveSlots.ts` に残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
@@ -99,13 +99,13 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/main.tsx` | React のマウント |
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI。`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`、`StatusOptions.tsx`、`SettingsDialog.tsx` は段階 6 までここに残る |
-| `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用 |
-| `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。窓セッションなど残る Tauri 呼び出しは段階 5 までここに残る。自動更新のオンオフは MCP が呼ぶので `autoUpdate.ts` も段階 5 まで残る |
+| `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用。`useScheduleFile.ts` は段階 5 までここに残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 までここに残る。ブラウザ保存の橋と定数は、絞り込みの保存フックが読むので `src/hooks/scheduleFile/` に残る |
+| `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。窓セッションなど残る Tauri 呼び出しは段階 5 までここに残る。自動更新のオンオフは MCP が呼ぶので `autoUpdate.ts` も段階 5 まで残る。スケジュールの読み書きは `scheduleFile.ts`、見方の読み書きは `windowUiState.ts`、設定ファイルの読み込みは `workspaceLoad.ts`、保存スロットの収集は `collectWorkspaceSaveSlots.ts` に残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
 | `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
-| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みのパネルと状態は `src/features/filter/`、Tauri 呼び出しは `src/features/filter/io/`。差分の model は `src/features/diff/model/`、列は `src/features/diff/components/`。書き出しの model は `src/features/export/model/`、保存と列の読み書きは `src/features/export/io/`、形式のダイアログは `src/features/export/components/`。説明の model は `src/features/explain/model/`、部品と状態は `src/features/explain/`。MCP の読み取りと編集と操作の model は `src/features/mcp/model/`、画面橋と操作のフックは `src/features/mcp/hooks/`、登録とスキル配置は `src/features/mcp/io/`。タスク編集の model と追加・ノート・削除などの部品は `src/features/task-edit/`。階層編集の model とダイアログは `src/features/hierarchy-edit/`。カタログの model、読み書き、フック、編集画面は `src/features/catalogs/`。設定の model と読み書きは `src/features/settings/`。アプリ更新の Tauri 呼び出しは `src/features/app-update/io/`。初回案内の model、フック、画面は `src/features/onboarding/` |
+| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みのパネルと状態は `src/features/filter/`、Tauri 呼び出しは `src/features/filter/io/`。差分の model は `src/features/diff/model/`、列は `src/features/diff/components/`。書き出しの model は `src/features/export/model/`、保存と列の読み書きは `src/features/export/io/`、形式のダイアログは `src/features/export/components/`。説明の model は `src/features/explain/model/`、部品と状態は `src/features/explain/`。MCP の読み取りと編集と操作の model は `src/features/mcp/model/`、画面橋と操作のフックは `src/features/mcp/hooks/`、登録とスキル配置は `src/features/mcp/io/`。タスク編集の model と追加・ノート・削除などの部品は `src/features/task-edit/`。階層編集の model とダイアログは `src/features/hierarchy-edit/`。カタログの model、読み書き、フック、編集画面は `src/features/catalogs/`。設定の model と読み書きは `src/features/settings/`。アプリ更新の Tauri 呼び出しは `src/features/app-update/io/`。初回案内の model、フック、画面は `src/features/onboarding/`。スケジュールの読み込み前検証、文字列の解析、直列化、ファイル操作のフックとダイアログは `src/features/schedule-file/`。ウィンドウ見出し、表示状態、開き直しの戻し方は `src/features/window/`。設定ファイルの解析、保存計画、表示名、フォルダ書き出しと保存の Tauri 呼び出しは `src/features/workspace/` |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |
@@ -137,6 +137,9 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 - [src/features/settings/AGENTS.md](../src/features/settings/AGENTS.md)
 - [src/features/app-update/AGENTS.md](../src/features/app-update/AGENTS.md)
 - [src/features/onboarding/AGENTS.md](../src/features/onboarding/AGENTS.md)
+- [src/features/schedule-file/AGENTS.md](../src/features/schedule-file/AGENTS.md)
+- [src/features/window/AGENTS.md](../src/features/window/AGENTS.md)
+- [src/features/workspace/AGENTS.md](../src/features/workspace/AGENTS.md)
 
 系統（FILTER-08）は `src/features/filter/model/dependencies.ts` にある。`listTasks` は `src/core/schedule/listTasks.ts` にある。前後（VIEW-08）と繋がり（VIEW-15）の描画は `src/features/dependency-line/` にある。
 
@@ -276,8 +279,8 @@ MCP の `--mcp` プロセスは標準入出力だけを話し、`tools/call` を
 | `save_schedule_file` | 本文、別名か、提案名、期待パス、ハッシュ確認を飛ばすか。保存したパス | 10MB、`DISK_HASH_MISMATCH`、パス不一致、拡張子 | `save-schedule-file.toml` | 同上 |
 | `save_html_file` | 本文、提案名、拡張子 | 10MB | `save-html-file.toml` | `src/features/export/io/scheduleExportFile.ts` |
 | `save_excel_export` | 書き出し用 JSON、提案名。保存したパス | 10MB | `save-excel-export.toml` | `src/features/export/io/scheduleExportFile.ts` |
-| `export_workspace_bundle` | スケジュールと任意のメンバー、カレンダー、ステータス、色の一覧、拡張項目（ファイル名と本文の配列）を空フォルダへ書き、`workspace.json` を作る | スケジュール 10MB、その他 2MB | `open-schedule-file.toml` | `workspaceExport.ts` |
-| `pick_workspace_save_path` | 提案名と任意の初期ディレクトリ。保存パネル。JSON のみ。キャンセルは `null` | 拡張子 | `open-schedule-file.toml` | `workspaceSaveAppData.ts` |
+| `export_workspace_bundle` | スケジュールと任意のメンバー、カレンダー、ステータス、色の一覧、拡張項目（ファイル名と本文の配列）を空フォルダへ書き、`workspace.json` を作る | スケジュール 10MB、その他 2MB | `open-schedule-file.toml` | `src/features/workspace/io/workspaceExport.ts` |
+| `pick_workspace_save_path` | 提案名と任意の初期ディレクトリ。保存パネル。JSON のみ。キャンセルは `null` | 拡張子 | `open-schedule-file.toml` | `src/features/workspace/io/workspaceSaveAppData.ts` |
 | `save_workspace_at_path` | 設定ファイルの絶対パス、本文、開いているスケジュールのパス、コピー配列、`was_bound`。上書き拒否とシンボリックリンク拒否のあと、コピーと本文を書く | 設定ファイル 64KB、その他 2MB | 同上 | 同上 |
 | `get_members_settings` | カタログ一覧と選択中 ID | — | `members-app-data.toml` | `memberAppData.ts` |
 | `read_member_catalog` | カタログ ID。本文 | 2MB | 同上 | 同上 |

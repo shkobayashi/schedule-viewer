@@ -9,7 +9,7 @@ import {
   MCP_TOOL_SELECTED_TASKS,
   MCP_TOOL_SET_VIEW,
 } from "../../../model/mcpToolNames";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import type {
   ScheduleDocument,

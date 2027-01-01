@@ -7,7 +7,7 @@ import { SidebarBubbles } from "../components/SidebarBubbles";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import type {
   ScheduleDocument,
   SpeechBubble,
