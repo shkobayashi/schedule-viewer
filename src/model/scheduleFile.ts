@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { scheduleJsonFilename as jsonFilenameFromTitle } from "../features/export/model/exportFilename";
+import { MAX_SCHEDULE_BYTES } from "../features/schedule-file/model/scheduleFileLimits";
 
 export type ScheduleFilePick = {
   path: string | null;
@@ -7,28 +7,6 @@ export type ScheduleFilePick = {
   displayName?: string | null;
   contents: string;
 };
-
-export function scheduleJsonFilename(path: string | null): string | null {
-  if (!path) return null;
-  const parts = path.split(/[/\\]/);
-  return parts[parts.length - 1] || path;
-}
-
-/** パス区切りを含まないファイル名だけ。末尾が空のときは path 全体を返さない。 */
-export function safeScheduleJsonFilename(path: string | null): string {
-  const name = scheduleJsonFilename(path);
-  if (!name) return "schedule.json";
-  if (name.includes("/") || name.includes("\\")) return "schedule.json";
-  return name;
-}
-
-export function scheduleParentDirectory(path: string): string | null {
-  const slash = path.lastIndexOf("/");
-  const backslash = path.lastIndexOf("\\");
-  const index = Math.max(slash, backslash);
-  if (index <= 0) return null;
-  return path.slice(0, index);
-}
 
 export async function openScheduleViaTauri(
   initialDirectory?: string | null,
@@ -56,14 +34,6 @@ export async function acceptOpenedScheduleViaTauri(
 export const DISK_HASH_MISMATCH = "DISK_HASH_MISMATCH";
 
 export const SCHEDULE_FILE_NOT_FOUND = "SCHEDULE_FILE_NOT_FOUND";
-
-export async function hashTextSha256(text: string): Promise<string> {
-  const data = new TextEncoder().encode(text);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
 
 export async function checkScheduleFileChangedViaTauri(): Promise<boolean> {
   return invoke<boolean>("check_schedule_file_changed");
@@ -112,8 +82,6 @@ export async function saveScheduleViaTauri(
     skipDiskHashCheck,
   });
 }
-
-export const MAX_SCHEDULE_BYTES = 10 * 1024 * 1024;
 
 export function openScheduleViaBrowserInput(): Promise<ScheduleFilePick | null> {
   return new Promise((resolve, reject) => {
@@ -168,10 +136,6 @@ export function downloadScheduleJson(filename: string, contents: string): void {
   anchor.download = filename.endsWith(".json") ? filename : `${filename}.json`;
   anchor.click();
   URL.revokeObjectURL(url);
-}
-
-export function suggestedJsonFilename(title: string): string {
-  return jsonFilenameFromTitle(title);
 }
 
 export type ScheduleRecoveryDraft = {

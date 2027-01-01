@@ -8,8 +8,8 @@ import {
   downloadScheduleJson,
   isTauri,
   saveScheduleViaTauri,
-  suggestedJsonFilename,
 } from "../../../model/scheduleFile";
+import { suggestedJsonFilename } from "../model/scheduleFileName";
 import { assessHierarchySave } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,

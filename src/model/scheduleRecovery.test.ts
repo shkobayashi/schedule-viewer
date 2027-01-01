@@ -5,10 +5,7 @@ import {
   startupContentKind,
 } from "./scheduleRecovery";
 import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
-import {
-  SCHEDULE_FILE_NOT_FOUND,
-  scheduleParentDirectory,
-} from "./scheduleFile";
+import { SCHEDULE_FILE_NOT_FOUND } from "./scheduleFile";
 import {
   sampleScheduleParts,
   SAMPLE_PROJECT_TITLE,
@@ -55,16 +52,6 @@ describe("parseRecoveryDraft", () => {
       draftJson("{"),
     );
     expect(result.ok).toBe(false);
-  });
-});
-
-describe("scheduleParentDirectory", () => {
-  // feature: SYNC-03
-  it("returns the parent and skips a bare filename", () => {
-    expect(scheduleParentDirectory("/tmp/plan.json")).toBe("/tmp");
-    expect(scheduleParentDirectory("C:\\plans\\plan.json")).toBe("C:\\plans");
-    expect(scheduleParentDirectory("plan.json")).toBeNull();
-    expect(scheduleParentDirectory("/plan.json")).toBeNull();
   });
 });
 

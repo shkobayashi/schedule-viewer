@@ -6,7 +6,7 @@ import {
 } from "../../../core/catalog/validateWorkspace";
 import type { WorkspaceDocument, WorkspaceResolvedPaths } from "../../../core/catalog/workspaceTypes";
 import { resolveWorkspaceRelativePath } from "./workspacePath";
-import { scheduleJsonFilename } from "../../../model/scheduleFile";
+import { scheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";
 
 export type OpenedJsonKind = "workspace" | "schedule" | "unsupported";
 

@@ -13,9 +13,11 @@ import {
   clearLastSchedulePathViaTauri,
   deleteScheduleRecoveryViaTauri,
   isTauri,
+} from "../../../model/scheduleFile";
+import {
   scheduleJsonFilename,
   scheduleParentDirectory,
-} from "../../../model/scheduleFile";
+} from "../model/scheduleFileName";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   ackPendingScheduleWindowOpenViaTauri,

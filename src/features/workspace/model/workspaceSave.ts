@@ -1,6 +1,6 @@
 // 責務: 設定ファイル保存の可否と計画を返す。
 import { stripUtf8Bom } from "../../catalogs/model/stripUtf8Bom";
-import { scheduleJsonFilename } from "../../../model/scheduleFile";
+import { scheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";
 import {
   classifyOpenedJson,
   type OpenedJsonKind,

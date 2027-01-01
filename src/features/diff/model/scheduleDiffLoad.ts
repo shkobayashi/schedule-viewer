@@ -13,8 +13,8 @@ import {
   isTauri,
   readOpenScheduleFileViaTauri,
   resolveScheduleComparisonPath,
-  safeScheduleJsonFilename,
 } from "../../../model/scheduleFile";
+import { safeScheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type ScheduleDiffLoadResult =

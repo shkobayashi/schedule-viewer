@@ -13,8 +13,8 @@ import {
   scheduleFilePoll,
   scheduleFilterWrite,
   shouldAttachDesktopFileBridge,
-} from "../hooks/scheduleFile/browserFileBridge";
-import { EXTERNAL_RELOAD_POLL_MS, RECOVERY_DEBOUNCE_MS } from "../hooks/scheduleFile/constants";
+} from "../features/schedule-file/model/browserFileBridge";
+import { EXTERNAL_RELOAD_POLL_MS, RECOVERY_DEBOUNCE_MS } from "../features/schedule-file/model/constants";
 import { installBrowserFileDropGuard } from "../model/browserFileDropGuard";
 import {
   desktopFirstRunVisibility,

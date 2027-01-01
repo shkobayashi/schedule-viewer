@@ -17,7 +17,7 @@
 次は `src/features/export/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **画面マウント** — `App.tsx`
-- **JSON の提案名** — `src/model/scheduleFile.ts`
+- **JSON の提案名** — `src/features/schedule-file/model/scheduleFileName.ts`
 - **MCP** — `src/features/mcp/hooks/useMcpActionExecutor.ts`
 - **斜線** — `src/model/hatch.ts`
 - **フォルダ書き出し** — `src/features/workspace/io/workspaceExport.ts`、`src/features/workspace/model/workspaceFieldExtensionExport.ts`

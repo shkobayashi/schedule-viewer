@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauri } from "@tauri-apps/api/core";
-import { RELOAD_NOTICE_MS } from "./scheduleFile/constants";
+import { RELOAD_NOTICE_MS } from "../features/schedule-file/model/constants";
 import {
   emitSchedulePeerNoticeViaTauri,
   focusScheduleWindowViaTauri,

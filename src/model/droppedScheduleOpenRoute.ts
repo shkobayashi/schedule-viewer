@@ -1,4 +1,4 @@
-import { schedulePathKey } from "./schedulePathKey";
+import { schedulePathKey } from "../features/schedule-file/model/schedulePathKey";
 
 export type OpenWindowSnapshotEntry = {
   label: string;
