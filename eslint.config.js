@@ -485,6 +485,19 @@ const stage5bHookCrossLayerImportPattern = {
     "5b の機能 hooks は他機能の hooks・io・components を import しない（document の hooks を含む。例外は置かない）",
 };
 
+/**
+ * commands の各層が他機能の hooks / io / components を読まない。
+ * 同じ機能の相対 import（`./`）はパスに機能名が無いので対象外。
+ * 組み立ての `src/hooks` と `src/components` は機能名が無いので対象外。
+ * commands の組み立てが公開 operations を読む許可は、この制限とは別である。
+ */
+const stage5cCommandsCrossLayerImportPattern = {
+  regex:
+    "(?:^|/)(?:features/)?(?:document|task-edit|hierarchy-edit|row|milestone|dependency-line|speech-bubble|filter|bar|sidebar|summary-bar|lightning-line|diff|export|explain|mcp|catalogs|settings|app-update|onboarding|schedule-file|window|workspace)/(?:hooks|io|components)(?:/|\\.|$)",
+  message:
+    "commands の hooks・components・model・io・operations は他機能の hooks・io・components を import しない（例外は置かない）",
+};
+
 
 
 /** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
@@ -1655,6 +1668,60 @@ export default tseslint.config(
   },
   {
     files: [
+      "src/features/commands/model/**/*.ts",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../hooks",
+                "../hooks/**",
+                "../components",
+                "../components/**",
+                "../operations",
+                "../operations/**",
+                "../../hooks",
+                "../../hooks/**",
+                "../../components",
+                "../../components/**",
+                "../../operations",
+                "../../operations/**",
+                "../../../hooks",
+                "../../../hooks/**",
+                "../../../components",
+                "../../../components/**",
+                "../../../operations",
+                "../../../operations/**",
+              ],
+              message:
+                "機能 model は hooks / components / operations（機能・共有）を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
+            stage5cCommandsCrossLayerImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
       "src/features/document/hooks/**/*.{ts,tsx}",
       "src/features/task-edit/hooks/**/*.{ts,tsx}",
       "src/features/hierarchy-edit/hooks/**/*.{ts,tsx}",
@@ -1698,6 +1765,60 @@ export default tseslint.config(
             ...stage4bCrossFeatureImportPatterns,
             stage5bHookCrossLayerImportPattern,
           ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/commands/hooks/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../components",
+                "../components/**",
+                "../../components",
+                "../../components/**",
+                "../../../components",
+                "../../../components/**",
+              ],
+              message:
+                "機能 hooks は components を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
+            stage5cCommandsCrossLayerImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/features/commands/components/**/*.{ts,tsx}",
+      "src/features/commands/io/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [stage5cCommandsCrossLayerImportPattern],
         },
       ],
     },
@@ -1817,6 +1938,7 @@ export default tseslint.config(
             appUpdateCrossFeatureImportPattern,
             onboardingCrossFeatureImportPattern,
             ...stage4bCrossFeatureImportPatterns,
+            stage5cCommandsCrossLayerImportPattern,
           ],
         },
       ],

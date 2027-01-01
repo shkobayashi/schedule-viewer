@@ -4,7 +4,7 @@
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は core、shared、共有 `src/model/`、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と `io/`、共有 `src/model/`、および他機能の公開 model を読んでよい。他機能の `hooks/`・`io/`・`components/` は読まない。`components/` は本機能の `model/` と共有 UI、および schedule-file の公開 model を読んでよい。`operations/` は右クリック項目を各機能の公開 `operations/` から組み立てる。`io/` は本機能の `model/` と、他機能の公開 model を読んでよい。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は core、shared、共有 `src/model/`、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と `io/`、共有 `src/model/`、および他機能の公開 model を読んでよい。`components/` は本機能の `model/` と共有 UI、および schedule-file の公開 model を読んでよい。`operations/` は右クリック項目を各機能の公開 `operations/` から組み立てる。`io/` は本機能の `model/` と、他機能の公開 model を読んでよい。`hooks/`・`components/`・`model/`・`io/`・`operations/` は、他機能の `hooks/`・`io/`・`components/` を読まない。例外は置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
