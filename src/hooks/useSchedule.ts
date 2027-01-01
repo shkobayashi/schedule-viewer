@@ -4,11 +4,6 @@ import { useToday } from "./useToday";
 import { useDependencyLineMutations } from "../features/dependency-line/hooks/useDependencyLineMutations";
 import { useSpeechBubbleEditRequests } from "../features/speech-bubble/hooks/useSpeechBubbleEditRequests";
 import { useSpeechBubbleMutations } from "../features/speech-bubble/hooks/useSpeechBubbleMutations";
-import {
-  stepVisibleSpeechBubbleSelection,
-  visibleSpeechBubbleOrder,
-} from "../features/speech-bubble/model/bubbles";
-import { soleSelectedBubbleId } from "../features/speech-bubble/model/speechBubbleSelection";
 import { type DocumentSnapshot } from "../core/schedule/history";
 import {
   hierarchyLayoutContext,
@@ -53,22 +48,15 @@ import {
   type ScheduleDocumentCommitBridge,
 } from "../features/document/hooks/useScheduleDocumentCommit";
 import { useScheduleDocumentState } from "../features/document/hooks/useScheduleDocumentState";
-import {
-  pruneBubbleSelectionForDocument,
-  pruneSelectionAndLineageForDocument,
-} from "../features/document/model/scheduleViewPrune";
 import { useScheduleBubbleSelection } from "../features/document/hooks/useScheduleBubbleSelection";
 import { useScheduleSelection } from "../features/document/hooks/useScheduleSelection";
+import { useScheduleTitleCommit } from "../features/document/hooks/useScheduleTitleCommit";
 import { useTaskEditCommit } from "../features/task-edit/hooks/useTaskEditCommit";
 import { useTaskEditDialogs } from "../features/task-edit/hooks/useTaskEditDialogs";
 import { useTaskEditMutations } from "../features/task-edit/hooks/useTaskEditMutations";
 import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
 import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
 import { useScheduleLineage } from "../features/filter/hooks/useScheduleLineage";
-import {
-  resolveScheduleTitleCommit,
-  type ScheduleTitleCommitResult,
-} from "../features/task-edit/model/scheduleTitleEdit";
 import { useMilestoneEditDialogs } from "../features/milestone/hooks/useMilestoneEditDialogs";
 import { useMilestoneMutations } from "../features/milestone/hooks/useMilestoneMutations";
 import {
@@ -84,14 +72,6 @@ import {
   type ScheduleId,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../model/types";
-import {
-  applyBulkTaskEdit,
-  applyBulkTaskEditOutline,
-  type BulkTaskDraft,
-} from "../features/task-edit/model/bulkTaskEdit";
-import {
-  emptyTaskSelection,
-} from "../features/task-edit/model/taskSelection";
 
 export function useSchedule(
   initialTitle: string,
@@ -142,7 +122,11 @@ export function useSchedule(
     setSelectedBubbleIds,
     setSelectedBubbleId,
     skipBubbleAutoSelectIdsRef,
-  } = useScheduleBubbleSelection();
+    pruneBubbleSelectionForDocument,
+    stepSpeechBubbleSelection,
+  } = useScheduleBubbleSelection({
+    bubbles,
+  });
   const {
     editingMilestoneId,
     setEditingMilestoneId,
@@ -197,6 +181,7 @@ export function useSchedule(
     selectTaskFromContextMenu,
     navigateTaskSelection,
     clearSelection,
+    pruneTaskSelectionForDocument,
   } = useScheduleSelection();
 
   const {
@@ -291,13 +276,13 @@ export function useSchedule(
     lineageTaskId,
     setLineageTaskId,
     lineageIncludesConnections,
-    setLineageIncludesConnections,
     lineageIds,
     lineageTask,
     toggleLineage,
     showLineage,
     showLineageWithConnections,
     clearLineage,
+    pruneLineageForDocument,
   } = useScheduleLineage({
     documentRef,
     title,
@@ -346,27 +331,13 @@ export function useSchedule(
   const today = useToday();
 
   const pruneUiForDocument = useCallback((snapshot: DocumentSnapshot) => {
-    setTaskSelection((current) =>
-      pruneSelectionAndLineageForDocument(snapshot, current, null).taskSelection,
-    );
+    pruneTaskSelectionForDocument(snapshot);
     pruneTaskEditDialogsForDocument(snapshot);
-    setLineageTaskId((current) => {
-      const pruned = pruneSelectionAndLineageForDocument(
-        snapshot,
-        emptyTaskSelection(),
-        current,
-      );
-      if (pruned.clearLineageIncludesConnections) {
-        setLineageIncludesConnections(false);
-      }
-      return pruned.lineageTaskId;
-    });
+    pruneLineageForDocument(snapshot);
     pruneMilestoneEditForDocument(snapshot);
     pruneHierarchyDialogsForDocument(snapshot);
-    setSelectedBubbleIds((current) =>
-      pruneBubbleSelectionForDocument(snapshot, current),
-    );
-  }, [pruneHierarchyDialogsForDocument, pruneMilestoneEditForDocument, pruneTaskEditDialogsForDocument, setLineageIncludesConnections, setLineageTaskId, setSelectedBubbleIds, setTaskSelection]);
+    pruneBubbleSelectionForDocument(snapshot);
+  }, [pruneBubbleSelectionForDocument, pruneHierarchyDialogsForDocument, pruneLineageForDocument, pruneMilestoneEditForDocument, pruneTaskEditDialogsForDocument, pruneTaskSelectionForDocument]);
 
   const documentSettersRef = useRef({
     setTitle,
@@ -450,24 +421,12 @@ export function useSchedule(
     onHistoryRedoApplied,
   });
 
-  const commitTitle = useCallback(
-    (rawInput: string): ScheduleTitleCommitResult => {
-      const resolved = resolveScheduleTitleCommit(
-        documentRef.current.title,
-        rawInput,
-      );
-      if (resolved.kind !== "changed") {
-        return resolved;
-      }
-      if (blockDocumentEditsRef?.current) {
-        return { kind: "unchanged" };
-      }
-      commitDocument((current) => ({ ...current, title: resolved.title }));
-      setTitle(resolved.title);
-      return resolved;
-    },
-    [blockDocumentEditsRef, commitDocument, documentRef, setTitle],
-  );
+  const { commitTitle, getDocumentTitle } = useScheduleTitleCommit({
+    documentRef,
+    setTitle,
+    commitDocument,
+    blockDocumentEditsRef,
+  });
 
   const hierarchyLayout = useMemo(
     () =>
@@ -604,6 +563,7 @@ export function useSchedule(
     setTaskFieldValue,
     setTaskTodos,
     dropTaskTag,
+    applyBulkTaskDraft,
   } = useTaskEditCommit({
     commitDocument,
     commitCategories,
@@ -637,8 +597,6 @@ export function useSchedule(
     if (levels.length <= 1) return [];
     return taskParentBranchesInOutline(outline, levels.length);
   }, [levels, outline, usesOutlineStorage]);
-
-  const getDocumentTitle = useCallback(() => documentRef.current.title, [documentRef]);
 
   const baseVisibleRows = useMemo(
     () =>
@@ -765,59 +723,6 @@ export function useSchedule(
     setSelectedBubbleIds,
     setSpeechBubbleAutoEditId,
   });
-
-  const applyBulkTaskDraft = useCallback(
-    (taskIds: readonly ScheduleId[], draft: BulkTaskDraft): string | null => {
-      const current = documentRef.current;
-      if (usesOutlineStorage && current.outline != null) {
-        const result = applyBulkTaskEditOutline(
-          current.outline,
-          current.milestones,
-          title,
-          taskIds,
-          draft,
-        );
-        if (!result.ok) return result.message;
-        commitDocument((doc) => ({
-          ...doc,
-          outline: result.outline,
-        }));
-        return null;
-      }
-      const result = applyBulkTaskEdit(
-        current.categories,
-        current.milestones,
-        title,
-        taskIds,
-        draft,
-      );
-      if (!result.ok) return result.message;
-      commitDocument((doc) => ({
-        ...doc,
-        categories: result.categories,
-      }));
-      return null;
-    },
-    [commitDocument, documentRef, title, usesOutlineStorage],
-  );
-
-  const stepSpeechBubbleSelection = useCallback(
-    (
-      visibleRows: readonly VisibleRow[],
-      visibleBubbleIds: ReadonlySet<ScheduleId>,
-      direction: "prev" | "next",
-    ) => {
-      const order = visibleSpeechBubbleOrder(
-        bubbles,
-        visibleBubbleIds,
-        visibleRows,
-      );
-      const current = soleSelectedBubbleId(selectedBubbleIds);
-      const next = stepVisibleSpeechBubbleSelection(order, current, direction);
-      if (next != null) setSelectedBubbleId(next);
-    },
-    [bubbles, selectedBubbleIds, setSelectedBubbleId],
-  );
 
   return {
     title,

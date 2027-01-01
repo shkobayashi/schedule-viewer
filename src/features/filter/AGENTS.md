@@ -4,14 +4,14 @@
 
 ## 層と依存
 
-model・io・hooks・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+model・io・hooks・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。絞り込みの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `App.tsx` が札を載せ、`Toolbar.tsx` がパネルを開く
-- **状態の組み立て** — `useSchedule.ts` が絞り込みと系統のフックを呼び、`useScheduleFile.ts` が保存のフックを呼ぶ
+- **状態の組み立て** — `useSchedule.ts` が絞り込みと系統のフックを呼び、`useScheduleFile.ts` が保存のフックを呼ぶ。文書差し替え時の系統の整理は系統のフックが行う
 - **可視行** — `src/features/row/model/rows.ts` が本機能の `model/taskFilters.ts` を呼ぶ
 - **文書のタスク一覧** — `listTasks` は `src/core/schedule/listTasks.ts`
 - **ステータス候補の部品** — `src/components/StatusOptions.tsx` はパネルが読む
@@ -33,7 +33,7 @@ model・io・hooks・components・docs の分担と依存の向きは [docs/arch
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`scheduleFilterWindowPersistence.test.ts` は保存形式の試験で、対応する本番は `model/scheduleFilterPersistence.ts` である。`useScheduleFilters` の追加試験は `hooks/useScheduleFilters.bubblesHidden.test.ts` と `hooks/useScheduleFilters.explainBubbleCollapse.test.ts` である。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`scheduleFilterWindowPersistence.test.ts` は保存形式の試験で、対応する本番は `model/scheduleFilterPersistence.ts` である。`useScheduleFilters` の追加試験は `hooks/useScheduleFilters.bubblesHidden.test.ts` と `hooks/useScheduleFilters.explainBubbleCollapse.test.ts` である。系統のフックの試験は `hooks/useScheduleLineage.test.ts` にある。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -53,7 +53,7 @@ model・io・hooks・components・docs の分担と依存の向きは [docs/arch
 | [hooks/scheduleLineageToggle.ts](hooks/scheduleLineageToggle.ts) | 系統ボタンの次の起点と繋がり状態を返す。 |
 | [hooks/useScheduleFilterPersistence.ts](hooks/useScheduleFilterPersistence.ts) | 絞り込みと表示状態をファイルへ保存し、起動時に戻す。 |
 | [hooks/useScheduleFilters.ts](hooks/useScheduleFilters.ts) | 絞り込み条件と表示状態を保持し、変更を画面へ渡す。 |
-| [hooks/useScheduleLineage.ts](hooks/useScheduleLineage.ts) | 系統の起点と繋がりを辿る状態を保持する。 |
+| [hooks/useScheduleLineage.ts](hooks/useScheduleLineage.ts) | 系統の起点と繋がりを辿る状態と、文書差し替え時の整理を保持する。 |
 | [io/scheduleFilterFile.ts](io/scheduleFilterFile.ts) | 絞り込みの保存ファイルを Tauri で読み書きする。 |
 | [model/dependencies.ts](model/dependencies.ts) | 系統のタスク集合を前後関係と繋がりから求める。 |
 | [model/fieldFilters.ts](model/fieldFilters.ts) | 拡張項目の絞り込み条件の判定と保存形を扱う。 |

@@ -124,4 +124,57 @@ describe("useTaskEditCommit", () => {
     expect(taskOf(documentRef.current).start).not.toBe(before.start);
     expect(documentRef.current.categories).toEqual([]);
   });
+
+  // feature: EDIT-04
+  it("applies a bulk status to selected category tasks", () => {
+    const snapshot = categorySnapshot();
+    const { result, documentRef } = renderCommit(snapshot, false);
+    let error: string | null = "pending";
+    act(() => {
+      error = result.current.applyBulkTaskDraft(
+        [SAMPLE_TASK_IDS.t01, SAMPLE_TASK_IDS.t02],
+        { status: "done" },
+      );
+    });
+    expect(error).toBeNull();
+    expect(taskOf(documentRef.current).status).toBe("done");
+    const second = findTaskInDocument(
+      documentRef.current.categories,
+      documentRef.current.outline,
+      SAMPLE_TASK_IDS.t02,
+    );
+    expect(second?.status).toBe("done");
+  });
+
+  // feature: EDIT-04
+  it("returns the bulk error and leaves the document unchanged", () => {
+    const snapshot = categorySnapshot();
+    const before = taskOf(snapshot);
+    const { result, documentRef } = renderCommit(snapshot, false);
+    let error: string | null = null;
+    act(() => {
+      error = result.current.applyBulkTaskDraft([SAMPLE_TASK_IDS.t01], {
+        start: "2026-12-31",
+        end: "2026-01-01",
+      });
+    });
+    expect(error).toContain("終了日は開始日以降にしてください");
+    expect(taskOf(documentRef.current).start).toBe(before.start);
+    expect(taskOf(documentRef.current).end).toBe(before.end);
+  });
+
+  // feature: EDIT-04
+  it("applies a bulk status to an outline task", () => {
+    const snapshot = outlineSnapshot();
+    const { result, documentRef } = renderCommit(snapshot, true);
+    let error: string | null = "pending";
+    act(() => {
+      error = result.current.applyBulkTaskDraft([SAMPLE_TASK_IDS.t01], {
+        status: "in-progress",
+      });
+    });
+    expect(error).toBeNull();
+    expect(taskOf(documentRef.current).status).toBe("in-progress");
+    expect(documentRef.current.categories).toEqual([]);
+  });
 });

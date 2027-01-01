@@ -423,10 +423,10 @@ const workspaceCrossFeatureImportPattern = featureCrossFeatureImportPattern("wor
 
 /** 機能外から import してよい document モジュール（拡張子なし・パスは features/document/ 以降） */
 const documentPublicImportPath =
-  "(?:model/documentSnapshot|model/scheduleViewPrune|hooks/useScheduleDocumentCommit|hooks/useScheduleDocumentState|hooks/useScheduleSelection|hooks/useScheduleBubbleSelection)";
+  "(?:model/documentSnapshot|model/scheduleViewPrune|hooks/useScheduleDocumentCommit|hooks/useScheduleDocumentState|hooks/useScheduleSelection|hooks/useScheduleBubbleSelection|hooks/useScheduleTitleCommit)";
 
 /** 他機能から import してよい document の公開 model のみ */
-const documentPublicModelImportPath = "(?:model/documentSnapshot)";
+const documentPublicModelImportPath = "(?:model/documentSnapshot|model/scheduleViewPrune)";
 
 const documentExternalImportPattern = featureExternalImportPattern("document", documentPublicImportPath, "features/document の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
 const documentCrossFeatureImportPattern = featureCrossFeatureImportPattern("document", documentPublicModelImportPath, "他機能から document/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");

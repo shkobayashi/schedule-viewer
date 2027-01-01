@@ -1,6 +1,6 @@
 # タスク編集機能（`src/features/task-edit/`）
 
-タスクの追加・編集・削除、一括編集、選択、スケジュール名の確定、前後関係の候補表示に触れる純粋関数、日付・内容・タグ・TODO・追加項目・確度・ノートの確定フック、追加・複製・削除のフック、編集・複製・ノートのダイアログ開閉フック、追加・ノート・削除のダイアログ、担当と色の欄、ツールバーのスケジュール名、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`）。詳細パネルと編集ダイアログ、および `StatusOptions.tsx` は段階 6 まで `src/components/` に残る。
+タスクの追加・編集・削除、一括編集、選択、スケジュール名の確定、前後関係の候補表示に触れる純粋関数、日付・内容・タグ・TODO・追加項目・確度・ノート・一括編集の確定フック、追加・複製・削除のフック、編集・複製・ノートのダイアログ開閉フック、追加・ノート・削除のダイアログ、担当と色の欄、ツールバーのスケジュール名、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`）。詳細パネルと編集ダイアログ、および `StatusOptions.tsx` は段階 6 まで `src/components/` に残る。
 
 ## 層と依存
 
@@ -12,7 +12,7 @@
 
 - **画面マウント** — `App.tsx` が追加・ノート・削除のダイアログと、残る詳細パネル・編集ダイアログを載せる。`Toolbar.tsx` がスケジュール名を載せる
 - **残る詳細と編集** — `TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx` が本機能の担当欄と色の欄を読む
-- **文書確定** — `useSchedule.ts` が本機能の確定フック、追加・複製・削除のフック、ダイアログ開閉のフックを呼び、core の確定型と文書の控えを渡す。選択と一括編集は、いまは `useSchedule.ts` が呼ぶ
+- **文書確定** — `useSchedule.ts` が本機能の確定フック、追加・複製・削除のフック、ダイアログ開閉のフックを呼び、core の確定型と文書の控えを渡す。選択の状態は `src/features/document/` にある
 - **他機能** — row、milestone、mcp、explain、filter、speech-bubble、dependency-line が公開 model を呼ぶ
 - **ステータス候補** — `src/components/StatusOptions.tsx` は詳細パネルと絞り込みパネルが読む
 
@@ -38,7 +38,7 @@
 | [components/ScheduleToolbarTitle.tsx](components/ScheduleToolbarTitle.tsx) | ツールバーのスケジュール名表示と編集を扱う。 |
 | [components/TaskAddDialog.tsx](components/TaskAddDialog.tsx) | タスク追加ダイアログの入力と保存を扱う。 |
 | [components/TaskNoteDialog.tsx](components/TaskNoteDialog.tsx) | タスクのノート編集ダイアログを描く。 |
-| [hooks/useTaskEditCommit.ts](hooks/useTaskEditCommit.ts) | タスクの日付、内容、タグ、TODO、追加項目、確度、ノートの確定を行う。 |
+| [hooks/useTaskEditCommit.ts](hooks/useTaskEditCommit.ts) | タスクの日付、内容、タグ、TODO、追加項目、確度、ノート、一括編集の確定を行う。 |
 | [hooks/useTaskEditDialogs.ts](hooks/useTaskEditDialogs.ts) | タスクの編集、複製、ノートのダイアログ開閉と対象を保持する。 |
 | [hooks/useTaskEditMutations.ts](hooks/useTaskEditMutations.ts) | タスクの追加、複製、削除を文書へ反映する。 |
 | [model/bulkTaskEdit.ts](model/bulkTaskEdit.ts) | 複数タスクの一括編集を文書へ適用する。 |
