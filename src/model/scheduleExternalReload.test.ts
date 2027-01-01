@@ -3,7 +3,7 @@ import {
   decideExternalReload,
   shouldKeepExternalReloadConfirmation,
 } from "./scheduleExternalReload";
-import { serializeScheduleDocument } from "./scheduleFile";
+import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
 import {
   sampleCategories,
   sampleMilestoneGroups,

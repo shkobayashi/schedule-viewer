@@ -4,10 +4,10 @@ import {
   parseRecoveryDraft,
   startupContentKind,
 } from "./scheduleRecovery";
+import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
 import {
   SCHEDULE_FILE_NOT_FOUND,
   scheduleParentDirectory,
-  serializeScheduleDocument,
 } from "./scheduleFile";
 import {
   sampleScheduleParts,

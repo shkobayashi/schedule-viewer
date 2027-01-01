@@ -311,10 +311,8 @@ import {
   shouldDeferBodyUpdate,
 } from "./features/diff/model/diffStripVisibility";
 import { useMcpScreenBridge } from "./features/mcp/hooks/useMcpScreenBridge";
-import {
-  isTauri,
-  serializeScheduleDocument,
-} from "./model/scheduleFile";
+import { serializeScheduleDocument } from "./features/schedule-file/model/serializeScheduleDocument";
+import { isTauri } from "./model/scheduleFile";
 import {
   dependencyCountFromTasks,
   successorIdsFromTasks,
