@@ -25,7 +25,7 @@ flowchart TD
 | `src/main.tsx` | React のマウント |
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/`。詳細パネル、編集ダイアログ、`StatusOptions.tsx`、設定ダイアログは段階 6 まで残る |
-| `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーの状態。`useScheduleFile.ts` は段階 5 まで残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 まで残る |
+| `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーの状態。`useScheduleFile.ts` は段階 5 まで残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 まで残る。登録解除は組み立て側が window の io から渡す |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る。最近開いたファイルの Tauri 呼び出しは `recentFilesAppData.ts`、ブラウザのドロップ購読は `browserFileDropGuard.ts` に残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
@@ -99,7 +99,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/main.tsx` | React のマウント |
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI。`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`、`StatusOptions.tsx`、`SettingsDialog.tsx` は段階 6 までここに残る |
-| `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用。`useScheduleFile.ts` は段階 5 までここに残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 までここに残る |
+| `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用。`useScheduleFile.ts` は段階 5 までここに残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 までここに残る。登録解除は組み立て側が window の io から渡す |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。残る Tauri 呼び出しは段階 5 までここに残る。最近開いたファイルの Tauri 呼び出しは `recentFilesAppData.ts`、ブラウザのドロップ購読は `browserFileDropGuard.ts` に残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
 | `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |

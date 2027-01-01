@@ -57,6 +57,7 @@ import {
   rejectMcpWindowCloseUnregisterWait,
   resolveMcpWindowCloseUnregisterWait,
   setMcpWindowCloseFinishDestroy,
+  setUnregisterWindowSessionForClose,
   unregisterWindowSessionForClose,
 } from "./useWindowSession";
 import { listen } from "@tauri-apps/api/event";
@@ -82,6 +83,7 @@ import {
   recoveryLiveActionViaTauri,
   releaseScheduleRecoveryViaTauri,
   takePendingScheduleWindowOpenViaTauri,
+  unregisterWindowSessionViaTauri,
   windowCloseQuitEquivalentViaTauri,
   reportExternalScheduleDropReadyViaTauri,
 } from "../features/window/io/windowSessionIo";
@@ -177,6 +179,8 @@ type UseScheduleFileOptions = {
   resetFileBoundView?: () => void;
   onWindowCloseDisplayPersist?: (options: { quitting: boolean }) => Promise<void>;
 };
+
+setUnregisterWindowSessionForClose(unregisterWindowSessionViaTauri);
 
 export function useScheduleFile({
   title,
