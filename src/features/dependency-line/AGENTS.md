@@ -4,7 +4,7 @@
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared を読んでよい。`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared を読んでよい。`operations/` は前後関係と繋がりの線の右クリック項目を組み立てる。`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
@@ -71,4 +71,5 @@
 | [model/timelineLinkPolylines.ts](model/timelineLinkPolylines.ts) | 見えている前後の依存と繋がりの折れ線座標を組み立てる。 |
 | [model/timelineLinkPreviewPoints.ts](model/timelineLinkPreviewPoints.ts) | 系統モード中のプレビュー矢印用の折れ線座標を組み立てる。 |
 | [model/timelinePreparedConnectionArcs.ts](model/timelinePreparedConnectionArcs.ts) | タイムライン表示用に繋がり円弧の幾何を準備する。 |
+| [operations/dependencyLineContextMenu.ts](operations/dependencyLineContextMenu.ts) | 前後関係と繋がりの線の右クリック項目を組み立てる。 |
 <!-- feature-file-index:end -->
