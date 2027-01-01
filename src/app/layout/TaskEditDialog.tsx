@@ -1,29 +1,33 @@
-import { StatusOptions } from "./StatusOptions";
+import { StatusOptions } from "../../shared/ui/StatusOptions";
 import {
   COLOR_NONE_VALUE,
   colorSelectOptionsForTask,
-} from "../features/task-edit/components/ColorOptions";
-import { ColorSelectField } from "../features/task-edit/components/ColorSelectField";
-import type { ResolvedColorScheme } from "../shared/design/palette";
-import { defaultStatusId, type StatusItem } from "../core/catalog/statusCatalog";
-import type { ColorItem } from "../core/catalog/colorCatalog";
+} from "../../features/task-edit/components/ColorOptions";
+import { ColorSelectField } from "../../features/task-edit/components/ColorSelectField";
+import type { ResolvedColorScheme } from "../../shared/design/palette";
+import {
+  defaultStatusId,
+  statusLabel,
+  type StatusItem,
+} from "../../core/catalog/statusCatalog";
+import type { ColorItem } from "../../core/catalog/colorCatalog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { TaskRef } from "../features/filter/model/dependencies";
-import { AssigneeListField } from "../features/task-edit/components/AssigneeListField";
-import type { Member } from "../core/catalog/memberTypes";
-import type { MemberId } from "../core/catalog/memberTypes";
-import { validateTaskEdit } from "../features/task-edit/model/tasks";
-import { taskRelationLabel } from "../features/task-edit/model/taskRelationLabel";
-import { MilestoneField } from "../features/milestone/components/MilestoneField";
-import { DateInput } from "../shared/ui/DateInput";
-import { ModalDialog } from "../shared/ui/ModalDialog";
+import type { TaskRef } from "../../features/filter/model/dependencies";
+import { AssigneeListField } from "../../features/task-edit/components/AssigneeListField";
+import type { Member } from "../../core/catalog/memberTypes";
+import type { MemberId } from "../../core/catalog/memberTypes";
+import { validateTaskEdit } from "../../features/task-edit/model/tasks";
+import { taskRelationLabel } from "../../features/task-edit/model/taskRelationLabel";
+import { MilestoneField } from "../../features/milestone/components/MilestoneField";
+import { DateInput } from "../../shared/ui/DateInput";
+import { ModalDialog } from "../../shared/ui/ModalDialog";
 import type {
   Milestone,
   ScheduleId,
   Task,
   TaskConfidence,
   TaskStatus,
-} from "../core/schedule/types";
+} from "../../core/schedule/types";
 
 type TaskEditDialogProps = {
   mode?: "edit" | "duplicate";
@@ -178,7 +182,11 @@ export function TaskEditDialog({
             value={status}
             onChange={(e) => setStatus(e.target.value as TaskStatus)}
           >
-            <StatusOptions statuses={statuses} current={status} />
+            <StatusOptions
+              statuses={statuses}
+              current={status}
+              currentLabel={statusLabel(statuses, status)}
+            />
           </select>
         </div>
         {colors != null ? (

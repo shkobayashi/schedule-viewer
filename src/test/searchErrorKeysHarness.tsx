@@ -20,7 +20,7 @@ import { ScheduleErrorDialog } from "../features/schedule-file/components/Schedu
 import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
 import { StatusBar } from "../app/layout/StatusBar";
 import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
-import { TaskEditDialog } from "../components/TaskEditDialog";
+import { TaskEditDialog } from "../app/layout/TaskEditDialog";
 import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
 import { Toolbar } from "../app/layout/Toolbar";
 import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";

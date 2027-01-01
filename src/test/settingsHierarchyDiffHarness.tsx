@@ -12,7 +12,7 @@ import { OutlineHeadingAddDialog } from "../features/hierarchy-edit/components/O
 import { SettingsDialog } from "../components/SettingsDialog";
 import { StatusBar } from "../app/layout/StatusBar";
 import { StatusCatalogEditorOverlay } from "../features/catalogs/components/StatusCatalogEditorOverlay";
-import { TaskDetailPanel } from "../components/TaskDetailPanel";
+import { TaskDetailPanel } from "../app/layout/TaskDetailPanel";
 import { Toolbar } from "../app/layout/Toolbar";
 import { useColorCatalog } from "../features/catalogs/hooks/useColorCatalog";
 import { useColorCatalogEditorOverlay } from "../features/catalogs/hooks/useColorCatalogEditorOverlay";

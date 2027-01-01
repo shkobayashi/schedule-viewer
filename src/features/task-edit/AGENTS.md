@@ -1,6 +1,6 @@
 # タスク編集機能（`src/features/task-edit/`）
 
-タスクの追加・編集・削除、一括編集、選択、スケジュール名の確定、前後関係の候補表示に触れる純粋関数、日付・内容・タグ・TODO・追加項目・確度・ノート・一括編集の確定フック、追加・複製・削除のフック、編集・複製・ノートのダイアログ開閉フック、追加・ノート・削除のダイアログ、担当と色の欄、ツールバーのスケジュール名、タスク行の右クリック項目、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`）。詳細パネルと編集ダイアログ、および `StatusOptions.tsx` は段階 6 まで `src/components/` に残る。
+タスクの追加・編集・削除、一括編集、選択、スケジュール名の確定、前後関係の候補表示に触れる純粋関数、日付・内容・タグ・TODO・追加項目・確度・ノート・一括編集の確定フック、追加・複製・削除のフック、編集・複製・ノートのダイアログ開閉フック、追加・ノート・削除のダイアログ、担当と色の欄、ツールバーのスケジュール名、タスク行の右クリック項目、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`）。詳細パネルと編集ダイアログは `src/app/layout/` にある。
 
 ## 層と依存
 
@@ -14,7 +14,7 @@
 - **残る詳細と編集** — `TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx` が本機能の担当欄と色の欄を読む
 - **文書確定** — `useSchedule.ts` が本機能の確定フック、追加・複製・削除のフック、ダイアログ開閉のフックを呼び、core の確定型と文書の控えを渡す。選択の状態は `src/features/document/` にある
 - **他機能** — row、milestone、mcp、explain、filter、speech-bubble、dependency-line が公開 model を呼ぶ
-- **ステータス候補** — `src/components/StatusOptions.tsx` は詳細パネルと絞り込みパネルが読む
+- **ステータス候補** — `src/shared/ui/StatusOptions.tsx` は詳細パネルと絞り込みパネルが読む。一覧に無い現在値の表示名は呼び出し側が渡す
 
 ## import 境界
 
