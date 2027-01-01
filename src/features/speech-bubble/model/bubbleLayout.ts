@@ -10,7 +10,7 @@ import type {
   SpeechBubble,
   SpeechBubbleTarget,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { anchorToAttach } from "./bubbleAttach";
 import {
   isBubbleSnapAnchorUncommittable,

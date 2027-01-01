@@ -8,7 +8,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
 } from "../core/schedule/types";
-import type { VisibleRow } from "../model/types";
+import type { VisibleRow } from "../features/row/model/visibleRow";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { snapshotFromDocument } from "../features/document/model/documentSnapshot";
 import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";

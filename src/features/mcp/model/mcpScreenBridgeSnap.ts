@@ -33,10 +33,8 @@ import type {
   ScheduleLevelDef,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type {
-  ScheduleFilters,
-  VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 /** Rust `BridgeRequest` と同じ形（webview へ届くペイロード）。 */

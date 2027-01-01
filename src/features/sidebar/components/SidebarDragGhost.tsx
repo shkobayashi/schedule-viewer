@@ -18,7 +18,7 @@ import type {
   Milestone,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function SidebarDragGhost({
   ghost,

@@ -15,7 +15,7 @@ import {
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { StickyLayout } from "../../row/model/stickyRows";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const CHART_BAR_BUBBLE_HOST = {
   overlayClassName: "chart-bar-bubbles-overlay",

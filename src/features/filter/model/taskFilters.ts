@@ -28,11 +28,8 @@ import type {
   ScheduleId,
   Task,
 } from "../../../core/schedule/types";
-import {
-  NO_MILESTONE_FILTER,
-  UNASSIGNED_FILTER,
-  type ScheduleFilters,
-} from "../../../model/types";
+import { NO_MILESTONE_FILTER, UNASSIGNED_FILTER } from "./scheduleFilters";
+import type { ScheduleFilters } from "./scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export function filtersAreDefault(

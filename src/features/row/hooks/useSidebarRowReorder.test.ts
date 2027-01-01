@@ -12,7 +12,7 @@ import type {
   Category,
   Task,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 
 const ROW_HEIGHT = 32;
 const SCROLL_Y = 64;

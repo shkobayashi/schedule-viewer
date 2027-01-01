@@ -9,7 +9,7 @@ import type {
   ScheduleId,
   Task,
 } from "../core/schedule/types";
-import type { VisibleRow } from "./types";
+import type { VisibleRow } from "../features/row/model/visibleRow";
 
 export type TextObstacleRect = {
   left: number;

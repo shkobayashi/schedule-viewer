@@ -9,7 +9,7 @@ import type {
   ScheduleId,
   TaskConnection,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export type PreparedTimelineConnectionArc = {
   connection: TaskConnection;

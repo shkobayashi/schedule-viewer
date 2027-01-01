@@ -12,7 +12,7 @@ import {
 } from "./exportExcel";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import { paletteFor } from "../../../shared/design/palette";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { layoutMilestoneBand, milestoneMarkGuideGeometry } from "../../milestone/model/milestoneBandLayout";
 import {
   milestoneBandStageYFromAccumulated,

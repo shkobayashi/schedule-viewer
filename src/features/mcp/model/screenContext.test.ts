@@ -51,11 +51,9 @@ import {
   type SpeechBubble,
   type Task,
 } from "../../../core/schedule/types";
-import {
-  UNASSIGNED_FILTER,
-  type ScheduleFilters,
-  type VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import { UNASSIGNED_FILTER } from "../../filter/model/scheduleFilters";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import { DEFAULT_FILTERS } from "../../filter/model/filterChips";
 import {
   CALENDAR_SCHEMA_VERSION,

@@ -41,7 +41,7 @@ import type {
   ScheduleId,
   Task,
 } from "../core/schedule/types";
-import type { ScheduleFilters } from "../model/types";
+import type { ScheduleFilters } from "../features/filter/model/scheduleFilters";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const TASK_B = "e1000001-0000-4000-8000-000000000002";

@@ -109,17 +109,9 @@ import {
   type TaskFieldValues,
   type TaskTodoItem,
 } from "../../../core/schedule/types";
-import {
-  NO_MILESTONE_FILTER,
-  UNASSIGNED_FILTER,
-  UNASSIGNED_LABEL,
-  type ConfidenceFilter,
-  type OverdueFilter,
-  type RelationFilter,
-  type ScheduleFilters,
-  type StatusFilter,
-  type VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import { NO_MILESTONE_FILTER, UNASSIGNED_FILTER, UNASSIGNED_LABEL } from "../../filter/model/scheduleFilters";
+import type { ConfidenceFilter, OverdueFilter, RelationFilter, ScheduleFilters, StatusFilter } from "../../filter/model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export const MCP_SCREEN_CONTEXT_MAX_BYTES = 10 * 1024 * 1024;

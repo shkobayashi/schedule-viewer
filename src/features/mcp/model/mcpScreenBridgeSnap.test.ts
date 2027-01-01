@@ -9,7 +9,7 @@ import {
   type McpScreenBridgeReadPayloadSnap,
   type McpScreenBridgeViewSnap,
 } from "./mcpScreenBridgeSnap";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const baseViewSnap = (): McpScreenBridgeViewSnap => ({
   collapsed: new Set(["cat:1"]),

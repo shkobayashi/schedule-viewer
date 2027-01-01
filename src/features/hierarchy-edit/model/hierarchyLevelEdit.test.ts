@@ -24,7 +24,7 @@ import type {
   ScheduleDocument,
   Task,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import {
   buildFilteredTasksPayload,

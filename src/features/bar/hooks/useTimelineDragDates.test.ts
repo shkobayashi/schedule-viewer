@@ -7,7 +7,7 @@ import type {
   ScheduleId,
   Task,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import type { DragBarGeometry } from "../model/dragDates";
 import { useTimelineDragDates } from "./useTimelineDragDates";
 

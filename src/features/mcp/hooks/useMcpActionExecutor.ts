@@ -51,7 +51,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type UseMcpActionExecutorInput = {

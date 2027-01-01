@@ -21,7 +21,7 @@
 
 - **タイムライン組み立て** — `Timeline.tsx` と `TimelineChartBodyStage.tsx` が `TimelineSummaryBar` を載せる
 - **書き出し** — `src/features/export/model/exportHtml.ts`、`src/features/export/model/exportExcel.ts`
-- **可視行型** — `src/model/types.ts`
+- **可視行型** — `src/features/row/model/visibleRow.ts`
 - **可視行と summary 列** — `src/features/row/model/rows.ts`
 - **日付チップ避け** — `src/features/bar/model/timelineVisibleBarObstacles.ts`
 

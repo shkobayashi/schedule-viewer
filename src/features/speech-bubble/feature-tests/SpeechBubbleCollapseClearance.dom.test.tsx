@@ -11,7 +11,7 @@ import type {
   ScheduleDocument,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   CHART_BAR_BUBBLE,
   runMcpTool,

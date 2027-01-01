@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { SummarySpan } from "../../../features/summary-bar/model/summary";
 import type { Task } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../model/visibleRow";
 import { useStickyRowLayout } from "./useStickyRowLayout";
 
 const H = 32;

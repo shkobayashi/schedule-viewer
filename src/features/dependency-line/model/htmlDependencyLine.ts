@@ -3,7 +3,7 @@ import { contentYToViewportY } from "../../../shared/chart-space/model/chartVert
 import { parseDate } from "../../../shared/date/dates";
 import { taskBarExclusiveEnd } from "../../../core/schedule/timeline";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import type { DependencyLink } from "./dependencyGraph";
 import {
   LINK_BROKEN_STROKE_WIDTH,

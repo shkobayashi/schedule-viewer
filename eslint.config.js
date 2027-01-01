@@ -24,11 +24,11 @@ const milestonePublicModelImportPath =
 
 /** 機能外から import してよい row モジュール（拡張子なし・パスは features/row/ 以降） */
 const rowPublicImportPath =
-  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder|hooks/useRowReorderPreview|hooks/useScheduleRowReorder)";
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|model/visibleRow|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder|hooks/useRowReorderPreview|hooks/useScheduleRowReorder)";
 
 /** 他機能から import してよい row の公開 model のみ */
 const rowPublicModelImportPath =
-  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock)";
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|model/visibleRow)";
 
 /** 機能外から import してよい bar モジュール（拡張子なし・パスは features/bar/ 以降） */
 const barPublicImportPath =
@@ -209,11 +209,11 @@ const dependencyLineCrossFeatureImportPattern = featureCrossFeatureImportPattern
 
 /** 機能外から import してよい filter モジュール（拡張子なし・パスは features/filter/ 以降） */
 const filterPublicImportPath =
-  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|io/scheduleFilterFile|components/FilterPanel|components/ActiveFilterBar|components/assigneeFilterOption|hooks/useScheduleFilters|hooks/useScheduleLineage|hooks/useScheduleFilterPersistence)";
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|model/scheduleFilters|io/scheduleFilterFile|components/FilterPanel|components/ActiveFilterBar|components/assigneeFilterOption|hooks/useScheduleFilters|hooks/useScheduleLineage|hooks/useScheduleFilterPersistence)";
 
 /** 他機能から import してよい filter の公開 model のみ */
 const filterPublicModelImportPath =
-  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies)";
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|model/scheduleFilters)";
 
 const filterExternalImportPattern = featureExternalImportPattern(
   "filter",

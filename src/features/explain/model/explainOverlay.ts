@@ -30,7 +30,7 @@ import type {
   ScheduleId,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 import type {
   ExplanationMark,

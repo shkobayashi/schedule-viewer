@@ -13,7 +13,7 @@ import {
   statusColumnChars,
   statusSidebarColumnLabel,
 } from "../../catalogs/model/statusDisplay";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function sidebarAssigneeColumnChars(
   rows: VisibleRow[],

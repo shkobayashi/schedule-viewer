@@ -12,12 +12,8 @@ import type {
   MilestoneGroup,
   ScheduleId,
 } from "../../../core/schedule/types";
-import {
-  NO_MILESTONE_FILTER,
-  UNASSIGNED_FILTER,
-  UNASSIGNED_LABEL,
-  type ScheduleFilters,
-} from "../../../model/types";
+import { NO_MILESTONE_FILTER, UNASSIGNED_FILTER, UNASSIGNED_LABEL } from "./scheduleFilters";
+import type { ScheduleFilters } from "./scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type FilterChipKind =

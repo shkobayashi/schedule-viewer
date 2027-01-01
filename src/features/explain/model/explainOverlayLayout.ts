@@ -49,7 +49,7 @@ import type {
   Category,
   OutlineRoot,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function buildTaskBarAnchorsForOverlay(input: {
   visibleRows: readonly VisibleRow[];

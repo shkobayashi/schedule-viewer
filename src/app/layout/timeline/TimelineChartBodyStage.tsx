@@ -30,7 +30,7 @@ import type {
   ScheduleId,
   Task,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../../features/row/model/visibleRow";
 import { TimelineLightningLine } from "../../../features/lightning-line/components/TimelineLightningLine";
 import { TimelineSummaryBar as SummaryBar } from "../../../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineTaskBar as TaskBar } from "../../../features/bar/components/TimelineTaskBar";

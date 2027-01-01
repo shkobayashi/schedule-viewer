@@ -7,7 +7,7 @@ import { buildExplanationOverlayGeometry } from "../features/explain/model/expla
 import { parseDate } from "../shared/date/dates";
 import { visibleRowRetargetCandidates } from "../features/speech-bubble/model/bubbleLayout";
 import type { SpeechBubble } from "../core/schedule/types";
-import type { VisibleRow } from "../model/types";
+import type { VisibleRow } from "../features/row/model/visibleRow";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const BUBBLE_A = "a1000001-0000-4000-8000-000000000001";

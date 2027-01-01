@@ -15,7 +15,7 @@ import type {
   OutlineRoot,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export type McpVisibleDates = {
   start: string;

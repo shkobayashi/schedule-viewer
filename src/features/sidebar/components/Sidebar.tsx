@@ -60,7 +60,7 @@ import type {
   Milestone,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 type SidebarProps = {
   viewportRef: RefObject<HTMLDivElement | null>;
   beginRowDrag: (

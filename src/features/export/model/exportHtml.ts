@@ -53,7 +53,7 @@ import type {
   Task,
   TaskConnection,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   renderExportSpeechBubblesHtml,
   renderExportSpeechBubblesSvg,

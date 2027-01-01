@@ -12,7 +12,7 @@ import { categoriesAfterDuplicate } from "../features/task-edit/model/tasks";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import type { ScheduleId } from "../core/schedule/types";
-import type { ScheduleFilters } from "../model/types";
+import type { ScheduleFilters } from "../features/filter/model/scheduleFilters";
 import type { TaskEditPatch } from "../features/task-edit/model/tasks";
 import { openHeadlessSchedule, type HeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";

@@ -20,15 +20,8 @@ import type {
   ScheduleDocument,
   ScheduleId,
 } from "../../../core/schedule/types";
-import {
-  NO_MILESTONE_FILTER,
-  UNASSIGNED_FILTER,
-  type ScheduleFilters,
-  type StatusFilter,
-  type ConfidenceFilter,
-  type OverdueFilter,
-  type RelationFilter,
-} from "../../../model/types";
+import { NO_MILESTONE_FILTER, UNASSIGNED_FILTER } from "./scheduleFilters";
+import type { ScheduleFilters, StatusFilter, ConfidenceFilter, OverdueFilter, RelationFilter } from "./scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export const SCHEDULE_FILTER_PERSISTENCE_VERSION = 2;

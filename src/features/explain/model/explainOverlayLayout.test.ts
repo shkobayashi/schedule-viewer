@@ -4,7 +4,7 @@ import {
   sidebarBubbleDisplayBox,
 } from "../../speech-bubble/model/bubbleLayout";
 import { parseDate } from "../../../shared/date/dates";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   buildExplanationOverlayGeometry,
   buildTaskBarAnchorsForOverlay,

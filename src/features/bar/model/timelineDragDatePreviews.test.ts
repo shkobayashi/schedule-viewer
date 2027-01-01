@@ -3,7 +3,7 @@ import { parseDate } from "../../../shared/date/dates";
 import type { DragBarGeometry } from "./dragDates";
 import { buildTimelineDragDatePreviews } from "./timelineDragDatePreviews";
 import type { Task } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",

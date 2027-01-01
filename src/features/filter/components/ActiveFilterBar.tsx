@@ -13,7 +13,7 @@ import type {
   MilestoneGroup,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 type ActiveFilterBarProps = {
