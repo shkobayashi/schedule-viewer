@@ -11,30 +11,30 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { documentToJsonString } from "./core/schedule/serialize";
-import type { ScheduleDocument } from "./core/schedule/types";
-import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
-import { hashTextSha256 } from "./features/schedule-file/model/hashTextSha256";
-import { resolveWorkspaceRelativePath } from "./features/workspace/model/workspacePath";
-import { createAppDomInvoke } from "./test/appDomInvoke";
+import { documentToJsonString } from "../core/schedule/serialize";
+import type { ScheduleDocument } from "../core/schedule/types";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
+import { hashTextSha256 } from "../features/schedule-file/model/hashTextSha256";
+import { resolveWorkspaceRelativePath } from "../features/workspace/model/workspacePath";
+import { createAppDomInvoke } from "../test/appDomInvoke";
 import {
   cloneWithOutlineTaskEnd,
   cloneWithTaskEnd,
   installDomFlowPrereqs,
   pollJson,
   seedRegressionCatalogs,
-} from "./test/scheduleFileFlowTestEnv";
-import { EXTERNAL_RELOAD_POLL_MS } from "./features/schedule-file/model/constants";
-import type { ScheduleFileTauriInvoke } from "./test/scheduleFileFlowInvoke";
-import { FLOW_SCHEDULE_PATH } from "./test/fileSaveFlowInvoke";
+} from "../test/scheduleFileFlowTestEnv";
+import { EXTERNAL_RELOAD_POLL_MS } from "../features/schedule-file/model/constants";
+import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+import { FLOW_SCHEDULE_PATH } from "../test/fileSaveFlowInvoke";
 import {
   loadExampleSchedule,
   loadRegressionSchedule,
   readRegressionText,
-} from "./test/searchErrorKeysFixtures";
-import type { AppDomInvoke } from "./test/appDomInvoke";
+} from "../test/searchErrorKeysFixtures";
+import type { AppDomInvoke } from "../test/appDomInvoke";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 vi.mock("react-konva", () => {
   const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;

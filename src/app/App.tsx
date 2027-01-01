@@ -8,130 +8,130 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import type Konva from "konva";
-import { DeleteMilestoneDialog } from "./features/milestone/components/DeleteMilestoneDialog";
-import { DeleteTaskDialog } from "./features/task-edit/components/DeleteTaskDialog";
-import { DiscardChangesDialog } from "./features/schedule-file/components/DiscardChangesDialog";
-import { ExternalChangeDialog } from "./features/schedule-file/components/ExternalChangeDialog";
-import { ExternalReloadDialog } from "./features/schedule-file/components/ExternalReloadDialog";
-import { MissingScheduleFileDialog } from "./features/schedule-file/components/MissingScheduleFileDialog";
-import { RecoveryConflictDialog } from "./features/schedule-file/components/RecoveryConflictDialog";
-import { RecoveryInvalidDialog } from "./features/schedule-file/components/RecoveryInvalidDialog";
-import { DiffStrip } from "./features/diff/components/DiffStrip";
-import { JsonDialog } from "./features/schedule-file/components/JsonDialog";
-import { ScheduleErrorDialog } from "./features/schedule-file/components/ScheduleErrorDialog";
-import { MilestoneAddDialog } from "./features/milestone/components/MilestoneAddDialog";
-import { DeleteHierarchyDialog } from "./features/hierarchy-edit/components/DeleteHierarchyDialog";
-import { HierarchyNameDialog } from "./features/hierarchy-edit/components/HierarchyNameDialog";
-import { OutlineHeadingAddDialog } from "./features/hierarchy-edit/components/OutlineHeadingAddDialog";
-import { MilestoneEditDialog } from "./features/milestone/components/MilestoneEditDialog";
-import { TaskAddDialog } from "./features/task-edit/components/TaskAddDialog";
-import { Sidebar } from "./features/sidebar/components/Sidebar";
-import { BulkTaskDetailPanel } from "./components/BulkTaskDetailPanel";
+import { DeleteMilestoneDialog } from "../features/milestone/components/DeleteMilestoneDialog";
+import { DeleteTaskDialog } from "../features/task-edit/components/DeleteTaskDialog";
+import { DiscardChangesDialog } from "../features/schedule-file/components/DiscardChangesDialog";
+import { ExternalChangeDialog } from "../features/schedule-file/components/ExternalChangeDialog";
+import { ExternalReloadDialog } from "../features/schedule-file/components/ExternalReloadDialog";
+import { MissingScheduleFileDialog } from "../features/schedule-file/components/MissingScheduleFileDialog";
+import { RecoveryConflictDialog } from "../features/schedule-file/components/RecoveryConflictDialog";
+import { RecoveryInvalidDialog } from "../features/schedule-file/components/RecoveryInvalidDialog";
+import { DiffStrip } from "../features/diff/components/DiffStrip";
+import { JsonDialog } from "../features/schedule-file/components/JsonDialog";
+import { ScheduleErrorDialog } from "../features/schedule-file/components/ScheduleErrorDialog";
+import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
+import { DeleteHierarchyDialog } from "../features/hierarchy-edit/components/DeleteHierarchyDialog";
+import { HierarchyNameDialog } from "../features/hierarchy-edit/components/HierarchyNameDialog";
+import { OutlineHeadingAddDialog } from "../features/hierarchy-edit/components/OutlineHeadingAddDialog";
+import { MilestoneEditDialog } from "../features/milestone/components/MilestoneEditDialog";
+import { TaskAddDialog } from "../features/task-edit/components/TaskAddDialog";
+import { Sidebar } from "../features/sidebar/components/Sidebar";
+import { BulkTaskDetailPanel } from "../components/BulkTaskDetailPanel";
 import {
   TaskDetailPanel,
   type TaskDetailPanelHandle,
-} from "./components/TaskDetailPanel";
-import { speechBubblePaletteTargetRow } from "./features/speech-bubble/model/bubbles";
+} from "../components/TaskDetailPanel";
+import { speechBubblePaletteTargetRow } from "../features/speech-bubble/model/bubbles";
 import {
   bubbleSpeechBubbleAddOffer,
   sidebarBubbleLayoutEnvForVisibleRows,
-} from "./features/speech-bubble/model/bubbleLayout";
+} from "../features/speech-bubble/model/bubbleLayout";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
-} from "./features/speech-bubble/model/speechBubbleSelection";
+} from "../features/speech-bubble/model/speechBubbleSelection";
 import {
   visibleSpeechBubbleCount,
   visibleSpeechBubbleIdSet,
-} from "./features/speech-bubble/model/speechBubbleVisibility";
-import { emptyTaskSelection, visibleTaskIds } from "./features/task-edit/model/taskSelection";
-import { TaskEditDialog } from "./components/TaskEditDialog";
-import { TaskNoteDialog } from "./features/task-edit/components/TaskNoteDialog";
-import { Timeline } from "./components/Timeline";
-import { SettingsDialog } from "./components/SettingsDialog";
-import { ExportFormatDialog } from "./features/export/components/ExportFormatDialog";
-import { ActiveFilterBar } from "./features/filter/components/ActiveFilterBar";
-import { AppToast } from "./shared/ui/AppToast";
-import { GuideDialog } from "./features/onboarding/components/GuideDialog";
-import { FirstRunHintCard } from "./features/onboarding/components/FirstRunHintCard";
-import { HierarchyLevelsDialog } from "./features/hierarchy-edit/components/HierarchyLevelsDialog";
-import { ShortcutsDialog } from "./features/onboarding/components/ShortcutsDialog";
-import { CommandPalette } from "./features/commands/components/CommandPalette";
-import type { CommandPaletteRunTarget } from "./features/commands/model/commandPalette";
-import { StatusBar } from "./components/StatusBar";
-import { Toolbar } from "./components/Toolbar";
-import type { ScheduleToolbarTitleHandle } from "./features/task-edit/components/ScheduleToolbarTitle";
-import { ContextMenu } from "./features/commands/components/ContextMenu";
-import { buildContextMenuItems } from "./features/commands/operations/contextMenuItems";
+} from "../features/speech-bubble/model/speechBubbleVisibility";
+import { emptyTaskSelection, visibleTaskIds } from "../features/task-edit/model/taskSelection";
+import { TaskEditDialog } from "../components/TaskEditDialog";
+import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
+import { Timeline } from "../components/Timeline";
+import { SettingsDialog } from "../components/SettingsDialog";
+import { ExportFormatDialog } from "../features/export/components/ExportFormatDialog";
+import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
+import { AppToast } from "../shared/ui/AppToast";
+import { GuideDialog } from "../features/onboarding/components/GuideDialog";
+import { FirstRunHintCard } from "../features/onboarding/components/FirstRunHintCard";
+import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
+import { ShortcutsDialog } from "../features/onboarding/components/ShortcutsDialog";
+import { CommandPalette } from "../features/commands/components/CommandPalette";
+import type { CommandPaletteRunTarget } from "../features/commands/model/commandPalette";
+import { StatusBar } from "../components/StatusBar";
+import { Toolbar } from "../components/Toolbar";
+import type { ScheduleToolbarTitleHandle } from "../features/task-edit/components/ScheduleToolbarTitle";
+import { ContextMenu } from "../features/commands/components/ContextMenu";
+import { buildContextMenuItems } from "../features/commands/operations/contextMenuItems";
 import {
   dispatchCommandPaletteRunTarget,
   type PaletteCommandDispatchHandlers,
-} from "./features/commands/model/dispatchPaletteCommand";
+} from "../features/commands/model/dispatchPaletteCommand";
 import {
   barSpeechBubbleAddOffer,
   chartBarBubbleLayoutEnvFromTimeline,
-} from "./features/speech-bubble/model/chartBarBubbleLayout";
+} from "../features/speech-bubble/model/chartBarBubbleLayout";
 import {
   chartMilestoneBubbleLayoutEnvFromBand,
   milestoneSpeechBubbleAddOffer,
-} from "./features/speech-bubble/model/chartMilestoneBubbleLayout";
-import { linkSpeechBubbleAddOffer } from "./features/speech-bubble/model/chartLinkBubbleLayout";
-import { connectionPairKey } from "./features/dependency-line/model/connectionGraph";
-import { buildTimelineTaskAnchors } from "./model/timelineLiveAnchors";
+} from "../features/speech-bubble/model/chartMilestoneBubbleLayout";
+import { linkSpeechBubbleAddOffer } from "../features/speech-bubble/model/chartLinkBubbleLayout";
+import { connectionPairKey } from "../features/dependency-line/model/connectionGraph";
+import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
 import {
   contextMenuTarget,
   type ContextMenuState,
   type ContextMenuTaskSurface,
-} from "./features/commands/model/contextMenuTypes";
+} from "../features/commands/model/contextMenuTypes";
 import {
   usesCommandKey,
-} from "./features/commands/model/shortcuts";
-import { useAppKeyboard } from "./features/commands/hooks/useAppKeyboard";
-import { useTextSelectionLock } from "./shared/ui/useTextSelectionLock";
-import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";
-import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
-import { useMacOSAppMenu } from "./features/commands/hooks/useMacOSAppMenu";
-import { useRecentFiles } from "./features/schedule-file/hooks/useRecentFiles";
-import { useWindowTitle } from "./features/window/hooks/useWindowTitle";
-import { useMemberCatalog } from "./features/catalogs/hooks/useMemberCatalog";
-import { useStatusCatalog } from "./features/catalogs/hooks/useStatusCatalog";
-import { useStatusCatalogEditorOverlay } from "./features/catalogs/hooks/useStatusCatalogEditorOverlay";
-import { StatusCatalogEditorOverlay } from "./features/catalogs/components/StatusCatalogEditorOverlay";
-import { useColorCatalog } from "./features/catalogs/hooks/useColorCatalog";
-import { useColorCatalogEditorOverlay } from "./features/catalogs/hooks/useColorCatalogEditorOverlay";
-import { useMemberCatalogEditorOverlay } from "./features/catalogs/hooks/useMemberCatalogEditorOverlay";
-import { MemberCatalogEditorOverlay } from "./features/catalogs/components/MemberCatalogEditorOverlay";
-import type { MemberCatalogEditorPanelHandle } from "./features/catalogs/components/MemberCatalogEditorPanel";
-import { ColorCatalogEditorOverlay } from "./features/catalogs/components/ColorCatalogEditorOverlay";
+} from "../features/commands/model/shortcuts";
+import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
+import { useTextSelectionLock } from "../shared/ui/useTextSelectionLock";
+import { useSpeechBubblePointerTrace } from "../features/speech-bubble/hooks/useSpeechBubblePointerTrace";
+import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
+import { useMacOSAppMenu } from "../features/commands/hooks/useMacOSAppMenu";
+import { useRecentFiles } from "../features/schedule-file/hooks/useRecentFiles";
+import { useWindowTitle } from "../features/window/hooks/useWindowTitle";
+import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
+import { useStatusCatalog } from "../features/catalogs/hooks/useStatusCatalog";
+import { useStatusCatalogEditorOverlay } from "../features/catalogs/hooks/useStatusCatalogEditorOverlay";
+import { StatusCatalogEditorOverlay } from "../features/catalogs/components/StatusCatalogEditorOverlay";
+import { useColorCatalog } from "../features/catalogs/hooks/useColorCatalog";
+import { useColorCatalogEditorOverlay } from "../features/catalogs/hooks/useColorCatalogEditorOverlay";
+import { useMemberCatalogEditorOverlay } from "../features/catalogs/hooks/useMemberCatalogEditorOverlay";
+import { MemberCatalogEditorOverlay } from "../features/catalogs/components/MemberCatalogEditorOverlay";
+import type { MemberCatalogEditorPanelHandle } from "../features/catalogs/components/MemberCatalogEditorPanel";
+import { ColorCatalogEditorOverlay } from "../features/catalogs/components/ColorCatalogEditorOverlay";
 import {
   FieldExtensionEditorOverlay,
   type FieldExtensionEditorOverlayHandle,
-} from "./features/catalogs/components/FieldExtensionEditorOverlay";
-import { useFieldExtensionEditorOverlay } from "./features/catalogs/hooks/useFieldExtensionEditorOverlay";
+} from "../features/catalogs/components/FieldExtensionEditorOverlay";
+import { useFieldExtensionEditorOverlay } from "../features/catalogs/hooks/useFieldExtensionEditorOverlay";
 import {
   clearWorkspaceEditableFieldExtension,
   createWorkspaceEditableFieldExtension,
   deleteWorkspaceEditableFieldExtension,
   saveFieldExtensionJson,
-} from "./features/catalogs/io/fieldExtensionAppData";
+} from "../features/catalogs/io/fieldExtensionAppData";
 import {
   fieldExtensionDocumentToJson,
   newEmptyExtensionDocument,
   nextFieldExtensionCatalogId,
-} from "./features/catalogs/model/fieldExtensionEdit";
-import type { StatusCatalogEditorPanelHandle } from "./features/catalogs/components/StatusCatalogEditorPanel";
-import type { ColorCatalogEditorPanelHandle } from "./features/catalogs/components/ColorCatalogEditorPanel";
-import { starterColorCatalogDocument } from "./core/catalog/colorCatalog";
-import { createWorkspaceColorsCatalog } from "./features/catalogs/io/colorAppData";
-import { colorsToJson } from "./features/catalogs/model/colorEdit";
-import { useAppCalendar } from "./features/catalogs/hooks/useAppCalendar";
-import { useWorkspaceBinding } from "./features/workspace/hooks/useWorkspaceBinding";
+} from "../features/catalogs/model/fieldExtensionEdit";
+import type { StatusCatalogEditorPanelHandle } from "../features/catalogs/components/StatusCatalogEditorPanel";
+import type { ColorCatalogEditorPanelHandle } from "../features/catalogs/components/ColorCatalogEditorPanel";
+import { starterColorCatalogDocument } from "../core/catalog/colorCatalog";
+import { createWorkspaceColorsCatalog } from "../features/catalogs/io/colorAppData";
+import { colorsToJson } from "../features/catalogs/model/colorEdit";
+import { useAppCalendar } from "../features/catalogs/hooks/useAppCalendar";
+import { useWorkspaceBinding } from "../features/workspace/hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { exportWorkspaceBundleViaTauri } from "./features/workspace/io/workspaceExport";
-import { collectWorkspaceSaveSlots } from "./features/workspace/io/collectWorkspaceSaveSlots";
-import { executeMcpCalendarAction } from "./features/mcp/model/mcpCalendarAction";
+import { exportWorkspaceBundleViaTauri } from "../features/workspace/io/workspaceExport";
+import { collectWorkspaceSaveSlots } from "../features/workspace/io/collectWorkspaceSaveSlots";
+import { executeMcpCalendarAction } from "../features/mcp/model/mcpCalendarAction";
 import {
   assessWorkspaceSaveReady,
   planWorkspaceSave,
@@ -139,50 +139,50 @@ import {
   WORKSPACE_SAVE_ERROR_TITLE,
   WORKSPACE_SAVE_MCP_SUCCESS,
   WORKSPACE_SAVE_SUCCESS_TOAST,
-} from "./features/workspace/model/workspaceSave";
+} from "../features/workspace/model/workspaceSave";
 import {
   pickWorkspaceSavePathViaTauri,
   saveWorkspaceAtPathViaTauri,
-} from "./features/workspace/io/workspaceSaveAppData";
+} from "../features/workspace/io/workspaceSaveAppData";
 import {
   workspaceSaveDefaultDirectory,
   workspaceSaveDefaultSuggestedName,
-} from "./features/workspace/model/workspacePath";
+} from "../features/workspace/model/workspacePath";
 import {
   acceptOpenedWorkspaceViaTauri,
   loadWorkspaceBinding,
-} from "./features/workspace/io/workspaceLoad";
-import { recordRecentWorkspaceViaTauri } from "./features/schedule-file/io/recentFilesAppData";
+} from "../features/workspace/io/workspaceLoad";
+import { recordRecentWorkspaceViaTauri } from "../features/schedule-file/io/recentFilesAppData";
 import {
   buildFieldExtensionExportFiles,
   fieldExtensionExportTooLargeMessage,
   type FieldExtensionExportFile,
-} from "./features/workspace/model/workspaceFieldExtensionExport";
-import { SCHEDULE_FILE_NOT_FOUND } from "./features/schedule-file/model/scheduleFileErrors";
-import { MAX_SCHEDULE_BYTES } from "./features/schedule-file/model/scheduleFileLimits";
+} from "../features/workspace/model/workspaceFieldExtensionExport";
+import { SCHEDULE_FILE_NOT_FOUND } from "../features/schedule-file/model/scheduleFileErrors";
+import { MAX_SCHEDULE_BYTES } from "../features/schedule-file/model/scheduleFileLimits";
 import {
   safeScheduleJsonFilename,
   scheduleJsonFilename,
-} from "./features/schedule-file/model/scheduleFileName";
+} from "../features/schedule-file/model/scheduleFileName";
 import {
   REPLACE_SCHEDULE_APPLIED_BASELINE_SAME_TOAST,
   REPLACE_SCHEDULE_APPLIED_TOAST,
   assessMcpReplaceUiBlocking,
   type ReplaceScheduleDocumentResult,
-} from "./features/mcp/model/replaceSchedule";
-import { assessMcpUiBlocking } from "./features/mcp/model/mcpOperationGate";
-import type { McpActionEnvelope } from "./features/mcp/model/mcpOperationGate";
+} from "../features/mcp/model/replaceSchedule";
+import { assessMcpUiBlocking } from "../features/mcp/model/mcpOperationGate";
+import type { McpActionEnvelope } from "../features/mcp/model/mcpOperationGate";
 import {
   catalogContentsFromEnvelope,
   validateMcpCatalogContents,
   type McpCatalogKind,
-} from "./features/mcp/model/mcpCatalogAction";
-import { writeMembersAtPath } from "./features/catalogs/io/memberAppData";
-import { writeStatusesAtPath } from "./features/catalogs/io/statusAppData";
-import { writeColorsAtPath } from "./features/catalogs/io/colorAppData";
-import { writeFieldExtensionAtPath } from "./features/catalogs/io/fieldExtensionAppData";
-import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
-import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor";
+} from "../features/mcp/model/mcpCatalogAction";
+import { writeMembersAtPath } from "../features/catalogs/io/memberAppData";
+import { writeStatusesAtPath } from "../features/catalogs/io/statusAppData";
+import { writeColorsAtPath } from "../features/catalogs/io/colorAppData";
+import { writeFieldExtensionAtPath } from "../features/catalogs/io/fieldExtensionAppData";
+import type { McpActionResult } from "../features/mcp/model/mcpActionExecutor";
+import { useMcpActionExecutor } from "../features/mcp/hooks/useMcpActionExecutor";
 import {
   createScheduleWindowViaTauri,
   focusScheduleWindowViaTauri,
@@ -192,63 +192,63 @@ import {
   readFocusedWindowLabelViaTauri,
   reportStartupSettledViaTauri,
   requestApplicationQuitViaTauri,
-} from "./features/window/io/windowSessionIo";
-import { errorMessage } from "./model/errors";
-import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
+} from "../features/window/io/windowSessionIo";
+import { errorMessage } from "../model/errors";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
   acceptOpenedScheduleViaTauri,
   checkScheduleFileChangedViaTauri,
   readOpenScheduleFileViaTauri,
   resolveScheduleComparisonPath,
   saveScheduleAtPathViaTauri,
-} from "./features/schedule-file/io/scheduleFileIo";
-import type { McpSetViewPatch } from "./features/mcp/model/mcpSetView";
-import { cloneDocumentForMcpEditPlan } from "./features/mcp/model/mcpEditPlan";
+} from "../features/schedule-file/io/scheduleFileIo";
+import type { McpSetViewPatch } from "../features/mcp/model/mcpSetView";
+import { cloneDocumentForMcpEditPlan } from "../features/mcp/model/mcpEditPlan";
 import {
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
-} from "./features/settings/io/viewPreferences";
-import { writeColorSchemePreference } from "./features/settings/model/colorScheme";
+} from "../features/settings/io/viewPreferences";
+import { writeColorSchemePreference } from "../features/settings/model/colorScheme";
 import {
   desktopFirstRunVisibility,
   isDesktopFirstRunRuntime,
-} from "./features/onboarding/model/firstRunGuidance";
-import { useDesktopFirstRunSession } from "./features/onboarding/hooks/useDesktopFirstRunSession";
+} from "../features/onboarding/model/firstRunGuidance";
+import { useDesktopFirstRunSession } from "../features/onboarding/hooks/useDesktopFirstRunSession";
 import {
   clearPrepareLlmStepsVisible,
   markPrepareLlmStepsVisible,
   readPrepareLlmStepsVisible,
-} from "./features/onboarding/model/firstRunLlmSteps";
-import { hasRecentMenuItems } from "./features/schedule-file/model/recentFilesMenu";
-import { memberMapFromList } from "./features/catalogs/model/assigneeDisplay";
-import { mcpMembersForReadTools } from "./features/mcp/model/screenContext";
+} from "../features/onboarding/model/firstRunLlmSteps";
+import { hasRecentMenuItems } from "../features/schedule-file/model/recentFilesMenu";
+import { memberMapFromList } from "../features/catalogs/model/assigneeDisplay";
+import { mcpMembersForReadTools } from "../features/mcp/model/screenContext";
 import {
   catalogMismatchBannerText,
   catalogMismatchFlags,
   CATALOG_MISMATCH_CLEARED_ANNOUNCEMENT,
   type CatalogMismatchFlags,
-} from "./features/catalogs/model/catalogMismatch";
-import { useFieldExtensionCatalog } from "./features/catalogs/hooks/useFieldExtensionCatalog";
+} from "../features/catalogs/model/catalogMismatch";
+import { useFieldExtensionCatalog } from "../features/catalogs/hooks/useFieldExtensionCatalog";
 import {
   firstFieldKeyCollision,
   formatFieldKeyCollisionMessage,
   knownFieldKeysFromDefs,
   mergeExtensionFieldDefs,
-} from "./core/catalog/fieldExtensionMerge";
-import { parseFieldExtensionCatalogText } from "./features/catalogs/model/fieldExtensionCatalogText";
-import { readFieldExtensionDocumentsForIds } from "./features/catalogs/io/fieldExtensionAppData";
+} from "../core/catalog/fieldExtensionMerge";
+import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
+import { readFieldExtensionDocumentsForIds } from "../features/catalogs/io/fieldExtensionAppData";
 import {
   chartCalendarForDisplay,
   chartMembersForDisplay,
-} from "./features/catalogs/model/chartCatalogDisplay";
-import { BUILTIN_STATUS_ITEMS } from "./core/catalog/statusCatalog";
+} from "../features/catalogs/model/chartCatalogDisplay";
+import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import {
   fileBoundWindowUiRestores,
   scrollAfterWindowUiRestore,
   shouldBumpTimelinePathEpochOnOpen,
   type SchedulePathOpenContext,
-} from "./features/window/model/windowUiStateApply";
+} from "../features/window/model/windowUiStateApply";
 import {
   workspaceCalendarError,
   workspaceMemberCatalogLabel,
@@ -261,7 +261,7 @@ import {
   workspaceFieldExtensionsForDisplay,
   workspaceMergedFieldExtensionsForDisplay,
   workspacePinnedFieldExtensionPluginIds,
-} from "./features/workspace/model/workspaceBindingDisplay";
+} from "../features/workspace/model/workspaceBindingDisplay";
 import {
   readJsonFileLimitedViaTauri,
   WORKSPACE_CALENDAR_MAX_BYTES,
@@ -269,19 +269,19 @@ import {
   WORKSPACE_FIELD_EXTENSIONS_MAX_BYTES,
   WORKSPACE_MEMBERS_MAX_BYTES,
   WORKSPACE_STATUSES_MAX_BYTES,
-} from "./features/workspace/io/workspaceLoad";
-import { useSchedule } from "./hooks/useSchedule";
-import { useAppUpdateFlow } from "./features/app-update/hooks/useAppAutoUpdate";
-import { readStoreDistribution } from "./model/storeDistribution";
-import { UpdateOfferNotice } from "./components/UpdateOfferNotice";
+} from "../features/workspace/io/workspaceLoad";
+import { useSchedule } from "./useSchedule";
+import { useAppUpdateFlow } from "../features/app-update/hooks/useAppAutoUpdate";
+import { readStoreDistribution } from "../model/storeDistribution";
+import { UpdateOfferNotice } from "../components/UpdateOfferNotice";
 import { getVersion } from "@tauri-apps/api/app";
-import { pickSaveableBetaVersion } from "./model/betaRelease";
-import { normalizeVersionLabel } from "./model/releaseNotes";
+import { pickSaveableBetaVersion } from "../model/betaRelease";
+import { normalizeVersionLabel } from "../model/releaseNotes";
 import {
   fetchBetaReleaseTagsViaTauri,
   saveBetaInstallerViaTauri,
-} from "./features/app-update/io/applicationUpdate";
-import { useScheduleFile } from "./hooks/useScheduleFile";
+} from "../features/app-update/io/applicationUpdate";
+import { useScheduleFile } from "../hooks/useScheduleFile";
 import {
   addTopLevelMenuLabel as addTopLevelMenuLabelFromLayout,
   LEGACY_THREE_LEVEL_COUNT,
@@ -291,34 +291,34 @@ import {
   findTaskInDocument,
   listTaskRefsFromDocument,
   HIERARCHY_MISMATCH_MESSAGE,
-} from "./core/schedule/hierarchy";
-import { useSharedSettingsRevision } from "./features/settings/hooks/useSharedSettingsRevision";
-import { useWindowDisplayPersistence } from "./features/window/hooks/useWindowDisplayPersistence";
+} from "../core/schedule/hierarchy";
+import { useSharedSettingsRevision } from "../features/settings/hooks/useSharedSettingsRevision";
+import { useWindowDisplayPersistence } from "../features/window/hooks/useWindowDisplayPersistence";
 import {
   getDesktopWindowDisplayCache,
   registerWindowDisplayPersistListener,
-} from "./features/window/model/windowDisplayDesktopBridge";
-import type { WindowDisplayState } from "./features/window/model/windowDisplayTypes";
-import { useTimelineView } from "./hooks/useTimelineView";
-import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./features/diff/model/scheduleDiff";
-import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./features/diff/model/scheduleDiffLoad";
+} from "../features/window/model/windowDisplayDesktopBridge";
+import type { WindowDisplayState } from "../features/window/model/windowDisplayTypes";
+import { useTimelineView } from "../hooks/useTimelineView";
+import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "../features/diff/model/scheduleDiff";
+import { loadScheduleDiffText as loadScheduleDiffTextCore } from "../features/diff/model/scheduleDiffLoad";
 import {
   emptyDiffNavigationMark,
   resolveDiffNavigation,
   type DiffNavigationMark,
   type DiffRevealPlan,
-} from "./features/diff/model/diffNavigation";
-import type { ScheduleDiffEntry } from "./features/diff/model/scheduleDiffEntry";
+} from "../features/diff/model/diffNavigation";
+import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
 import {
   collapsedSetFromIds,
   defaultScheduleFilterViewState,
-} from "./features/filter/model/scheduleFilterPersistence";
-import type { TaskBarAnchor } from "./model/chartTextMetrics";
+} from "../features/filter/model/scheduleFilterPersistence";
+import type { TaskBarAnchor } from "../model/chartTextMetrics";
 import {
   scrollXToPreserveVisibleBarSpan,
   scrollXToRevealTask,
   visibleBarSpanInChart,
-} from "./model/chartScroll";
+} from "../model/chartScroll";
 import {
   type DiffStripContentKind,
   type DiffStripView,
@@ -326,101 +326,101 @@ import {
   resolveStripAfterAutoLoad,
   resolveStripAfterExplicitLoad,
   shouldDeferBodyUpdate,
-} from "./features/diff/model/diffStripVisibility";
-import { useMcpScreenBridge } from "./features/mcp/hooks/useMcpScreenBridge";
-import { serializeScheduleDocument } from "./features/schedule-file/model/serializeScheduleDocument";
+} from "../features/diff/model/diffStripVisibility";
+import { useMcpScreenBridge } from "../features/mcp/hooks/useMcpScreenBridge";
+import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
 import {
   dependencyCountFromTasks,
   successorIdsFromTasks,
   visibleLinksFromTasks,
-} from "./features/dependency-line/model/dependencyGraph";
+} from "../features/dependency-line/model/dependencyGraph";
 import {
   connectionAddCandidatesForAnchor,
   connectionPairRejection,
   visibleConnectionsFromTasks,
   connectionsForTask,
-} from "./features/dependency-line/model/connectionGraph";
+} from "../features/dependency-line/model/connectionGraph";
 import {
   chartLinkChartStateAfterSelectionChange,
   requestChartLink,
   type ChartLinkKind,
-} from "./features/dependency-line/model/chartLinkMode";
-import { AddConnectionDialog } from "./features/dependency-line/components/AddConnectionDialog";
-import { milestoneLinkedByAnyTask } from "./features/milestone/model/milestones";
+} from "../features/dependency-line/model/chartLinkMode";
+import { AddConnectionDialog } from "../features/dependency-line/components/AddConnectionDialog";
+import { milestoneLinkedByAnyTask } from "../features/milestone/model/milestones";
 import {
   ScheduleExportTooLargeError,
   type ScheduleExportFormat,
-} from "./features/export/model/exportHtml";
+} from "../features/export/model/exportHtml";
 import {
   exportSchedule,
   exportScheduleExcel,
   exportScheduleExcelToPath,
   exportScheduleToPath,
-} from "./features/export/io/scheduleExportFile";
+} from "../features/export/io/scheduleExportFile";
 import {
   type ExcelExportColumnsPreference,
   type ExcelExportFieldColumnsPreference,
-} from "./features/export/model/excelExportColumns";
+} from "../features/export/model/excelExportColumns";
 import {
   readExcelExportColumns,
   readExcelExportFieldColumns,
-} from "./features/export/io/excelExportColumnsStore";
+} from "../features/export/io/excelExportColumnsStore";
 import {
   describeActiveFilters,
   exportTimelineRange,
   milestonesForExport,
-} from "./features/export/model/exportView";
-import { parseDate, todayIso } from "./shared/date/dates";
-import { addDays } from "./shared/date/utcDays";
-import { isoDateAtChartX } from "./shared/chart-space/model/chartScrollMap";
+} from "../features/export/model/exportView";
+import { parseDate, todayIso } from "../shared/date/dates";
+import { addDays } from "../shared/date/utcDays";
+import { isoDateAtChartX } from "../shared/chart-space/model/chartScrollMap";
 import {
   createChartSpace,
   dateToContentX,
-} from "./shared/chart-space/model/chartDateScale";
+} from "../shared/chart-space/model/chartDateScale";
 import {
   clientOffsetInRect,
   clientToStage,
-} from "./shared/chart-space/model/chartClientMap";
-import { resizeEndIso, resizeStartIso } from "./features/bar/model/dragDates";
+} from "../shared/chart-space/model/chartClientMap";
+import { resizeEndIso, resizeStartIso } from "../features/bar/model/dragDates";
 import {
   layoutMilestoneBand,
   milestoneBandHeightPx,
   milestoneGroupIdAtBandY,
   toggleMilestoneGuideLinesForGroup,
   type MilestoneBandLayout,
-} from "./features/milestone/model/milestoneBandLayout";
-import { milestoneBandStageYFromAccumulated } from "./features/milestone/model/milestoneBandY";
-import type { ChartPointer } from "./model/chartHitTest";
-import { useStickyRowLayout } from "./features/row/hooks/useStickyRowLayout";
-import { useSidebarRowReorder } from "./features/row/hooks/useSidebarRowReorder";
+} from "../features/milestone/model/milestoneBandLayout";
+import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
+import type { ChartPointer } from "../model/chartHitTest";
+import { useStickyRowLayout } from "../features/row/hooks/useStickyRowLayout";
+import { useSidebarRowReorder } from "../features/row/hooks/useSidebarRowReorder";
 import {
   scrollYToRevealTask,
   scrollYToShowSelectedTask,
-} from "./features/row/model/stickyRows";
+} from "../features/row/model/stickyRows";
 import {
   findTaskPlace,
-} from "./features/task-edit/model/tasks";
+} from "../features/task-edit/model/tasks";
 import {
   LAYOUT_HEADER_HEIGHT,
   scaledLayoutSizes,
-} from "./model/layoutSizes";
+} from "../model/layoutSizes";
 import {
   computeTimelineRange,
   gridTier,
   taskBarWidthPx,
-} from "./model/timeline";
-import { extraTimelineDaysForRightEdge } from "./model/timelineRightPadding";
+} from "../model/timeline";
+import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type ScheduleId,
   type Task,
-} from "./core/schedule/types";
+} from "../core/schedule/types";
 import {
   AUTO_UPDATE_LS_KEY,
   readAutoUpdateEnabled,
   writeAutoUpdateEnabled,
-} from "./features/app-update/model/autoUpdate";
+} from "../features/app-update/model/autoUpdate";
 import {
   applyResolvedColorScheme,
   COLOR_SCHEME_LS_KEY,
@@ -428,18 +428,18 @@ import {
   resolveColorScheme,
   subscribeSystemColorScheme,
   type ColorSchemePreference,
-} from "./features/settings/model/colorScheme";
-import type { ResolvedColorScheme } from "./shared/design/palette";
+} from "../features/settings/model/colorScheme";
+import type { ResolvedColorScheme } from "../shared/design/palette";
 import {
   readDisplayScalePreference,
   readUiScale,
   writeDisplayScalePreference,
-} from "./features/settings/io/uiScale";
+} from "../features/settings/io/uiScale";
 import {
   resolveUiScale,
   stepDisplayScale,
   type DisplayScalePreference,
-} from "./features/settings/model/uiScale";
+} from "../features/settings/model/uiScale";
 import {
   SIDEBAR_WIDTH_DEFAULT,
   SIDEBAR_WIDTH_MIN,
@@ -447,37 +447,37 @@ import {
   adjustSidebarWidth,
   appliedSidebarWidth,
   nudgeSidebarWidth,
-} from "./features/settings/model/sidebarWidth";
+} from "../features/settings/model/sidebarWidth";
 import {
   readSidebarWidth,
   writeSidebarWidth,
-} from "./features/settings/io/sidebarWidth";
+} from "../features/settings/io/sidebarWidth";
 import {
   readBubbleBorderWidth,
   readRowDensity,
   readShowLightning,
   readSidebarColumns,
-} from "./features/settings/io/viewPreferences";
+} from "../features/settings/io/viewPreferences";
 import type {
   BubbleBorderWidth,
   RowDensity,
   SidebarColumnsPreference,
-} from "./features/settings/model/viewPreferences";
-import { SETTINGS_REVISION_KEY } from "./features/settings/model/sharedSettingsRevision";
-import { bumpSharedSettingsRevision } from "./features/settings/io/sharedSettingsRevision";
+} from "../features/settings/model/viewPreferences";
+import { SETTINGS_REVISION_KEY } from "../features/settings/model/sharedSettingsRevision";
+import { bumpSharedSettingsRevision } from "../features/settings/io/sharedSettingsRevision";
 import {
   adoptMemberCatalogIfPlainUnset,
   seedSampleMemberCatalogOnce,
-} from "./features/catalogs/io/memberAppData";
+} from "../features/catalogs/io/memberAppData";
 import {
   SAMPLE_MEMBERS_CATALOG_ID,
-} from "./sample/ids";
-import { sampleMembersJson } from "./sample/members";
+} from "../sample/ids";
+import { sampleMembersJson } from "../sample/members";
 import {
   SAMPLE_PROJECT_TITLE,
   sampleScheduleDocument,
   sampleScheduleParts,
-} from "./sample/schedule";
+} from "../sample/schedule";
 
 function initialSampleAtOpen(openToday: string) {
   const parts = sampleScheduleParts(openToday);
@@ -1106,18 +1106,18 @@ function App() {
   const applyMergedDocumentRef = useRef<
     (
       document: ScheduleDocument,
-    ) => { before: import("./core/schedule/history").DocumentSnapshot; after: import("./core/schedule/history").DocumentSnapshot } | null
+    ) => { before: import("../core/schedule/history").DocumentSnapshot; after: import("../core/schedule/history").DocumentSnapshot } | null
   >(() => null);
   const externalReloadHistoryUndoRef = useRef<
-    (landed: import("./core/schedule/history").DocumentSnapshot) => void
+    (landed: import("../core/schedule/history").DocumentSnapshot) => void
   >(() => {});
   const externalReloadHistoryRedoRef = useRef<
-    (landed: import("./core/schedule/history").DocumentSnapshot) => void
+    (landed: import("../core/schedule/history").DocumentSnapshot) => void
   >(() => {});
   const explainOverlayRuntimeRef = useRef<{
-    getPlanInput: () => import("./features/explain/model/explainOverlayLayout").PlanExplanationScrollInput | null;
+    getPlanInput: () => import("../features/explain/model/explainOverlayLayout").PlanExplanationScrollInput | null;
     applyScroll: (
-      plan: import("./features/explain/model/explainOverlayLayout").ExplanationScrollPlan,
+      plan: import("../features/explain/model/explainOverlayLayout").ExplanationScrollPlan,
     ) => void;
   } | null>(null);
   const explainOverlayLiveAnchorsRef = useRef<
@@ -1125,7 +1125,7 @@ function App() {
   >(new Map());
   const bubbleMeasuredHeightsRef = useRef<Map<ScheduleId, number>>(new Map());
   const linkPolylinesRef = useRef<
-    readonly import("./features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
+    readonly import("../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
   >([]);
   const schedule = useSchedule(
     SAMPLE_PROJECT_TITLE,
@@ -1570,7 +1570,7 @@ function App() {
 
   const applyWindowUiState = useCallback(
     (
-      state: import("./features/window/model/windowUiStateTypes").WindowUiStateRead,
+      state: import("../features/window/model/windowUiStateTypes").WindowUiStateRead,
       ctx: { previousPath: string | null; nextPath: string | null },
     ) => {
       const restores = fileBoundWindowUiRestores(ctx);

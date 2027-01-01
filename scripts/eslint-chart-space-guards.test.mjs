@@ -66,7 +66,7 @@ const speechBubbleChartSpaceGuardFiles = [
   "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
 ];
 
-const appTsxFile = "src/App.tsx";
+const appTsxFile = "src/app/App.tsx";
 const stickyRowsFile = "src/features/row/model/stickyRows.ts";
 const stickyRowsTestFile = "src/features/row/model/stickyRows.test.ts";
 const sidebarFile = "src/features/sidebar/components/Sidebar.tsx";
@@ -729,7 +729,7 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
-  it("does not run chart-space getBoundingClientRect rule on src/App.tsx", async () => {
+  it("does not run chart-space getBoundingClientRect rule on src/app/App.tsx", async () => {
     const results = await eslint.lintText("const r = stage.getBoundingClientRect();", {
       filePath: path.join(repoRootResolved, appTsxFile),
     });

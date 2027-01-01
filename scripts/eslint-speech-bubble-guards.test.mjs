@@ -76,7 +76,7 @@ describe("speech-bubble eslint rules (RuleTester)", () => {
 
   const layoutFile =
     "src/features/speech-bubble/model/chartBarBubbleLayout.ts";
-  const appFile = "src/App.tsx";
+  const appFile = "src/app/App.tsx";
 
   ruleTester.run(
     "no-scroll-x-math-outside-helper (layout)",
@@ -338,8 +338,8 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
   }
 
   // feature: EDIT-24
-  it("runs scroll layout rule on src/App.tsx", async () => {
-    const appPath = path.join(repoRootResolved, "src/App.tsx");
+  it("runs scroll layout rule on src/app/App.tsx", async () => {
+    const appPath = path.join(repoRootResolved, "src/app/App.tsx");
     const results = await eslint.lintText("const px = dateToX(d) + scrollX;", {
       filePath: appPath,
     });
@@ -485,7 +485,7 @@ export function ChartBarBubbles() {
     "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
     "src/features/speech-bubble/components/SpeechBubbleLayer.tsx",
     "src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx",
-    "src/App.tsx",
+    "src/app/App.tsx",
   ];
 
   // feature: EDIT-24

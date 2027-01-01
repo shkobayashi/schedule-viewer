@@ -17,7 +17,7 @@
 次は `src/features/explain/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **画面マウント** — `App.tsx`、`Timeline.tsx`
-- **状態の組み立て** — `src/hooks/useSchedule.ts`
+- **状態の組み立て** — `src/app/useSchedule.ts`
 - **MCP** — `src/features/mcp/hooks/useMcpActionExecutor.ts`、`src/features/mcp/model/mcpActionExecutor.ts`、`src/features/mcp/model/screenContext.ts`
 - **絞り込み** — `src/features/filter/hooks/useScheduleFilters.ts`
 - **左一覧と試し行** — `src/features/sidebar/`、`src/features/row/`、`src/features/dependency-line/`、`src/features/lightning-line/`

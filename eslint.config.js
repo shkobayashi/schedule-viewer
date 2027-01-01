@@ -899,6 +899,7 @@ export default tseslint.config(
     files: [
       "src/components/**/*.{ts,tsx}",
       "src/*.{ts,tsx}",
+      "src/app/**/*.{ts,tsx}",
       "src/test/**/*.{ts,tsx}",
       "src/hooks/**/*.tsx",
       "e2e/**/*.{ts,tsx}",
@@ -2059,7 +2060,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/App.tsx"],
+    files: ["src/app/App.tsx"],
     plugins: {
       "speech-bubble": speechBubble,
     },

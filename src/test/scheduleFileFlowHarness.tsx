@@ -22,7 +22,7 @@ import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useScheduleFile } from "../hooks/useScheduleFile";
-import { useSchedule } from "../hooks/useSchedule";
+import { useSchedule } from "../app/useSchedule";
 import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
 import { useMemberCatalogEditorOverlay } from "../features/catalogs/hooks/useMemberCatalogEditorOverlay";
 import { useColorCatalog } from "../features/catalogs/hooks/useColorCatalog";

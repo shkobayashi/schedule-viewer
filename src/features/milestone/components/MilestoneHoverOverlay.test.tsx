@@ -114,7 +114,7 @@ describe("MilestoneHoverOverlay", () => {
 
   // feature: VIEW-04
   it("does not set z-index on the milestone hover overlay css rule", () => {
-    const appCss = readFileSync("src/App.css", "utf8");
+    const appCss = readFileSync("src/app/App.css", "utf8");
     const block = cssRuleBlock(appCss, ".milestone-hover-overlay");
     expect(block).not.toMatch(/\bz-index\s*:/);
   });
