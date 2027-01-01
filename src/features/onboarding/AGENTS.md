@@ -11,7 +11,7 @@
 次は種類だけ列挙する。初回案内の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `App.tsx` が初回カード、案内、ショートカット一覧、初回ガイドのフックを載せる
-- **設定** — `SettingsDialog.tsx` と `SettingsDesktopSectionButtons.tsx` がデスクトップ実行かどうかの判定を呼ぶ
+- **設定** — `src/app/layout/SettingsDialog.tsx` と `src/app/layout/SettingsDesktopSectionButtons.tsx` がデスクトップ実行かどうかの判定を呼ぶ
 - **メニュー** — commands の macOS メニューが履歴が空のときの補足文を呼ぶ
 - **状態バー** — `StatusBar` の試験が保存ヒントの文言を呼ぶ
 

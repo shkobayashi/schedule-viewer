@@ -48,7 +48,7 @@ import { emptyTaskSelection, visibleTaskIds } from "../features/task-edit/model/
 import { TaskEditDialog } from "./layout/TaskEditDialog";
 import { TaskNoteDialog } from "../features/task-edit/components/TaskNoteDialog";
 import { Timeline } from "./layout/Timeline";
-import { SettingsDialog } from "../components/SettingsDialog";
+import { SettingsDialog } from "./layout/SettingsDialog";
 import { ExportFormatDialog } from "../features/export/components/ExportFormatDialog";
 import { ActiveFilterBar } from "../features/filter/components/ActiveFilterBar";
 import { AppToast } from "../shared/ui/AppToast";

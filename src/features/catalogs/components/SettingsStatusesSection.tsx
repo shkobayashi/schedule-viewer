@@ -1,13 +1,14 @@
-import type { AppStatusesSettings } from "../features/catalogs/io/statusAppData";
+// 責務: 設定のステータス欄を描く。
+import type { AppStatusesSettings } from "../io/statusAppData";
 import {
   pickStatusesJsonFile,
   statusCatalogIdFromFilename,
-} from "../features/catalogs/io/statusAppData";
+} from "../io/statusAppData";
 import {
   formatStatusesValidationErrors,
   validateStatuses,
-} from "../core/catalog/validateStatuses";
-import { statusSettingsCatalogCopy } from "../features/catalogs/model/settingsCatalogSectionCopy";
+} from "../../../core/catalog/validateStatuses";
+import { statusSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 
 export type SettingsStatusesSectionProps = {

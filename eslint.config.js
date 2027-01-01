@@ -325,7 +325,7 @@ const hierarchyEditPublicModelImportPath =
 
 /** 機能外から import してよい catalogs モジュール（拡張子なし・パスは features/catalogs/ 以降） */
 const catalogsPublicImportPath =
-  "(?:model/assigneeDisplay|model/calendarCatalogId|model/calendarEdit|model/catalogEditorCopy|model/catalogMismatch|model/catalogSelectionCleared|model/chartCatalogDisplay|model/colorEdit|model/fieldDefinitionEdit|model/fieldExtensionCatalogText|model/fieldExtensionEdit|model/memberEdit|model/settingsCalendarSectionCopy|model/settingsCatalogSectionCopy|model/statusDisplay|model/statusEdit|model/stripUtf8Bom|io/calendarAppData|io/catalogAppDataLoader|io/colorAppData|io/fieldExtensionAppData|io/memberAppData|io/statusAppData|hooks/useAppCalendar|hooks/useColorCatalog|hooks/useColorCatalogEditorOverlay|hooks/useFieldExtensionCatalog|hooks/useFieldExtensionEditorOverlay|hooks/useMemberCatalog|hooks/useMemberCatalogEditorOverlay|hooks/useStatusCatalog|hooks/useStatusCatalogEditorOverlay|components/ColorCatalogEditorOverlay|components/ColorCatalogEditorPanel|components/FieldExtensionEditorOverlay|components/MemberCatalogEditorOverlay|components/MemberCatalogEditorPanel|components/StatusCatalogEditorOverlay|components/StatusCatalogEditorPanel)";
+  "(?:model/assigneeDisplay|model/calendarCatalogId|model/calendarEdit|model/catalogEditorCopy|model/catalogMismatch|model/catalogSelectionCleared|model/chartCatalogDisplay|model/colorEdit|model/fieldDefinitionEdit|model/fieldExtensionCatalogText|model/fieldExtensionEdit|model/memberEdit|model/settingsCalendarSectionCopy|model/settingsCatalogSectionCopy|model/statusDisplay|model/statusEdit|model/stripUtf8Bom|io/calendarAppData|io/catalogAppDataLoader|io/colorAppData|io/fieldExtensionAppData|io/memberAppData|io/statusAppData|hooks/useAppCalendar|hooks/useColorCatalog|hooks/useColorCatalogEditorOverlay|hooks/useFieldExtensionCatalog|hooks/useFieldExtensionEditorOverlay|hooks/useMemberCatalog|hooks/useMemberCatalogEditorOverlay|hooks/useStatusCatalog|hooks/useStatusCatalogEditorOverlay|components/ColorCatalogEditorOverlay|components/ColorCatalogEditorPanel|components/FieldExtensionEditorOverlay|components/MemberCatalogEditorOverlay|components/MemberCatalogEditorPanel|components/StatusCatalogEditorOverlay|components/StatusCatalogEditorPanel|components/SettingsCatalogSection|components/SettingsMembersSection|components/SettingsColorsSection|components/SettingsStatusesSection|components/SettingsCalendarSection)";
 
 /** 他機能から import してよい catalogs の公開 model のみ */
 const catalogsPublicModelImportPath =
@@ -333,7 +333,7 @@ const catalogsPublicModelImportPath =
 
 /** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
 const settingsPublicImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences|io/tauriRuntime)";
 
 /** 他機能から import してよい settings の公開 model のみ */
 const settingsPublicModelImportPath =
@@ -341,7 +341,7 @@ const settingsPublicModelImportPath =
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
 const appUpdatePublicImportPath =
-  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate)";
+  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate|io/appVersion|io/openExternalUrl)";
 
 /** 他機能から import してよい app-update の公開 model のみ */
 const appUpdatePublicModelImportPath = "(?:model/autoUpdate)";

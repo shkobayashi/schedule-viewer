@@ -1,13 +1,14 @@
-import type { AppColorsSettings } from "../features/catalogs/io/colorAppData";
+// 責務: 設定の色の欄を描く。
+import type { AppColorsSettings } from "../io/colorAppData";
 import {
   pickColorsJsonFile,
   colorCatalogIdFromFilename,
-} from "../features/catalogs/io/colorAppData";
+} from "../io/colorAppData";
 import {
   formatColorsValidationErrors,
   validateColors,
-} from "../core/catalog/validateColors";
-import { colorSettingsCatalogCopy } from "../features/catalogs/model/settingsCatalogSectionCopy";
+} from "../../../core/catalog/validateColors";
+import { colorSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 
 export type SettingsColorsSectionProps = {
