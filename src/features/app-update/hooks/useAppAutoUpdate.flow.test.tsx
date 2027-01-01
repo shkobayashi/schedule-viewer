@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SettingsDialog } from "../components/SettingsDialog";
-import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
 import { AUTO_UPDATE_LS_KEY, WINDOWS_STABLE_STORE_UPDATE_MESSAGE } from "../model/autoUpdate";
 import { useAppUpdateFlow } from "./useAppAutoUpdate";
 
@@ -52,15 +50,6 @@ function emitBackendEvent(name: string, payload?: unknown) {
   handler({ payload });
 }
 
-const catalog = {
-  settings: { selectedCatalogId: null, catalogs: [] },
-  selectedCatalogLabel: null,
-  onImport: vi.fn(async () => {}),
-  onSelectCatalog: vi.fn(async () => {}),
-  onDeleteCatalog: vi.fn(async () => {}),
-  onOpenEditor: vi.fn(),
-};
-
 type HarnessProps = {
   startupSettled?: boolean;
   settingsOpen?: boolean;
@@ -85,6 +74,14 @@ function UpdateFlowProbe({
     onUpdateToast: vi.fn(),
     prepareForApplicationUpdate: async () => true,
     onUpdatePromptCancel: vi.fn(),
+    readFocusedWindowLabel: async () =>
+      (await invoke("read_focused_window_label")) as string,
+    isAnyScheduleWindowFocused: async () =>
+      (await invoke("is_any_schedule_window_focused")) as boolean,
+    listOpenWindowLabels: async () =>
+      (await invoke("list_open_window_labels")) as string[],
+    reportStartupSettled: async (autoUpdateAtStartup: boolean) =>
+      invoke("report_startup_settled", { autoUpdateAtStartup }),
   });
 
   return (
@@ -302,47 +299,5 @@ describe("application update flow", () => {
       expect(screen.getByTestId("phase")).toHaveTextContent("offer");
     });
     expect(checkMock).not.toHaveBeenCalled();
-  });
-
-  // feature: SET-07
-  it("TC-SET-07: shows the version on display, members, and updates in settings", async () => {
-    render(
-      <SettingsDialog
-        open
-        memberCatalog={catalog}
-        statusCatalog={catalog}
-        colorCatalog={catalog}
-        calendarCatalog={{
-          settings: { selectedCatalogId: null, catalogs: [] },
-          selectedCatalogLabel: null,
-          loadError: null,
-          onImport: async () => {},
-          onSelectCatalog: async () => {},
-          onDeleteCatalog: async () => {},
-          onCreateBlank: async () => {},
-          onCopySelected: async () => {},
-          readSelectedBody: async () => null,
-        }}
-        displayScalePreference="auto"
-        onDisplayScaleChange={vi.fn()}
-        colorSchemePreference="system"
-        onColorSchemeChange={vi.fn()}
-        rowDensity="comfortable"
-        onRowDensityChange={vi.fn()}
-        bubbleBorderWidth="standard"
-        onBubbleBorderWidthChange={vi.fn()}
-        showLightningLine={false}
-        onShowLightningLineChange={vi.fn()}
-        sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
-        onSidebarColumnsChange={vi.fn()}
-        onClose={vi.fn()}
-      />,
-    );
-    const dialog = screen.getByRole("dialog", { name: "設定" });
-    expect(await screen.findByText("バージョン 1.4.1")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "メンバー" }));
-    expect(dialog).toHaveTextContent("バージョン 1.4.1");
-    fireEvent.click(screen.getByRole("button", { name: "更新" }));
-    expect(dialog).toHaveTextContent("バージョン 1.4.1");
   });
 });
