@@ -13,6 +13,7 @@ import type {
 } from "../core/schedule/types";
 import { errorMessage } from "../model/errors";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
+import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
@@ -21,7 +22,6 @@ import {
   openScheduleViaTauri,
   scheduleJsonFilename,
   scheduleParentDirectory,
-  serializeScheduleDocument,
   SCHEDULE_FILE_NOT_FOUND,
 } from "../model/scheduleFile";
 import { useScheduleExternalReload } from "./scheduleFile/useScheduleExternalReload";

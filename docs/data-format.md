@@ -255,7 +255,7 @@
 
 ## 保存時の出力
 
-アプリが書くスケジュール JSON は [src/core/schedule/serialize.ts](../src/core/schedule/serialize.ts) のキー順で、2スペースのインデントである（[src/model/scheduleFile.ts](../src/model/scheduleFile.ts) の `serializeScheduleDocument`）。
+アプリが書くスケジュール JSON は [src/core/schedule/serialize.ts](../src/core/schedule/serialize.ts) のキー順で、2スペースのインデントである（[src/features/schedule-file/model/serializeScheduleDocument.ts](../src/features/schedule-file/model/serializeScheduleDocument.ts) の `serializeScheduleDocument`）。
 
 キーの順は `schemaVersion`、`title`、`milestoneGroups`、`milestones` のあと、繋がりがあるときだけ `connections` を置き、吹き出しがあるときだけ `bubbles` を置き、階層の定義が無いときは `categories`、あるときは `levels` と `outline` である。吹き出しの各要素は `id`、`target`、`attach`、`dx`、`dy`、`width`、`text` の順で、地や文字色・太字・サイズ・寄せがあるときだけ `fill`、`textColor`、`bold`、`fontSize`、`textAlign` を `text` の直後に付ける（キー順は `fill`、`textColor`、`bold`、`fontSize`、`textAlign`）。マイルストングループは `id`、`name`。マイルストンは `id`、`name`、`date`、`confidence`、`groupId` の順である。カテゴリは `id`、`name`、`groups`、グループは `id`、`name`、`tasks` の順である。タスクは `id`、`name`、`start`、`end`、`assigneeId`、`status`、`progress`、`confidence`、`predecessors`、`milestoneId` の順で、項目があるときだけ `todos` を付け、タグがあるときだけ `tags` を付け、値があるときだけ `fieldValues` を付け、ノートがあるときだけ最後に `note` を付ける。`fieldValues` のキー順は、使用中の拡張項目の定義の並びに合わせる。空白だけのノートは書かない。保存時は各タグの前後の空白を除き、空は捨て、重複は先のものを残す。
 

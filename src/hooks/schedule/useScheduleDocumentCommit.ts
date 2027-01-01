@@ -21,7 +21,7 @@ import {
   REPLACE_SCHEDULE_REJECT_REASON,
   type ReplaceScheduleDocumentResult,
 } from "../../features/mcp/model/replaceSchedule";
-import { serializeScheduleDocument } from "../../model/scheduleFile";
+import { serializeScheduleDocument } from "../../features/schedule-file/model/serializeScheduleDocument";
 import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
 import {
   emptyTaskSelection,
