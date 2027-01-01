@@ -10,7 +10,7 @@
 
 次は種類だけ列挙する。読み込み前検証、解析、直列化、ファイル操作の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **ファイル読み込みと保存** — `useScheduleFile.ts` が本機能のフックと `io/` を呼び、解析結果を受け取り、直列化を呼ぶ。差分と MCP のファイル読みと保存は、画面の組み立てが `io/` の関数を渡す。窓操作と見方の読み書きも、`useScheduleFile.ts` が本機能のフックへ渡す
+- **ファイル読み込みと保存** — `useScheduleFile.ts` が本機能のフックと `io/` を呼び、解析結果を受け取り、直列化を呼ぶ。差分と MCP のファイル読みと保存は、画面の組み立てが `io/` の関数を渡す。窓操作と見方の読み書きと、設定ファイルの読み込みも、`useScheduleFile.ts` が本機能のフックへ渡す
 - **画面マウント** — `App.tsx` が本機能のダイアログを載せる
 - **文書確定** — `useScheduleDocumentCommit.ts` が直列化を呼ぶ
 - **検証スクリプト** — `scripts/check-schedule.ts` と `scripts/validate-schedule-cli.ts` が読み込み前検証を呼ぶ

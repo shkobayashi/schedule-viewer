@@ -106,9 +106,10 @@ import { classifyOpenedJson } from "../features/workspace/model/workspaceJson";
 import {
   acceptOpenedWorkspaceViaTauri,
   openWorkspaceFromFile,
+  readJsonFileLimitedViaTauri,
   reloadWorkspaceFromDisk,
   type WorkspaceOpened,
-} from "../model/workspaceLoad";
+} from "../features/workspace/io/workspaceLoad";
 import {
   WORKSPACE_DESKTOP_ONLY_DIALOG_TITLE,
   WORKSPACE_DESKTOP_ONLY_MESSAGE,
@@ -1074,6 +1075,11 @@ export function useScheduleFile({
       readWindowStartupViaTauri,
       recordPendingWorkspaceStartupStageViaTauri,
       takePendingScheduleWindowOpenViaTauri,
+    },
+    workspaceLoad: {
+      readJsonFileLimitedViaTauri,
+      openWorkspaceFromFile,
+      acceptOpenedWorkspaceViaTauri,
     },
   });
 
