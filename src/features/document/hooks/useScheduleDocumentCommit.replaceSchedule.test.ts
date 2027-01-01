@@ -1,17 +1,19 @@
 /** @vitest-environment jsdom */
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { DocumentSnapshot } from "../../core/schedule/history";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
-} from "../../features/mcp/model/replaceSchedule";
-import { sampleScheduleDocument } from "../../sample/schedule";
+} from "../../mcp/model/replaceSchedule";
+import { sampleScheduleDocument } from "../../../sample/schedule";
 import {
   useScheduleDocumentCommit,
   type ScheduleDocumentCommitBridge,
 } from "./useScheduleDocumentCommit";
+import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
+import type { ScheduleSelectionSetters } from "./useScheduleDocumentCommit";
 
-function makeBridge(): ScheduleDocumentCommitBridge {
+function makeDocumentSetters(): ScheduleDocumentSetters {
   return {
     setTitle: vi.fn(),
     setCategories: vi.fn(),
@@ -21,9 +23,19 @@ function makeBridge(): ScheduleDocumentCommitBridge {
     setOutline: vi.fn(),
     setConnections: vi.fn(),
     setBubbles: vi.fn(),
+  };
+}
+
+function makeSelectionSetters(): ScheduleSelectionSetters {
+  return {
+    setTaskSelection: vi.fn(),
+  };
+}
+
+function makeBridge(): ScheduleDocumentCommitBridge {
+  return {
     setHiddenMilestoneGroupIds: vi.fn(),
     setHiddenMilestoneIds: vi.fn(),
-    setTaskSelection: vi.fn(),
     setLineageTaskId: vi.fn(),
     setDuplicatingTaskId: vi.fn(),
     setEditingNoteTaskId: vi.fn(),
@@ -63,6 +75,8 @@ function initialSnapshot(): DocumentSnapshot {
 describe("replaceScheduleDocument reject reason", () => {
   it("returns startup_recovery while blockDocumentEditsRef blocks edits", () => {
     const documentRef = { current: initialSnapshot() };
+    const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const blockDocumentEditsRef = { current: true };
     const { result } = renderHook(() =>
@@ -73,6 +87,8 @@ describe("replaceScheduleDocument reject reason", () => {
         initialMilestones: documentRef.current.milestones,
         effectiveFieldDefs: [],
         documentRef,
+        documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
         blockDocumentEditsRef,
       }),
@@ -86,6 +102,8 @@ describe("replaceScheduleDocument reject reason", () => {
 
   it("does not report startup_recovery after document edits are allowed", () => {
     const documentRef = { current: initialSnapshot() };
+    const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const blockDocumentEditsRef = { current: false };
     const { result } = renderHook(() =>
@@ -96,6 +114,8 @@ describe("replaceScheduleDocument reject reason", () => {
         initialMilestones: documentRef.current.milestones,
         effectiveFieldDefs: [],
         documentRef,
+        documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
         blockDocumentEditsRef,
       }),
@@ -106,11 +126,14 @@ describe("replaceScheduleDocument reject reason", () => {
     if (unchanged.outcome === "rejected") {
       expect(unchanged.reason).not.toBe(REPLACE_SCHEDULE_REJECT_REASON.startupRecovery);
     }
+    const nextTitle = `${sameDoc.title}-mcp`;
     expect(
       result.current.replaceScheduleDocument({
         ...sameDoc,
-        title: `${sameDoc.title}-mcp`,
+        title: nextTitle,
       }).outcome,
     ).toBe("applied");
+    expect(documentSetters.setTitle).toHaveBeenCalledWith(nextTitle);
+    expect(documentSetters.setCategories).toHaveBeenCalled();
   });
 });

@@ -12,7 +12,7 @@
 
 - **ファイル読み込みと保存** — `useScheduleFile.ts` が本機能のフックと `io/` を呼び、解析結果を受け取り、直列化を呼ぶ。差分と MCP のファイル読みと保存は、画面の組み立てが `io/` の関数を渡す。窓操作と見方の読み書きと、設定ファイルの読み込みも、`useScheduleFile.ts` が本機能のフックへ渡す
 - **画面マウント** — `App.tsx` が本機能のダイアログを載せる
-- **文書確定** — `useScheduleDocumentCommit.ts` が直列化を呼ぶ
+- **文書確定** — `src/features/document/hooks/useScheduleDocumentCommit.ts` が直列化を呼ぶ
 - **検証スクリプト** — `scripts/check-schedule.ts` と `scripts/validate-schedule-cli.ts` が読み込み前検証を呼ぶ
 - **持ち出しスキル** — write-schedule の検証バンドルが同じ検証を含む
 - **他機能** — task-edit、hierarchy-edit、dependency-line、diff が検証エラーの日本語整形を呼ぶ。diff と mcp は解析も呼ぶ。mcp はディスクのハッシュ不一致のエラーコードも呼ぶ。explain と mcp の試験は直列化を呼ぶ。workspace、diff、mcp はファイル名と上限を呼ぶ。filter の保存フックはブラウザ保存の橋と定数を読む

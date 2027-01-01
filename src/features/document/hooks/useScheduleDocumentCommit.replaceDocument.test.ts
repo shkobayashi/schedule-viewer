@@ -1,15 +1,17 @@
 /** @vitest-environment jsdom */
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { DocumentSnapshot } from "../../core/schedule/history";
-import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
-import { sampleScheduleDocument } from "../../sample/schedule";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilterPersistence";
+import { sampleScheduleDocument } from "../../../sample/schedule";
 import {
   useScheduleDocumentCommit,
   type ScheduleDocumentCommitBridge,
 } from "./useScheduleDocumentCommit";
+import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
+import type { ScheduleSelectionSetters } from "./useScheduleDocumentCommit";
 
-function makeBridge(): ScheduleDocumentCommitBridge {
+function makeDocumentSetters(): ScheduleDocumentSetters {
   return {
     setTitle: vi.fn(),
     setCategories: vi.fn(),
@@ -19,9 +21,19 @@ function makeBridge(): ScheduleDocumentCommitBridge {
     setOutline: vi.fn(),
     setConnections: vi.fn(),
     setBubbles: vi.fn(),
+  };
+}
+
+function makeSelectionSetters(): ScheduleSelectionSetters {
+  return {
+    setTaskSelection: vi.fn(),
+  };
+}
+
+function makeBridge(): ScheduleDocumentCommitBridge {
+  return {
     setHiddenMilestoneGroupIds: vi.fn(),
     setHiddenMilestoneIds: vi.fn(),
-    setTaskSelection: vi.fn(),
     setLineageTaskId: vi.fn(),
     setDuplicatingTaskId: vi.fn(),
     setEditingNoteTaskId: vi.fn(),
@@ -61,6 +73,8 @@ function initialSnapshot(): DocumentSnapshot {
 describe("replaceDocument file-bound view reset", () => {
   it("resets filters and band marks to defaults without touching display prefs", () => {
     const documentRef = { current: initialSnapshot() };
+    const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
@@ -70,11 +84,20 @@ describe("replaceDocument file-bound view reset", () => {
         initialMilestones: documentRef.current.milestones,
         effectiveFieldDefs: [],
         documentRef,
+        documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
       }),
     );
     const defaults = defaultScheduleFilterViewState();
-    result.current.replaceDocument(sampleScheduleDocument());
+    const opened = sampleScheduleDocument();
+    result.current.replaceDocument(opened);
+    expect(documentSetters.setTitle).toHaveBeenCalledWith(opened.title);
+    expect(documentSetters.setCategories).toHaveBeenCalledWith(opened.categories);
+    expect(documentSetters.setMilestoneGroups).toHaveBeenCalledWith(
+      opened.milestoneGroups,
+    );
+    expect(documentSetters.setMilestones).toHaveBeenCalledWith(opened.milestones);
     expect(bridgeRef.current.setFilters).toHaveBeenCalledWith(defaults.filters);
     expect(bridgeRef.current.setSearchField).toHaveBeenCalledWith(
       defaults.searchField,
@@ -85,13 +108,15 @@ describe("replaceDocument file-bound view reset", () => {
     expect(bridgeRef.current.setHiddenMilestoneIds).toHaveBeenCalledWith(
       defaults.hiddenMilestoneIds,
     );
-    expect(bridgeRef.current.setTaskSelection).toHaveBeenCalled();
+    expect(selectionSetters.setTaskSelection).toHaveBeenCalled();
     expect(bridgeRef.current.setLineageTaskId).toHaveBeenCalledWith(null);
     expect(bridgeRef.current.setCollapsed).toHaveBeenCalledWith(new Set());
   });
 
   it("keeps filters and collapse when resetFileBoundView is false (same file reopen)", () => {
     const documentRef = { current: initialSnapshot() };
+    const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
@@ -101,6 +126,8 @@ describe("replaceDocument file-bound view reset", () => {
         initialMilestones: documentRef.current.milestones,
         effectiveFieldDefs: [],
         documentRef,
+        documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
       }),
     );

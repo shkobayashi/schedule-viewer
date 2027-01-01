@@ -14,7 +14,7 @@ model・io・hooks・docs の分担と依存の向きは [docs/architecture.md](
 - **設定** — `SettingsDialog.tsx` が登録用 JSON、JSON 作成スキルの道具の選択判定、スキルの配置を呼ぶ
 - **説明** — 説明の model が読み取りの見える行と編集計画を呼ぶ
 - **吹き出し** — 吹き出しの部品が PNG から外す印を呼ぶ
-- **文書の確定** — `useScheduleDocumentCommit.ts` が編集計画と置き換えを呼ぶ
+- **文書の確定** — `src/features/document/hooks/useScheduleDocumentCommit.ts` が編集計画と置き換えを呼ぶ
 - **自動更新** — 操作のフックがアプリ更新の model の書き込みを呼ぶ
 
 ## import 境界

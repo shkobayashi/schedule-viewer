@@ -4,13 +4,14 @@
 
 ## 層と依存
 
-model・hooks・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/` を import しない。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared を読んでよい。`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。マイルストンの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウントとポインタホスト** — タイムラインへの帯の載せ方、全体ジェスチャ、コンテキストメニューからダイアログを開く配線
+- **文書確定** — `useSchedule.ts` が編集対象のフックと追加・編集・削除・日付移動のフックを呼び、core の確定型と文書の控えを渡す
 - **スケジュール型・検証・マイグレーション** — `milestones` / `milestoneGroups` フィールドと文書全体の検証
 - **チャート横断の菱形幾何** — `src/model/taskBarLayout.ts` の菱形サイズ・位置。帯上の当たりは `src/model/chartHitTest.ts`（例: `milestoneMarkHit`）
 - **HTML・Excel 書き出しのオーケストレーション** — 期間や帯の有無を決めてから、本機能の `model/excelMilestone.ts` などを呼ぶ側
@@ -60,6 +61,8 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/MilestoneEditDialog.tsx](components/MilestoneEditDialog.tsx) | マイルストン編集ダイアログの入力と保存を扱う。 |
 | [components/MilestoneField.tsx](components/MilestoneField.tsx) | 詳細と複製の対応マイルストン欄で候補を選ばせる。 |
 | [components/MilestoneHoverOverlay.tsx](components/MilestoneHoverOverlay.tsx) | 切り詰めたマイルストン名のホバー全文を帯の上に重ねる。 |
+| [hooks/useMilestoneEditDialogs.ts](hooks/useMilestoneEditDialogs.ts) | マイルストン編集の対象を保持し、開閉と文書差し替え時の整理を扱う。 |
+| [hooks/useMilestoneMutations.ts](hooks/useMilestoneMutations.ts) | マイルストンの追加、編集、削除、日付移動、確度の確定を文書へ反映する。 |
 | [hooks/useTimelineMilestoneHover.ts](hooks/useTimelineMilestoneHover.ts) | マイルストン帯のホバー対象を保持し、表示用の解決結果を返す。 |
 | [model/excelMilestone.ts](model/excelMilestone.ts) | Excel 書き出し用にマイルストン行と日付セルの印を組み立てる。 |
 | [model/milestoneBandLayout.ts](model/milestoneBandLayout.ts) | マイルストン帯の段、名前の幅、切り詰め、点線の幾何を扱う。 |

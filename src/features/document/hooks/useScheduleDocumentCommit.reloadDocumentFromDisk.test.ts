@@ -1,15 +1,17 @@
 /** @vitest-environment jsdom */
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { DocumentSnapshot } from "../../core/schedule/history";
-import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
-import { sampleScheduleDocument } from "../../sample/schedule";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilterPersistence";
+import { sampleScheduleDocument } from "../../../sample/schedule";
 import {
   useScheduleDocumentCommit,
   type ScheduleDocumentCommitBridge,
 } from "./useScheduleDocumentCommit";
+import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
+import type { ScheduleSelectionSetters } from "./useScheduleDocumentCommit";
 
-function makeBridge(): ScheduleDocumentCommitBridge {
+function makeDocumentSetters(): ScheduleDocumentSetters {
   return {
     setTitle: vi.fn(),
     setCategories: vi.fn(),
@@ -19,9 +21,19 @@ function makeBridge(): ScheduleDocumentCommitBridge {
     setOutline: vi.fn(),
     setConnections: vi.fn(),
     setBubbles: vi.fn(),
+  };
+}
+
+function makeSelectionSetters(): ScheduleSelectionSetters {
+  return {
+    setTaskSelection: vi.fn(),
+  };
+}
+
+function makeBridge(): ScheduleDocumentCommitBridge {
+  return {
     setHiddenMilestoneGroupIds: vi.fn(),
     setHiddenMilestoneIds: vi.fn(),
-    setTaskSelection: vi.fn(),
     setLineageTaskId: vi.fn(),
     setDuplicatingTaskId: vi.fn(),
     setEditingNoteTaskId: vi.fn(),
@@ -61,6 +73,8 @@ function initialSnapshot(): DocumentSnapshot {
 describe("reloadDocumentFromDisk — external reflect / same path", () => {
   it("does not reset filters, collapse, or selection defaults", () => {
     const documentRef = { current: initialSnapshot() };
+    const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
@@ -70,11 +84,17 @@ describe("reloadDocumentFromDisk — external reflect / same path", () => {
         initialMilestones: documentRef.current.milestones,
         effectiveFieldDefs: [],
         documentRef,
+        documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
       }),
     );
     const defaults = defaultScheduleFilterViewState();
-    result.current.reloadDocumentFromDisk(sampleScheduleDocument());
+    const opened = sampleScheduleDocument();
+    result.current.reloadDocumentFromDisk(opened);
+    expect(documentSetters.setTitle).toHaveBeenCalledWith(opened.title);
+    expect(documentSetters.setCategories).toHaveBeenCalledWith(opened.categories);
+    expect(documentSetters.setMilestones).toHaveBeenCalledWith(opened.milestones);
     expect(bridgeRef.current.setFilters).not.toHaveBeenCalledWith(
       defaults.filters,
     );
@@ -82,7 +102,7 @@ describe("reloadDocumentFromDisk — external reflect / same path", () => {
       defaults.searchField,
     );
     expect(bridgeRef.current.setCollapsed).not.toHaveBeenCalledWith(new Set());
-    expect(bridgeRef.current.setTaskSelection).not.toHaveBeenCalled();
+    expect(selectionSetters.setTaskSelection).not.toHaveBeenCalled();
     expect(bridgeRef.current.setLineageTaskId).not.toHaveBeenCalled();
   });
 });

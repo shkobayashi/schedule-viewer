@@ -4,7 +4,7 @@
 
 ## 層と依存
 
-model・hooks・components・operations・test・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+model・hooks・components・operations・test・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 不変条件
 
@@ -17,6 +17,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 次の種類の接続は機能ディレクトリの外にある。吹き出しの振る舞いを変えたら、同じ変更で接続側も読む。
 
 - 画面へのマウントと全体ジェスチャ
+- 文書確定 — `useSchedule.ts` が編集要求のフックと作成・本文・移動・付け替え・幅・見た目・削除のフックを呼び、core の確定型を渡す
 - スケジュール JSON の検証（吹き出しフィールド）
 - HTML・Excel 書き出し
 - 差分表示
@@ -74,6 +75,8 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [hooks/useSpeechBubbleBoxInteraction.ts](hooks/useSpeechBubbleBoxInteraction.ts) | 箱の移動、幅変更、押下時の選択記録、ウィンドウの pointer を扱う。 |
 | [hooks/useSpeechBubbleDragEscape.ts](hooks/useSpeechBubbleDragEscape.ts) | ドラッグ中の Esc で、押下時点の選択へ戻す。 |
 | [hooks/useSpeechBubbleDragInteractionLock.ts](hooks/useSpeechBubbleDragInteractionLock.ts) | ドラッグ中に、対象以外のポインター操作を止める。 |
+| [hooks/useSpeechBubbleEditRequests.ts](hooks/useSpeechBubbleEditRequests.ts) | 吹き出しの編集要求と編集中の対象を保持し、開始と取り消しを扱う。 |
+| [hooks/useSpeechBubbleMutations.ts](hooks/useSpeechBubbleMutations.ts) | 吹き出しの作成、本文、移動、付け替え、幅、見た目、削除を文書へ反映する。 |
 | [hooks/useSpeechBubblePointer.ts](hooks/useSpeechBubblePointer.ts) | 吹き出し選択中に、外側で離したら選択を外す。 |
 | [hooks/useSpeechBubblePointerTrace.ts](hooks/useSpeechBubblePointerTrace.ts) | 開発用に、吹き出し上のポインター軌跡を記録する。 |
 | [hooks/useSpeechBubbleSelectionGesture.ts](hooks/useSpeechBubbleSelectionGesture.ts) | 部位へのポインター操作から、吹き出しの選択ジェスチャを決める。 |

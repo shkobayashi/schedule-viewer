@@ -4,13 +4,14 @@
 
 ## 層と依存
 
-model・hooks・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/` を import しない。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared を読んでよい。`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。行の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウントとポインタホスト** — 一覧とチャートへの行の載せ方はホスト側。握りドラッグの状態機械は `hooks/useSidebarRowReorder.ts`。`App.tsx` が `viewportRef` を所有しこの hook を呼び、戻りを `src/features/sidebar/components/Sidebar.tsx` に渡す。`src/features/sidebar/components/Sidebar.tsx` は行のマウントとゴースト・挿入マーカーの描画を担う。固定見出しの段の配線は `hooks/useStickyRowLayout.ts`、選択行の縦スクロールは `App.tsx`
+- **文書確定** — `useSchedule.ts` が並べ替えのプレビューと確定のフックを呼び、core の確定型を渡す
 - **絞り込み判定** — `src/features/filter/model/taskFilters.ts`。可視行の組み立ては本機能の `model/rows.ts` がこれを呼ぶ
 - **タスク検索** — `src/features/task-edit/model/tasks.ts` の `findTaskById`
 - **行の高さトークン** — 画面の倍率付き高さは `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は同じファイルの `LAYOUT_ROW_HEIGHT` である
@@ -49,6 +50,8 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | ファイル | 責務 |
 | --- | --- |
 | [components/TimelineStickyParentRows.tsx](components/TimelineStickyParentRows.tsx) | スクロールで固定する親行のチャート描画内容を組み立てる。 |
+| [hooks/useRowReorderPreview.ts](hooks/useRowReorderPreview.ts) | 並べ替えのプレビュー対象を保持し、開始と取り消しを扱う。 |
+| [hooks/useScheduleRowReorder.ts](hooks/useScheduleRowReorder.ts) | 並べ替え中の仮の行と、離したときの確定を文書へ反映する。 |
 | [hooks/useSidebarRowReorder.ts](hooks/useSidebarRowReorder.ts) | 左一覧の握りドラッグによる行の並べ替え開始、プレビュー、確定、取り消しを扱う。 |
 | [hooks/useStickyRowLayout.ts](hooks/useStickyRowLayout.ts) | 可視行と縦スクロールから、固定見出しの段を組み立てる。 |
 | [model/categoryOrder.ts](model/categoryOrder.ts) | カテゴリの並べ替え可否、挿入位置、縦範囲を扱う。 |

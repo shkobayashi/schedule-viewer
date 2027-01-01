@@ -1,4 +1,4 @@
-// 責務: 系統の起点と繋がりを辿る状態を保持する。
+// 責務: 系統の起点と繋がりを辿る状態と、文書差し替え時の整理を保持する。
 
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -17,6 +17,8 @@ import {
   type ScheduleLevelDef,
   type TaskConnection,
 } from "../../../core/schedule/types";
+import { pruneSelectionAndLineageForDocument } from "../../document/model/scheduleViewPrune";
+import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
 import { nextLineageToggleState } from "./scheduleLineageToggle";
 
 export type UseScheduleLineageParams = {
@@ -128,6 +130,20 @@ export function useScheduleLineage({
     setLineageIncludesConnections(false);
   }, [clearExplanationOnHumanViewChange]);
 
+  const pruneLineageForDocument = useCallback((snapshot: DocumentSnapshot) => {
+    setLineageTaskId((current) => {
+      const pruned = pruneSelectionAndLineageForDocument(
+        snapshot,
+        emptyTaskSelection(),
+        current,
+      );
+      if (pruned.clearLineageIncludesConnections) {
+        setLineageIncludesConnections(false);
+      }
+      return pruned.lineageTaskId;
+    });
+  }, []);
+
   return {
     lineageTaskId,
     setLineageTaskId,
@@ -139,5 +155,6 @@ export function useScheduleLineage({
     showLineage,
     showLineageWithConnections,
     clearLineage,
+    pruneLineageForDocument,
   };
 }
