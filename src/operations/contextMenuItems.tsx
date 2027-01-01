@@ -1,26 +1,15 @@
-import { Copy, GitBranch, Pencil, StickyNote, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import {
-  hasOtherVisibleMilestoneBandGroup,
-  hasOtherVisibleMilestoneMark,
-} from "../features/filter/model/filterChips";
+  buildCategoryContextMenuItems,
+  buildGroupContextMenuItems,
+  buildOutlineContextMenuItems,
+} from "../features/hierarchy-edit/operations/hierarchyContextMenu";
 import {
-  findOutlineBranchLevelIndex,
-  taskParentLevelIndex,
-} from "../features/hierarchy-edit/model/outlineCrud";
-import {
-  confidenceToggleShortcutHint,
-  deleteShortcutHint,
-  duplicateTaskShortcutHint,
-  editShortcutHint,
-  connectionLinkShortcutHint,
-  lineageToggleShortcutHint,
-  noteShortcutHint,
-} from "../model/shortcuts";
-import {
-  canDeleteCategory,
-  canDeleteGroup,
-} from "../features/task-edit/model/tasks";
-import { findTaskInDocument } from "../core/schedule/hierarchy";
+  buildAddMilestoneContextMenuItems,
+  buildMilestoneContextMenuItems,
+  buildMilestoneGroupContextMenuItems,
+} from "../features/milestone/operations/milestoneContextMenu";
+import { buildTaskContextMenuItems } from "../features/task-edit/operations/taskContextMenu";
 import {
   speechBubblePickerColor,
   type SpeechBubbleFontSizePatch,
@@ -36,9 +25,7 @@ import type {
   SpeechBubble,
   Task,
 } from "../core/schedule/types";
-import {
-  contextMenuLabel,
-} from "../shared/operations/operationLabelLink";
+import { contextMenuLabel } from "../shared/operations/operationLabelLink";
 import { OPERATION_ID } from "../shared/operations/operationIds";
 import { speechBubbleAddMenuItem } from "../features/speech-bubble/operations/speechBubbleAddMenu";
 import type {
@@ -331,76 +318,15 @@ export function buildContextMenuItems(
     return items;
   }
   if (target.kind === "milestone") {
-    const milestoneId = target.milestoneId;
-    const milestone = milestones.find((item) => item.id === milestoneId);
-    const milestoneItems: ContextMenuItem[] = [
-      speechBubbleAddMenuItem(() => {
-        if (milestoneContextMenu != null) {
-          handlers.createSpeechBubbleForMilestoneContextMenu(
-            milestoneId,
-            milestoneContextMenu.clientX,
-            milestoneContextMenu.clientY,
-          );
-        }
-      }),
-      {
-        type: "item",
-        id: OPERATION_ID.hideMilestoneMark,
-        label: contextMenuLabel(OPERATION_ID.hideMilestoneMark),
-        onSelect: () => handlers.setMilestoneMarkVisible(milestoneId, false),
-      },
-      ...(hasOtherVisibleMilestoneMark(
-        visibleMilestoneGroupIds,
-        milestones,
-        hiddenMilestoneIdSet,
-        milestoneId,
-      )
-        ? [
-            {
-              type: "item" as const,
-              id: OPERATION_ID.showOnlyMilestoneMark,
-              label: contextMenuLabel(OPERATION_ID.showOnlyMilestoneMark),
-              onSelect: () => handlers.showOnlyMilestoneMark(milestoneId),
-            },
-          ]
-        : []),
-      {
-        type: "item",
-        id: OPERATION_ID.editMilestone,
-        label: contextMenuLabel(OPERATION_ID.editMilestone),
-        icon: <Pencil size={14} strokeWidth={2} />,
-        onSelect: () => handlers.openMilestoneEdit(milestoneId),
-      },
-      ...(milestone
-        ? [
-            {
-              type: "item" as const,
-              id: OPERATION_ID.toggleMilestoneConfidence,
-              label: contextMenuLabel(OPERATION_ID.toggleMilestoneConfidence, {
-                tentative: milestone.confidence === "tentative",
-              }),
-              onSelect: () => {
-                handlers.setMilestoneConfidence(
-                  milestoneId,
-                  milestone.confidence === "tentative"
-                    ? "committed"
-                    : "tentative",
-                );
-              },
-            },
-          ]
-        : []),
-      { type: "separator", id: "milestone-sep" },
-      {
-        type: "item",
-        id: OPERATION_ID.deleteMilestone,
-        label: contextMenuLabel(OPERATION_ID.deleteMilestone),
-        danger: true,
-        icon: <Trash2 size={14} strokeWidth={2} />,
-        onSelect: () => handlers.setDeleteMilestoneId(milestoneId),
-      },
-    ];
-    return milestoneItems;
+    return buildMilestoneContextMenuItems({
+      milestoneId: target.milestoneId,
+      milestones,
+      visibleMilestoneGroupIds,
+      hiddenMilestoneIdSet,
+      handlers,
+      milestoneContextMenu,
+      addSpeechBubbleItem: speechBubbleAddMenuItem(() => undefined),
+    });
   }
   if (target.kind === "link") {
     const { fromId, toId, linkKind } = target;
@@ -432,265 +358,56 @@ export function buildContextMenuItems(
     ];
   }
   if (target.kind === "addMilestone") {
-    const { date, groupId } = target;
-    return [
-      {
-        type: "item",
-        id: OPERATION_ID.addMilestone,
-        label: contextMenuLabel(OPERATION_ID.addMilestone),
-        onSelect: () => handlers.openAddMilestone(date, groupId),
-      },
-    ];
+    return buildAddMilestoneContextMenuItems({
+      date: target.date,
+      groupId: target.groupId,
+      handlers,
+    });
   }
   if (target.kind === "milestoneGroup") {
-    const groupId = target.groupId;
-    const items: ContextMenuItem[] = [
-      {
-        type: "item",
-        id: OPERATION_ID.hideMilestoneGroup,
-        label: contextMenuLabel(OPERATION_ID.hideMilestoneGroup),
-        onSelect: () => handlers.setMilestoneGroupVisible(groupId, false),
-      },
-    ];
-    if (
-      hasOtherVisibleMilestoneBandGroup(
-        visibleMilestoneGroupIds,
-        milestones,
-        groupId,
-      )
-    ) {
-      items.push({
-        type: "item",
-        id: OPERATION_ID.showOnlyMilestoneGroup,
-        label: contextMenuLabel(OPERATION_ID.showOnlyMilestoneGroup),
-        onSelect: () => handlers.showOnlyMilestoneGroup(groupId),
-      });
-    }
-    return items;
+    return buildMilestoneGroupContextMenuItems({
+      groupId: target.groupId,
+      milestones,
+      visibleMilestoneGroupIds,
+      handlers,
+    });
   }
   if (target.kind === "category") {
-    const { id } = target;
-    const items: ContextMenuItem[] = [
-      {
-        type: "item",
-        id: OPERATION_ID.renameHierarchy,
-        label: contextMenuLabel(OPERATION_ID.renameHierarchy),
-        onSelect: () => handlers.openHierarchyEdit("category", id),
-      },
-      {
-        type: "item",
-        id: OPERATION_ID.addCategoryBelow,
-        label: contextMenuLabel(OPERATION_ID.addCategoryBelow),
-        onSelect: () => handlers.openAddCategoryAfter(id),
-      },
-      {
-        type: "item",
-        id: OPERATION_ID.addGroupToCategory,
-        label: contextMenuLabel(OPERATION_ID.addGroupToCategory),
-        onSelect: () => handlers.openAddGroupToCategory(id),
-      },
-      speechBubbleAddMenuItem(() => handlers.createSpeechBubbleForRow(id)),
-    ];
-    if (canDeleteCategory([...categories], id)) {
-      items.push(
-        { type: "separator", id: "category-sep" },
-        {
-          type: "item",
-          id: OPERATION_ID.deleteHierarchy,
-          label: contextMenuLabel(OPERATION_ID.deleteHierarchy),
-          danger: true,
-          icon: <Trash2 size={14} strokeWidth={2} />,
-          onSelect: () => handlers.openDeleteHierarchy("category", id),
-        },
-      );
-    }
-    return items;
+    return buildCategoryContextMenuItems({
+      id: target.id,
+      categories,
+      handlers,
+      addSpeechBubbleItem: speechBubbleAddMenuItem(() => undefined),
+    });
   }
   if (target.kind === "group") {
-    const { id } = target;
-    const items: ContextMenuItem[] = [
-      {
-        type: "item",
-        id: OPERATION_ID.renameHierarchy,
-        label: contextMenuLabel(OPERATION_ID.renameHierarchy),
-        onSelect: () => handlers.openHierarchyEdit("group", id),
-      },
-      {
-        type: "item",
-        id: OPERATION_ID.addGroupBelow,
-        label: contextMenuLabel(OPERATION_ID.addGroupBelow),
-        onSelect: () => handlers.openAddGroupAfter(id),
-      },
-      speechBubbleAddMenuItem(() => handlers.createSpeechBubbleForRow(id)),
-    ];
-    if (canDeleteGroup([...categories], id)) {
-      items.push(
-        { type: "separator", id: "group-sep" },
-        {
-          type: "item",
-          id: OPERATION_ID.deleteHierarchy,
-          label: contextMenuLabel(OPERATION_ID.deleteHierarchy),
-          danger: true,
-          icon: <Trash2 size={14} strokeWidth={2} />,
-          onSelect: () => handlers.openDeleteHierarchy("group", id),
-        },
-      );
-    }
-    return items;
+    return buildGroupContextMenuItems({
+      id: target.id,
+      categories,
+      handlers,
+      addSpeechBubbleItem: speechBubbleAddMenuItem(() => undefined),
+    });
   }
   if (target.kind === "hierarchy") {
-    if (!hierarchyAligned || levels == null || outline == null) {
-      return [];
-    }
-    const { id } = target;
-    const levelIndex = findOutlineBranchLevelIndex(outline, id);
-    if (levelIndex == null) return [];
-    const levelName = levels[levelIndex]?.name ?? "階層";
-    const items: ContextMenuItem[] = [
-      {
-        type: "item",
-        id: OPERATION_ID.renameHierarchy,
-        label: contextMenuLabel(OPERATION_ID.renameHierarchy),
-        onSelect: () => handlers.openHierarchyEdit("outline", id),
-      },
-      {
-        type: "item",
-        id: OPERATION_ID.addOutlineSibling,
-        label: contextMenuLabel(OPERATION_ID.addOutlineSibling, { levelName }),
-        onSelect: () => handlers.openAddOutlineSiblingAfter(id),
-      },
-    ];
-    if (levelIndex < taskParentLevelIndex(levels.length)) {
-      const childName = levels[levelIndex + 1]?.name ?? "階層";
-      items.push({
-        type: "item",
-        id: OPERATION_ID.addOutlineChild,
-        label: contextMenuLabel(OPERATION_ID.addOutlineChild, { childName }),
-        onSelect: () => handlers.openAddOutlineChild(id),
-      });
-    }
-    items.push(speechBubbleAddMenuItem(() => handlers.createSpeechBubbleForRow(id)));
-    if (canDeleteOutlineBranch(id)) {
-      items.push(
-        { type: "separator", id: "hierarchy-sep" },
-        {
-          type: "item",
-          id: OPERATION_ID.deleteHierarchy,
-          label: contextMenuLabel(OPERATION_ID.deleteHierarchy),
-          danger: true,
-          icon: <Trash2 size={14} strokeWidth={2} />,
-          onSelect: () => handlers.openDeleteHierarchy("outline", id),
-        },
-      );
-    }
-    return items;
+    return buildOutlineContextMenuItems({
+      id: target.id,
+      outline,
+      levels,
+      hierarchyAligned,
+      canDeleteOutlineBranch,
+      handlers,
+      addSpeechBubbleItem: speechBubbleAddMenuItem(() => undefined),
+    });
   }
-  const taskId = target.taskId;
-  const task = findTaskInDocument(
-    [...categories],
-    outline ?? undefined,
-    taskId,
-  );
-  if (selectedTaskCount > 1) {
-    return [
-      {
-        type: "item",
-        id: OPERATION_ID.deleteTask,
-        label: contextMenuLabel(OPERATION_ID.deleteTask),
-        danger: true,
-        icon: <Trash2 size={14} strokeWidth={2} />,
-        shortcut: deleteShortcutHint(),
-        onSelect: () => handlers.setDeleteOpen(true),
-      },
-    ];
-  }
-  const lineageActive = lineageTaskId === taskId;
-  return [
-    {
-      type: "item",
-      id: OPERATION_ID.editTask,
-      label: contextMenuLabel(OPERATION_ID.editTask),
-      icon: <Pencil size={14} strokeWidth={2} />,
-      shortcut: editShortcutHint(),
-      onSelect: () => {
-        if (task) handlers.openTaskForEdit(task);
-      },
-    },
-    {
-      type: "item",
-      id: OPERATION_ID.duplicateTask,
-      label: contextMenuLabel(OPERATION_ID.duplicateTask),
-      icon: <Copy size={14} strokeWidth={2} />,
-      shortcut: duplicateTaskShortcutHint(),
-      onSelect: () => handlers.openDuplicateDialog(taskId),
-    },
-    { type: "separator", id: "task-sep-1" },
-    ...(task
-      ? [
-          {
-            type: "item" as const,
-            id: OPERATION_ID.toggleTaskConfidence,
-            label: contextMenuLabel(OPERATION_ID.toggleTaskConfidence, {
-              tentative: task.confidence === "tentative",
-            }),
-            shortcut: confidenceToggleShortcutHint(commandKey),
-            onSelect: () => {
-              handlers.setTaskConfidence(
-                taskId,
-                task.confidence === "tentative" ? "committed" : "tentative",
-              );
-            },
-          },
-        ]
-      : []),
-    {
-      type: "item",
-      id: OPERATION_ID.note,
-      label: contextMenuLabel(OPERATION_ID.note),
-      icon: <StickyNote size={14} strokeWidth={2} />,
-      shortcut: noteShortcutHint(commandKey),
-      onSelect: () => handlers.openTaskNoteDialog(taskId),
-    },
-    speechBubbleAddMenuItem(() => {
-      if (taskContextMenu != null) {
-        handlers.createSpeechBubbleForTaskContextMenu(
-          taskId,
-          taskContextMenu.surface,
-          taskContextMenu.clientX,
-          taskContextMenu.clientY,
-        );
-      } else {
-        handlers.createSpeechBubbleForRow(taskId);
-      }
-    }),
-    { type: "separator", id: "task-sep-2" },
-    {
-      type: "item",
-      id: OPERATION_ID.toggleLineage,
-      label: contextMenuLabel(OPERATION_ID.toggleLineage, { lineageActive }),
-      icon: <GitBranch size={14} strokeWidth={2} />,
-      shortcut: lineageToggleShortcutHint(commandKey),
-      onSelect: () => {
-        if (lineageActive) handlers.clearLineage();
-        else handlers.showLineage(taskId);
-      },
-    },
-    {
-      type: "item",
-      id: OPERATION_ID.addConnection,
-      label: contextMenuLabel(OPERATION_ID.addConnection),
-      shortcut: connectionLinkShortcutHint(commandKey),
-      onSelect: () => handlers.startConnectionLink(taskId),
-    },
-    { type: "separator", id: "task-sep-3" },
-    {
-      type: "item",
-      id: OPERATION_ID.deleteTask,
-      label: contextMenuLabel(OPERATION_ID.deleteTask),
-      danger: true,
-      icon: <Trash2 size={14} strokeWidth={2} />,
-      shortcut: deleteShortcutHint(),
-      onSelect: () => handlers.setDeleteOpen(true),
-    },
-  ];
+  return buildTaskContextMenuItems({
+    taskId: target.taskId,
+    categories,
+    outline,
+    selectedTaskCount,
+    lineageTaskId,
+    commandKey,
+    handlers,
+    taskContextMenu,
+    addSpeechBubbleItem: speechBubbleAddMenuItem(() => undefined),
+  });
 }

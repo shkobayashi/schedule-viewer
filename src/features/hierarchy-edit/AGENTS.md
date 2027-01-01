@@ -1,10 +1,10 @@
 # 階層編集機能（`src/features/hierarchy-edit/`）
 
-見出しの追加・削除・改名、アウトライン上のタスク操作、段定義の編集、行の種類判定に触れる純粋関数、階層の改名・追加・削除と段定義の確定フック、階層・見出し・改名・削除のダイアログ、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。縦線の案内は `src/model/hierarchyGuide.ts` に残る。
+見出しの追加・削除・改名、アウトライン上のタスク操作、段定義の編集、行の種類判定に触れる純粋関数、階層の改名・追加・削除と段定義の確定フック、階層・見出し・改名・削除のダイアログ、カテゴリ・グループ・見出し行の右クリック項目、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。縦線の案内は `src/model/hierarchyGuide.ts` に残る。
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared を読んでよい。`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared を読んでよい。`operations/` はカテゴリ、グループ、見出し行の右クリック項目を組み立てる。`io/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
@@ -40,4 +40,5 @@
 | [model/hierarchyRowKind.ts](model/hierarchyRowKind.ts) | 段の位置から行の種類を返す。 |
 | [model/outlineCrud.ts](model/outlineCrud.ts) | 見出しの追加・削除・改名と兄弟挿入を扱う。 |
 | [model/outlineTasks.ts](model/outlineTasks.ts) | アウトライン上のタスクの検索・移動・編集を扱う。 |
+| [operations/hierarchyContextMenu.tsx](operations/hierarchyContextMenu.tsx) | カテゴリ、グループ、見出し行の右クリック項目を組み立てる。 |
 <!-- feature-file-index:end -->
