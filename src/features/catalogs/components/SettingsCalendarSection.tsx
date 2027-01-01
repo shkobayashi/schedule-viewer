@@ -1,23 +1,24 @@
+// 責務: 設定のカレンダー欄を描く。
 import { useState } from "react";
-import type { AppCalendarSettings } from "../features/catalogs/io/calendarAppData";
-import { calendarCatalogIdFromFilename } from "../features/catalogs/model/calendarCatalogId";
-import { pickCalendarJsonFile } from "../features/catalogs/io/calendarAppData";
+import type { AppCalendarSettings } from "../io/calendarAppData";
+import { calendarCatalogIdFromFilename } from "../model/calendarCatalogId";
+import { pickCalendarJsonFile } from "../io/calendarAppData";
 import {
   calendarDocumentToJson,
   defaultWeekendCalendarDocument,
   nextCalendarCatalogId,
-} from "../features/catalogs/model/calendarEdit";
-import { isCalendarsCatalogSelectionClearedNotice } from "../features/catalogs/model/catalogSelectionCleared";
+} from "../model/calendarEdit";
+import { isCalendarsCatalogSelectionClearedNotice } from "../model/catalogSelectionCleared";
 import {
   formatCalendarValidationErrors,
   validateCalendar,
-} from "../core/catalog/validateCalendar";
+} from "../../../core/catalog/validateCalendar";
 import {
   CALENDAR_SETTINGS_CATALOG_UI,
   CALENDAR_SETTINGS_NOTE,
   calendarSettingsCatalogCopy,
   SETTINGS_CATALOG_SHARED_COPY,
-} from "../features/catalogs/model/settingsCalendarSectionCopy";
+} from "../model/settingsCalendarSectionCopy";
 
 export type SettingsCalendarSectionProps = {
   settings: AppCalendarSettings;

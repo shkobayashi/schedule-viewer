@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { openUrl } from "@tauri-apps/plugin-opener";
-import changelogMd from "../../CHANGELOG.md?raw";
+import { openExternalUrl } from "../../features/app-update/io/openExternalUrl";
+import changelogMd from "../../../CHANGELOG.md?raw";
 import {
   bundledChangelogCategoryKey,
   parseBundledChangelogVersions,
   type BundledReleaseNotesVersion,
-} from "../model/releaseNotes";
+} from "../../model/releaseNotes";
 
 const GITHUB_REPO = "shkobayashi/schedule-viewer";
 
@@ -126,7 +126,7 @@ function ChangelogVersionEntry({
                           className="settings-changelog-issue-link"
                           aria-label={`Issue ${num}`}
                           onClick={() => {
-                            void openUrl(
+                            void openExternalUrl(
                               `https://github.com/${GITHUB_REPO}/issues/${num}`,
                             );
                           }}

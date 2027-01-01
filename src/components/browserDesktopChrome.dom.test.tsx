@@ -5,8 +5,8 @@ import { isTauri } from "@tauri-apps/api/core";
 import { AppMenu } from "../features/commands/components/AppMenu";
 import { CommandPalette } from "../features/commands/components/CommandPalette";
 import { FirstRunHintCard } from "../features/onboarding/components/FirstRunHintCard";
-import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
-import { SettingsDialog } from "./SettingsDialog";
+import { SettingsDesktopSectionButtons } from "../app/layout/SettingsDesktopSectionButtons";
+import { SettingsDialog } from "../app/layout/SettingsDialog";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
 import { useDesktopFirstRunSession } from "../features/onboarding/hooks/useDesktopFirstRunSession";
 import {

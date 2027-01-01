@@ -1,6 +1,6 @@
 # 設定機能（`src/features/settings/`）
 
-配色の好み、ファイルに結びつく見方の引き継ぎ、行の密度、吹き出しの枠、イナズマ線、左一覧の列、表示サイズ、一覧の幅、共有設定の改訂キーと通知に触れる純粋関数と読み書き、改訂の購読フック、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`SettingsDialog.tsx`）。
+配色の好み、ファイルに結びつく見方の引き継ぎ、行の密度、吹き出しの枠、イナズマ線、左一覧の列、表示サイズ、一覧の幅、共有設定の改訂キーと通知、デスクトップの Tauri 実行判定に触れる純粋関数と読み書き、改訂の購読フック、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`src/app/layout/SettingsDialog.tsx`）。
 
 ## 層と依存
 
@@ -22,7 +22,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/viewPreferences.ts` と `model/sharedSettingsRevision.ts` は専用の単体試験を置かない。`io/uiScale.desktop.test.ts` はデスクトップ版の表示サイズ保存の試験で、対応する本番は `io/uiScale.ts` である。`io/sidebarWidth.test.ts` は一覧の幅の保存の試験で、対応する本番は `io/sidebarWidth.ts` である。`io/sharedSettingsRevision.test.ts` は改訂の書き込みの試験で、対応する本番は `io/sharedSettingsRevision.ts` である。`hooks/useSharedSettingsRevision.test.ts` は改訂の購読の試験で、対応する本番は `hooks/useSharedSettingsRevision.ts` である。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`io/viewPreferences.ts`、`io/tauriRuntime.ts`、`model/sharedSettingsRevision.ts` は専用の単体試験を置かない。`io/uiScale.desktop.test.ts` はデスクトップ版の表示サイズ保存の試験で、対応する本番は `io/uiScale.ts` である。`io/sidebarWidth.test.ts` は一覧の幅の保存の試験で、対応する本番は `io/sidebarWidth.ts` である。`io/sharedSettingsRevision.test.ts` は改訂の書き込みの試験で、対応する本番は `io/sharedSettingsRevision.ts` である。`hooks/useSharedSettingsRevision.test.ts` は改訂の購読の試験で、対応する本番は `hooks/useSharedSettingsRevision.ts` である。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -34,6 +34,7 @@
 | [hooks/useSharedSettingsRevision.ts](hooks/useSharedSettingsRevision.ts) | 他ウィンドウの共有設定の変更を受けて読み直す。 |
 | [io/sharedSettingsRevision.ts](io/sharedSettingsRevision.ts) | 共有設定の改訂を localStorage に書き、他ウィンドウへ知らせる。 |
 | [io/sidebarWidth.ts](io/sidebarWidth.ts) | 左一覧の希望幅の読み書きを扱う。 |
+| [io/tauriRuntime.ts](io/tauriRuntime.ts) | デスクトップの Tauri 実行かどうかを返す。 |
 | [io/uiScale.ts](io/uiScale.ts) | 表示サイズの読み書きを扱う。 |
 | [io/viewPreferences.ts](io/viewPreferences.ts) | 行の密度、吹き出しの枠、イナズマ線、左一覧の列の読み書きを扱う。 |
 | [model/colorScheme.ts](model/colorScheme.ts) | 配色の好みの読み書きと、画面への適用を扱う。 |

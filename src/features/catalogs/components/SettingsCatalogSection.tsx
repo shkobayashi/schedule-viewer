@@ -1,9 +1,10 @@
+// 責務: 設定のカタログ節の共通枠を描く。
 import { useState, type ReactNode } from "react";
-import type { AppCatalogSettings } from "../features/catalogs/io/catalogAppDataLoader";
+import type { AppCatalogSettings } from "../io/catalogAppDataLoader";
 import {
   SETTINGS_CATALOG_SHARED_COPY,
   type SettingsCatalogSectionKindCopy,
-} from "../features/catalogs/model/settingsCatalogSectionCopy";
+} from "../model/settingsCatalogSectionCopy";
 
 export type SettingsCatalogSectionProps = {
   settings: AppCatalogSettings;

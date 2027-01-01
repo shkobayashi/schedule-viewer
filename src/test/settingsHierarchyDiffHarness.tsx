@@ -9,7 +9,7 @@ import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/Hie
 import { HierarchyNameDialog } from "../features/hierarchy-edit/components/HierarchyNameDialog";
 import { MemberCatalogEditorOverlay } from "../features/catalogs/components/MemberCatalogEditorOverlay";
 import { OutlineHeadingAddDialog } from "../features/hierarchy-edit/components/OutlineHeadingAddDialog";
-import { SettingsDialog } from "../components/SettingsDialog";
+import { SettingsDialog } from "../app/layout/SettingsDialog";
 import { StatusBar } from "../app/layout/StatusBar";
 import { StatusCatalogEditorOverlay } from "../features/catalogs/components/StatusCatalogEditorOverlay";
 import { TaskDetailPanel } from "../app/layout/TaskDetailPanel";

@@ -1,76 +1,76 @@
 import {
   SettingsStatusesSection,
   type SettingsStatusesSectionProps,
-} from "./SettingsStatusesSection";
+} from "../../features/catalogs/components/SettingsStatusesSection";
 import {
   SettingsMembersSection,
   type SettingsMembersSectionProps,
-} from "./SettingsMembersSection";
+} from "../../features/catalogs/components/SettingsMembersSection";
 import {
   SettingsColorsSection,
   type SettingsColorsSectionProps,
-} from "./SettingsColorsSection";
+} from "../../features/catalogs/components/SettingsColorsSection";
 import { useEffect, useRef, useState } from "react";
-import { getVersion } from "@tauri-apps/api/app";
-import { isTauri } from "@tauri-apps/api/core";
-import { isDesktopFirstRunRuntime } from "../features/onboarding/model/firstRunGuidance";
+import { getAppVersion } from "../../features/app-update/io/appVersion";
+import { readIsTauri } from "../../features/settings/io/tauriRuntime";
+import { isDesktopFirstRunRuntime } from "../../features/onboarding/model/firstRunGuidance";
 import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
-import packageJson from "../../package.json";
-import { SettingsCalendarSection } from "./SettingsCalendarSection";
-import type { SettingsCalendarSectionProps } from "./SettingsCalendarSection";
-import { errorMessage } from "../model/errors";
+import packageJson from "../../../package.json";
+import { SettingsCalendarSection } from "../../features/catalogs/components/SettingsCalendarSection";
+import type { SettingsCalendarSectionProps } from "../../features/catalogs/components/SettingsCalendarSection";
+import { errorMessage } from "../../model/errors";
 
-import { usesCommandKey } from "../features/commands/model/shortcuts";
-import { ModalDialog } from "../shared/ui/ModalDialog";
-import { SpeechBubblePointerTraceSettings } from "../features/speech-bubble/components/SpeechBubblePointerTraceSettings";
+import { usesCommandKey } from "../../features/commands/model/shortcuts";
+import { ModalDialog } from "../../shared/ui/ModalDialog";
+import { SpeechBubblePointerTraceSettings } from "../../features/speech-bubble/components/SpeechBubblePointerTraceSettings";
 import { SettingsChangelogHistory } from "./SettingsChangelogHistory";
 import {
   COLOR_SCHEME_OPTIONS,
   parseColorSchemePreference,
   writeColorSchemePreference,
   type ColorSchemePreference,
-} from "../features/settings/model/colorScheme";
+} from "../../features/settings/model/colorScheme";
 import {
   DISPLAY_SCALE_OPTIONS,
   parseDisplayScalePreference,
   type DisplayScalePreference,
-} from "../features/settings/model/uiScale";
-import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
+} from "../../features/settings/model/uiScale";
+import { writeDisplayScalePreference } from "../../features/settings/io/uiScale";
 import {
   SIDEBAR_COLUMN_LABELS,
   type BubbleBorderWidth,
   type RowDensity,
   type SidebarColumnId,
   type SidebarColumnsPreference,
-} from "../features/settings/model/viewPreferences";
+} from "../../features/settings/model/viewPreferences";
 import {
   writeBubbleBorderWidth,
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
-} from "../features/settings/io/viewPreferences";
+} from "../../features/settings/io/viewPreferences";
 import {
   defaultJsonSkillToolSelection,
   hasJsonSkillToolSelection,
   type JsonSkillToolSelection,
-} from "../features/mcp/model/jsonSkillToolSelection";
+} from "../../features/mcp/model/jsonSkillToolSelection";
 import {
   fetchJsonSkillHomeDirs,
   installJsonSkills,
   pickJsonSkillFolder,
   uninstallJsonSkills,
   type JsonSkillScope,
-} from "../features/mcp/io/jsonSkills";
+} from "../../features/mcp/io/jsonSkills";
 import {
   installReadScreenSkill,
   uninstallReadScreenSkill,
-} from "../features/mcp/io/readScreenSkill";
-import { normalizeVersionLabel } from "../model/releaseNotes";
-import { fetchMcpConfigJson } from "../features/mcp/io/mcpRegistration";
-import { UpdateOfferNotice } from "../app/layout/UpdateOfferNotice";
-import type { ApplicationUpdateUiPhase } from "../model/appUpdateUi";
-import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
-import { workspaceFileDisplayLabel } from "../features/workspace/model/workspaceDisplay";
+} from "../../features/mcp/io/readScreenSkill";
+import { normalizeVersionLabel } from "../../model/releaseNotes";
+import { fetchMcpConfigJson } from "../../features/mcp/io/mcpRegistration";
+import { UpdateOfferNotice } from "./UpdateOfferNotice";
+import type { ApplicationUpdateUiPhase } from "../../model/appUpdateUi";
+import type { WorkspaceWindowBinding } from "../../core/catalog/workspaceTypes";
+import { workspaceFileDisplayLabel } from "../../features/workspace/model/workspaceDisplay";
 import {
   workspaceBindingSummary,
   workspaceCalendarError,
@@ -78,10 +78,10 @@ import {
   workspaceMemberError,
   workspaceStatusesError,
   workspaceColorsError,
-} from "../features/workspace/model/workspaceBindingDisplay";
-import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
-import { pickFieldExtensionsJsonFile } from "../features/catalogs/io/fieldExtensionAppData";
-import type { AppFieldExtensionsSettings } from "../core/catalog/fieldExtensionTypes";
+} from "../../features/workspace/model/workspaceBindingDisplay";
+import { parseFieldExtensionCatalogText } from "../../features/catalogs/model/fieldExtensionCatalogText";
+import { pickFieldExtensionsJsonFile } from "../../features/catalogs/io/fieldExtensionAppData";
+import type { AppFieldExtensionsSettings } from "../../core/catalog/fieldExtensionTypes";
 
 function formatAppVersionLine(raw: string): string {
   const normalized = normalizeVersionLabel(raw);
@@ -93,18 +93,18 @@ function formatAppVersionLine(raw: string): string {
 let cachedAppVersionLine: string | null = null;
 let appVersionFetchPromise: Promise<void> | null = null;
 
-if (!isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)) {
+if (!isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)) {
   cachedAppVersionLine = formatAppVersionLine(packageJson.version);
 }
 
 function fetchAppVersionLineIfNeeded(): Promise<void> {
   if (cachedAppVersionLine !== null) return Promise.resolve();
-  if (!isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)) {
+  if (!isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)) {
     cachedAppVersionLine = formatAppVersionLine(packageJson.version);
     return Promise.resolve();
   }
   if (appVersionFetchPromise) return appVersionFetchPromise;
-  appVersionFetchPromise = getVersion()
+  appVersionFetchPromise = getAppVersion()
     .then((version) => {
       cachedAppVersionLine = formatAppVersionLine(version);
     })
@@ -181,7 +181,7 @@ type SettingsDialogProps = {
 };
 
 function betaInstallerPlatform(): "windows" | "linux" | null {
-  if (!isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)) return null;
+  if (!isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)) return null;
   const ua = navigator.userAgent;
   if (/Win/i.test(ua)) return "windows";
   if (/Linux/i.test(ua)) return "linux";
@@ -286,7 +286,7 @@ export function SettingsDialog({
   }, [section]);
 
   useEffect(() => {
-    if (!open || section !== "mcp" || !isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)) return;
+    if (!open || section !== "mcp" || !isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)) return;
     void fetchMcpConfigJson().then((json) => {
       setMcpConfig(json ?? "");
     });
@@ -375,7 +375,7 @@ export function SettingsDialog({
       readScreenToolsTouched.current = false;
       return;
     }
-    if (!isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)) return;
+    if (!isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)) return;
     let cancelled = false;
     const allTools: JsonSkillToolSelection = {
       cursor: true,
@@ -521,7 +521,7 @@ export function SettingsDialog({
   };
 
   const handlePickJsonSkillFolder = async () => {
-    if (!isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)) return;
+    if (!isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -1252,7 +1252,7 @@ export function SettingsDialog({
                 )}
               </>
             ) : null}
-            {section === "mcp" && isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE) ? (
+            {section === "mcp" && isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE) ? (
               <>
                 <h3 className="settings-changelog-heading">mcp.json に登録する</h3>
                 <p className="settings-note">
@@ -1378,7 +1378,7 @@ export function SettingsDialog({
                 ) : null}
               </>
             ) : null}
-            {section === "updates" && isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE) ? (
+            {section === "updates" && isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE) ? (
               storeDistribution ? (
                 <>
                   <p className="settings-note">
@@ -1483,12 +1483,12 @@ export function SettingsDialog({
                   には入れず、置いたパスだけを使います。検証スクリプトは Node.js
                   で動かします。画面の状態を渡す手順は、設定の「画面の状態を渡す」にあります。
                 </p>
-                {!isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE) ? (
+                {!isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE) ? (
                   <p className="settings-note">
                     この操作はデスクトップ版でのみ使えます。
                   </p>
                 ) : null}
-                <fieldset className="settings-field" disabled={busy || !isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)}>
+                <fieldset className="settings-field" disabled={busy || !isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)}>
                   <legend>置く先</legend>
                   <label className="settings-field-check">
                     <input
@@ -1515,7 +1515,7 @@ export function SettingsDialog({
                     <span>GitHub Copilot</span>
                   </label>
                 </fieldset>
-                <fieldset className="settings-field" disabled={busy || !isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)}>
+                <fieldset className="settings-field" disabled={busy || !isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)}>
                   <legend>範囲</legend>
                   <label className="settings-field-check">
                     <input
@@ -1543,7 +1543,7 @@ export function SettingsDialog({
                       <button
                         type="button"
                         className="toolbar-btn"
-                        disabled={busy || !isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)}
+                        disabled={busy || !isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)}
                         onClick={() => void handlePickJsonSkillFolder()}
                       >
                         フォルダを選ぶ…
@@ -1562,7 +1562,7 @@ export function SettingsDialog({
                     className="toolbar-btn"
                     disabled={
                       busy ||
-                      !isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE) ||
+                      !isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE) ||
                       !jsonSkillToolsReady ||
                       confirmJsonSkillReplace ||
                       confirmJsonSkillUninstall
@@ -1576,7 +1576,7 @@ export function SettingsDialog({
                     className="toolbar-btn"
                     disabled={
                       busy ||
-                      !isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE) ||
+                      !isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE) ||
                       !jsonSkillToolsReady ||
                       confirmJsonSkillReplace ||
                       confirmJsonSkillUninstall

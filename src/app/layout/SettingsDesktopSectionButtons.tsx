@@ -1,5 +1,5 @@
-import { isTauri } from "@tauri-apps/api/core";
-import { isDesktopFirstRunRuntime } from "../features/onboarding/model/firstRunGuidance";
+import { readIsTauri } from "../../features/settings/io/tauriRuntime";
+import { isDesktopFirstRunRuntime } from "../../features/onboarding/model/firstRunGuidance";
 
 type SettingsDesktopSection = "updates" | "mcp";
 
@@ -12,7 +12,7 @@ export function SettingsDesktopSectionButtons({
   section,
   onSelect,
 }: SettingsDesktopSectionButtonsProps) {
-  if (!isDesktopFirstRunRuntime(isTauri(), import.meta.env.MODE)) return null;
+  if (!isDesktopFirstRunRuntime(readIsTauri(), import.meta.env.MODE)) return null;
   return (
     <>
       <button

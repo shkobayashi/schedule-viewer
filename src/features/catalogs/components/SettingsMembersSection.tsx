@@ -1,13 +1,14 @@
-import type { AppMembersSettings } from "../features/catalogs/io/memberAppData";
+// 責務: 設定のメンバー欄を描く。
+import type { AppMembersSettings } from "../io/memberAppData";
 import {
   pickMembersJsonFile,
   catalogIdFromFilename,
-} from "../features/catalogs/io/memberAppData";
+} from "../io/memberAppData";
 import {
   formatMembersValidationErrors,
   validateMembers,
-} from "../core/catalog/validateMembers";
-import { memberSettingsCatalogCopy } from "../features/catalogs/model/settingsCatalogSectionCopy";
+} from "../../../core/catalog/validateMembers";
+import { memberSettingsCatalogCopy } from "../model/settingsCatalogSectionCopy";
 import { SettingsCatalogSection } from "./SettingsCatalogSection";
 
 export type SettingsMembersSectionProps = {

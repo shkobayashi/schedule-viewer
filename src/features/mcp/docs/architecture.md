@@ -17,7 +17,7 @@ MCP 機能は次の層に分かれます。変更は、その仕事を受け持�
 次は `src/features/mcp/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **画面マウント** — `App.tsx`
-- **設定** — `src/components/SettingsDialog.tsx`
+- **設定** — `src/app/layout/SettingsDialog.tsx`
 - **文書の確定** — `src/features/document/hooks/useScheduleDocumentCommit.ts`
 - **ツール名** — `src/model/mcpToolNames.ts`
 - **進行中の世代** — `src/model/mcpInProgressInvalidation.ts`
