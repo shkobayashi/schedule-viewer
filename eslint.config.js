@@ -8,7 +8,7 @@ import chartSpace from "./scripts/eslint-rules/chart-space/index.js";
 
 /** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
 const speechBubblePublicImportPath =
-  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|operations/speechBubbleAddMenu|test/expectExpandedBubbleBorderWidths)";
+  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|hooks/useSpeechBubbleEditRequests|hooks/useSpeechBubbleMutations|operations/speechBubbleAddMenu|test/expectExpandedBubbleBorderWidths)";
 
 /** 機能外から import してよい milestone モジュール（拡張子なし・パスは features/milestone/ 以降） */
 const milestonePublicImportPath =
