@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
-import { scheduleToJson } from "../core/schedule/serialize";
+import { parseScheduleText } from "./parseScheduleText";
+import { scheduleToJson } from "../../../core/schedule/serialize";
 import type {
   Category,
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import {
   applyTaskTodosToTask,
   progressFromTodoItems,
   normalizeScheduleDocument,
   normalizeTaskWithTodos,
   formatTaskTodosForExcel,
-} from "../core/schedule/taskTodos";
-import { isOutlineBranch, isTaskNode } from "../core/schedule/hierarchy";
+} from "../../../core/schedule/taskTodos";
+import { isOutlineBranch, isTaskNode } from "../../../core/schedule/hierarchy";
 
 function task(overrides: Partial<Task> = {}): Task {
   return {

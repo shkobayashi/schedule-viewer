@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
-import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
-import { HIERARCHY_ID_NAMESPACE, uuidV5 } from "../core/schedule/uuidV5";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+import { parseScheduleText } from "./parseScheduleText";
+import { validateSchedule } from "./validateSchedule";
+import { HIERARCHY_ID_NAMESPACE, uuidV5 } from "../../../core/schedule/uuidV5";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 describe("migrateScheduleToV2", () => {
   // feature: FILE-01
