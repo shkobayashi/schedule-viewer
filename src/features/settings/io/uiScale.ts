@@ -4,8 +4,8 @@ import {
   getDesktopWindowDisplayCache,
   isDesktopWindowDisplayHydrated,
   patchDesktopWindowDisplay,
-} from "../../../model/windowDisplayDesktopBridge";
-import type { WindowDisplayScale } from "../../../model/windowDisplayTypes";
+} from "../../window/model/windowDisplayDesktopBridge";
+import type { WindowDisplayScale } from "../../window/model/windowDisplayTypes";
 import {
   DISPLAY_SCALE_LS_KEY,
   parseDisplayScalePreference,

@@ -14,7 +14,7 @@ import {
   BUBBLE_BORDER_WIDTH_LS_KEY,
   ROW_DENSITY_LS_KEY,
 } from "./features/settings/model/viewPreferences";
-import { getDesktopWindowDisplayCache } from "./model/windowDisplayState";
+import { getDesktopWindowDisplayCache } from "./features/window/model/windowDisplayDesktopBridge";
 import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
 import {
   expandSidebarUntilTask,

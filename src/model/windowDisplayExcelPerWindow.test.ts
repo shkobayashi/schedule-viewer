@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getDesktopWindowDisplayCache,
   setDesktopWindowDisplayCache,
-  DEFAULT_WINDOW_DISPLAY_STATE,
   resetDesktopWindowDisplayCacheForTests,
-} from "./windowDisplayState";
+} from "../features/window/model/windowDisplayDesktopBridge";
+import { DEFAULT_WINDOW_DISPLAY_STATE } from "../features/window/model/windowDisplayTypes";
 import {
   DEFAULT_EXCEL_EXPORT_COLUMNS,
 } from "../features/export/model/excelExportColumns";

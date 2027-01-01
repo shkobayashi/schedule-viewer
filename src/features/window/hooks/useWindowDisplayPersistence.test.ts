@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_WINDOW_DISPLAY_STATE,
   type WindowDisplayState,
-} from "../model/windowDisplayState";
+} from "../model/windowDisplayTypes";
 import { useWindowDisplayPersistence } from "./useWindowDisplayPersistence";
 
 const invokeMock = vi.fn();
@@ -13,7 +13,7 @@ vi.mock("@tauri-apps/api/core", () => ({
   invoke: (...args: unknown[]) => invokeMock(...args),
 }));
 
-vi.mock("../model/scheduleFile", () => ({
+vi.mock("../../../model/scheduleFile", () => ({
   isTauri: () => true,
 }));
 
