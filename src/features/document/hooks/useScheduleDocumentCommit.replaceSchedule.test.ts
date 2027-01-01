@@ -1,9 +1,11 @@
 /** @vitest-environment jsdom */
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { DocumentSnapshot } from "../../core/schedule/history";
-import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
-import { sampleScheduleDocument } from "../../sample/schedule";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import {
+  REPLACE_SCHEDULE_REJECT_REASON,
+} from "../../mcp/model/replaceSchedule";
+import { sampleScheduleDocument } from "../../../sample/schedule";
 import {
   useScheduleDocumentCommit,
   type ScheduleDocumentCommitBridge,
@@ -58,10 +60,11 @@ function initialSnapshot(): DocumentSnapshot {
   };
 }
 
-describe("reloadDocumentFromDisk — external reflect / same path", () => {
-  it("does not reset filters, collapse, or selection defaults", () => {
+describe("replaceScheduleDocument reject reason", () => {
+  it("returns startup_recovery while blockDocumentEditsRef blocks edits", () => {
     const documentRef = { current: initialSnapshot() };
     const bridgeRef = { current: makeBridge() };
+    const blockDocumentEditsRef = { current: true };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
         initialTitle: documentRef.current.title,
@@ -71,18 +74,43 @@ describe("reloadDocumentFromDisk — external reflect / same path", () => {
         effectiveFieldDefs: [],
         documentRef,
         bridgeRef,
+        blockDocumentEditsRef,
       }),
     );
-    const defaults = defaultScheduleFilterViewState();
-    result.current.reloadDocumentFromDisk(sampleScheduleDocument());
-    expect(bridgeRef.current.setFilters).not.toHaveBeenCalledWith(
-      defaults.filters,
+    const rejected = result.current.replaceScheduleDocument(sampleScheduleDocument());
+    expect(rejected).toEqual({
+      outcome: "rejected",
+      reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
+    });
+  });
+
+  it("does not report startup_recovery after document edits are allowed", () => {
+    const documentRef = { current: initialSnapshot() };
+    const bridgeRef = { current: makeBridge() };
+    const blockDocumentEditsRef = { current: false };
+    const { result } = renderHook(() =>
+      useScheduleDocumentCommit({
+        initialTitle: documentRef.current.title,
+        initialCategories: documentRef.current.categories,
+        initialMilestoneGroups: documentRef.current.milestoneGroups,
+        initialMilestones: documentRef.current.milestones,
+        effectiveFieldDefs: [],
+        documentRef,
+        bridgeRef,
+        blockDocumentEditsRef,
+      }),
     );
-    expect(bridgeRef.current.setSearchField).not.toHaveBeenCalledWith(
-      defaults.searchField,
-    );
-    expect(bridgeRef.current.setCollapsed).not.toHaveBeenCalledWith(new Set());
-    expect(bridgeRef.current.setTaskSelection).not.toHaveBeenCalled();
-    expect(bridgeRef.current.setLineageTaskId).not.toHaveBeenCalled();
+    const sameDoc = sampleScheduleDocument();
+    const unchanged = result.current.replaceScheduleDocument(sameDoc);
+    expect(unchanged.outcome).not.toBe("rejected");
+    if (unchanged.outcome === "rejected") {
+      expect(unchanged.reason).not.toBe(REPLACE_SCHEDULE_REJECT_REASON.startupRecovery);
+    }
+    expect(
+      result.current.replaceScheduleDocument({
+        ...sameDoc,
+        title: `${sameDoc.title}-mcp`,
+      }).outcome,
+    ).toBe("applied");
   });
 });

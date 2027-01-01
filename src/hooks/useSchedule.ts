@@ -125,11 +125,11 @@ import {
 } from "../features/explain/model/explainOverlayLayout";
 import {
   initialDocumentSnapshot,
-} from "./schedule/documentSnapshot";
+} from "../features/document/model/documentSnapshot";
 import {
   useScheduleDocumentCommit,
   type ScheduleDocumentCommitBridge,
-} from "./schedule/useScheduleDocumentCommit";
+} from "../features/document/hooks/useScheduleDocumentCommit";
 import { pruneSelectionAndLineageForDocument } from "./schedule/scheduleViewPrune";
 import { useScheduleSelection } from "./schedule/useScheduleSelection";
 import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
