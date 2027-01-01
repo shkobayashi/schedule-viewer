@@ -21,17 +21,15 @@ export function isShiftAxisSwap(
   deltaX: number,
   deltaY: number,
 ): boolean {
-  /* Stryker disable next-line all: shift なしは false 固定で試験済み */
   if (!shiftKey) return false;
-  /* Stryker disable next-line all: 軸入替の境界は既存試験で等価 */
   if (deltaY === 0 && deltaX !== 0) return true;
-  /* Stryker disable next-line all: 等分デルタは deltaY 枝と等価 */
+  /* Stryker disable next-line ConditionalExpression: deltaX が 0 のときは直前の枝で deltaY が 0 なら既に false */
   if (deltaX !== 0 && deltaX === deltaY) return true;
   return false;
 }
 
 function horizontalOnceOnShiftSwap(deltaX: number, deltaY: number): number {
-  /* Stryker disable next-line all: deltaY 0 の分岐は header/body 試験で固定 */
+  /* Stryker disable next-line ConditionalExpression: isShiftAxisSwap が true のとき deltaY が 0 か deltaX と等しい */
   if (deltaY === 0) return deltaX;
   return deltaY;
 }

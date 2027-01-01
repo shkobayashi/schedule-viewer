@@ -43,6 +43,10 @@ describe("isShiftAxisSwap", () => {
   it("is false when shift is on but only vertical delta is set", () => {
     expect(isShiftAxisSwap(true, 0, 18)).toBe(false);
   });
+
+  it("is false when shift is on but both deltas are zero", () => {
+    expect(isShiftAxisSwap(true, 0, 0)).toBe(false);
+  });
 });
 
 describe("resolveWheelScroll body", () => {

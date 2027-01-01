@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../../date/dates";
-import { isoDate } from "../../date/utcDays";
+import { addDays, isoDate } from "../../date/utcDays";
 import * as fixture from "../chartSpaceFixture";
 import {
   scrollXForToday,
@@ -514,16 +514,26 @@ describe("chartSpaceConcreteTable", () => {
     expect(scrollXForToday("2026-03-18", origin, totalDays, 0, viewportWidth)).toBe(
       0,
     );
+    expect(
+      scrollXForToday(
+        isoDate(addDays(origin, totalDays)),
+        origin,
+        totalDays,
+        pxPerDay,
+        viewportWidth,
+      ),
+    ).toBe(850);
 
     expect(visibleBarSpanInChart(80, 160, scrollX, 0)).toBeNull();
     expect(visibleBarSpanInChart(200, 260, scrollX, visibleWidth)).toBeNull();
     expect(visibleBarSpanInChart(90, 91, scrollX, visibleWidth)).toBeNull();
+    expect(visibleBarSpanInChart(0, 1e-6, 0, visibleWidth)).toBeNull();
     expect(visibleBarSpanInChart(130, 210, scrollX, visibleWidth)).toEqual({
       visLeft: 130,
       visRight: 152,
     });
     expect(visibleBarSpanInChart(50, 250, scrollX, visibleWidth)).toEqual({
-      visLeft: scrollX,
+      visLeft: 101,
       visRight: 152,
     });
 

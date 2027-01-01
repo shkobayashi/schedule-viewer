@@ -101,7 +101,7 @@ describe("visibleBarSpanInChart", () => {
   });
 
   it("returns null when overlap equals one micro pixel", () => {
-    expect(visibleBarSpanInChart(12, 12 + 1e-6, 0, 400)).toBeNull();
+    expect(visibleBarSpanInChart(0, 1e-6, 0, 400)).toBeNull();
   });
 
   it("returns a span when overlap is barely wider than one micro pixel", () => {
