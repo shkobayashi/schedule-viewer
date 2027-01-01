@@ -11,7 +11,7 @@ model・io・components・docs の分担と依存の向きは [docs/architecture
 次は種類だけ列挙する。書き出しの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `App.tsx` が書き出しと形式のダイアログを呼ぶ
-- **JSON の提案名** — `src/model/scheduleFile.ts` が `exportFilename` を呼ぶ
+- **JSON の提案名** — `src/features/schedule-file/model/scheduleFileName.ts` が `exportFilename` を呼ぶ
 - **MCP** — `useMcpActionExecutor.ts` が列の判定を呼び、列の読みは画面の組み立てが渡す
 - **Excel の図形** — bar、summary-bar、milestone、lightning-line、dependency-line、speech-bubble の公開 model を本機能が呼ぶ
 - **表示の控え** — 列の読み書きは `src/features/window/model/windowDisplayDesktopBridge.ts` を呼ぶ

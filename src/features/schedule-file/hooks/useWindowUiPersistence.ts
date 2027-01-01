@@ -8,7 +8,7 @@ import {
   type WindowUiStateWrite,
 } from "../../../model/windowUiState";
 import { isTauri } from "../../../model/scheduleFile";
-import { RECOVERY_DEBOUNCE_MS } from "../../../hooks/scheduleFile/constants";
+import { RECOVERY_DEBOUNCE_MS } from "../model/constants";
 
 type UseWindowUiPersistenceOptions = {
   filePath: string | null;

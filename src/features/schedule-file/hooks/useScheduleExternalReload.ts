@@ -26,10 +26,19 @@ import {
 } from "../model/parseScheduleText";
 import {
   acknowledgeScheduleFileContentsViaTauri,
-  hashTextSha256,
   isTauri,
   pollScheduleFileUpdateViaTauri,
 } from "../../../model/scheduleFile";
+import { hashTextSha256 } from "../model/hashTextSha256";
+import { scheduleFilePoll } from "../model/browserFileBridge";
+import { EXTERNAL_RELOAD_POLL_MS, RELOAD_NOTICE_MS } from "../model/constants";
+import {
+  recordPollReadFailure,
+  shouldDropExternalReload,
+  shouldIgnorePolledContents,
+  shouldSkipPollTick,
+} from "./pollGate";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 function parseScheduleErrorMessage(
   baselineParsed: ParseScheduleResult,
@@ -41,15 +50,6 @@ function parseScheduleErrorMessage(
   if (!baselineParsed.ok) return baselineParsed.message;
   return "スケジュールを読み込めません。";
 }
-import { scheduleFilePoll } from "../../../hooks/scheduleFile/browserFileBridge";
-import { EXTERNAL_RELOAD_POLL_MS, RELOAD_NOTICE_MS } from "../../../hooks/scheduleFile/constants";
-import {
-  recordPollReadFailure,
-  shouldDropExternalReload,
-  shouldIgnorePolledContents,
-  shouldSkipPollTick,
-} from "./pollGate";
-import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 type UseScheduleExternalReloadOptions = {
   filePath: string | null;

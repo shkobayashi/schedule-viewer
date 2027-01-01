@@ -20,10 +20,12 @@ import {
   isTauri,
   openScheduleViaBrowserInput,
   openScheduleViaTauri,
-  scheduleJsonFilename,
-  scheduleParentDirectory,
   SCHEDULE_FILE_NOT_FOUND,
 } from "../model/scheduleFile";
+import {
+  scheduleJsonFilename,
+  scheduleParentDirectory,
+} from "../features/schedule-file/model/scheduleFileName";
 import { useScheduleExternalReload } from "../features/schedule-file/hooks/useScheduleExternalReload";
 import { useScheduleRecoveryDraft } from "../features/schedule-file/hooks/useScheduleRecoveryDraft";
 import {

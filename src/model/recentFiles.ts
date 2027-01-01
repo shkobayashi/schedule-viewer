@@ -1,5 +1,8 @@
-import { scheduleJsonFilename, scheduleParentDirectory } from "./scheduleFile";
-import { schedulePathKey } from "./schedulePathKey";
+import {
+  scheduleJsonFilename,
+  scheduleParentDirectory,
+} from "../features/schedule-file/model/scheduleFileName";
+import { schedulePathKey } from "../features/schedule-file/model/schedulePathKey";
 
 export const RECENT_FILES_MAX = 5;
 

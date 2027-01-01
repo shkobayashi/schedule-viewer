@@ -1,6 +1,6 @@
 # スケジュールファイル機能（`src/features/schedule-file/`）
 
-スケジュール JSON の読み込み前検証、検証エラーの日本語整形、文字列の解析、直列化、ファイル操作のフック、ファイル操作のダイアログはこのディレクトリに置く。ファイル名、ブラウザと Tauri の読み書きは、いまは `src/model/scheduleFile.ts` に残る。Tauri 呼び出しは段階 5 までそこに残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`）。ブラウザ保存の橋と定数は、絞り込みの保存フックが読むので `src/hooks/scheduleFile/` に残る。画面の混合 DOM 試験も機能外に残る。
+スケジュール JSON の読み込み前検証、検証エラーの日本語整形、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザでは監視を始めない判定、ファイル操作のフック、ファイル操作のダイアログはこのディレクトリに置く。ブラウザと Tauri の読み書きは、いまは `src/model/scheduleFile.ts` に残る。Tauri 呼び出しは段階 5 の io までそこに残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`）。画面の混合 DOM 試験も機能外に残る。
 
 ## 層と依存
 
@@ -15,7 +15,7 @@
 - **文書確定** — `useScheduleDocumentCommit.ts` が直列化を呼ぶ
 - **検証スクリプト** — `scripts/check-schedule.ts` と `scripts/validate-schedule-cli.ts` が読み込み前検証を呼ぶ
 - **持ち出しスキル** — write-schedule の検証バンドルが同じ検証を含む
-- **他機能** — task-edit、hierarchy-edit、dependency-line、diff が検証エラーの日本語整形を呼ぶ。diff と mcp は解析も呼ぶ。explain と mcp の試験は直列化を呼ぶ。filter の保存フックは `src/hooks/scheduleFile/browserFileBridge.ts` と `constants.ts` を読む
+- **他機能** — task-edit、hierarchy-edit、dependency-line、diff が検証エラーの日本語整形を呼ぶ。diff と mcp は解析も呼ぶ。explain と mcp の試験は直列化を呼ぶ。workspace、diff、mcp はファイル名と上限を呼ぶ。filter の保存フックはブラウザ保存の橋と定数を読む
 - **残る試験** — 読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る。ファイル操作の混合 DOM 試験は `src/hooks/scheduleFile/` に残る
 
 ## import 境界
@@ -24,7 +24,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/validateSchedule.ts` と `model/serializeScheduleDocument.ts` は専用の単体試験を置かない。読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る。`model/playgroundParse.test.ts` は playground の解析試験で、対応する本番は `model/parseScheduleText.ts` である。`applyOpenedFileOptions.ts` と各フック、各ダイアログは専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/validateSchedule.ts` と `model/serializeScheduleDocument.ts` は専用の単体試験を置かない。読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る。`model/playgroundParse.test.ts` は playground の解析試験で、対応する本番は `model/parseScheduleText.ts` である。`model/browserFileBridge.ts` の試験は `model/browserFileBridge.dom.test.tsx` である。`applyOpenedFileOptions.ts` と各フック、各ダイアログは専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 
@@ -53,7 +53,13 @@
 | [hooks/useScheduleSave.ts](hooks/useScheduleSave.ts) | スケジュールの保存と別名保存を進め、失敗を知らせる。 |
 | [hooks/useScheduleStartupRecovery.ts](hooks/useScheduleStartupRecovery.ts) | 起動時に控えと前回のファイルを読み、画面へ戻す。 |
 | [hooks/useWindowUiPersistence.ts](hooks/useWindowUiPersistence.ts) | ウィンドウごとの表示状態を保存し、起動時に戻す。 |
+| [model/browserFileBridge.ts](model/browserFileBridge.ts) | ブラウザではファイルの監視もドロップの購読も始めない。 |
+| [model/constants.ts](model/constants.ts) | 外部更新の監視、知らせ、控え書き込み、読み取り失敗の待ち時間を持つ。 |
+| [model/hashTextSha256.ts](model/hashTextSha256.ts) | 文字列の SHA-256 を十六進で返す。 |
 | [model/parseScheduleText.ts](model/parseScheduleText.ts) | スケジュール JSON の文字列を解析し、検証済み文書と正規化 JSON を返す。 |
+| [model/scheduleFileLimits.ts](model/scheduleFileLimits.ts) | スケジュール JSON の読み込み上限バイト数を持つ。 |
+| [model/scheduleFileName.ts](model/scheduleFileName.ts) | スケジュールのパスからファイル名と親ディレクトリを取り、保存の提案名を作る。 |
+| [model/schedulePathKey.ts](model/schedulePathKey.ts) | 同じファイルを別表記で開いているウィンドウを突き合わせる鍵を作る。 |
 | [model/serializeScheduleDocument.ts](model/serializeScheduleDocument.ts) | スケジュール文書の各部を、保存用の JSON 文字列へ直列化する。 |
 | [model/validateSchedule.ts](model/validateSchedule.ts) | スケジュール JSON の読み込み前検証と、検証エラーの日本語整形を扱う。 |
 <!-- feature-file-index:end -->

@@ -158,12 +158,12 @@ import {
   fieldExtensionExportTooLargeMessage,
   type FieldExtensionExportFile,
 } from "./features/workspace/model/workspaceFieldExtensionExport";
+import { SCHEDULE_FILE_NOT_FOUND } from "./model/scheduleFile";
+import { MAX_SCHEDULE_BYTES } from "./features/schedule-file/model/scheduleFileLimits";
 import {
-  MAX_SCHEDULE_BYTES,
-  SCHEDULE_FILE_NOT_FOUND,
   safeScheduleJsonFilename,
   scheduleJsonFilename,
-} from "./model/scheduleFile";
+} from "./features/schedule-file/model/scheduleFileName";
 import {
   REPLACE_SCHEDULE_APPLIED_BASELINE_SAME_TOAST,
   REPLACE_SCHEDULE_APPLIED_TOAST,

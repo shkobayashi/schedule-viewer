@@ -1,5 +1,8 @@
 // 責務: 設定ファイルの相対パスと保存先の既定を扱う。
-import { scheduleJsonFilename, scheduleParentDirectory } from "../../../model/scheduleFile";
+import {
+  scheduleJsonFilename,
+  scheduleParentDirectory,
+} from "../../schedule-file/model/scheduleFileName";
 
 /**
  * 設定ファイルの親ディレクトリと相対パスを結合する。`..` を許可する。

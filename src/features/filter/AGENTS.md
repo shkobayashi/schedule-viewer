@@ -15,7 +15,7 @@ model・io・hooks・components・docs の分担と依存の向きは [docs/arch
 - **可視行** — `src/features/row/model/rows.ts` が本機能の `model/taskFilters.ts` を呼ぶ
 - **文書のタスク一覧** — `listTasks` は `src/core/schedule/listTasks.ts`
 - **ステータス候補の部品** — `src/components/StatusOptions.tsx` はパネルが読む
-- **ブラウザ保存の橋** — `src/hooks/scheduleFile/browserFileBridge.ts` と `constants.ts` は保存フックが読む
+- **ブラウザ保存の橋** — `src/features/schedule-file/model/browserFileBridge.ts` と `constants.ts` は保存フックが読む
 
 ## import 境界
 

@@ -1,4 +1,4 @@
-/** ブラウザではファイルの監視もドロップの購読も始めない。 */
+// 責務: ブラウザではファイルの監視もドロップの購読も始めない。
 export function shouldAttachDesktopFileBridge(tauri: boolean): boolean {
   return tauri;
 }

@@ -391,11 +391,11 @@ function stage4aCrossFeatureImportPatternsExcept(featureSlug) {
 
 /** 機能外から import してよい schedule-file モジュール（拡張子なし・パスは features/schedule-file/ 以降） */
 const scheduleFilePublicImportPath =
-  "(?:model/parseScheduleText|model/serializeScheduleDocument|model/validateSchedule|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog)";
+  "(?:model/browserFileBridge|model/constants|model/hashTextSha256|model/parseScheduleText|model/scheduleFileLimits|model/scheduleFileName|model/schedulePathKey|model/serializeScheduleDocument|model/validateSchedule|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog)";
 
 /** 他機能から import してよい schedule-file の公開 model のみ */
 const scheduleFilePublicModelImportPath =
-  "(?:model/parseScheduleText|model/serializeScheduleDocument|model/validateSchedule)";
+  "(?:model/browserFileBridge|model/constants|model/hashTextSha256|model/parseScheduleText|model/scheduleFileLimits|model/scheduleFileName|model/schedulePathKey|model/serializeScheduleDocument|model/validateSchedule)";
 
 /** 機能外から import してよい window モジュール（拡張子なし・パスは features/window/ 以降） */
 const windowPublicImportPath =

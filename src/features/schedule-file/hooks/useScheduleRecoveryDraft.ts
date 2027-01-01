@@ -12,7 +12,7 @@ import {
   completeApplicationExitRecoveryFlushViaTauri,
   recoveryLiveActionViaTauri,
 } from "../../../model/windowSession";
-import { RECOVERY_DEBOUNCE_MS } from "../../../hooks/scheduleFile/constants";
+import { RECOVERY_DEBOUNCE_MS } from "../model/constants";
 
 type UseScheduleRecoveryDraftOptions = {
   filePath: string | null;
