@@ -53,6 +53,22 @@ function baseDeps(
       selectedCalendarCatalogId: "lib-cal",
       selectedFieldExtensionIds: [],
     },
+    collectWorkspaceSaveSlots: vi.fn(async (input) => ({
+      members: { kind: "omit" as const },
+      statuses: { kind: "omit" as const },
+      calendar: input.omitBoundWorkspaceCalendar
+        ? { kind: "omit" as const }
+        : input.workspaceBinding?.calendar.kind === "loaded" &&
+            input.workspaceBinding.resolved.calendarPath
+          ? {
+              kind: "file" as const,
+              absolutePath: input.workspaceBinding.resolved.calendarPath,
+            }
+          : { kind: "omit" as const },
+      colors: { kind: "omit" as const },
+      fieldExtensions: [],
+      editableFieldExtension: { kind: "omit" as const },
+    })),
     selectCatalog: vi.fn(async () => {}),
     importCatalog: vi.fn(async () => {}),
     readDroppedCalendarFile: vi.fn(async () => '{"schemaVersion":1}'),

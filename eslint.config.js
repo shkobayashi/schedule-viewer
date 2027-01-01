@@ -407,7 +407,7 @@ const windowPublicModelImportPath =
 
 /** 機能外から import してよい workspace モジュール（拡張子なし・パスは features/workspace/ 以降） */
 const workspacePublicImportPath =
-  "(?:model/workspaceBindingDisplay|model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave|hooks/useWorkspaceBinding|io/workspaceExport|io/workspaceLoad|io/workspaceSaveAppData)";
+  "(?:model/workspaceBindingDisplay|model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave|hooks/useWorkspaceBinding|io/collectWorkspaceSaveSlots|io/workspaceExport|io/workspaceLoad|io/workspaceSaveAppData)";
 
 /** 他機能から import してよい workspace の公開 model のみ */
 const workspacePublicModelImportPath =

@@ -130,7 +130,7 @@ import { listen } from "@tauri-apps/api/event";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exportWorkspaceBundleViaTauri } from "./features/workspace/io/workspaceExport";
-import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
+import { collectWorkspaceSaveSlots } from "./features/workspace/io/collectWorkspaceSaveSlots";
 import { executeMcpCalendarAction } from "./features/mcp/model/mcpCalendarAction";
 import {
   assessWorkspaceSaveReady,
@@ -3958,6 +3958,7 @@ function App() {
             selectedFieldExtensionIds:
               fieldExtensionCatalogState.settings.selectedCatalogIds,
           },
+          collectWorkspaceSaveSlots,
           selectCatalog: appCalendarState.selectCatalog,
           importCatalog: appCalendarState.importCatalog,
           readDroppedCalendarFile: readDroppedScheduleFileViaTauri,
