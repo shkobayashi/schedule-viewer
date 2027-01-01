@@ -17,7 +17,7 @@
 - **`src/core/`** は文書の契約と純粋関数だけを持つ。`schedule/`、`catalog/`、`validation/`。
 - **`src/shared/`** は文書の型を知らない道具である。`chart-space/`、`date/`、`design/`、`ui/`、`operations/`。
 
-試験の道具は **`src/test-support/`**（いまの `src/test`）へ寄せる。`sample/` は残す。最終的に `src/components`、`src/hooks`、`src/model`、`src/operations`、`src/design` は無くなる。
+試験の道具は **`src/test-support/`** に置く。`sample/` は残す。最終的に `src/components`、`src/hooks`、`src/model`、`src/operations`、`src/design` は無くなる。
 
 **import の向き** は次のとおりである。
 
