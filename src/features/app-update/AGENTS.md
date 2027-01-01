@@ -13,7 +13,7 @@
 - **画面マウント** — `App.tsx` が Pre-release のタグ一覧とインストーラ保存を呼ぶ
 - **更新の流れ** — `useAppAutoUpdate.ts` が更新の開始、受け入れ、取りやめ、UI 同期、背面通知を呼ぶ
 - **ファイルの控え** — `useScheduleFile.ts` が更新前の控えの完了と取りやめを呼ぶ
-- **窓のセッション** — 起動完了、前面ラベル、開いている窓の一覧、終了時の控えの書き終わりは `src/model/windowSession.ts` に残る
+- **窓のセッション** — 起動完了、前面ラベル、開いている窓の一覧は `src/features/window/io/windowSessionIo.ts` を `useAppAutoUpdate.ts` が読む。終了時の控えの書き終わりは、画面の組み立てが schedule-file のフックへ渡す
 
 ## import 境界
 

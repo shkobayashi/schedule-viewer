@@ -15,7 +15,6 @@ import {
   readFieldExtensionCatalog,
   releaseFieldExtensionEdit,
 } from "../io/fieldExtensionAppData";
-import { focusScheduleWindowViaTauri } from "../../../model/windowSession";
 import type {
   AppFieldExtensionsSettings,
   FieldExtensionDocument,
@@ -46,6 +45,7 @@ type UseFieldExtensionEditorOverlayArgs = {
   onWorkspaceWritten: () => Promise<void>;
   exportJson: (contents: string, suggestedName: string) => Promise<string | null>;
   onClosedByUser?: () => void;
+  focusScheduleWindow: (label: string) => Promise<void>;
 };
 
 export function useFieldExtensionEditorOverlay({
@@ -59,6 +59,7 @@ export function useFieldExtensionEditorOverlay({
   onWorkspaceWritten,
   exportJson,
   onClosedByUser,
+  focusScheduleWindow,
 }: UseFieldExtensionEditorOverlayArgs) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"app" | "workspace">("app");
@@ -186,7 +187,7 @@ export function useFieldExtensionEditorOverlay({
           }
           if (!claim.claimed) {
             if (claim.holderLabel) {
-              await focusScheduleWindowViaTauri(claim.holderLabel);
+              await focusScheduleWindow(claim.holderLabel);
             }
             setMessage("別のウィンドウで同じファイルを編集しています。");
             setOpen(false);
@@ -225,7 +226,7 @@ export function useFieldExtensionEditorOverlay({
           }
           if (!claim.claimed) {
             if (claim.holderLabel) {
-              await focusScheduleWindowViaTauri(claim.holderLabel);
+              await focusScheduleWindow(claim.holderLabel);
             }
             setMessage("別のウィンドウで同じ拡張を編集しています。");
             return;
@@ -247,7 +248,15 @@ export function useFieldExtensionEditorOverlay({
         }
       }
     },
-    [loadDocument, releaseClaim, setClaimKey, settings.catalogs, settings.selectedCatalogIds, workspaceTarget],
+    [
+      focusScheduleWindow,
+      loadDocument,
+      releaseClaim,
+      setClaimKey,
+      settings.catalogs,
+      settings.selectedCatalogIds,
+      workspaceTarget,
+    ],
   );
 
   const requestClose = useCallback(() => {
@@ -280,7 +289,7 @@ export function useFieldExtensionEditorOverlay({
           }
           if (!claim.claimed) {
             if (claim.holderLabel) {
-              await focusScheduleWindowViaTauri(claim.holderLabel);
+              await focusScheduleWindow(claim.holderLabel);
             }
             setMessage("別のウィンドウで同じ拡張を編集しています。");
             return;
@@ -306,7 +315,7 @@ export function useFieldExtensionEditorOverlay({
         }
       }
     },
-    [loadDocument, releaseClaim, setClaimKey],
+    [focusScheduleWindow, loadDocument, releaseClaim, setClaimKey],
   );
 
   const runCreateNew = useCallback(async () => {

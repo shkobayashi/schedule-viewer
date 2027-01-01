@@ -1,12 +1,10 @@
 // 責務: ウィンドウごとの表示状態を保存し、起動時に戻す。
 import { useCallback, useEffect, useRef } from "react";
 import { errorMessage } from "../../../model/errors";
-import {
-  readWindowUiStateViaTauri,
-  writeWindowUiStateViaTauri,
-  type WindowUiStateRead,
-  type WindowUiStateWrite,
-} from "../../../model/windowUiState";
+import type {
+  WindowUiStateRead,
+  WindowUiStateWrite,
+} from "../../window/model/windowUiStateTypes";
 import { isTauri } from "@tauri-apps/api/core";
 import { RECOVERY_DEBOUNCE_MS } from "../model/constants";
 
@@ -17,6 +15,10 @@ type UseWindowUiPersistenceOptions = {
   applyWindowUiState: (state: WindowUiStateRead) => void;
   setErrorMessageText: (message: string | null) => void;
   filePathRef: { current: string | null };
+  windowUiState: {
+    readWindowUiStateViaTauri: () => Promise<WindowUiStateRead>;
+    writeWindowUiStateViaTauri: (state: WindowUiStateWrite) => Promise<void>;
+  };
 };
 
 export function useWindowUiPersistence({
@@ -26,7 +28,10 @@ export function useWindowUiPersistence({
   applyWindowUiState,
   setErrorMessageText,
   filePathRef,
+  windowUiState,
 }: UseWindowUiPersistenceOptions) {
+  const windowUiStateRef = useRef(windowUiState);
+  windowUiStateRef.current = windowUiState;
   const queueRef = useRef(Promise.resolve());
   const epochRef = useRef(0);
   const snapshotRef = useRef("");
@@ -47,7 +52,9 @@ export function useWindowUiPersistence({
     if (snapshot === snapshotRef.current) return;
     await enqueue(async () => {
       if (epochRef.current !== epoch || filePathRef.current == null) return;
-      await writeWindowUiStateViaTauri(getWindowUiSnapshot());
+      await windowUiStateRef.current.writeWindowUiStateViaTauri(
+        getWindowUiSnapshot(),
+      );
       snapshotRef.current = snapshot;
     });
   }, [enqueue, filePathRef, getWindowUiSnapshot]);
@@ -55,7 +62,7 @@ export function useWindowUiPersistence({
   const restoreWindowUiForOpen = useCallback(async () => {
     if (!isTauri() || !filePathRef.current) return;
     try {
-      const state = await readWindowUiStateViaTauri();
+      const state = await windowUiStateRef.current.readWindowUiStateViaTauri();
       applyWindowUiState(state);
       snapshotRef.current = JSON.stringify({
         pxPerDay: state.pxPerDay ?? 0,
@@ -78,7 +85,7 @@ export function useWindowUiPersistence({
     const snapshot = getWindowUiSnapshot();
     await enqueue(async () => {
       if (epochRef.current !== epoch) return;
-      await writeWindowUiStateViaTauri(snapshot);
+      await windowUiStateRef.current.writeWindowUiStateViaTauri(snapshot);
     });
   }, [enqueue, filePathRef, getWindowUiSnapshot]);
 

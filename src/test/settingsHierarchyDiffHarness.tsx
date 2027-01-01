@@ -28,6 +28,7 @@ import {
   memberMapFromList,
   resolveAssigneeRowDisplay,
 } from "../features/catalogs/model/assigneeDisplay";
+import { focusScheduleWindowViaTauri } from "../features/window/io/windowSessionIo";
 import {
   workspaceMemberCatalogLabel,
   workspaceMemberError,
@@ -199,6 +200,7 @@ export function SettingsHierarchyDiffHarness({
     workspaceTarget: workspaceMemberTarget,
     onWorkspaceMembersWritten: async () => {},
     onRemovedWhileEditing: noop,
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   const statusEditor = useStatusCatalogEditorOverlay({
     settings: statusCatalog.settings,
@@ -208,6 +210,7 @@ export function SettingsHierarchyDiffHarness({
     workspaceTarget: null,
     onWorkspaceStatusesWritten: async () => {},
     onRemovedWhileEditing: noop,
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   const colorEditor = useColorCatalogEditorOverlay({
     settings: colorCatalog.settings,
@@ -217,6 +220,7 @@ export function SettingsHierarchyDiffHarness({
     workspaceTarget: null,
     onWorkspaceColorsWritten: async () => {},
     onRemovedWhileEditing: noop,
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   const fieldEditor = useFieldExtensionEditorOverlay({
     settings: fieldCatalog.settings,
@@ -232,6 +236,7 @@ export function SettingsHierarchyDiffHarness({
       setSettingsSection("fieldExtensions");
       setSettingsOpen(true);
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
 
   useEffect(() => {

@@ -4,13 +4,13 @@
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`io/` は本機能の `model/` と core を読んでよい。`hooks/` は本機能の `model/` と `io/` を読んでよい。`components/` は本機能の `model/`・`io/`・`hooks/` を読んでよい。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`io/` は本機能の `model/` と core を読んでよい。`hooks/` は本機能の `model/` と `io/` を読んでよい。編集覆いのフックは、前面のウィンドウへ移す関数を画面の組み立てから受け取る。`components/` は本機能の `model/`・`io/`・`hooks/` を読んでよい。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。カタログの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が本機能の hooks と編集覆いを載せる。設定ダイアログと設定のカタログ節は外に残る
+- **画面マウント** — `App.tsx` が本機能の hooks と編集覆いを載せ、前面のウィンドウへ移す関数を渡す。設定ダイアログと設定のカタログ節は外に残る
 - **文書確定** — `useSchedule.ts` が追加項目の初期値を呼ぶ
 - **他機能** — sidebar、bar、filter、export、explain、mcp、dependency-line が公開 model を呼ぶ
 - **作業領域** — `src/features/workspace/model/workspaceJson.ts`、`workspaceSave.ts` と、段階 5 まで残る `src/model/workspaceLoad.ts` が BOM 除去の公開 model を呼ぶ

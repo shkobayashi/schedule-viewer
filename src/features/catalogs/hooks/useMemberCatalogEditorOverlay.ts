@@ -34,6 +34,7 @@ type UseMemberCatalogEditorOverlayArgs = {
   workspaceTarget: WorkspaceMemberEditTarget | null;
   onWorkspaceMembersWritten: () => Promise<void>;
   onRemovedWhileEditing: () => void;
+  focusScheduleWindow: (label: string) => Promise<void>;
 };
 
 export type MemberEditorOverlayMode = CatalogEditorOverlayMode;
@@ -63,6 +64,7 @@ export function useMemberCatalogEditorOverlay({
   workspaceTarget,
   onWorkspaceMembersWritten,
   onRemovedWhileEditing,
+  focusScheduleWindow,
 }: UseMemberCatalogEditorOverlayArgs) {
   const loadCatalogItems = useCallback(async (catalogId: string) => {
     const doc = await readMemberCatalog(catalogId);
@@ -99,5 +101,6 @@ export function useMemberCatalogEditorOverlay({
     reloadWorkspaceOnlyWhenItemsDiffer: true,
     resetPromptsBeforeForceClose: true,
     messages: MEMBER_OVERLAY_MESSAGES,
+    focusScheduleWindow,
   });
 }

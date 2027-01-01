@@ -35,7 +35,7 @@ import {
   listOpenWindowLabelsViaTauri,
   readFocusedWindowLabelViaTauri,
   reportStartupSettledViaTauri,
-} from "../model/windowSession";
+} from "../features/window/io/windowSessionIo";
 
 function isWindowsDesktop(): boolean {
   if (!isTauri()) return false;

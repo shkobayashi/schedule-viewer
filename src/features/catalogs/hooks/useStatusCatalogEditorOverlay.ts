@@ -34,6 +34,7 @@ type UseStatusCatalogEditorOverlayArgs = {
   workspaceTarget: WorkspaceStatusEditTarget | null;
   onWorkspaceStatusesWritten: () => Promise<void>;
   onRemovedWhileEditing: () => void;
+  focusScheduleWindow: (label: string) => Promise<void>;
 };
 
 export type StatusEditorOverlayMode = CatalogEditorOverlayMode;
@@ -61,6 +62,7 @@ export function useStatusCatalogEditorOverlay({
   workspaceTarget,
   onWorkspaceStatusesWritten,
   onRemovedWhileEditing,
+  focusScheduleWindow,
 }: UseStatusCatalogEditorOverlayArgs) {
   const loadCatalogItems = useCallback(async (catalogId: string) => {
     const doc = await readStatusCatalog(catalogId);
@@ -97,5 +99,6 @@ export function useStatusCatalogEditorOverlay({
     reloadWorkspaceOnlyWhenItemsDiffer: false,
     resetPromptsBeforeForceClose: false,
     messages: STATUS_OVERLAY_MESSAGES,
+    focusScheduleWindow,
   });
 }

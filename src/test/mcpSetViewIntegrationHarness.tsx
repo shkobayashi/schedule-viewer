@@ -168,6 +168,11 @@ export const McpSetViewIntegrationHarness = forwardRef<
       checkChanged: async () => false,
       saveAtPath: async (path) => path,
     },
+    windowAccess: {
+      createScheduleWindowViaTauri: async () => "main",
+      focusScheduleWindowViaTauri: async () => {},
+      readDroppedScheduleFileViaTauri: async () => "",
+    },
   });
 
   useImperativeHandle(
