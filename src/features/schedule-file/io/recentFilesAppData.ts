@@ -1,9 +1,10 @@
+// 責務: 最近開いたファイルの読み書きと記録を Tauri で行う。
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
   appendRecentSchedule,
   appendRecentWorkspace,
   type RecentFilesStore,
-} from "../features/schedule-file/model/recentFiles";
+} from "../model/recentFiles";
 
 const RECORD_RETRIES = 3;
 

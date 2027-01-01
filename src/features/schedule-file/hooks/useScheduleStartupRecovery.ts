@@ -24,7 +24,7 @@ import {
   type PendingScheduleWindowOpen,
   type WindowStartupRead,
 } from "../../window/model/windowSessionTypes";
-import { recordRecentWorkspaceViaTauri } from "../../../model/recentFilesAppData";
+import { recordRecentWorkspaceViaTauri } from "../io/recentFilesAppData";
 import { WORKSPACE_STARTUP_FAILED_MESSAGE } from "../../workspace/model/workspaceBindingDisplay";
 import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 import { applyAfterAccept } from "./recoveryApply";

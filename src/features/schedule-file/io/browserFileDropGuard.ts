@@ -1,3 +1,4 @@
+// 責務: ブラウザがドロップしたファイルへページを移さないようにする。
 export function preventBrowserFileNavigation(event: DragEvent): void {
   event.preventDefault();
 }

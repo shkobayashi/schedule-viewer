@@ -1,24 +1,24 @@
 /** @vitest-environment jsdom */
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AUTO_UPDATE_LS_KEY } from "../features/app-update/model/autoUpdate";
-import { COLOR_SCHEME_LS_KEY } from "../features/settings/model/colorScheme";
+import { AUTO_UPDATE_LS_KEY } from "../../app-update/model/autoUpdate";
+import { COLOR_SCHEME_LS_KEY } from "../model/colorScheme";
 import {
   SETTINGS_REVISION_KEY,
   SHARED_SETTINGS_REVISION_EVENT,
   type SharedSettingsRevisionPayload,
-} from "../features/settings/model/sharedSettingsRevision";
-import { DISPLAY_SCALE_LS_KEY } from "../features/settings/model/uiScale";
+} from "../model/sharedSettingsRevision";
+import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
 import {
   ROW_DENSITY_LS_KEY,
   SHOW_LIGHTNING_LS_KEY,
   SIDEBAR_COLUMNS_LS_KEY,
-} from "../features/settings/model/viewPreferences";
-import { SIDEBAR_WIDTH_LS_KEY } from "../features/settings/model/sidebarWidth";
+} from "../model/viewPreferences";
+import { SIDEBAR_WIDTH_LS_KEY } from "../model/sidebarWidth";
 import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,
   EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY,
-} from "../features/export/model/excelExportColumns";
+} from "../../export/model/excelExportColumns";
 import { SHARED_STORAGE_KEYS, useSharedSettingsRevision } from "./useSharedSettingsRevision";
 
 const { emitMock, setSharedSettingsListenHandler, getSharedSettingsListenHandler } = vi.hoisted(
@@ -104,7 +104,7 @@ describe("useSharedSettingsRevision", () => {
 
   it("does not re-emit when handling a peer shared-settings-revision event", async () => {
     const { bumpSharedSettingsRevision } = await import(
-      "../features/settings/io/sharedSettingsRevision"
+      "../io/sharedSettingsRevision"
     );
     const onRevision = vi.fn();
     renderHook(() => useSharedSettingsRevision(onRevision));

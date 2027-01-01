@@ -1,14 +1,15 @@
+// 責務: 他ウィンドウの共有設定の変更を受けて読み直す。
 import { useEffect } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { AUTO_UPDATE_LS_KEY } from "../features/app-update/model/autoUpdate";
-import { COLOR_SCHEME_LS_KEY } from "../features/settings/model/colorScheme";
+import { AUTO_UPDATE_LS_KEY } from "../../app-update/model/autoUpdate";
+import { COLOR_SCHEME_LS_KEY } from "../model/colorScheme";
 import {
   SETTINGS_REVISION_KEY,
   SHARED_SETTINGS_REVISION_EVENT,
   type SharedSettingsRevisionPayload,
-} from "../features/settings/model/sharedSettingsRevision";
+} from "../model/sharedSettingsRevision";
 
 export const SHARED_STORAGE_KEYS = new Set([
   SETTINGS_REVISION_KEY,

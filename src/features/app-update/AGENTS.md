@@ -14,7 +14,7 @@
 - **設定** — `SettingsDialog.tsx` が更新の知らせを出す
 - **ファイルの控え** — `useScheduleFile.ts` が更新前の控えの完了と取りやめを呼ぶ
 - **MCP** — 操作のフックが自動更新のオンオフの書き込みを呼ぶ
-- **共有設定** — `useSharedSettingsRevision.ts` が自動更新の保存キーを読む
+- **共有設定** — `src/features/settings/hooks/useSharedSettingsRevision.ts` が自動更新の保存キーを読む
 - **知らせの部品** — 更新の知らせは `src/components/` に残る
 
 ## import 境界

@@ -103,7 +103,7 @@ import { useScheduleDropOpen } from "../features/schedule-file/hooks/useSchedule
 import {
   recordRecentScheduleViaTauri,
   recordRecentWorkspaceViaTauri,
-} from "../model/recentFilesAppData";
+} from "../features/schedule-file/io/recentFilesAppData";
 import { classifyOpenedJson } from "../features/workspace/model/workspaceJson";
 import {
   acceptOpenedWorkspaceViaTauri,
