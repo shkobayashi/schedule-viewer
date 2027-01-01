@@ -20,8 +20,8 @@ import {
   isTauri,
   openScheduleViaBrowserInput,
   openScheduleViaTauri,
-  SCHEDULE_FILE_NOT_FOUND,
 } from "../model/scheduleFile";
+import { SCHEDULE_FILE_NOT_FOUND } from "../features/schedule-file/model/scheduleFileErrors";
 import {
   scheduleJsonFilename,
   scheduleParentDirectory,

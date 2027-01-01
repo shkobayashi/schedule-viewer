@@ -1,7 +1,7 @@
 import { createRef } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SCHEDULE_FILE_NOT_FOUND } from "../../model/scheduleFile";
+import { SCHEDULE_FILE_NOT_FOUND } from "../../features/schedule-file/model/scheduleFileErrors";
 import { documentToJsonString } from "../../core/schedule/serialize";
 import {
   ScheduleFileFlowHarness,

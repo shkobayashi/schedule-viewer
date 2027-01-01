@@ -3,13 +3,13 @@ import {
   decideExternalReload,
   shouldKeepExternalReloadConfirmation,
 } from "./scheduleExternalReload";
-import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
+import { serializeScheduleDocument } from "./serializeScheduleDocument";
 import {
   sampleCategories,
   sampleMilestoneGroups,
   sampleMilestones,
   SAMPLE_PROJECT_TITLE,
-} from "../sample/schedule";
+} from "../../../sample/schedule";
 
 const baselineJson = serializeScheduleDocument(
   SAMPLE_PROJECT_TITLE,

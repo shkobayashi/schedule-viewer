@@ -19,7 +19,7 @@ import {
 import {
   decideExternalReload,
   shouldKeepExternalReloadConfirmation,
-} from "../../../model/scheduleExternalReload";
+} from "../model/scheduleExternalReload";
 import {
   parseScheduleText,
   type ParseScheduleResult,

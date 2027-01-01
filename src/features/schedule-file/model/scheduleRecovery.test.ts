@@ -4,13 +4,13 @@ import {
   parseRecoveryDraft,
   startupContentKind,
 } from "./scheduleRecovery";
-import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
-import { SCHEDULE_FILE_NOT_FOUND } from "./scheduleFile";
+import { serializeScheduleDocument } from "./serializeScheduleDocument";
+import { SCHEDULE_FILE_NOT_FOUND } from "./scheduleFileErrors";
 import {
   sampleScheduleParts,
   SAMPLE_PROJECT_TITLE,
-} from "../sample/schedule";
-import { SAMPLE_REFERENCE_TODAY } from "../sample/anchorSample";
+} from "../../../sample/schedule";
+import { SAMPLE_REFERENCE_TODAY } from "../../../sample/anchorSample";
 
 const sampleParts = sampleScheduleParts(SAMPLE_REFERENCE_TODAY);
 const baselineJson = serializeScheduleDocument(

@@ -32,7 +32,7 @@ import type {
 } from "../core/catalog/workspaceTypes";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
-import { SCHEDULE_FILE_NOT_FOUND } from "./scheduleFile";
+import { SCHEDULE_FILE_NOT_FOUND } from "../features/schedule-file/model/scheduleFileErrors";
 import { MAX_SCHEDULE_BYTES } from "../features/schedule-file/model/scheduleFileLimits";
 import { scheduleJsonFilename } from "../features/schedule-file/model/scheduleFileName";
 import { schedulePathKey } from "../features/schedule-file/model/schedulePathKey";
