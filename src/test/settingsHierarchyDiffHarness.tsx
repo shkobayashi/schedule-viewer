@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppToast } from "../shared/ui/AppToast";
 import { ColorCatalogEditorOverlay } from "../features/catalogs/components/ColorCatalogEditorOverlay";
-import { ContextMenu } from "../components/ContextMenu";
+import { ContextMenu } from "../features/commands/components/ContextMenu";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { ExternalReloadDialog } from "../features/schedule-file/components/ExternalReloadDialog";
 import { FieldExtensionEditorOverlay } from "../features/catalogs/components/FieldExtensionEditorOverlay";
@@ -94,8 +94,8 @@ import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferen
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,
-} from "../operations/contextMenuItems";
-import type { ContextMenuTarget } from "../operations/contextMenuTypes";
+} from "../features/commands/operations/contextMenuItems";
+import type { ContextMenuTarget } from "../features/commands/model/contextMenuTypes";
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 
 const SAME_ONLY: BaselineMergeAssessment = {

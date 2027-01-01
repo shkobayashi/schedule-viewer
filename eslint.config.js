@@ -61,6 +61,26 @@ function featureCrossFeatureImportPattern(
   };
 }
 
+/**
+ * commands の組み立てが他機能から読んでよい範囲。
+ * 相対 `../../<feature>/...` にも効く。公開 model と公開 operations だけ。
+ */
+function commandsAssemblyCrossFeatureImportPattern(
+  featureSlug,
+  publicModelImportPath,
+  publicOperationsImportPath,
+  message,
+) {
+  const modelAlternatives = publicModelImportPath
+    .replace(/^\(\?:/, "")
+    .replace(/\)$/, "");
+  return featureCrossFeatureImportPattern(
+    featureSlug,
+    `(?:${modelAlternatives}|${publicOperationsImportPath})`,
+    message,
+  );
+}
+
 const speechBubbleExternalImportPattern = featureExternalImportPattern(
   "speech-bubble",
   speechBubblePublicImportPath,
@@ -1721,6 +1741,81 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/commands/operations/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../hooks",
+                "../hooks/**",
+                "../components",
+                "../components/**",
+                "../../hooks",
+                "../../hooks/**",
+                "../../components",
+                "../../components/**",
+                "../../../hooks",
+                "../../../hooks/**",
+                "../../../components",
+                "../../../components/**",
+              ],
+              message:
+                "機能 operations は hooks / components（機能・共有）を import しない（internal-spec「コードの境界」）",
+            },
+            commandsAssemblyCrossFeatureImportPattern(
+              "speech-bubble",
+              speechBubblePublicModelImportPath,
+              "operations/speechBubbleAddMenu|operations/speechBubbleContextMenu",
+              "commands の組み立ては speech-bubble の公開 model と公開 operations だけを読む（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+            ),
+            commandsAssemblyCrossFeatureImportPattern(
+              "milestone",
+              milestonePublicModelImportPath,
+              "operations/milestoneContextMenu",
+              "commands の組み立ては milestone の公開 model と公開 operations だけを読む（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+            ),
+            rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            commandsAssemblyCrossFeatureImportPattern(
+              "dependency-line",
+              dependencyLinePublicModelImportPath,
+              "operations/dependencyLineContextMenu",
+              "commands の組み立ては dependency-line の公開 model と公開 operations だけを読む（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+            ),
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+            commandsAssemblyCrossFeatureImportPattern(
+              "task-edit",
+              taskEditPublicModelImportPath,
+              "operations/taskContextMenu",
+              "commands の組み立ては task-edit の公開 model と公開 operations だけを読む（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+            ),
+            commandsAssemblyCrossFeatureImportPattern(
+              "hierarchy-edit",
+              hierarchyEditPublicModelImportPath,
+              "operations/hierarchyContextMenu",
+              "commands の組み立ては hierarchy-edit の公開 model と公開 operations だけを読む（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）",
+            ),
+            catalogsCrossFeatureImportPattern,
+            settingsCrossFeatureImportPattern,
+            appUpdateCrossFeatureImportPattern,
+            onboardingCrossFeatureImportPattern,
             ...stage4bCrossFeatureImportPatterns,
           ],
         },

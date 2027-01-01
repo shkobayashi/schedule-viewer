@@ -10,7 +10,7 @@ import type { ResolvedColorScheme } from "../../../shared/design/resolvedColorSc
 import type { ScheduleId, SpeechBubble } from "../../../core/schedule/types";
 import { contextMenuLabel } from "../../../shared/operations/operationLabelLink";
 import { OPERATION_ID } from "../../../shared/operations/operationIds";
-import type { ContextMenuItem } from "../../../operations/contextMenuTypes";
+import type { ContextMenuItem } from "../../commands/model/contextMenuTypes";
 import { speechBubbleAddMenuItem } from "./speechBubbleAddMenu";
 
 export type SpeechBubbleContextMenuHandlers = {

@@ -280,7 +280,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: メニューは削除だけである。2 件とも残る。
 
-扱い: 自動:src/operations/contextMenuItems.test.ts#lists only delete when several tasks are selected。自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#shows only delete after shift-clicking 調査 and 設計。この手順は手で行わない。
+扱い: 自動:src/features/commands/operations/contextMenuItems.test.ts#lists only delete when several tasks are selected。自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#shows only delete after shift-clicking 調査 and 設計。この手順は手で行わない。
 
 ### RG-S3-8
 
@@ -288,7 +288,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 「マイルストンを追加」だけである。
 
-扱い: 自動:src/operations/contextMenuItems.test.ts#lists only add-milestone on an empty chart。自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#shows only add-milestone on an empty chart right click。この手順は手で行わない。
+扱い: 自動:src/features/commands/operations/contextMenuItems.test.ts#lists only add-milestone on an empty chart。自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#shows only add-milestone on an empty chart right click。この手順は手で行わない。
 
 ### RG-S3-9
 

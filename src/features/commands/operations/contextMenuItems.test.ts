@@ -6,14 +6,14 @@ import type {
   ScheduleLevelDef,
   Task,
   TaskGroup,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 import {
   buildContextMenuItems,
   type BuildContextMenuItemsParams,
   type ContextMenuItemHandlers,
 } from "./contextMenuItems";
-import type { ContextMenuItem, ContextMenuTarget } from "./contextMenuTypes";
-import { OPERATION_ID } from "../shared/operations/operationIds";
+import type { ContextMenuItem, ContextMenuTarget } from "../model/contextMenuTypes";
+import { OPERATION_ID } from "../../../shared/operations/operationIds";
 
 function task(id: string, confidence: Task["confidence"] = "committed"): Task {
   return {
