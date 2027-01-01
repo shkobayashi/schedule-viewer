@@ -1,6 +1,6 @@
 # カタログ機能（`src/features/catalogs/`）
 
-メンバー、ステータス、色、カレンダー、拡張項目の編集と表示に触れる純粋関数、カタログの読み書き、カタログのフック、編集画面、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、設定ダイアログ、設定のカタログ節）。
+メンバー、ステータス、色、カレンダー、拡張項目の編集と表示に触れる純粋関数、カタログの読み書き、カタログのフック、編集画面、設定のカタログ節、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、設定ダイアログ）。
 
 ## 層と依存
 
@@ -10,14 +10,14 @@
 
 次は種類だけ列挙する。カタログの振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が本機能の hooks と編集覆いを載せ、前面のウィンドウへ移す関数と、共有設定の改訂を進める関数を渡す。設定ダイアログと設定のカタログ節は外に残る
+- **画面マウント** — `App.tsx` が本機能の hooks と編集覆いを載せ、前面のウィンドウへ移す関数と、共有設定の改訂を進める関数を渡す。設定ダイアログは外に残り、本機能の設定のカタログ節を載せる
 - **文書確定** — `useSchedule.ts` が追加項目の初期値を呼ぶ
 - **他機能** — sidebar、bar、filter、export、explain、mcp、dependency-line が公開 model を呼ぶ
 - **作業領域** — `src/features/workspace/model/workspaceJson.ts`、`workspaceSave.ts` と `src/features/workspace/io/workspaceLoad.ts` が BOM 除去の公開 model を呼ぶ
 
 ## import 境界
 
-機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/catalogs/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。hooks、編集画面、読み書きは `App.tsx` と、いま残っている組み立て側が読む。
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/catalogs/index.ts` のようなバレルも作らない。他機能は本機能の `model/` だけを読む。hooks、編集画面、設定のカタログ節、読み書きは `App.tsx` と、いま残っている組み立て側が読む。
 
 ## 試験の置き場
 
@@ -38,6 +38,11 @@
 | [components/FieldExtensionEditorOverlay.tsx](components/FieldExtensionEditorOverlay.tsx) | 拡張項目編集覆いを組み立てる。 |
 | [components/MemberCatalogEditorOverlay.tsx](components/MemberCatalogEditorOverlay.tsx) | メンバー一覧編集覆いを組み立てる。 |
 | [components/MemberCatalogEditorPanel.tsx](components/MemberCatalogEditorPanel.tsx) | メンバー一覧の項目編集パネルを描く。 |
+| [components/SettingsCalendarSection.tsx](components/SettingsCalendarSection.tsx) | 設定のカレンダー欄を描く。 |
+| [components/SettingsCatalogSection.tsx](components/SettingsCatalogSection.tsx) | 設定のカタログ節の共通枠を描く。 |
+| [components/SettingsColorsSection.tsx](components/SettingsColorsSection.tsx) | 設定の色の欄を描く。 |
+| [components/SettingsMembersSection.tsx](components/SettingsMembersSection.tsx) | 設定のメンバー欄を描く。 |
+| [components/SettingsStatusesSection.tsx](components/SettingsStatusesSection.tsx) | 設定のステータス欄を描く。 |
 | [components/StatusCatalogEditorOverlay.tsx](components/StatusCatalogEditorOverlay.tsx) | ステータス一覧編集覆いを組み立てる。 |
 | [components/StatusCatalogEditorPanel.tsx](components/StatusCatalogEditorPanel.tsx) | ステータス一覧の項目編集パネルを描く。 |
 | [hooks/useAppCalendar.ts](hooks/useAppCalendar.ts) | 稼働日カレンダーの読み込みと選択状態を保持する。 |

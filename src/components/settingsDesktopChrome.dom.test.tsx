@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTextSelectionLock } from "../shared/ui/useTextSelectionLock";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
-import { SettingsDialog } from "./SettingsDialog";
+import { SettingsDialog } from "../app/layout/SettingsDialog";
 
 const invoke = vi.hoisted(() =>
   vi.fn(async (command: string, args?: { params?: Record<string, unknown> }) => {

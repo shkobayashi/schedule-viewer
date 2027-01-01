@@ -18,10 +18,10 @@
 次は `src/features/filter/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **画面マウント** — `App.tsx`、`Toolbar.tsx`
-- **状態の組み立て** — `src/hooks/useSchedule.ts`、`src/hooks/useScheduleFile.ts`
+- **状態の組み立て** — `src/app/useSchedule.ts`、`src/app/useScheduleFile.ts`
 - **可視行** — `src/features/row/model/rows.ts`
 - **文書のタスク一覧** — `src/core/schedule/listTasks.ts`
-- **ステータス候補の部品** — `src/components/StatusOptions.tsx`
+- **ステータス候補の部品** — `src/shared/ui/StatusOptions.tsx`。一覧に無い現在値の表示名はパネルが渡す
 - **ブラウザ保存の橋** — `src/features/schedule-file/model/browserFileBridge.ts`、`src/features/schedule-file/model/constants.ts`
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

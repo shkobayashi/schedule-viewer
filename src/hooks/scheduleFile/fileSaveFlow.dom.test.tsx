@@ -76,8 +76,10 @@ vi.mock("@tauri-apps/api/window", () => ({
   }),
 }));
 
-vi.mock("../useWindowSession", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../useWindowSession")>();
+vi.mock("../../features/window/io/windowCloseIo", async (importOriginal) => {
+  const actual = await importOriginal<
+    typeof import("../../features/window/io/windowCloseIo")
+  >();
   return {
     ...actual,
     finalizeWindowClose: finalizeWindowCloseMock,

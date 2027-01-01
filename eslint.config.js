@@ -325,7 +325,7 @@ const hierarchyEditPublicModelImportPath =
 
 /** 機能外から import してよい catalogs モジュール（拡張子なし・パスは features/catalogs/ 以降） */
 const catalogsPublicImportPath =
-  "(?:model/assigneeDisplay|model/calendarCatalogId|model/calendarEdit|model/catalogEditorCopy|model/catalogMismatch|model/catalogSelectionCleared|model/chartCatalogDisplay|model/colorEdit|model/fieldDefinitionEdit|model/fieldExtensionCatalogText|model/fieldExtensionEdit|model/memberEdit|model/settingsCalendarSectionCopy|model/settingsCatalogSectionCopy|model/statusDisplay|model/statusEdit|model/stripUtf8Bom|io/calendarAppData|io/catalogAppDataLoader|io/colorAppData|io/fieldExtensionAppData|io/memberAppData|io/statusAppData|hooks/useAppCalendar|hooks/useColorCatalog|hooks/useColorCatalogEditorOverlay|hooks/useFieldExtensionCatalog|hooks/useFieldExtensionEditorOverlay|hooks/useMemberCatalog|hooks/useMemberCatalogEditorOverlay|hooks/useStatusCatalog|hooks/useStatusCatalogEditorOverlay|components/ColorCatalogEditorOverlay|components/ColorCatalogEditorPanel|components/FieldExtensionEditorOverlay|components/MemberCatalogEditorOverlay|components/MemberCatalogEditorPanel|components/StatusCatalogEditorOverlay|components/StatusCatalogEditorPanel)";
+  "(?:model/assigneeDisplay|model/calendarCatalogId|model/calendarEdit|model/catalogEditorCopy|model/catalogMismatch|model/catalogSelectionCleared|model/chartCatalogDisplay|model/colorEdit|model/fieldDefinitionEdit|model/fieldExtensionCatalogText|model/fieldExtensionEdit|model/memberEdit|model/settingsCalendarSectionCopy|model/settingsCatalogSectionCopy|model/statusDisplay|model/statusEdit|model/stripUtf8Bom|io/calendarAppData|io/catalogAppDataLoader|io/colorAppData|io/fieldExtensionAppData|io/memberAppData|io/statusAppData|hooks/useAppCalendar|hooks/useColorCatalog|hooks/useColorCatalogEditorOverlay|hooks/useFieldExtensionCatalog|hooks/useFieldExtensionEditorOverlay|hooks/useMemberCatalog|hooks/useMemberCatalogEditorOverlay|hooks/useStatusCatalog|hooks/useStatusCatalogEditorOverlay|components/ColorCatalogEditorOverlay|components/ColorCatalogEditorPanel|components/FieldExtensionEditorOverlay|components/MemberCatalogEditorOverlay|components/MemberCatalogEditorPanel|components/StatusCatalogEditorOverlay|components/StatusCatalogEditorPanel|components/SettingsCatalogSection|components/SettingsMembersSection|components/SettingsColorsSection|components/SettingsStatusesSection|components/SettingsCalendarSection)";
 
 /** 他機能から import してよい catalogs の公開 model のみ */
 const catalogsPublicModelImportPath =
@@ -333,7 +333,7 @@ const catalogsPublicModelImportPath =
 
 /** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
 const settingsPublicImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences|io/tauriRuntime)";
 
 /** 他機能から import してよい settings の公開 model のみ */
 const settingsPublicModelImportPath =
@@ -341,7 +341,7 @@ const settingsPublicModelImportPath =
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
 const appUpdatePublicImportPath =
-  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate)";
+  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate|io/appVersion|io/openExternalUrl)";
 
 /** 他機能から import してよい app-update の公開 model のみ */
 const appUpdatePublicModelImportPath = "(?:model/autoUpdate)";
@@ -420,11 +420,11 @@ const scheduleFilePublicModelImportPath =
 
 /** 機能外から import してよい window モジュール（拡張子なし・パスは features/window/ 以降） */
 const windowPublicImportPath =
-  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes|hooks/useWindowDisplayPersistence|hooks/useWindowTitle|io/windowDisplayIo|io/windowSessionIo|io/windowUiStateIo)";
+  "(?:model/windowCloseCoordination|model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes|hooks/useWindowDisplayPersistence|hooks/useWindowTitle|io/windowCloseIo|io/windowDisplayIo|io/windowSessionIo|io/windowUiStateIo)";
 
 /** 他機能から import してよい window の公開 model のみ */
 const windowPublicModelImportPath =
-  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes)";
+  "(?:model/windowCloseCoordination|model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowSessionTypes|model/windowTitle|model/windowUiStateApply|model/windowUiStateTypes)";
 
 /** 機能外から import してよい workspace モジュール（拡張子なし・パスは features/workspace/ 以降） */
 const workspacePublicImportPath =
@@ -562,6 +562,12 @@ const coreValidationGeneratedOutsideImportPattern = {
   regex:
     "^(?:\\.\\./){3}(?!shared(?:/|$))|^(?:\\.\\./){4,}|^src/(?!(?:core|shared)(?:/|$))",
   message: coreOutsideImportMessage,
+};
+
+/** src/features は src/app を import しない。相対パスと src/app の両方を止める */
+const featureMustNotImportAppPattern = {
+  regex: "^(?:\\.\\./)+app(?:/|$)|^src/app(?:/|$)",
+  message: "src/features は src/app を import しない（internal-spec「コードの境界」）",
 };
 
 /** 共有層が機能の hooks / components / operations を import しない */
@@ -899,6 +905,7 @@ export default tseslint.config(
     files: [
       "src/components/**/*.{ts,tsx}",
       "src/*.{ts,tsx}",
+      "src/app/**/*.{ts,tsx}",
       "src/test/**/*.{ts,tsx}",
       "src/hooks/**/*.tsx",
       "e2e/**/*.{ts,tsx}",
@@ -949,6 +956,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -975,6 +983,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1001,6 +1010,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1027,6 +1037,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1053,6 +1064,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1079,6 +1091,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1105,6 +1118,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1131,6 +1145,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1157,6 +1172,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1183,6 +1199,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1209,6 +1226,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1235,6 +1253,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1261,6 +1280,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1276,6 +1296,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("task-edit"),
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1291,6 +1312,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("hierarchy-edit"),
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1306,6 +1328,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("catalogs"),
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1321,6 +1344,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("settings"),
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1336,6 +1360,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("app-update"),
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1351,6 +1376,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("onboarding"),
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1366,6 +1392,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatternsExcept("schedule-file"),
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1381,6 +1408,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatternsExcept("window"),
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1396,6 +1424,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatternsExcept("workspace"),
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1411,6 +1440,7 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatternsExcept("document"),
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1556,6 +1586,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1622,6 +1653,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1661,6 +1693,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1714,6 +1747,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
             stage5cCommandsCrossLayerImportPattern,
           ],
         },
@@ -1763,6 +1797,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
             stage5bHookCrossLayerImportPattern,
           ],
         },
@@ -1803,6 +1838,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
             stage5cCommandsCrossLayerImportPattern,
           ],
         },
@@ -1818,7 +1854,10 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          patterns: [stage5cCommandsCrossLayerImportPattern],
+          patterns: [
+            stage5cCommandsCrossLayerImportPattern,
+            featureMustNotImportAppPattern,
+          ],
         },
       ],
     },
@@ -1863,6 +1902,7 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
           ],
         },
       ],
@@ -1938,6 +1978,7 @@ export default tseslint.config(
             appUpdateCrossFeatureImportPattern,
             onboardingCrossFeatureImportPattern,
             ...stage4bCrossFeatureImportPatterns,
+            featureMustNotImportAppPattern,
             stage5cCommandsCrossLayerImportPattern,
           ],
         },
@@ -2059,7 +2100,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/App.tsx"],
+    files: ["src/app/App.tsx"],
     plugins: {
       "speech-bubble": speechBubble,
     },

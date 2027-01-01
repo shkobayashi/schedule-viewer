@@ -1,6 +1,6 @@
 # 絞り込み機能（`src/features/filter/`）
 
-絞り込みの判定、保存形式、系統、パネル、札、候補一覧、状態のフック、絞り込みファイルの Tauri 呼び出しに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`useSchedule.ts`、`useScheduleFile.ts`）。
+絞り込みの判定、保存形式、系統、パネル、札、候補一覧、状態のフック、絞り込みファイルの Tauri 呼び出しに触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Toolbar.tsx`、`src/app/useSchedule.ts`、`src/app/useScheduleFile.ts`）。
 
 ## 層と依存
 
@@ -14,7 +14,7 @@ model・io・hooks・components・docs の分担と依存の向きは [docs/arch
 - **状態の組み立て** — `useSchedule.ts` が絞り込みと系統のフックを呼び、`useScheduleFile.ts` が保存のフックを呼ぶ。文書差し替え時の系統の整理は系統のフックが行う
 - **可視行** — `src/features/row/model/rows.ts` が本機能の `model/taskFilters.ts` を呼ぶ
 - **文書のタスク一覧** — `listTasks` は `src/core/schedule/listTasks.ts`
-- **ステータス候補の部品** — `src/components/StatusOptions.tsx` はパネルが読む
+- **ステータス候補の部品** — `src/shared/ui/StatusOptions.tsx` はパネルが読む。一覧に無い現在値の表示名はパネルが渡す
 - **ブラウザ保存の橋** — `src/features/schedule-file/model/browserFileBridge.ts` と `constants.ts` は保存フックが読む
 
 ## import 境界

@@ -312,7 +312,7 @@
       "summary": "ツールバー・ショートカット・右クリック・空のチャートから、同じマイルストン追加ダイアログを開く。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#opens add dialogs from shortcuts and skips them while typing or linking`、`src/App.flows.dom.test.tsx#adds a milestone from the split add menu`。",
+      "noMainFtReason": "機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#opens add dialogs from shortcuts and skips them while typing or linking`、`src/app/App.flows.dom.test.tsx#adds a milestone from the split add menu`。",
       "unitTestNotes": "—"
     },
     {

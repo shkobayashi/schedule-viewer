@@ -7,7 +7,7 @@ import { uiTokensFor } from "./uiTokens";
 const appCssPath = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
-  "App.css",
+  "app/App.css",
 );
 
 const tokens = uiTokensFor("light");

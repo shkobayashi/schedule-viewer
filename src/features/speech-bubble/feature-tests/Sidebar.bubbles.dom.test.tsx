@@ -2,7 +2,6 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
@@ -14,13 +13,13 @@ import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
-import App from "../../../App";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   installMatchMedia,
   flushMicrotasks,
   mountApp,
+  renderApp,
   pressKey,
   realContextMenu,
   realPrimaryClick,
@@ -4873,7 +4872,7 @@ describe("Sidebar bubble select on release", () => {
     flow.setDisk(path, scheduleContents);
     invoke.mockImplementation((command, args) => flow.invoke(command, args));
     flow.holdStartup();
-    render(<App />);
+    renderApp();
     await act(async () => {
       flow.resolveStartup(startupRead);
       await flow.invoke("accept_opened_schedule", {

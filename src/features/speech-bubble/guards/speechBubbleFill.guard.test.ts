@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 describe("speechBubbleFill guard", () => {
   // feature: EDIT-24
   it("speechBubbleFill_guardRejectsFillOnBody", () => {
-    const appCss = readFileSync("src/App.css", "utf8");
+    const appCss = readFileSync("src/app/App.css", "utf8");
     expect(appCss.includes("sidebar-bubble--custom-fill")).toBe(false);
     const bodyRuleStart = appCss.indexOf(".sidebar-bubble-body {");
     expect(bodyRuleStart).toBeGreaterThanOrEqual(0);
