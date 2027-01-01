@@ -18,7 +18,7 @@
 | macOS メニュー | Tauri アプリメニュー（`src/features/commands/hooks/useMacOSAppMenu.ts`。デスクトップ macOS のみ） |
 | ☰ | ☰ メニュー（`src/features/commands/components/AppMenu.tsx`。ファイル行と末尾行の dispatch は `src/features/commands/model/dispatchPaletteCommand.ts`） |
 | 操作の案内 | `src/features/onboarding/model/guideContent.ts` でその操作に触れる文（要約。ボタン名ではない） |
-| MCP | MCP ツール名（`src/model/mcpToolNames.ts`）。`file_action` などは JSON の `action` を括弧で足す |
+| MCP | MCP ツール名（`src/features/mcp/model/mcpToolNames.ts`）。`file_action` などは JSON の `action` を括弧で足す |
 | CLI | `--screen` のツール名（MCP と同じ名前。読み取りで `--window` が要るものは注記） |
 | 機能 ID | [外部仕様の機能](external-spec.md#機能) の ID |
 

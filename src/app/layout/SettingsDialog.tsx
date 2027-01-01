@@ -65,10 +65,10 @@ import {
   installReadScreenSkill,
   uninstallReadScreenSkill,
 } from "../../features/mcp/io/readScreenSkill";
-import { normalizeVersionLabel } from "../../model/releaseNotes";
+import { normalizeVersionLabel } from "../../features/app-update/model/releaseNotes";
 import { fetchMcpConfigJson } from "../../features/mcp/io/mcpRegistration";
 import { UpdateOfferNotice } from "./UpdateOfferNotice";
-import type { ApplicationUpdateUiPhase } from "../../model/appUpdateUi";
+import type { ApplicationUpdateUiPhase } from "../../features/app-update/model/appUpdateUi";
 import type { WorkspaceWindowBinding } from "../../core/catalog/workspaceTypes";
 import { workspaceFileDisplayLabel } from "../../features/workspace/model/workspaceDisplay";
 import {

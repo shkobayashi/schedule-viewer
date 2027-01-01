@@ -36,5 +36,10 @@
 | [io/applicationUpdate.ts](io/applicationUpdate.ts) | アプリ更新と Pre-release インストーラ保存の Tauri 呼び出しを扱う。 |
 | [io/appVersion.ts](io/appVersion.ts) | デスクトップ版のアプリ版番号を Tauri から読む。 |
 | [io/openExternalUrl.ts](io/openExternalUrl.ts) | 外部 URL を Tauri で開く。 |
+| [io/storeDistribution.ts](io/storeDistribution.ts) | Microsoft Store 配布かどうかを Tauri から読む。 |
+| [model/appUpdateUi.ts](model/appUpdateUi.ts) | 更新知らせの画面状態を返す。 |
 | [model/autoUpdate.ts](model/autoUpdate.ts) | 自動更新のオンオフと、更新確認の受け入れと失敗の分け方を判定する。 |
+| [model/betaRelease.ts](model/betaRelease.ts) | Pre-release の表示と保存可否を返す。 |
+| [model/releaseNotes.ts](model/releaseNotes.ts) | 変更履歴から Release 本文を組み立てる。 |
+| [model/releaseVersion.ts](model/releaseVersion.ts) | 版番号の解析、比較、更新先 URL を返す。 |
 <!-- feature-file-index:end -->

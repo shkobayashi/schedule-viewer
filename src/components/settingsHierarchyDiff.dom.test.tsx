@@ -8,7 +8,7 @@ import {
   readRegressionText,
 } from "../test/searchErrorKeysFixtures";
 import packageJson from "../../package.json";
-import { normalizeVersionLabel } from "../model/releaseNotes";
+import { normalizeVersionLabel } from "../features/app-update/model/releaseNotes";
 import { SettingsHierarchyDiffHarness } from "../test/settingsHierarchyDiffHarness";
 
 vi.mock("@tauri-apps/api/core", () => ({

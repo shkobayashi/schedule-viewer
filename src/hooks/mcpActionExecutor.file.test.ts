@@ -6,7 +6,7 @@ import {
   MCP_TOOL_CATALOG_ACTION,
   MCP_TOOL_FILE_ACTION,
   MCP_TOOL_SET_PREFERENCES,
-} from "../model/mcpToolNames";
+} from "../features/mcp/model/mcpToolNames";
 import {
   catalogContentsFromEnvelope,
   validateMcpCatalogContents,

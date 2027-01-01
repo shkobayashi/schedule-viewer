@@ -228,10 +228,10 @@ import {
 } from "../features/workspace/io/workspaceLoad";
 import { useSchedule } from "./useSchedule";
 import { useAppUpdateFlow } from "../features/app-update/hooks/useAppAutoUpdate";
-import { readStoreDistribution } from "../model/storeDistribution";
+import { readStoreDistribution } from "../features/app-update/io/storeDistribution";
 import { getVersion } from "@tauri-apps/api/app";
-import { pickSaveableBetaVersion } from "../model/betaRelease";
-import { normalizeVersionLabel } from "../model/releaseNotes";
+import { pickSaveableBetaVersion } from "../features/app-update/model/betaRelease";
+import { normalizeVersionLabel } from "../features/app-update/model/releaseNotes";
 import {
   fetchBetaReleaseTagsViaTauri,
   saveBetaInstallerViaTauri,

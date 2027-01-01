@@ -1,3 +1,4 @@
+// 責務: 新しいウィンドウを開く MCP 操作の診断を記録する。
 import { invoke } from "@tauri-apps/api/core";
 
 export const OPEN_NEW_WINDOW_TRACE_FILE = "open-new-window-trace.jsonl";

@@ -1,3 +1,4 @@
+// 責務: 変更履歴から Release 本文を組み立てる。
 export type ReleaseNotesCategory = {
   title: string;
   items: ReleaseNotesItem[];

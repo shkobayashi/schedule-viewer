@@ -1,4 +1,4 @@
-import { parseReleaseVersion } from "../src/model/releaseVersion.ts";
+import { parseReleaseVersion } from "../src/features/app-update/model/releaseVersion.ts";
 import { readPackageJsonVersion } from "./project-version-files.ts";
 
 const version = readPackageJsonVersion();

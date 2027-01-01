@@ -8,7 +8,7 @@ import {
   COLOR_SCHEME_LS_KEY,
 } from "../../settings/model/colorScheme";
 import { contrastRatio } from "../../../shared/design/contrast";
-import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../../mcp/model/mcpToolNames";
 import { paletteFor } from "../../../shared/design/palette";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../../../core/schedule/types";

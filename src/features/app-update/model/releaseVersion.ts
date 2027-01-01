@@ -1,3 +1,4 @@
+// 責務: 版番号の解析、比較、更新先 URL を返す。
 export type ParsedReleaseVersion =
   | { kind: "stable"; major: number; minor: number; patch: number }
   | {

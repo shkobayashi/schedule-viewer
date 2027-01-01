@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { installBrowserFileDropGuard } from "../features/schedule-file/io/browserFileDropGuard";
 import { applyResolvedColorScheme, readResolvedColorScheme } from "../features/settings/model/colorScheme";
-import { applyFreshStartForRuntime } from "../model/devFreshStart";
+import { applyFreshStartForRuntime } from "./devFreshStart";
 import "./App.css";
 import "../shared/design/appChrome.css";
 import "../shared/ui/primitives.css";

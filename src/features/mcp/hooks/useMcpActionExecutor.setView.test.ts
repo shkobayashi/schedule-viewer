@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { executeMcpActionTool } from "../model/mcpActionExecutor";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
-import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
 import { DEFAULT_FILTERS } from "../../filter/model/filterChips";
 import {
   DEFAULT_EXCEL_EXPORT_COLUMNS,

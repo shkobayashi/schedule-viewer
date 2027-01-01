@@ -10,7 +10,7 @@ import { chromium, type Page } from "playwright";
 import {
   clearScheduleViewerLocalStorageEvaluateSource,
   SCHEDULE_VIEWER_LS_PREFIX,
-} from "../src/model/devFreshStart.ts";
+} from "../src/app/devFreshStart.ts";
 import { FIRST_RUN_PREPARE_LLM_STEPS_LS_KEY } from "../src/features/onboarding/model/firstRunLlmSteps.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

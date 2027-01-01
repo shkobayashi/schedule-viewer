@@ -6,7 +6,7 @@ import {
   useMcpScreenBridge,
   type UseMcpScreenBridgeInput,
 } from "./useMcpScreenBridge";
-import { MCP_TOOL_EDIT_PLAN } from "../../../model/mcpToolNames";
+import { MCP_TOOL_EDIT_PLAN } from "../model/mcpToolNames";
 import {
   MCP_OPERATION_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,

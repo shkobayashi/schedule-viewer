@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { MCP_ALL_TOOL_NAMES } from "../src/model/mcpToolNames.ts";
+import { MCP_ALL_TOOL_NAMES } from "../src/features/mcp/model/mcpToolNames.ts";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = process.argv[2] ?? repoRoot;

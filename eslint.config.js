@@ -289,11 +289,11 @@ const explainCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい mcp モジュール（拡張子なし・パスは features/mcp/ 以降） */
 const mcpPublicImportPath =
-  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection|hooks/useMcpScreenBridge|hooks/useMcpActionExecutor|io/mcpRegistration|io/readScreenSkill|io/jsonSkills)";
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection|model/mcpToolNames|model/mcpInProgressInvalidation|hooks/useMcpScreenBridge|hooks/useMcpActionExecutor|io/mcpRegistration|io/readScreenSkill|io/jsonSkills|io/mcpOpenNewWindowDiagnostic)";
 
 /** 他機能から import してよい mcp の公開 model のみ */
 const mcpPublicModelImportPath =
-  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection)";
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection|model/mcpToolNames|model/mcpInProgressInvalidation)";
 
 const mcpExternalImportPattern = featureExternalImportPattern(
   "mcp",
@@ -341,10 +341,11 @@ const settingsPublicModelImportPath =
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
 const appUpdatePublicImportPath =
-  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate|io/appVersion|io/openExternalUrl)";
+  "(?:model/autoUpdate|model/releaseVersion|model/releaseNotes|model/betaRelease|model/appUpdateUi|hooks/useAppAutoUpdate|io/applicationUpdate|io/appVersion|io/openExternalUrl|io/storeDistribution)";
 
 /** 他機能から import してよい app-update の公開 model のみ */
-const appUpdatePublicModelImportPath = "(?:model/autoUpdate)";
+const appUpdatePublicModelImportPath =
+  "(?:model/autoUpdate|model/releaseVersion|model/releaseNotes|model/betaRelease|model/appUpdateUi)";
 
 /** 機能外から import してよい onboarding モジュール（拡張子なし・パスは features/onboarding/ 以降） */
 const onboardingPublicImportPath =

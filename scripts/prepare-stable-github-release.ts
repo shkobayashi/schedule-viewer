@@ -4,7 +4,7 @@ import {
   isValidReleaseVersion,
   releaseTagForVersion,
   shouldMarkGitHubReleaseLatest,
-} from "../src/model/releaseVersion.ts";
+} from "../src/features/app-update/model/releaseVersion.ts";
 import {
   listExistingStableVersions,
   releaseExists,

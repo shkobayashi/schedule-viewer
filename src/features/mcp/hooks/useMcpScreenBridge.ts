@@ -35,7 +35,7 @@ import {
   MCP_TOOL_EXPLAIN_VIEW,
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_APPLY_EXPLANATION_PATTERN,
-} from "../../../model/mcpToolNames";
+} from "../model/mcpToolNames";
 import {
   executeMcpActionTool,
   type McpActionExecutorContext,
@@ -63,7 +63,7 @@ import {
   type McpToolResultBody,
 } from "../model/screenContext";
 import { captureMainElementForMcp } from "../model/captureMainForMcp";
-import { setMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
+import { setMcpInProgressGeneration } from "../model/mcpInProgressInvalidation";
 import type {
   ScheduleDocument,
   ScheduleId,
@@ -79,7 +79,7 @@ import {
   type McpScreenBridgeSelectedBubblesSnap,
   type McpScreenRequest,
 } from "../model/mcpScreenBridgeSnap";
-import { recordMcpOpenNewWindowDiagnostic } from "../../../model/mcpOpenNewWindowDiagnostic";
+import { recordMcpOpenNewWindowDiagnostic } from "../io/mcpOpenNewWindowDiagnostic";
 
 export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
   Pick<

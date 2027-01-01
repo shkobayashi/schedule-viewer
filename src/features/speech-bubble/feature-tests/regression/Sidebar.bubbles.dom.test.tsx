@@ -31,7 +31,7 @@ import { readRegressionText } from "../../../../test/searchErrorKeysFixtures";
 import {
   MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_REPLACE_SCHEDULE,
-} from "../../../../model/mcpToolNames";
+} from "../../../mcp/model/mcpToolNames";
 import type { McpScreenRequest } from "../../../mcp/model/mcpScreenBridgeSnap";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({

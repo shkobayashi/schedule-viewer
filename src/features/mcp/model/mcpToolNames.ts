@@ -1,3 +1,4 @@
+// 責務: MCP ツール名の定数を置く。
 export const MCP_TOOL_OPEN_WINDOWS = "open_windows";
 export const MCP_TOOL_SCHEDULE_DIFF = "schedule_diff";
 export const MCP_TOOL_BASELINE_DIFFS = "baseline_diffs";

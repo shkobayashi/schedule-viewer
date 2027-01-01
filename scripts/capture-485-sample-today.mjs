@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import {
   clearScheduleViewerLocalStorageEvaluateSource,
-} from "../src/model/devFreshStart.ts";
+} from "../src/app/devFreshStart.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = "/opt/cursor/artifacts";

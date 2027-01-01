@@ -138,7 +138,7 @@ export {
   MCP_TOOL_SET_VIEW,
   MCP_TOOL_EXPLAIN_VIEW,
   MCP_TOOL_EXPLAIN_OVERLAY,
-} from "../../../model/mcpToolNames";
+} from "./mcpToolNames";
 
 export type ScreenContextTask = {
   id: ScheduleId;

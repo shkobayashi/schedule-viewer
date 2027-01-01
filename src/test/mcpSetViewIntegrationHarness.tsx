@@ -16,7 +16,7 @@ import type { McpActionResult } from "../features/mcp/model/mcpActionExecutor";
 import { DEFAULT_FILTERS, pruneHiddenMilestoneIds } from "../features/filter/model/filterChips";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { findTaskInDocument } from "../core/schedule/hierarchy";
-import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../features/mcp/model/mcpToolNames";
 import type { McpSetViewPatch } from "../features/mcp/model/mcpSetView";
 import {
   emptyTaskSelection,

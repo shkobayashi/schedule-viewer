@@ -14,14 +14,14 @@ import {
   isUpdateOfferActive,
   updateInstallingMessage,
   updateOfferMessage,
-} from "../../../model/appUpdateUi";
+} from "../model/appUpdateUi";
 import {
   classifyUpdateCheckError,
   manualUpdateCheckInfoMessage,
   readAutoUpdateEnabled,
   shouldAcceptAutoUpdate,
 } from "../model/autoUpdate";
-import { normalizeVersionLabel } from "../../../model/releaseNotes";
+import { normalizeVersionLabel } from "../model/releaseNotes";
 import {
   acceptApplicationUpdateViaTauri,
   beginApplicationUpdateInstallViaTauri,

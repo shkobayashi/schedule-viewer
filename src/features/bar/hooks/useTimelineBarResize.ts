@@ -2,7 +2,7 @@
 import { useCallback, useRef, type RefObject } from "react";
 import type Konva from "konva";
 import { readKonvaAbsolutePosition } from "../../../shared/chart-space/components/lockKonvaDragAxis";
-import { captureMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
+import { captureMcpInProgressGeneration } from "../../mcp/model/mcpInProgressInvalidation";
 import type { DragBarGeometry } from "../model/dragDates";
 import { shouldApplyTimelineDragCommit } from "../model/timelineDragCommit";
 import {
