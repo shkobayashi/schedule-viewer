@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます。いま 1 対 1 があるのは `scheduleDiff`、`scheduleDiffEntry`、`baselineDiffs`、`baselineDiffsOutline`、`baselineDiffsClassification`、`baselineDiffsLoad`、`diffNavigation`、`diffStripVisibility`、`fieldValuesDiff`、`baselineMerge`、`baselineMergeDeferred`、`baselineMergeReview` です。`scheduleDiffLoad.ts` の読み込みは、専用の単体試験を置きません。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます。いま 1 対 1 があるのは `scheduleDiff`、`scheduleDiffEntry`、`baselineDiffs`、`baselineDiffsOutline`、`baselineDiffsClassification`、`baselineDiffsLoad`、`diffNavigation`、`diffStripVisibility`、`fieldValuesDiff`、`baselineMerge`、`baselineMergeDeferred`、`baselineMergeReview`、`scheduleDiffFileRead` です。`scheduleDiffLoad.ts` の読み込みは、専用の単体試験を置きません。
 
 ## 機能外に残す試験
 

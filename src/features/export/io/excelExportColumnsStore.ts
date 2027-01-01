@@ -20,7 +20,7 @@ import {
 
 export function readExcelExportColumns(): ExcelExportColumnsPreference {
   const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) {
+  if (isTauri() && isDesktopWindowDisplayHydrated() && cache) {
     return { ...cache.excelColumns };
   }
   try {
@@ -51,7 +51,7 @@ export function readExcelExportFieldColumns(
 ): ExcelExportFieldColumnsPreference {
   const keys = fieldDefs.map((field) => field.key);
   const cache = getDesktopWindowDisplayCache();
-  if (isDesktopWindowDisplayHydrated() && cache) {
+  if (isTauri() && isDesktopWindowDisplayHydrated() && cache) {
     const next = defaultExcelExportFieldColumns(keys);
     for (const key of keys) {
       if (typeof cache.excelFieldColumns[key] === "boolean") {
