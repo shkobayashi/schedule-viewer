@@ -58,7 +58,7 @@ export type OperationId = (typeof OPERATION_ID)[keyof typeof OPERATION_ID];
 /** 右クリックメニューで使う操作 ID。 */
 export type ContextMenuOperationId = OperationId;
 
-/** `src/model/commandPalette.ts` の ID と共有する操作（値が一致すること）。 */
+/** `src/features/commands/model/commandPalette.ts` の ID と共有する操作（値が一致すること）。 */
 export const COMMAND_PALETTE_OPERATION_IDS = [
   OPERATION_ID.editTask,
   OPERATION_ID.deleteTask,

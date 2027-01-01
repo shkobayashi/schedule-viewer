@@ -1,21 +1,23 @@
+// 責務: 右クリック対象ごとに、各機能の項目を組み立てて返す。
+
 import {
   buildCategoryContextMenuItems,
   buildGroupContextMenuItems,
   buildOutlineContextMenuItems,
-} from "../features/hierarchy-edit/operations/hierarchyContextMenu";
+} from "../../hierarchy-edit/operations/hierarchyContextMenu";
 import {
   buildAddMilestoneContextMenuItems,
   buildMilestoneContextMenuItems,
   buildMilestoneGroupContextMenuItems,
-} from "../features/milestone/operations/milestoneContextMenu";
-import { buildTaskContextMenuItems } from "../features/task-edit/operations/taskContextMenu";
-import { buildSpeechBubbleContextMenuItems } from "../features/speech-bubble/operations/speechBubbleContextMenu";
-import { buildLinkContextMenuItems } from "../features/dependency-line/operations/dependencyLineContextMenu";
+} from "../../milestone/operations/milestoneContextMenu";
+import { buildTaskContextMenuItems } from "../../task-edit/operations/taskContextMenu";
+import { buildSpeechBubbleContextMenuItems } from "../../speech-bubble/operations/speechBubbleContextMenu";
+import { buildLinkContextMenuItems } from "../../dependency-line/operations/dependencyLineContextMenu";
 import {
   type SpeechBubbleFontSizePatch,
   type SpeechBubbleTextAlignPatch,
-} from "../features/speech-bubble/model/bubbles";
-import type { ResolvedColorScheme } from "../shared/design/resolvedColorScheme";
+} from "../../speech-bubble/model/bubbles";
+import type { ResolvedColorScheme } from "../../../shared/design/resolvedColorScheme";
 import type {
   Category,
   Milestone,
@@ -24,13 +26,13 @@ import type {
   ScheduleLevelDef,
   SpeechBubble,
   Task,
-} from "../core/schedule/types";
-import { speechBubbleAddMenuItem } from "../features/speech-bubble/operations/speechBubbleAddMenu";
+} from "../../../core/schedule/types";
+import { speechBubbleAddMenuItem } from "../../speech-bubble/operations/speechBubbleAddMenu";
 import type {
   ContextMenuItem,
   ContextMenuTarget,
   ContextMenuTaskSurface,
-} from "./contextMenuTypes";
+} from "../model/contextMenuTypes";
 
 export type ContextMenuItemHandlers = {
   setMilestoneMarkVisible: (milestoneId: ScheduleId, visible: boolean) => void;

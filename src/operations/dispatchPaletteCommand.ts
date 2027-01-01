@@ -1,4 +1,4 @@
-import type { CommandPaletteCommandId, CommandPaletteRunTarget } from "../model/commandPalette";
+import type { CommandPaletteCommandId, CommandPaletteRunTarget } from "../features/commands/model/commandPalette";
 import type {
   HamburgerTailActionId,
   SharedFileMenuActionId,

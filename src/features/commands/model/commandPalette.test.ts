@@ -8,7 +8,7 @@ import {
 import {
   COMMAND_PALETTE_OPERATION_IDS,
   OPERATION_ID,
-} from "../shared/operations/operationIds";
+} from "../../../shared/operations/operationIds";
 
 const idle = {
   fileBusy: false,

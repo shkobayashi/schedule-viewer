@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isTauri } from "@tauri-apps/api/core";
 import { AppMenu } from "./AppMenu";
-import { CommandPalette } from "./CommandPalette";
+import { CommandPalette } from "../features/commands/components/CommandPalette";
 import { FirstRunHintCard } from "../features/onboarding/components/FirstRunHintCard";
 import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import { SettingsDialog } from "./SettingsDialog";

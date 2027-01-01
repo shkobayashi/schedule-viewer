@@ -1728,6 +1728,51 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/features/commands/operations/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../hooks",
+                "../hooks/**",
+                "../components",
+                "../components/**",
+                "../../hooks",
+                "../../hooks/**",
+                "../../components",
+                "../../components/**",
+                "../../../hooks",
+                "../../../hooks/**",
+                "../../../components",
+                "../../../components/**",
+              ],
+              message:
+                "機能 operations は hooks / components（機能・共有）を import しない（internal-spec「コードの境界」）",
+            },
+            speechBubbleExternalImportPattern,
+            milestoneExternalImportPattern,
+            rowExternalImportPattern,
+            barExternalImportPattern,
+            sidebarExternalImportPattern,
+            summaryBarExternalImportPattern,
+            lightningLineExternalImportPattern,
+            dependencyLineExternalImportPattern,
+            filterExternalImportPattern,
+            diffExternalImportPattern,
+            exportExternalImportPattern,
+            explainExternalImportPattern,
+            mcpExternalImportPattern,
+            ...stage4aExternalImportPatterns,
+            ...stage4bExternalImportPatterns,
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["scripts/eslint-rules/speech-bubble/**/*.js"],
     languageOptions: {
       ecmaVersion: 2022,

@@ -8,9 +8,9 @@ import {
   HAMBURGER_MENU_TAIL_ROWS,
   SHARED_FILE_MENU_ROWS,
 } from "../src/model/appMenuStructure.ts";
-import { buildCommandPaletteItems, type CommandPaletteContext } from "../src/model/commandPalette.ts";
-import { commandPaletteCommandShortcut } from "../src/model/commandPaletteShortcuts.ts";
-import type { CommandPaletteCommandId } from "../src/model/commandPalette.ts";
+import { buildCommandPaletteItems, type CommandPaletteContext } from "../src/features/commands/model/commandPalette.ts";
+import { commandPaletteCommandShortcut } from "../src/features/commands/model/commandPaletteShortcuts.ts";
+import type { CommandPaletteCommandId } from "../src/features/commands/model/commandPalette.ts";
 import { GUIDE_SECTIONS } from "../src/features/onboarding/model/guideContent.ts";
 import {
   MCP_ALL_TOOL_NAMES,

@@ -12,10 +12,10 @@ import type { SpeechBubble } from "../../../core/schedule/types";
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,
-} from "../../../operations/contextMenuItems";
-import type { ContextMenuItem } from "../../../operations/contextMenuTypes";
+} from "../../commands/operations/contextMenuItems";
+import type { ContextMenuItem } from "../../commands/model/contextMenuTypes";
 import { OPERATION_ID } from "../../../shared/operations/operationIds";
-import { ContextMenu } from "../../../components/ContextMenu";
+import { ContextMenu } from "../../commands/components/ContextMenu";
 
 const BUBBLE_ID = "a1000001-0000-4000-8000-000000000001";
 

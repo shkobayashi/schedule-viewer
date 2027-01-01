@@ -1,7 +1,9 @@
+// 責務: コマンドパレットを描き、候補の絞り込みと実行を扱う。
+
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { acquireBackgroundInert } from "../shared/ui/backgroundInert";
-import { DialogCloseButton } from "../shared/ui/DialogCloseButton";
+import { acquireBackgroundInert } from "../../../shared/ui/backgroundInert";
+import { DialogCloseButton } from "../../../shared/ui/DialogCloseButton";
 import {
   buildCommandPaletteItems,
   commandPaletteActiveIndex,
@@ -13,7 +15,7 @@ import {
   type CommandPaletteRunTarget,
 } from "../model/commandPalette";
 import { commandPaletteCommandShortcut } from "../model/commandPaletteShortcuts";
-import { usesCommandKey } from "../model/shortcuts";
+import { usesCommandKey } from "../../../model/shortcuts";
 
 type CommandPaletteProps = {
   open: boolean;

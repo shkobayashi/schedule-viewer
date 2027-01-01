@@ -56,13 +56,13 @@ import { GuideDialog } from "./features/onboarding/components/GuideDialog";
 import { FirstRunHintCard } from "./features/onboarding/components/FirstRunHintCard";
 import { HierarchyLevelsDialog } from "./features/hierarchy-edit/components/HierarchyLevelsDialog";
 import { ShortcutsDialog } from "./features/onboarding/components/ShortcutsDialog";
-import { CommandPalette } from "./components/CommandPalette";
-import type { CommandPaletteRunTarget } from "./model/commandPalette";
+import { CommandPalette } from "./features/commands/components/CommandPalette";
+import type { CommandPaletteRunTarget } from "./features/commands/model/commandPalette";
 import { StatusBar } from "./components/StatusBar";
 import { Toolbar } from "./components/Toolbar";
 import type { ScheduleToolbarTitleHandle } from "./features/task-edit/components/ScheduleToolbarTitle";
-import { ContextMenu } from "./components/ContextMenu";
-import { buildContextMenuItems } from "./operations/contextMenuItems";
+import { ContextMenu } from "./features/commands/components/ContextMenu";
+import { buildContextMenuItems } from "./features/commands/operations/contextMenuItems";
 import {
   dispatchCommandPaletteRunTarget,
   type PaletteCommandDispatchHandlers,
@@ -82,7 +82,7 @@ import {
   contextMenuTarget,
   type ContextMenuState,
   type ContextMenuTaskSurface,
-} from "./operations/contextMenuTypes";
+} from "./features/commands/model/contextMenuTypes";
 import {
   usesCommandKey,
 } from "./model/shortcuts";

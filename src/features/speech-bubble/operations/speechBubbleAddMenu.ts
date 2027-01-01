@@ -2,7 +2,7 @@
 
 import { contextMenuLabel } from "../../../shared/operations/operationLabelLink";
 import { OPERATION_ID } from "../../../shared/operations/operationIds";
-import type { ContextMenuItem } from "../../../operations/contextMenuTypes";
+import type { ContextMenuItem } from "../../commands/model/contextMenuTypes";
 
 export function speechBubbleAddMenuItem(
   onSelect: () => void,
