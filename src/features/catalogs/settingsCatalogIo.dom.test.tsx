@@ -1,18 +1,18 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { documentToJsonString } from "../core/schedule/serialize";
-import { SettingsCatalogIoHarness } from "../test-support/settingsCatalogIoHarness";
-import { loadRegressionSchedule } from "../test-support/searchErrorKeysFixtures";
-import { pickMembersJsonFile } from "../features/catalogs/io/memberAppData";
+import { documentToJsonString } from "../../core/schedule/serialize";
+import { SettingsCatalogIoHarness } from "../../test-support/settingsCatalogIoHarness";
+import { loadRegressionSchedule } from "../../test-support/searchErrorKeysFixtures";
+import { pickMembersJsonFile } from "./io/memberAppData";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => false,
   invoke: vi.fn(),
 }));
 
-vi.mock("../features/catalogs/io/memberAppData", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../features/catalogs/io/memberAppData")>();
+vi.mock("./io/memberAppData", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./io/memberAppData")>();
   return {
     ...actual,
     pickMembersJsonFile: vi.fn(),

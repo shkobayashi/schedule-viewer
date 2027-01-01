@@ -6,9 +6,9 @@ import {
   colorCatalogEditorCopy,
   memberCatalogEditorCopy,
   statusCatalogEditorCopy,
-} from "../features/catalogs/model/catalogEditorCopy";
+} from "../model/catalogEditorCopy";
 
-const componentsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../features/catalogs/components");
+const componentsDir = path.dirname(fileURLToPath(import.meta.url));
 
 function readComponent(name: string): string {
   return readFileSync(path.join(componentsDir, name), "utf8");
