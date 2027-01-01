@@ -6,7 +6,7 @@ import {
   chartPxToDays,
   dateToContentX,
 } from "../../../shared/chart-space/model/chartDateScale";
-import { monthHeaderLabelWidth } from "../../../model/monthHeader";
+import { monthHeaderLabelWidth } from "../../../shared/chart-space/model/monthHeader";
 import type {
   Milestone,
   MilestoneGroup,

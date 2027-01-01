@@ -1,6 +1,6 @@
 // 責務: ウィンドウの表示状態を読み、変更を保存する。
 import { useCallback, useEffect, useRef } from "react";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import { isTauri } from "@tauri-apps/api/core";
 import { setDesktopWindowDisplayCache } from "../model/windowDisplayDesktopBridge";
 import {

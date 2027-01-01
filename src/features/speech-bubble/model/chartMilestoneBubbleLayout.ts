@@ -19,7 +19,7 @@ import type {
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
-import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
+import { milestoneDiamondRectInBand } from "../../../shared/chart-space/model/taskBarLayout";
 import type {
   BubbleAttach,
   Milestone,

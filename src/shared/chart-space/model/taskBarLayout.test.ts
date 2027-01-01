@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../shared/date/dates";
+import { parseDate } from "../../date/dates";
 import {
   milestoneDiamondRectInBand,
   milestoneMarkGroupX,

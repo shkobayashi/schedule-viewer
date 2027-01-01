@@ -13,6 +13,12 @@ describe("monthHeader", () => {
   });
 
   // feature: NAV-02
+  it("counts code point 255 as half width and 256 as full width", () => {
+    expect(monthHeaderLabelWidth("\u00ff", 10)).toBe(11.2);
+    expect(monthHeaderLabelWidth("\u0100", 10)).toBe(15);
+  });
+
+  // feature: NAV-02
   it("shows distant month labels", () => {
     const gap = MONTH_HEADER_LABEL_GAP_BASE_PX;
     const visible = visibleMonthHeaderLabels(

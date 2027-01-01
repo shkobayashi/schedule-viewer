@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { errorMessage } from "./errors";
+import { errorMessage } from "./errorMessage";
 
-describe("errors", () => {
+describe("errorMessage", () => {
   // feature: EXPORT-01
   it("errorMessage_returnsStringInvokeRejection", () => {
     const serdeDetail = "invalid value: integer `-132`, expected u32";

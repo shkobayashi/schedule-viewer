@@ -1,3 +1,5 @@
+// 責務: 月見出しの文字と、重ならない月ラベルだけを返す。
+
 /** 月ラベル同士の隙間の基準（表示倍率を掛ける前）。 */
 export const MONTH_HEADER_LABEL_GAP_BASE_PX = 4;
 

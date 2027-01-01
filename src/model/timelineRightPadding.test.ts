@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
-import { monthHeaderLabelWidth } from "./monthHeader";
+import { monthHeaderLabelWidth } from "../shared/chart-space/model/monthHeader";
 import {
   layoutMilestoneBand,
   MILESTONE_LABEL_GAP,

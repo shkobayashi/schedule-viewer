@@ -18,7 +18,7 @@
 次は `src/features/milestone/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
 - **タイムライン組み立て** — `Timeline.tsx` が帯コンポーネントとホバーオーバーレイを載せ、ドラッグやメニューはホストがポインタを渡す。編集対象と文書への確定は `hooks/useMilestoneEditDialogs.ts` と `hooks/useMilestoneMutations.ts` で、`useSchedule.ts` が呼ぶ
-- **菱形のチャート横断幾何** — `src/model/taskBarLayout.ts`。帯の当たり判定は `src/model/chartHitTest.ts`
+- **菱形のチャート横断幾何** — `src/shared/chart-space/model/taskBarLayout.ts`。帯の当たり判定は `src/model/chartHitTest.ts`
 - **スケジュール文書** — 型・検証・マイグレーションはアプリ共通の model 側
 - **書き出しの入口** — HTML / Excel のオーケストレータが期間と可視性を決めたあと、`model/excelMilestone.ts` などを呼ぶ
 - **絞り込み UI** — チップとタスク行 FILTER-07 はフィルタパネルと schedule フック側。帯の線・印（FILTER-11 / FILTER-13）は表示フラグと連動するが、本機能の `model/milestoneField.ts` などが文言と候補を支える

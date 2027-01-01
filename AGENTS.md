@@ -44,7 +44,7 @@
 
 **根本原因:** チャート・一覧・説明・MCP・PNG が同じ棒を別式で計算し、内容座標と表示座標、`scrollX`、パレット外の CSS が混ざる。
 
-**ガード:** `src/shared/design/palette.ts`、`src/shared/design/fontStack.ts`、`--s`、`src/features/bar/model/taskBarLayout.ts` と共有 `src/model/taskBarLayout.ts` / `explainOverlayLayout.ts` の戻り値一致テスト、[explain-overlay.md](src/features/explain/docs/explain-overlay.md)、[feature-notes/timeline-chart.md](docs/feature-notes/timeline-chart.md)。**例:** [§6](docs/agents-pitfall-examples.md#原則-6--幾何とトークン)。
+**ガード:** `src/shared/design/palette.ts`、`src/shared/design/fontStack.ts`、`--s`、`src/features/bar/model/taskBarLayout.ts` と共有 `src/shared/chart-space/model/taskBarLayout.ts` / `explainOverlayLayout.ts` の戻り値一致テスト、[explain-overlay.md](src/features/explain/docs/explain-overlay.md)、[feature-notes/timeline-chart.md](docs/feature-notes/timeline-chart.md)。**例:** [§6](docs/agents-pitfall-examples.md#原則-6--幾何とトークン)。
 
 ## 原則 7 — 確認は、間違った計算でも通らない入力で、条件ごとに残す
 

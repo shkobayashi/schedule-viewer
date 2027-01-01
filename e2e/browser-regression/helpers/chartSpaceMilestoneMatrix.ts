@@ -10,9 +10,9 @@ import {
   addDays,
   daysBetween,
 } from "../../../src/shared/date/utcDays.ts";
-import { dragDateChipSize } from "../../../src/model/dragDateChipSize.ts";
+import { dragDateChipSize } from "../../../src/shared/chart-space/model/dragDateChipSize.ts";
 import { computeTimelineRange } from "../../../src/model/timeline.ts";
-import { monthHeaderLabelWidth } from "../../../src/model/monthHeader.ts";
+import { monthHeaderLabelWidth } from "../../../src/shared/chart-space/model/monthHeader.ts";
 import {
   layoutMilestoneBand,
   MILESTONE_LABEL_GAP,

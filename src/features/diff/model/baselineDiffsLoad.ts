@@ -5,7 +5,7 @@ import {
   canCompareScheduleDiffOnDisk,
   readOpenScheduleFileForDiff,
 } from "../io/scheduleDiffFileRead";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./scheduleDiff";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { safeScheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";

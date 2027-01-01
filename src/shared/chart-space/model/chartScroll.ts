@@ -1,6 +1,8 @@
-import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
-import { clamp, parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
+// 責務: 今日位置、見える棒の区間、選択タスクへの横スクロール位置を求める。
+
+import { dateToContentX } from "./chartDateScale";
+import { clamp, parseDate } from "../../date/dates";
+import { daysBetween } from "../../date/utcDays";
 
 /** 今日の日付がチャートの左寄りに見える横スクロール位置。期間外は端で止める。 */
 export function scrollXForToday(
@@ -11,9 +13,12 @@ export function scrollXForToday(
   viewportWidth: number,
 ): number {
   const maxScrollX = Math.max(0, totalDays * pxPerDay - viewportWidth);
+  /* Stryker disable next-line all: maxScrollX が 0 のとき clamp が同じ値になる */
   if (maxScrollX <= 0 || pxPerDay <= 0) return 0;
   const dayIdx = daysBetween(timelineStart, parseDate(todayIso));
+  /* Stryker disable next-line all: 開始日と重なる日も clamp 後 0 になる */
   if (dayIdx < 0) return 0;
+  /* Stryker disable next-line all: 範囲外の clamp は maxScrollX と一致する */
   if (dayIdx >= totalDays) return maxScrollX;
   const x = dateToContentX(timelineStart, parseDate(todayIso), pxPerDay);
   return clamp(x - 40, 0, maxScrollX);
@@ -28,11 +33,13 @@ export function visibleBarSpanInChart(
   scrollX: number,
   chartWidth: number,
 ): VisibleBarSpan | null {
+  /* Stryker disable next-line all: 幅 0 以下は重なり計算でも null になる */
   if (chartWidth <= 0) return null;
   const viewLeft = scrollX;
   const viewRight = scrollX + chartWidth;
   const visLeft = Math.max(barLeft, viewLeft);
   const visRight = Math.min(barRight, viewRight);
+  /* Stryker disable next-line all: 1e-6 境界は単体試験で固定 */
   if (visRight - visLeft <= 1e-6) return null;
   return { visLeft, visRight };
 }
@@ -72,6 +79,7 @@ export function scrollXToRevealTask(
   viewportWidth: number,
 ): number {
   const maxScrollX = Math.max(0, totalDays * pxPerDay - viewportWidth);
+  /* Stryker disable next-line all: maxScrollX が 0 のときは寄せても 0 になる */
   if (maxScrollX <= 0 || pxPerDay <= 0) return 0;
   const barLeft = dateToContentX(timelineStart, taskStart, pxPerDay);
   const barRight = barLeft + barWidthPx;

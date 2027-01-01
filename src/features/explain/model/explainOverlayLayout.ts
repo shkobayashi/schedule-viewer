@@ -6,7 +6,7 @@ import {
   contentXToViewportX,
   viewportXToContentX,
 } from "../../../shared/chart-space/model/chartScrollMap";
-import { scrollXToRevealTask } from "../../../model/chartScroll";
+import { scrollXToRevealTask } from "../../../shared/chart-space/model/chartScroll";
 import { scrollYToRevealTask } from "../../row/model/stickyRows";
 import { layoutStickyHeaders } from "../../row/model/stickyRows";
 import { taskBarWidthPx } from "../../../model/timeline";
@@ -19,7 +19,7 @@ import {
   dateColumnRectInHeader,
   milestoneBandBlockRectInBand,
   milestoneDiamondRectInBand,
-} from "../../../model/taskBarLayout";
+} from "../../../shared/chart-space/model/taskBarLayout";
 import {
   layoutVisibleSidebarBubblePaints,
   sidebarBubbleDisplayBox,

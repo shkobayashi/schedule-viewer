@@ -13,7 +13,7 @@
 | 3 | implement-change [state.md](../.cursor/skills/implement-change/references/state.md)、[internal-spec.md](internal-spec.md)「コードの境界」 |
 | 4 | implement-change [screen.md](../.cursor/skills/implement-change/references/screen.md)、[dialogs-menus.md](feature-notes/dialogs-menus.md)、[operation-entries.md](operation-entries.md) |
 | 5 | [screen.md](../.cursor/skills/implement-change/references/screen.md)、[state.md](../.cursor/skills/implement-change/references/state.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、[tauri-and-files.md](feature-notes/tauri-and-files.md)、[review-pr](../.cursor/skills/review-pr/reference.md) |
-| 6 | [explain-overlay.md](../src/features/explain/docs/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、`src/features/bar/model/taskBarLayout.ts` と `src/model/taskBarLayout.ts` / `explainOverlayLayout.ts` のテスト（旧分割の履歴は [agents-implement-change-51-split.md](agents-implement-change-51-split.md)） |
+| 6 | [explain-overlay.md](../src/features/explain/docs/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、`src/features/bar/model/taskBarLayout.ts` と `src/shared/chart-space/model/taskBarLayout.ts` / `explainOverlayLayout.ts` のテスト（旧分割の履歴は [agents-implement-change-51-split.md](agents-implement-change-51-split.md)） |
 | 7 | implement-change [tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)、[review-pr](../.cursor/skills/review-pr/reference.md) |
 | 8 | implement-change [SKILL.md](../.cursor/skills/implement-change/SKILL.md)「完了条件」、[review-pr](../.cursor/skills/review-pr/SKILL.md)、[mcp-and-skills.md](feature-notes/mcp-and-skills.md) |
 

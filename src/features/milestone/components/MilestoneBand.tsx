@@ -17,7 +17,7 @@ import type {
   Milestone,
   ScheduleId,
 } from "../../../core/schedule/types";
-import { milestoneMarkGroupX } from "../../../model/taskBarLayout";
+import { milestoneMarkGroupX } from "../../../shared/chart-space/model/taskBarLayout";
 import {
   milestoneGroupLocalYFromLane,
   type MilestoneBandStageY,

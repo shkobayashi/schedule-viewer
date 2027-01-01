@@ -9,7 +9,7 @@ import {
 } from "../../../src/features/speech-bubble/model/bubbles.ts";
 import { fmtShort, parseDate } from "../../../src/shared/date/dates.ts";
 import { daysBetween } from "../../../src/shared/date/utcDays.ts";
-import { dragDateChipSize } from "../../../src/model/dragDateChipSize.ts";
+import { dragDateChipSize } from "../../../src/shared/chart-space/model/dragDateChipSize.ts";
 import { timelineDragDateChipMetrics } from "../../../src/features/bar/model/timelineDragDateChipMetrics.ts";
 import { computeTimelineRange, taskBarWidthPx } from "../../../src/model/timeline.ts";
 import {

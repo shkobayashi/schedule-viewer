@@ -34,7 +34,7 @@
 - **棒ラベル文言** — `src/model/chartTextMetrics.ts` の `taskBarChartLabelStrings` など
 - **当たり判定** — `src/model/chartHitTest.ts`（リサイズ端、ドラッグしきい値、取っ手幅）
 - **棒の色と幅** — `src/model/timeline.ts` の `barColors`・`taskBarWidthPx` など
-- **チャート横断の矩形型と菱形** — 共有 `src/model/taskBarLayout.ts` の `TaskBarBodyRect`、`dateColumnRectInHeader`、マイルストン菱形の中心座標
-- **日付チップの文字枠サイズ** — 共有 `src/model/dragDateChipSize.ts`
+- **チャート横断の矩形型と菱形** — 共有 `src/shared/chart-space/model/taskBarLayout.ts` の `TaskBarBodyRect`、`dateColumnRectInHeader`、マイルストン菱形の中心座標
+- **日付チップの文字枠サイズ** — 共有 `src/shared/chart-space/model/dragDateChipSize.ts`
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

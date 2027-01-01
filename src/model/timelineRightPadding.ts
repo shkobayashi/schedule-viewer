@@ -1,7 +1,7 @@
 import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
 import { addUtcMonths, parseDate, utcMonthStart } from "../shared/date/dates";
 import { addDays } from "../shared/date/utcDays";
-import { formatYearMonth, monthHeaderLabelWidth } from "./monthHeader";
+import { formatYearMonth, monthHeaderLabelWidth } from "../shared/chart-space/model/monthHeader";
 import {
   layoutMilestoneBand,
   MILESTONE_LABEL_GAP,

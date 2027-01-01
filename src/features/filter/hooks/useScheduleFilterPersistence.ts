@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import {
   deleteScheduleFilterViaTauri,
   readScheduleFilterViaTauri,

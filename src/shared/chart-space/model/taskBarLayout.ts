@@ -1,4 +1,6 @@
-import { parseDate } from "../shared/date/dates";
+// 責務: 日付列とマイルストン菱形の矩形を、チャート座標で求める。
+
+import { parseDate } from "../../date/dates";
 
 export type TaskBarBodyRect = {
   x: number;
