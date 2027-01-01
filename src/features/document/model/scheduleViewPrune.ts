@@ -1,14 +1,15 @@
-import { lineageTaskIdsFromTasks } from "../../features/filter/model/dependencies";
-import { collectTasksFromDocument } from "../../core/schedule/hierarchy";
-import type { DocumentSnapshot } from "../../core/schedule/history";
+// 責務: 文書差し替えのあと、残っているタスク選択、系統の起点、吹き出し選択を返す。
+import { lineageTaskIdsFromTasks } from "../../filter/model/dependencies";
+import { collectTasksFromDocument } from "../../../core/schedule/hierarchy";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
 import {
   pruneTaskSelection,
   type TaskSelectionState,
-} from "../../features/task-edit/model/taskSelection";
+} from "../../task-edit/model/taskSelection";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleId,
-} from "../../core/schedule/types";
+} from "../../../core/schedule/types";
 
 export type PruneSelectionLineageResult = {
   taskSelection: TaskSelectionState;
@@ -48,4 +49,12 @@ export function pruneSelectionAndLineageForDocument(
     lineageTaskId: ok ? currentLineageTaskId : null,
     clearLineageIncludesConnections: !ok,
   };
+}
+
+export function pruneBubbleSelectionForDocument(
+  snapshot: DocumentSnapshot,
+  currentBubbleIds: readonly ScheduleId[],
+): ScheduleId[] {
+  const liveIds = new Set(snapshot.bubbles?.map((bubble) => bubble.id) ?? []);
+  return currentBubbleIds.filter((id) => liveIds.has(id));
 }

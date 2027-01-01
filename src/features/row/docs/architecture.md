@@ -5,7 +5,7 @@
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
 | model | `model/rows.ts`、`model/reorderDragBlock.ts`、`model/stickyRows.ts`、`model/taskOrder.ts`、`model/groupOrder.ts`、`model/categoryOrder.ts`、`model/outlineTaskOrder.ts` | 可視行、折りたたみキー、並べ替えドラッグの塊、固定見出し、選択行の縦スクロール、カテゴリ・グループ・タスク・アウトラインタスクの並べ替え位置 |
-| hooks | `hooks/useStickyRowLayout.ts`、`hooks/useSidebarRowReorder.ts` | 固定見出しの段の配線。左一覧の握りドラッグによる並べ替えの開始・プレビュー・確定・取り消し |
+| hooks | `hooks/useStickyRowLayout.ts`、`hooks/useSidebarRowReorder.ts`、`hooks/useRowReorderPreview.ts`、`hooks/useScheduleRowReorder.ts` | 固定見出しの段の配線。左一覧の握りドラッグによる並べ替えの開始・プレビュー・確定・取り消し。文書側の仮の行、確定、挿入マーカーの縦位置 |
 | components | `components/TimelineStickyParentRows.tsx` | スクロールで固定する親行のチャート描画内容 |
 
 ## 本機能の `model/` が import しないもの
@@ -16,7 +16,7 @@
 
 次は `src/features/row/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
-- **タイムラインと一覧の組み立て** — `Timeline.tsx` が固定親行を載せる。握りドラッグの状態機械は `hooks/useSidebarRowReorder.ts` で、`App.tsx` がこの hook を呼び `viewportRef` を所有する。`src/features/sidebar/components/Sidebar.tsx` は渡された結果を受け、行のマウントとゴースト・マーカーの描画を担う。固定見出しの段は `hooks/useStickyRowLayout.ts`、選択行の縦スクロールは `App.tsx` が配線する
+- **タイムラインと一覧の組み立て** — `Timeline.tsx` が固定親行を載せる。握りドラッグの状態機械は `hooks/useSidebarRowReorder.ts` で、`App.tsx` がこの hook を呼び `viewportRef` を所有する。`src/features/sidebar/components/Sidebar.tsx` は渡された結果を受け、行のマウントとゴースト・マーカーの描画を担う。固定見出しの段は `hooks/useStickyRowLayout.ts`、選択行の縦スクロールは `App.tsx` が配線する。並べ替えのプレビューと文書への確定は `hooks/useRowReorderPreview.ts` と `hooks/useScheduleRowReorder.ts` で、`useSchedule.ts` が呼ぶ
 - **絞り込み判定** — `src/features/filter/model/taskFilters.ts`
 - **タスク検索と文書操作** — `src/features/task-edit/model/tasks.ts`（`findTaskById` を含む）
 - **行の高さトークン** — `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は `LAYOUT_ROW_HEIGHT` である

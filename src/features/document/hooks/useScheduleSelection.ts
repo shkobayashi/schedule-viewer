@@ -1,17 +1,20 @@
+// 責務: タスク選択の状態と、クリック・矢印・右クリックでの選択操作と、文書差し替え時の整理を保持する。
 import { useCallback, useState } from "react";
 import {
   emptyTaskSelection,
   extendSelectionByArrow,
   moveSelectionByArrow,
   primarySelectedTaskId,
+  pruneTaskSelection,
   selectTaskClick,
   selectTaskContextMenu,
   singleTaskSelection,
   type TaskClickModifiers,
   type TaskSelectionState,
-} from "../../features/task-edit/model/taskSelection";
-import type { ScheduleId } from "../../core/schedule/types";
-import type { VisibleRow } from "../../model/types";
+} from "../../task-edit/model/taskSelection";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export function useScheduleSelection() {
   const [taskSelection, setTaskSelection] = useState<TaskSelectionState>(
@@ -64,6 +67,15 @@ export function useScheduleSelection() {
     setTaskSelection(emptyTaskSelection());
   }, []);
 
+  const pruneTaskSelectionForDocument = useCallback(
+    (snapshot: DocumentSnapshot) => {
+      setTaskSelection((current) =>
+        pruneTaskSelection(snapshot.categories, snapshot.outline, current),
+      );
+    },
+    [],
+  );
+
   return {
     taskSelection,
     setTaskSelection,
@@ -74,5 +86,6 @@ export function useScheduleSelection() {
     selectTaskFromContextMenu,
     navigateTaskSelection,
     clearSelection,
+    pruneTaskSelectionForDocument,
   };
 }

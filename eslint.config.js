@@ -8,11 +8,11 @@ import chartSpace from "./scripts/eslint-rules/chart-space/index.js";
 
 /** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
 const speechBubblePublicImportPath =
-  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|operations/speechBubbleAddMenu|test/expectExpandedBubbleBorderWidths)";
+  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|hooks/useSpeechBubbleEditRequests|hooks/useSpeechBubbleMutations|operations/speechBubbleAddMenu|test/expectExpandedBubbleBorderWidths)";
 
 /** 機能外から import してよい milestone モジュール（拡張子なし・パスは features/milestone/ 以降） */
 const milestonePublicImportPath =
-  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover)";
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover|hooks/useMilestoneEditDialogs|hooks/useMilestoneMutations)";
 
 /** 他機能から import してよい speech-bubble の公開 model のみ */
 const speechBubblePublicModelImportPath =
@@ -24,7 +24,7 @@ const milestonePublicModelImportPath =
 
 /** 機能外から import してよい row モジュール（拡張子なし・パスは features/row/ 以降） */
 const rowPublicImportPath =
-  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder)";
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder|hooks/useRowReorderPreview|hooks/useScheduleRowReorder)";
 
 /** 他機能から import してよい row の公開 model のみ */
 const rowPublicModelImportPath =
@@ -169,7 +169,7 @@ const lightningLineCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい dependency-line モジュール（拡張子なし・パスは features/dependency-line/ 以降） */
 const dependencyLinePublicImportPath =
-  "(?:model/connectionGraph|model/connectionArcGeometry|model/connectionArcLabelLayout|model/dependencyGraph|model/dependencyLineGeometry|model/htmlDependencyLine|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector|model/timelinePreparedConnectionArcs|model/excelConnectionCurve|model/connectionScheduleDiff|model/baselineDiffsConnections|model/chartLinkMode|components/TimelinePredecessorLinks|components/TimelineConnectionArcs|components/AddConnectionDialog|components/TaskConnectionSection|hooks/useTimelineLinkGesture)";
+  "(?:model/connectionGraph|model/connectionArcGeometry|model/connectionArcLabelLayout|model/dependencyGraph|model/dependencyLineGeometry|model/htmlDependencyLine|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector|model/timelinePreparedConnectionArcs|model/excelConnectionCurve|model/connectionScheduleDiff|model/baselineDiffsConnections|model/chartLinkMode|components/TimelinePredecessorLinks|components/TimelineConnectionArcs|components/AddConnectionDialog|components/TaskConnectionSection|hooks/useTimelineLinkGesture|hooks/useDependencyLineMutations)";
 
 /** 他機能から import してよい dependency-line の公開 model のみ */
 const dependencyLinePublicModelImportPath =
@@ -289,7 +289,7 @@ const mcpCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい task-edit モジュール（拡張子なし・パスは features/task-edit/ 以降） */
 const taskEditPublicImportPath =
-  "(?:model/bulkTaskEdit|model/scheduleTitleEdit|model/taskRelationLabel|model/taskSelection|model/tasks|components/AssigneeListField|components/ColorOptions|components/ColorSelectField|components/DeleteTaskDialog|components/ScheduleToolbarTitle|components/TaskAddDialog|components/TaskNoteDialog)";
+  "(?:model/bulkTaskEdit|model/scheduleTitleEdit|model/taskRelationLabel|model/taskSelection|model/tasks|hooks/useTaskEditCommit|hooks/useTaskEditDialogs|hooks/useTaskEditMutations|components/AssigneeListField|components/ColorOptions|components/ColorSelectField|components/DeleteTaskDialog|components/ScheduleToolbarTitle|components/TaskAddDialog|components/TaskNoteDialog)";
 
 /** 他機能から import してよい task-edit の公開 model のみ */
 const taskEditPublicModelImportPath =
@@ -297,7 +297,7 @@ const taskEditPublicModelImportPath =
 
 /** 機能外から import してよい hierarchy-edit モジュール（拡張子なし・パスは features/hierarchy-edit/ 以降） */
 const hierarchyEditPublicImportPath =
-  "(?:model/hierarchyLevelEdit|model/hierarchyRowKind|model/outlineCrud|model/outlineTasks|components/DeleteHierarchyDialog|components/HierarchyLevelsDialog|components/HierarchyNameDialog|components/OutlineHeadingAddDialog)";
+  "(?:model/hierarchyLevelEdit|model/hierarchyRowKind|model/outlineCrud|model/outlineTasks|hooks/useHierarchyEditDialogs|hooks/useHierarchyEditMutations|components/DeleteHierarchyDialog|components/HierarchyLevelsDialog|components/HierarchyNameDialog|components/OutlineHeadingAddDialog)";
 
 /** 他機能から import してよい hierarchy-edit の公開 model のみ */
 const hierarchyEditPublicModelImportPath =
@@ -421,11 +421,22 @@ const windowCrossFeatureImportPattern = featureCrossFeatureImportPattern("window
 const workspaceExternalImportPattern = featureExternalImportPattern("workspace", workspacePublicImportPath, "features/workspace の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
 const workspaceCrossFeatureImportPattern = featureCrossFeatureImportPattern("workspace", workspacePublicModelImportPath, "他機能から workspace/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
 
+/** 機能外から import してよい document モジュール（拡張子なし・パスは features/document/ 以降） */
+const documentPublicImportPath =
+  "(?:model/documentSnapshot|model/scheduleViewPrune|hooks/useScheduleDocumentCommit|hooks/useScheduleDocumentState|hooks/useScheduleSelection|hooks/useScheduleBubbleSelection|hooks/useScheduleTitleCommit)";
+
+/** 他機能から import してよい document の公開 model のみ */
+const documentPublicModelImportPath = "(?:model/documentSnapshot|model/scheduleViewPrune)";
+
+const documentExternalImportPattern = featureExternalImportPattern("document", documentPublicImportPath, "features/document の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const documentCrossFeatureImportPattern = featureCrossFeatureImportPattern("document", documentPublicModelImportPath, "他機能から document/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+
 /** 組み立て側が読む 4b 機能の公開モジュール制限 */
 const stage4bExternalImportPatterns = [
   scheduleFileExternalImportPattern,
   windowExternalImportPattern,
   workspaceExternalImportPattern,
+  documentExternalImportPattern,
 ];
 
 /** 他機能が読む 4b 機能の公開 model 制限 */
@@ -433,6 +444,7 @@ const stage4bCrossFeatureImportPatterns = [
   scheduleFileCrossFeatureImportPattern,
   windowCrossFeatureImportPattern,
   workspaceCrossFeatureImportPattern,
+  documentCrossFeatureImportPattern,
 ];
 
 function stage4bCrossFeatureImportPatternsExcept(featureSlug) {
@@ -440,6 +452,18 @@ function stage4bCrossFeatureImportPatternsExcept(featureSlug) {
     (pattern) => !pattern.regex.includes(`${featureSlug}/`),
   );
 }
+
+/**
+ * 5b の機能 hooks が他機能の hooks / io / components を読まない。
+ * 同じ機能の相対 import（`./`）はパスに機能名が無いので対象外。
+ * 組み立ての `src/hooks` と `src/components` は機能名が無いので対象外。
+ */
+const stage5bHookCrossLayerImportPattern = {
+  regex:
+    "(?:^|/)(?:features/)?(?:document|task-edit|hierarchy-edit|row|milestone|dependency-line|speech-bubble|filter|bar|sidebar|summary-bar|lightning-line|diff|export|explain|mcp|catalogs|settings|app-update|onboarding|schedule-file|window|workspace)/(?:hooks|io|components)(?:/|\\.|$)",
+  message:
+    "5b の機能 hooks は他機能の hooks・io・components を import しない（document の hooks を含む。例外は置かない）",
+};
 
 
 
@@ -1344,6 +1368,21 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/features/document/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatternsExcept("document"),
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/features/bar/**/*.{ts,tsx}"],
     plugins: {
       "chart-space": chartSpace,
@@ -1588,6 +1627,55 @@ export default tseslint.config(
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatterns,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/features/document/hooks/**/*.{ts,tsx}",
+      "src/features/task-edit/hooks/**/*.{ts,tsx}",
+      "src/features/hierarchy-edit/hooks/**/*.{ts,tsx}",
+      "src/features/row/hooks/**/*.{ts,tsx}",
+      "src/features/milestone/hooks/**/*.{ts,tsx}",
+      "src/features/dependency-line/hooks/**/*.{ts,tsx}",
+      "src/features/speech-bubble/hooks/**/*.{ts,tsx}",
+      "src/features/filter/hooks/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../components",
+                "../components/**",
+                "../../components",
+                "../../components/**",
+                "../../../components",
+                "../../../components/**",
+              ],
+              message:
+                "機能 hooks は components を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+            summaryBarCrossFeatureImportPattern,
+            lightningLineCrossFeatureImportPattern,
+            dependencyLineCrossFeatureImportPattern,
+            filterCrossFeatureImportPattern,
+            diffCrossFeatureImportPattern,
+            exportCrossFeatureImportPattern,
+            explainCrossFeatureImportPattern,
+            mcpCrossFeatureImportPattern,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
+            stage5bHookCrossLayerImportPattern,
           ],
         },
       ],

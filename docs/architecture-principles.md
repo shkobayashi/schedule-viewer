@@ -42,7 +42,7 @@
 
 各機能の本番コード、単体試験（UT）、機能試験（FT）、機能向け文書は **`src/features/<feature>/` にまとめる。** 入口はそのディレクトリ直下の `AGENTS.md` であり、話題ごとの詳細は `docs/` に置く。
 
-機能を `src/features/<feature>/` へ移すとき、次の種類は機能ディレクトリの外に置く。共有の文書型は [src/core/schedule/types.ts](../src/core/schedule/types.ts)。スケジュールの検証。マイグレーションは [src/core/schedule/scheduleMigrate.ts](../src/core/schedule/scheduleMigrate.ts)。階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則は `src/core/schedule/`。複数機能が使うチャート横断の幾何。共有の操作 ID とメニュー。画面組み立てのホスト（`App.tsx`、`Timeline.tsx` など）。
+機能を `src/features/<feature>/` へ移すとき、次の種類は機能ディレクトリの外に置く。共有の文書型は [src/core/schedule/types.ts](../src/core/schedule/types.ts)。スケジュールの検証。マイグレーションは [src/core/schedule/scheduleMigrate.ts](../src/core/schedule/scheduleMigrate.ts)。階層とフィールド正規化、直列化、取り消し履歴、確定と取り消しの型、カテゴリの複製、意味規則は `src/core/schedule/`。複数機能が使うチャート横断の幾何。共有の操作 ID とメニュー。画面組み立てのホスト（`App.tsx`、`Timeline.tsx` など）。
 
 HTML と Excel の組み立ては `src/features/export/model/` にある。
 

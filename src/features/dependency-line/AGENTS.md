@@ -4,13 +4,14 @@
 
 ## 層と依存
 
-model・hooks・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/` を import しない。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/` を import しない。本機能の `model/` は core、shared、および他機能の公開 model を読んでよい。`hooks/` は本機能の `model/` と、他機能の公開 model を読んでよい。確定は `src/core/schedule/documentCommit.ts` の型で受け取り、`document` の hooks は読まない。`components/` は本機能の `model/` と core、shared を読んでよい。`io/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 
 次は種類だけ列挙する。依存線の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `Timeline.tsx` が座標列と系統ジェスチャを扱い、`TimelineChartBodyStage.tsx` が `TimelinePredecessorLinks` と `TimelineConnectionArcs` を載せる
+- **文書確定** — `useSchedule.ts` が前後関係と繋がりの確定フックを呼び、core の確定型と文書の控えを渡す
 - **HTML 書き出し入口** — `src/features/export/model/exportHtml.ts` が `htmlDependencyLine` を呼び、前後の折れ線と矢印 marker を載せる
 - **Excel 書き出し入口** — `src/features/export/model/exportExcel.ts` が `excelConnectorDescriptor` と `excelConnectionCurve` を呼ぶ
 - **当たり判定とライブ端点** — `src/model/chartHitTest.ts`、`src/model/timelineLiveAnchors.ts`
@@ -53,6 +54,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/TaskConnectionSection.tsx](components/TaskConnectionSection.tsx) | タスク詳細の繋がり一覧と編集 UI を表示する。 |
 | [components/TimelineConnectionArcs.tsx](components/TimelineConnectionArcs.tsx) | タイムライン上の繋がり円弧とラベルを描画する。 |
 | [components/TimelinePredecessorLinks.tsx](components/TimelinePredecessorLinks.tsx) | チャート上の前後関係の矢印と系統プレビュー矢印を Konva で描く。 |
+| [hooks/useDependencyLineMutations.ts](hooks/useDependencyLineMutations.ts) | 前後関係と繋がりの追加、更新、削除を文書へ反映する。 |
 | [hooks/useTimelineLinkGesture.ts](hooks/useTimelineLinkGesture.ts) | 系統モードの押下、スクロール、対象クリックを扱う。 |
 | [model/baselineDiffsConnections.ts](model/baselineDiffsConnections.ts) | ベースライン差分の繋がりを突き合わせる。 |
 | [model/chartLinkMode.ts](model/chartLinkMode.ts) | チャート上の線を引くモードの状態遷移を決める。 |

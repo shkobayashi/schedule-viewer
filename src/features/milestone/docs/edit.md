@@ -12,7 +12,7 @@
 
 ## model の入口
 
-文書への反映は `model/milestones.ts` にまとめています。帯上の単クリックで点線の集合を更新するのは `model/milestoneBandLayout.ts` の `toggleMilestoneGuideLinesForGroup` です。代表的な CRUD 関数は次のとおりです。
+文書への反映は `model/milestones.ts` にまとめています。編集対象の保持と開閉は `hooks/useMilestoneEditDialogs.ts`、追加・編集・削除・日付移動・確度の確定は `hooks/useMilestoneMutations.ts` です。帯上の単クリックで点線の集合を更新するのは `model/milestoneBandLayout.ts` の `toggleMilestoneGuideLinesForGroup` です。代表的な CRUD 関数は次のとおりです。
 
 - `validateNewMilestone` — 追加前の入力検証
 - `applyMilestoneEdit` — 名前・日付・確度・グループなどの更新
