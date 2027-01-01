@@ -289,7 +289,7 @@ const mcpCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい task-edit モジュール（拡張子なし・パスは features/task-edit/ 以降） */
 const taskEditPublicImportPath =
-  "(?:model/bulkTaskEdit|model/scheduleTitleEdit|model/taskRelationLabel|model/taskSelection|model/tasks|hooks/useTaskEditCommit|components/AssigneeListField|components/ColorOptions|components/ColorSelectField|components/DeleteTaskDialog|components/ScheduleToolbarTitle|components/TaskAddDialog|components/TaskNoteDialog)";
+  "(?:model/bulkTaskEdit|model/scheduleTitleEdit|model/taskRelationLabel|model/taskSelection|model/tasks|hooks/useTaskEditCommit|hooks/useTaskEditDialogs|hooks/useTaskEditMutations|components/AssigneeListField|components/ColorOptions|components/ColorSelectField|components/DeleteTaskDialog|components/ScheduleToolbarTitle|components/TaskAddDialog|components/TaskNoteDialog)";
 
 /** 他機能から import してよい task-edit の公開 model のみ */
 const taskEditPublicModelImportPath =

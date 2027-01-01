@@ -1,6 +1,6 @@
 import { rowSpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleLayout";
 import type { SpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleSnapAnchor";
-import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../core/catalog/statusCatalog";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
 import {
@@ -11,14 +11,11 @@ import {
   isoDate,
 } from "../shared/date/utcDays";
 import {
-  brokenLinkTaskIds,
-  brokenLinkTaskIdsFromTasks,
   dropPredecessorLink,
   tryAddPredecessorLink,
 } from "../features/dependency-line/model/dependencyGraph";
 import {
   removeConnectionByPair,
-  removeConnectionsForDeletedTasks,
   tryAddConnection,
   tryUpdateConnectionLabel,
 } from "../features/dependency-line/model/connectionGraph";
@@ -29,12 +26,10 @@ import {
   directChildrenOfBubble,
   moveSpeechBubbleToEnd,
   parseSpeechBubbleColor,
-  mergeBubbleRemoval,
   removeBubblesForDeletedConnection,
   removeBubblesForDeletedMilestones,
   removeBubblesForDeletedPredecessorLink,
   removeBubblesForDeletedRows,
-  removeBubblesForDeletedTasks,
   removeSpeechBubble,
   removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
@@ -51,8 +46,6 @@ import { soleSelectedBubbleId } from "../features/speech-bubble/model/speechBubb
 import type { BubbleAttach } from "../core/schedule/types";
 import { type DocumentSnapshot } from "../core/schedule/history";
 import {
-  collectTasksFromDocument,
-  findTaskInDocument,
   hierarchyLayoutContext,
   levelBannerText,
   scheduleStoresTasksInOutline,
@@ -63,14 +56,10 @@ import {
   documentHasExplicitLevels,
   levelDefsForEditor,
 } from "../features/hierarchy-edit/model/hierarchyLevelEdit";
-import { defaultFieldValuesForNewTask } from "../features/catalogs/model/fieldDefinitionEdit";
 import {
   findOutlineTaskOwner,
-  insertTaskInOutline,
   moveTaskToOutlineParent,
   dropPredecessorLinkInOutline,
-  outlineAfterDuplicate,
-  removeTaskFromOutline,
   reorderTaskInOutlineParent,
   tasksInOutlineParent,
   collectOutlineIds,
@@ -87,12 +76,8 @@ import {
   renameOutlineBranch,
 } from "../features/hierarchy-edit/model/outlineCrud";
 import {
-  categoryCollapseKey,
   computeVisibleRows,
-  groupCollapseKey,
 } from "../features/row/model/rows";
-import { relaxFiltersForNewTask } from "../features/filter/model/taskFilters";
-import { findTaskById } from "../features/task-edit/model/tasks";
 import {
   explainTaskIdsForFilter,
   displayedCollapsedBubbleSet,
@@ -120,6 +105,8 @@ import {
 import { useScheduleBubbleSelection } from "../features/document/hooks/useScheduleBubbleSelection";
 import { useScheduleSelection } from "../features/document/hooks/useScheduleSelection";
 import { useTaskEditCommit } from "../features/task-edit/hooks/useTaskEditCommit";
+import { useTaskEditDialogs } from "../features/task-edit/hooks/useTaskEditDialogs";
+import { useTaskEditMutations } from "../features/task-edit/hooks/useTaskEditMutations";
 import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
 import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";
 import { useScheduleLineage } from "../features/filter/hooks/useScheduleLineage";
@@ -136,11 +123,8 @@ import {
   validateNewMilestone,
 } from "../features/milestone/model/milestones";
 import {
-  categoriesAfterDuplicate,
   collectScheduleIds,
   findTaskOwner,
-  insertTask,
-  removeTask,
   renameCategory,
   renameGroup,
   appendCategoryAtEnd,
@@ -157,9 +141,6 @@ import {
   reorderCategories,
   reorderTaskInGroup,
   uniqueScheduleId,
-  validateNewTask,
-  validateTaskEdit,
-  type TaskEditPatch,
 } from "../features/task-edit/model/tasks";
 import {
   categoryIndex,
@@ -185,7 +166,6 @@ import {
   type ScheduleId,
   type ScheduleLevelDef,
   type SpeechBubble,
-  type Task,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../model/types";
 import {
@@ -195,8 +175,6 @@ import {
 } from "../features/task-edit/model/bulkTaskEdit";
 import {
   emptyTaskSelection,
-  removeDeletedTasksFromSelection,
-  singleTaskSelection,
 } from "../features/task-edit/model/taskSelection";
 
 type EditingHierarchy =
@@ -481,12 +459,23 @@ export function useSchedule(
     clearExplanationOnHumanViewChange,
   });
 
-  const [duplicatingTaskId, setDuplicatingTaskId] = useState<ScheduleId | null>(
-    null,
-  );
-  const [editingNoteTaskId, setEditingNoteTaskId] = useState<ScheduleId | null>(
-    null,
-  );
+  const {
+    duplicatingTaskId,
+    setDuplicatingTaskId,
+    setEditingNoteTaskId,
+    pruneTaskEditDialogsForDocument,
+    openEditDialog,
+    openDuplicateDialog,
+    closeDuplicateDialog,
+    openTaskNoteDialog,
+    closeTaskNoteDialog,
+    duplicatingTask,
+    editingNoteTask,
+  } = useTaskEditDialogs({
+    categories,
+    outline,
+    selectTask,
+  });
   const explainTaskIds = useMemo(
     () => explainTaskIdsForFilter(explanationView),
     [explanationView],
@@ -516,18 +505,7 @@ export function useSchedule(
     setTaskSelection((current) =>
       pruneSelectionAndLineageForDocument(snapshot, current, null).taskSelection,
     );
-    setDuplicatingTaskId((current) =>
-      current != null &&
-      findTaskInDocument(snapshot.categories, snapshot.outline, current)
-        ? current
-        : null,
-    );
-    setEditingNoteTaskId((current) =>
-      current != null &&
-      findTaskInDocument(snapshot.categories, snapshot.outline, current)
-        ? current
-        : null,
-    );
+    pruneTaskEditDialogsForDocument(snapshot);
     setLineageTaskId((current) => {
       const pruned = pruneSelectionAndLineageForDocument(
         snapshot,
@@ -560,7 +538,7 @@ export function useSchedule(
     setSelectedBubbleIds((current) =>
       pruneBubbleSelectionForDocument(snapshot, current),
     );
-  }, [setLineageIncludesConnections, setLineageTaskId, setSelectedBubbleIds, setTaskSelection]);
+  }, [pruneTaskEditDialogsForDocument, setLineageIncludesConnections, setLineageTaskId, setSelectedBubbleIds, setTaskSelection]);
 
   const documentSettersRef = useRef({
     setTitle,
@@ -753,6 +731,25 @@ export function useSchedule(
     usesOutlineStorage,
     title,
     effectiveFieldDefs,
+  });
+
+  const { addTask, duplicateTask, deleteTask, deleteTasks } = useTaskEditMutations({
+    commitDocument,
+    commitCategories,
+    documentRef,
+    usesOutlineStorage,
+    title,
+    effectiveFieldDefs,
+    statuses,
+    memberMap,
+    today,
+    duplicatingTaskId,
+    setDuplicatingTaskId,
+    setEditingNoteTaskId,
+    setFilters,
+    setCollapsed,
+    setLineageTaskId,
+    setTaskSelection,
   });
 
   const taskParentBranches = useMemo(() => {
@@ -1534,31 +1531,6 @@ export function useSchedule(
     [categories, editingHierarchy, levels, outline],
   );
 
-  const openEditDialog = useCallback(
-    (task: Task) => {
-      setDuplicatingTaskId(null);
-      selectTask(task.id);
-    },
-    [selectTask],
-  );
-
-  const openDuplicateDialog = useCallback((taskId: ScheduleId) => {
-    setEditingNoteTaskId(null);
-    setDuplicatingTaskId(taskId);
-  }, []);
-
-  const closeDuplicateDialog = useCallback(() => {
-    setDuplicatingTaskId(null);
-  }, []);
-
-  const openTaskNoteDialog = useCallback((taskId: ScheduleId) => {
-    setEditingNoteTaskId(taskId);
-  }, []);
-
-  const closeTaskNoteDialog = useCallback(() => {
-    setEditingNoteTaskId(null);
-  }, []);
-
   const applyBulkTaskDraft = useCallback(
     (taskIds: readonly ScheduleId[], draft: BulkTaskDraft): string | null => {
       const current = documentRef.current;
@@ -1667,242 +1639,6 @@ export function useSchedule(
       setHiddenMilestoneIds((prev) => prev.filter((item) => item !== id));
     },
     [commitDocument],
-  );
-
-  const addTask = useCallback(
-    (input: {
-      name: string;
-      start: string;
-      end: string;
-      category: string;
-      group: string;
-      parentBranchId?: ScheduleId;
-    }) => {
-      const current = documentRef.current;
-      const currentCategories = current.categories;
-      if (
-        usesOutlineStorage &&
-        current.outline != null &&
-        current.levels != null
-      ) {
-        const levelCount = current.levels.length;
-        const parentBranchId =
-          levelCount === 1 ? null : input.parentBranchId ?? null;
-        if (levelCount > 1 && parentBranchId == null) return null;
-        if (!input.name.trim()) return null;
-        const taken = collectScheduleIds(
-          currentCategories,
-          current.milestoneGroups,
-          current.milestones,
-        );
-        for (const outlineId of collectOutlineIds(current.outline)) {
-          taken.add(outlineId);
-        }
-        const name = input.name.trim();
-        const id = uniqueScheduleId(taken);
-        const fieldValues = defaultFieldValuesForNewTask(effectiveFieldDefs);
-        const task: Task = {
-          id,
-          name,
-          start: input.start,
-          end: input.end,
-          assigneeIds: [],
-          status: defaultStatusId(statuses),
-          progress: 0,
-          confidence: "tentative",
-          predecessors: [],
-          milestoneId: null,
-          ...(fieldValues != null ? { fieldValues } : {}),
-        };
-        commitDocument((doc) => ({
-          ...doc,
-          outline: insertTaskInOutline(
-            doc.outline ?? [],
-            task,
-            parentBranchId,
-            levelCount,
-          ),
-        }));
-        setFilters((prev) =>
-          relaxFiltersForNewTask(prev, task, today, memberMap, undefined, statuses, effectiveFieldDefs),
-        );
-        setLineageTaskId(null);
-        setTaskSelection(singleTaskSelection(id));
-        setDuplicatingTaskId(null);
-        return id;
-      }
-      if (validateNewTask(input, currentCategories)) return null;
-      const name = input.name.trim();
-      const id = uniqueScheduleId(
-        collectScheduleIds(
-          currentCategories,
-          current.milestoneGroups,
-          current.milestones,
-        ),
-      );
-      const fieldValues = defaultFieldValuesForNewTask(effectiveFieldDefs);
-      const task: Task = {
-        id,
-        name,
-        start: input.start,
-        end: input.end,
-        assigneeIds: [],
-        status: defaultStatusId(statuses),
-        progress: 0,
-        confidence: "tentative",
-        predecessors: [],
-        milestoneId: null,
-        ...(fieldValues != null ? { fieldValues } : {}),
-      };
-      const place = { category: input.category, group: input.group };
-      const category = currentCategories.find((item) => item.name === place.category);
-      const group = category?.groups.find((item) => item.name === place.group);
-      commitCategories((prev) => insertTask(prev, task, place));
-      setCollapsed((prev) => {
-        const next = new Set(prev);
-        if (category) next.delete(categoryCollapseKey(category.id));
-        if (group) next.delete(groupCollapseKey(group.id));
-        return next;
-      });
-      setFilters((prev) =>
-        relaxFiltersForNewTask(prev, task, today, memberMap, undefined, statuses, effectiveFieldDefs),
-      );
-      setLineageTaskId(null);
-      setTaskSelection(singleTaskSelection(id));
-      setDuplicatingTaskId(null);
-      return id;
-    },
-    [commitCategories, commitDocument, documentRef, effectiveFieldDefs, memberMap, statuses, today, usesOutlineStorage],
-  );
-
-  const duplicateTask = useCallback(
-    (patch: TaskEditPatch): { ok: true; id: ScheduleId } | { ok: false; error: string } => {
-      if (duplicatingTaskId == null) {
-        return { ok: false, error: "複製元のタスクがありません。" };
-      }
-      const roundedProgress = Math.round(patch.progress);
-      const fieldError = validateTaskEdit({
-        name: patch.name,
-        start: patch.start,
-        end: patch.end,
-        progress: roundedProgress,
-      });
-      if (fieldError) return { ok: false, error: fieldError };
-      const current = documentRef.current;
-      const taken = collectScheduleIds(
-        current.categories,
-        current.milestoneGroups,
-        current.milestones,
-      );
-      if (current.outline != null) {
-        for (const outlineId of collectOutlineIds(current.outline)) {
-          taken.add(outlineId);
-        }
-      }
-      const id = uniqueScheduleId(taken);
-      if (
-        usesOutlineStorage &&
-        current.outline != null &&
-        current.levels != null
-      ) {
-        const result = outlineAfterDuplicate(
-          current.outline,
-          current.milestones,
-          title,
-          duplicatingTaskId,
-          id,
-          { ...patch, progress: roundedProgress },
-          current.levels.length,
-        );
-        if (!result.ok) return { ok: false, error: result.message };
-        const saved = findTaskInDocument(
-          current.categories,
-          result.outline,
-          id,
-        );
-        commitDocument((doc) => ({
-          ...doc,
-          outline: result.outline,
-        }));
-        if (saved) {
-          const tasks = collectTasksFromDocument({
-            schemaVersion: SCHEDULE_SCHEMA_VERSION,
-            title,
-            categories: current.categories,
-            milestoneGroups: current.milestoneGroups,
-            milestones: current.milestones,
-            levels: current.levels,
-            outline: result.outline,
-          });
-          setFilters((prev) =>
-            relaxFiltersForNewTask(
-              prev,
-              saved,
-              today,
-              memberMap,
-              brokenLinkTaskIdsFromTasks(tasks),
-              statuses,
-              effectiveFieldDefs,
-            ),
-          );
-        }
-        setLineageTaskId(null);
-        setTaskSelection(singleTaskSelection(id));
-        setDuplicatingTaskId(null);
-        return { ok: true, id };
-      }
-      const result = categoriesAfterDuplicate(
-        current.categories,
-        current.milestones,
-        title,
-        duplicatingTaskId,
-        id,
-        { ...patch, progress: roundedProgress },
-      );
-      if (!result.ok) return { ok: false, error: result.message };
-      const owner = findTaskOwner(current.categories, duplicatingTaskId);
-      const saved = findTaskById(result.categories, id);
-      commitDocument((doc) => ({
-        ...doc,
-        categories: result.categories,
-      }));
-      if (owner) {
-        setCollapsed((prev) => {
-          const next = new Set(prev);
-          next.delete(categoryCollapseKey(owner.categoryId));
-          next.delete(groupCollapseKey(owner.groupId));
-          return next;
-        });
-      }
-      if (saved) {
-        setFilters((prev) =>
-          relaxFiltersForNewTask(
-            prev,
-            saved,
-            today,
-            memberMap,
-            brokenLinkTaskIds(result.categories),
-            statuses,
-            effectiveFieldDefs,
-          ),
-        );
-      }
-      setLineageTaskId(null);
-      setTaskSelection(singleTaskSelection(id));
-      setDuplicatingTaskId(null);
-      return { ok: true, id };
-    },
-    [
-      commitCategories,
-      commitDocument,
-      documentRef,
-      duplicatingTaskId,
-      memberMap,
-      statuses,
-      title,
-      today,
-      usesOutlineStorage,
-    ],
   );
 
   const addPredecessorLink = useCallback(
@@ -2284,119 +2020,6 @@ export function useSchedule(
       });
     },
     [commitDocument, setSelectedBubbleIds],
-  );
-
-  const deleteTask = useCallback(
-    (taskId: ScheduleId) => {
-      const deleted = new Set<ScheduleId>([taskId]);
-      if (usesOutlineStorage) {
-        commitDocument((current) => ({
-          ...current,
-          outline: removeTaskFromOutline(current.outline ?? [], taskId),
-          connections: removeConnectionsForDeletedTasks(
-            current.connections,
-            deleted,
-          ),
-          bubbles: mergeBubbleRemoval(
-            current.bubbles,
-            (value) => removeBubblesForDeletedRows(value, deleted),
-            (value) => removeBubblesForDeletedTasks(value, deleted),
-          ),
-        }));
-      } else {
-        commitDocument((current) => ({
-          ...current,
-          categories: removeTask(current.categories, taskId),
-          connections: removeConnectionsForDeletedTasks(
-            current.connections,
-            deleted,
-          ),
-          bubbles: mergeBubbleRemoval(
-            current.bubbles,
-            (value) => removeBubblesForDeletedRows(value, deleted),
-            (value) => removeBubblesForDeletedTasks(value, deleted),
-          ),
-        }));
-      }
-      setTaskSelection((current) =>
-        removeDeletedTasksFromSelection(current, deleted),
-      );
-      setDuplicatingTaskId((current) => (current === taskId ? null : current));
-      setEditingNoteTaskId((current) => (current === taskId ? null : current));
-      setLineageTaskId((current) => (current === taskId ? null : current));
-    },
-    [commitDocument, usesOutlineStorage],
-  );
-
-  const deleteTasks = useCallback(
-    (taskIds: readonly ScheduleId[]) => {
-      if (taskIds.length === 0) return;
-      const deleted = new Set(taskIds);
-      if (usesOutlineStorage) {
-        commitDocument((current) => {
-          let nextOutline = current.outline ?? [];
-          for (const taskId of taskIds) {
-            nextOutline = removeTaskFromOutline(nextOutline, taskId);
-          }
-          return {
-            ...current,
-            outline: nextOutline,
-            connections: removeConnectionsForDeletedTasks(
-              current.connections,
-              deleted,
-            ),
-            bubbles: mergeBubbleRemoval(
-              current.bubbles,
-              (value) => removeBubblesForDeletedRows(value, deleted),
-              (value) => removeBubblesForDeletedTasks(value, deleted),
-            ),
-          };
-        });
-      } else {
-        commitDocument((current) => {
-          let nextCategories = current.categories;
-          for (const taskId of taskIds) {
-            nextCategories = removeTask(nextCategories, taskId);
-          }
-          return {
-            ...current,
-            categories: nextCategories,
-            connections: removeConnectionsForDeletedTasks(
-              current.connections,
-              deleted,
-            ),
-            bubbles: mergeBubbleRemoval(
-              current.bubbles,
-              (value) => removeBubblesForDeletedRows(value, deleted),
-              (value) => removeBubblesForDeletedTasks(value, deleted),
-            ),
-          };
-        });
-      }
-      setTaskSelection((current) =>
-        removeDeletedTasksFromSelection(current, deleted),
-      );
-      setDuplicatingTaskId((current) =>
-        current != null && deleted.has(current) ? null : current,
-      );
-      setEditingNoteTaskId((current) =>
-        current != null && deleted.has(current) ? null : current,
-      );
-      setLineageTaskId((current) =>
-        current != null && deleted.has(current) ? null : current,
-      );
-    },
-    [commitDocument, usesOutlineStorage],
-  );
-
-  const duplicatingTask = useMemo(
-    () => findTaskInDocument(categories, outline, duplicatingTaskId),
-    [categories, duplicatingTaskId, outline],
-  );
-
-  const editingNoteTask = useMemo(
-    () => findTaskInDocument(categories, outline, editingNoteTaskId),
-    [categories, editingNoteTaskId, outline],
   );
 
   return {
