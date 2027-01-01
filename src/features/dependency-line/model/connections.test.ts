@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { collectTasksFromDocument } from "../core/schedule/hierarchy";
-import { cloneSnapshot, type DocumentSnapshot } from "../core/schedule/history";
-import { documentToJsonString } from "../core/schedule/serialize";
-import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";
-import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
-import { removeTask } from "../features/task-edit/model/tasks";
-import { removeTaskFromOutline } from "../features/hierarchy-edit/model/outlineTasks";
+import { collectTasksFromDocument } from "../../../core/schedule/hierarchy";
+import { cloneSnapshot, type DocumentSnapshot } from "../../../core/schedule/history";
+import { documentToJsonString } from "../../../core/schedule/serialize";
+import { removeConnectionsForDeletedTasks } from "./connectionGraph";
+import { validateSchedule } from "../../schedule-file/model/validateSchedule";
+import { removeTask } from "../../task-edit/model/tasks";
+import { removeTaskFromOutline } from "../../hierarchy-edit/model/outlineTasks";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type TaskConnection,
-} from "../core/schedule/types";
-import { sampleScheduleDocument } from "../sample/schedule";
-import connectionsExample from "../../examples/connections/schedule.json";
+} from "../../../core/schedule/types";
+import { sampleScheduleDocument } from "../../../sample/schedule";
+import connectionsExample from "../../../../examples/connections/schedule.json";
 
 const TASK_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import levels2Sample from "../../examples/hierarchy/levels-2.schedule.json";
-import { lineageTaskIdsFromTasks } from "../features/filter/model/dependencies";
+import levels2Sample from "../../../../examples/hierarchy/levels-2.schedule.json";
+import { lineageTaskIdsFromTasks } from "../../filter/model/dependencies";
 import {
   collectTasksFromDocument,
   findTaskInDocument,
-} from "../core/schedule/hierarchy";
-import { outlineAfterDuplicate, tryAddPredecessorLinkInOutline } from "../features/hierarchy-edit/model/outlineTasks";
-import { buildSelectedTasksPayload } from "../features/mcp/model/screenContext";
-import { pruneTaskSelection, singleTaskSelection } from "../features/task-edit/model/taskSelection";
-import type { ScheduleDocument } from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/hierarchy";
+import { outlineAfterDuplicate, tryAddPredecessorLinkInOutline } from "./outlineTasks";
+import { buildSelectedTasksPayload } from "../../mcp/model/screenContext";
+import { pruneTaskSelection, singleTaskSelection } from "../../task-edit/model/taskSelection";
+import type { ScheduleDocument } from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 function outlineDocument(): ScheduleDocument {
   const cloned = JSON.parse(JSON.stringify(levels2Sample)) as ScheduleDocument;

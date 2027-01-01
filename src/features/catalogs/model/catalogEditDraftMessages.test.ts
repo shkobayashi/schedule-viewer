@@ -3,18 +3,18 @@
  * 手動: TC-SET-02m（メンバー）、TC-SET-08e（ステータス）、TC-SET-09h（色）。
  */
 import { describe, expect, it } from "vitest";
-import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
-import { starterColorCatalogDocument } from "../core/catalog/colorCatalog";
+import { BUILTIN_STATUS_ITEMS } from "../../../core/catalog/statusCatalog";
+import { starterColorCatalogDocument } from "../../../core/catalog/colorCatalog";
 import {
   memberDescriptionErrorAt,
   memberDraftError,
-} from "../features/catalogs/model/memberEdit";
+} from "./memberEdit";
 import {
   statusDescriptionErrorAt,
   statusDraftError,
   updateStatusItem,
-} from "../features/catalogs/model/statusEdit";
-import { colorDraftError, updateColorItem } from "../features/catalogs/model/colorEdit";
+} from "./statusEdit";
+import { colorDraftError, updateColorItem } from "./colorEdit";
 
 describe("catalog edit draft messages (C0)", () => {
   // feature: SET-02

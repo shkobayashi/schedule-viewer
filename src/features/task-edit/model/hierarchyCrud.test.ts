@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatScheduleDiff } from "../features/diff/model/scheduleDiff";
-import { documentToJson } from "../core/schedule/serialize";
+import { formatScheduleDiff } from "../../diff/model/scheduleDiff";
+import { documentToJson } from "../../../core/schedule/serialize";
 import {
   appendGroupToCategory,
   appendLegacyHeadingFromToolbar,
@@ -11,13 +11,13 @@ import {
   moveTaskToGroup,
   removeCategory,
   removeGroup,
-} from "../features/task-edit/model/tasks";
+} from "./tasks";
 import type {
   Category,
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 
 const CAT_A = "c1000001-0000-4000-8000-000000000001";
 const CAT_B = "c1000001-0000-4000-8000-000000000002";
