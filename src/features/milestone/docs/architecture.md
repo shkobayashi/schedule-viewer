@@ -1,12 +1,13 @@
 # マイルストン部品の置き場所
 
-マイルストン機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。`operations/` ディレクトリは使いません。
+マイルストン機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
 | model | `model/milestones.ts`、`model/milestoneBandLayout.ts` ほか `model/*.ts` | 検証、追加・編集・削除、帯レイアウト、点線の幾何、絞り込み用の文言、Excel 用の行組み立て、本体ガイド対象の選定 |
 | hooks | `hooks/useTimelineMilestoneHover.ts`、`hooks/useMilestoneEditDialogs.ts`、`hooks/useMilestoneMutations.ts` | 帯上のホバー対象の保持と、表示用ラベル解決の配線。編集対象の開閉と、追加・編集・削除・日付移動・確度の確定 |
 | components | `components/MilestoneBand.tsx` ほかダイアログ・フィールド | 帯の描画、ホバー重ね、追加・編集・削除 UI、詳細の対応マイルストン欄 |
+| operations | `operations/milestoneContextMenu.tsx` | マイルストン、帯の空き、グループ行の右クリック項目 |
 
 ## 本機能の `model/` が import しないもの
 
