@@ -3,9 +3,9 @@
 import { formatBaselineDiffsText } from "./baselineDiffs";
 import { errorMessage } from "../../../model/errors";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./scheduleDiff";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import {
   isTauri,
-  parseScheduleText,
   readOpenScheduleFileViaTauri,
   safeScheduleJsonFilename,
 } from "../../../model/scheduleFile";

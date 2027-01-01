@@ -7,7 +7,7 @@ import {
   memberMapFromList,
   resolveAssigneeRowDisplay,
 } from "../features/catalogs/model/assigneeDisplay";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import type { MemberId } from "../core/catalog/memberTypes";
 import type { ScheduleDocument } from "../core/schedule/types";
 

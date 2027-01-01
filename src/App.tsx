@@ -185,10 +185,8 @@ import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor";
 import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
 import { errorMessage } from "./model/errors";
-import {
-  acceptOpenedScheduleViaTauri,
-  parseScheduleText,
-} from "./model/scheduleFile";
+import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
+import { acceptOpenedScheduleViaTauri } from "./model/scheduleFile";
 import type { McpSetViewPatch } from "./features/mcp/model/mcpSetView";
 import { cloneDocumentForMcpEditPlan } from "./features/mcp/model/mcpEditPlan";
 import {

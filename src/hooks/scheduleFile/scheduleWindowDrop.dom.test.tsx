@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../../features/speech-bubble/model/bubbles";
-import { parseScheduleText } from "../../model/scheduleFile";
+import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../../core/schedule/types";
 import {
   expandSidebarUntilTask,

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, type Page } from "playwright/test";
-import { parseScheduleText } from "../../../src/model/scheduleFile.ts";
+import { parseScheduleText } from "../../../src/features/schedule-file/model/parseScheduleText.ts";
 import { selectTaskByName } from "./drag.ts";
 import { BROWSER_DIFF_REGRESSION_PORT, repoRoot } from "./session.ts";
 import { taskSearchBox } from "./sidebar.ts";

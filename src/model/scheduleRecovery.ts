@@ -1,6 +1,6 @@
 import type { ScheduleDocument } from "../core/schedule/types";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
-  parseScheduleText,
   SCHEDULE_FILE_NOT_FOUND,
   type ScheduleRecoveryDraft,
 } from "./scheduleFile";

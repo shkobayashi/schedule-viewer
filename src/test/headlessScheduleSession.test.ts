@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
   fixtureScheduleJson,
   MCP_OPERATION_UI_BUSY,

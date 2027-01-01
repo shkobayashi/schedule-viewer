@@ -35,7 +35,7 @@ import {
   resolveStripAfterExplicitLoad,
   type DiffStripView,
 } from "../features/diff/model/diffStripVisibility";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { emptyTaskSelection, type TaskSelectionState } from "../features/task-edit/model/taskSelection";

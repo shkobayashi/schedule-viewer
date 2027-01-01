@@ -8,9 +8,9 @@ import {
 } from "./scheduleDiff";
 import type { ScheduleDiffEntry } from "./scheduleDiffEntry";
 
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import {
   isTauri,
-  parseScheduleText,
   readOpenScheduleFileViaTauri,
   resolveScheduleComparisonPath,
   safeScheduleJsonFilename,

@@ -45,7 +45,7 @@ import {
 import type { Member } from "../core/catalog/memberTypes";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../features/settings/model/sidebarWidth";
 import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";

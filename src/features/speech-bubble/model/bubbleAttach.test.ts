@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import {
   anchorToAttach,
   parseBubbleAttachRatio,

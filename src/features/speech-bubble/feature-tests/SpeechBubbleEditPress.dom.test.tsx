@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ftMatrixCases } from "../test/ftMatrixCases";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";

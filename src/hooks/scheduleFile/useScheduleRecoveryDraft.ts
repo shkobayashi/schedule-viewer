@@ -1,10 +1,10 @@
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef } from "react";
 import { errorMessage } from "../../model/errors";
+import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
 import {
   deleteScheduleRecoveryViaTauri,
   isTauri,
-  parseScheduleText,
   writeScheduleRecoveryViaTauri,
 } from "../../model/scheduleFile";
 import {
