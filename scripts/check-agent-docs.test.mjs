@@ -419,6 +419,10 @@ test("universal rule phrase check fails when keyCode 229 is removed", () => {
     path.join(root, "docs/feature-notes"),
     { recursive: true },
   );
+  fs.copyFileSync(
+    path.join(repoRoot, "docs/agents-docs-and-tests.md"),
+    path.join(root, "docs/agents-docs-and-tests.md"),
+  );
   const screenRel = ".cursor/skills/implement-change/references/screen.md";
   const screenAbs = path.join(root, screenRel);
   const original = fs.readFileSync(screenAbs, "utf8");
@@ -446,6 +450,10 @@ test("universal rule phrase check fails when intersection review is removed", ()
     path.join(repoRoot, "docs/feature-notes"),
     path.join(root, "docs/feature-notes"),
     { recursive: true },
+  );
+  fs.copyFileSync(
+    path.join(repoRoot, "docs/agents-docs-and-tests.md"),
+    path.join(root, "docs/agents-docs-and-tests.md"),
   );
   fs.mkdirSync(path.join(root, ".cursor/skills/review-pr"), { recursive: true });
   fs.writeFileSync(

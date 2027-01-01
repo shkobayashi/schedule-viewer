@@ -35,13 +35,13 @@
 | --- | --- | --- |
 | タイムラインチャート | [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) | チャート、パン、線モード、スクロール原点 |
 | 左サイドバー | [src/features/sidebar/AGENTS.md](../src/features/sidebar/AGENTS.md) | 並べ替え、札、選択、行の寄せ |
-| 詳細パネル | [feature-notes/detail-panel.md](feature-notes/detail-panel.md) | 詳細の保存、一括編集、件数切替 |
+| 詳細パネル | [src/features/task-edit/docs/detail-panel.md](../src/features/task-edit/docs/detail-panel.md) | 詳細の保存、一括編集、件数切替 |
 | ダイアログとメニュー | [feature-notes/dialogs-menus.md](feature-notes/dialogs-menus.md) | メニュー位置、ダイアログの焦点とスクロール |
 | 絞り込みと候補 | [src/features/filter/docs/filters-candidates.md](../src/features/filter/docs/filters-candidates.md) | 候補一覧、強調行、空表示 |
 | 説明半透明 | [src/features/explain/docs/explain-overlay.md](../src/features/explain/docs/explain-overlay.md) | 説明の印、試しの計画、読み取り |
 | Tauri とファイル | [feature-notes/tauri-and-files.md](feature-notes/tauri-and-files.md) | 起動、ファイル、複数ウィンドウ、更新 |
-| MCP とスキル | [feature-notes/mcp-and-skills.md](feature-notes/mcp-and-skills.md) | MCP 応答、read-screen、同梱スキル |
-| 文書とテスト | [feature-notes/docs-and-tests.md](feature-notes/docs-and-tests.md) | 文書の書き方、計画条件の試験、回帰文書 |
+| MCP とスキル | [src/features/mcp/docs/mcp-and-skills.md](../src/features/mcp/docs/mcp-and-skills.md) | MCP 応答、read-screen、同梱スキル |
+| 文書とテスト | [agents-docs-and-tests.md](agents-docs-and-tests.md) | 文書の書き方、計画条件の試験、回帰文書 |
 
 ## コードの境界（要約）
 

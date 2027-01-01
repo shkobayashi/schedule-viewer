@@ -12,4 +12,4 @@
 
 `src/model/` で再エクスポートするときは、import ブロックの途中に `export` を挟まない。import をまとめたあとに `export { … } from` を置く。
 
-Tauri・ファイル・MCP・ウィンドウを触るときは [tauri-and-files.md](../../../../docs/feature-notes/tauri-and-files.md) と [mcp-and-skills.md](../../../../docs/feature-notes/mcp-and-skills.md) を読む。
+Tauri・ファイル・MCP・ウィンドウを触るときは [tauri-and-files.md](../../../../docs/feature-notes/tauri-and-files.md) と [mcp-and-skills.md](../../../../src/features/mcp/docs/mcp-and-skills.md) を読む。

@@ -8,4 +8,4 @@
 
 計画の出し入れ・手動項目・サンプルに無い境界（計画指定時）を照合する。代表1条件で終えない。失敗条件はその入力で落ちるテストを足し、誤った計算でも通る入力で済ませない。
 
-証拠画像は同条件で比べ head SHAは読み直してから書く。同梱 JSONスキル増減時は件数と MSIX一覧を揃える。反例・撮影細部は [docs-and-tests.md](../../../../docs/feature-notes/docs-and-tests.md)。
+証拠画像は同条件で比べ head SHAは読み直してから書く。同梱 JSONスキル増減時は件数と MSIX一覧を揃える。反例・撮影細部は [docs-and-tests.md](../../../../docs/agents-docs-and-tests.md)。

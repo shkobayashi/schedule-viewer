@@ -23,7 +23,7 @@ model・io・hooks・docs の分担と依存の向きは [docs/architecture.md](
 
 ## 詳細文書（いつ読むか）
 
-話題ごとに `docs/` を開く。層の置き場が曖昧なときは [docs/architecture.md](docs/architecture.md) も読む。MCP の応答とスキルの注意は、いまは [docs/feature-notes/mcp-and-skills.md](../../../docs/feature-notes/mcp-and-skills.md) を読む。
+話題ごとに `docs/` を開く。層の置き場が曖昧なときは [docs/architecture.md](docs/architecture.md) も読む。MCP の応答とスキルの注意は、いまは [docs/mcp-and-skills.md](docs/mcp-and-skills.md) を読む。
 
 | 文書 | いつ読むか |
 | --- | --- |
