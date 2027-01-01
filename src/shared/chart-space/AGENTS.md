@@ -20,7 +20,7 @@
 
 内容 x と表示 x、日インデックスは [model/chartScrollMap.ts](model/chartScrollMap.ts)。
 
-クライアント座標と Stage の変換正本は [model/chartClientMap.ts](model/chartClientMap.ts)（`clientOffsetInRect` / `clientToStage` / `stageToClient`）。[src/model/chartHitTest.ts](../../model/chartHitTest.ts) は薄い皮として `clientOffsetInRect` などを再 export する。
+クライアント座標と Stage の変換正本は [model/chartClientMap.ts](model/chartClientMap.ts)（`clientOffsetInRect` / `clientToStage` / `stageToClient`）。呼び出しはこの正本を直接 import する。
 
 縦の内容 y と表示 y、Stage y は [model/chartVerticalMap.ts](model/chartVerticalMap.ts)。行の高さ定数（`LAYOUT_ROW_HEIGHT` など）は chart-space では触っていない。縦スクロール `scrollY` は `chartVerticalMap` と `createChartSpace` で扱う。
 

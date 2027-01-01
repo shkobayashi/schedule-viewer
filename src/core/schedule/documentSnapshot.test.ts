@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { cloneSnapshot } from "./documentSnapshot";
-import type { DocumentSnapshot } from "../core/schedule/documentSnapshot";
-import { documentToJson } from "../core/schedule/serialize";
-import { snapshotsEqual } from "../core/schedule/history";
+import { cloneSnapshot, type DocumentSnapshot } from "./documentSnapshot";
+import { documentToJson } from "./serialize";
+import { snapshotsEqual } from "./history";
 
 const snapshot: DocumentSnapshot = {
   title: "t",

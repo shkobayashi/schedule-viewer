@@ -10,8 +10,6 @@ import {
   resolveLinkModeGesture,
   resizeExclusiveInside,
   chartHoverEquals,
-  clientOffsetInRect,
-  clientPointInRect,
   previewEndEquals,
   taskBarEdgeAt,
   taskBarResizeEdgeAt,
@@ -394,21 +392,6 @@ describe("chartHitTest", () => {
     expect(linkModeScrollThresholdPx("taskBar", "middle")).toBe(
       CHART_PAN_THRESHOLD_PX,
     );
-  });
-
-  // feature: EDIT-12, NAV-01
-  it("maps client coordinates into chart rects", () => {
-    const rect = { left: 10, top: 20, right: 110, bottom: 220 };
-    expect(clientOffsetInRect(15, 25, rect)).toEqual({ x: 5, y: 5 });
-    expect(clientPointInRect(10, 20, rect)).toBe(true);
-    expect(clientPointInRect(110, 220, rect)).toBe(true);
-    expect(clientPointInRect(15, 25, rect)).toBe(true);
-    expect(clientPointInRect(9, 25, rect)).toBe(false);
-    expect(clientPointInRect(111, 25, rect)).toBe(false);
-    expect(clientPointInRect(15, 19, rect)).toBe(false);
-    expect(clientPointInRect(15, 221, rect)).toBe(false);
-    expect(clientOffsetInRect(9, 19, rect)).toEqual({ x: -1, y: -1 });
-    expect(clientOffsetInRect(111, 221, rect)).toEqual({ x: 101, y: 201 });
   });
 
   // feature: EDIT-12, NAV-01

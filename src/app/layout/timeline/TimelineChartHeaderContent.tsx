@@ -19,7 +19,7 @@ import {
 } from "../../../model/monthHeader";
 import { nonWorkingDayClipRects } from "../../../core/catalog/nonWorkingDay";
 import type { ChartPalette } from "../../../shared/design/palette";
-import { timelineHeaderScrollAnchorDay } from "../../../model/timelineHeaderScrollAnchor";
+import { timelineHeaderScrollAnchorDay } from "../../../shared/chart-space/model/chartScrollMap";
 
 export type TimelineChartHeaderContentInput = {
   width: number;
