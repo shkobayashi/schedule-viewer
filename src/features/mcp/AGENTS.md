@@ -10,7 +10,7 @@ model・io・hooks・docs の分担と依存の向きは [docs/architecture.md](
 
 次は種類だけ列挙する。MCP の読み取り、編集、操作、登録の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **画面マウント** — `App.tsx` が画面橋と操作のフックを載せ、Excel の列の読み、スケジュールファイルの読みと保存、窓の生成・前面・ドロップ読み、設定ファイル保存スロットの収集を渡す。閉じる待ちは `src/hooks/useWindowSession.ts` に残り、登録解除は組み立て側が渡す
+- **画面マウント** — `App.tsx` が画面橋と操作のフックを載せ、Excel の列の読み、スケジュールファイルの読みと保存、窓の生成・前面・ドロップ読み、設定ファイル保存スロットの収集を渡す。閉じる待ちは `src/features/window/model/windowCloseCoordination.ts` を読み、登録解除は組み立て側が渡す
 - **設定** — `SettingsDialog.tsx` が登録用 JSON、JSON 作成スキルの道具の選択判定、スキルの配置を呼ぶ
 - **説明** — 説明の model が読み取りの見える行と編集計画を呼ぶ
 - **吹き出し** — 吹き出しの部品が PNG から外す印を呼ぶ

@@ -5,7 +5,7 @@ import {
   MCP_CLOSE_ABORTED_BEFORE_UNREGISTER,
   rejectActiveMcpWindowCloseUnregisterWait,
   resetMcpWindowCloseCoordinationForTest,
-} from "./useWindowSession";
+} from "./windowCloseCoordination";
 
 describe("rejectActiveMcpWindowCloseUnregisterWait", () => {
   it("rejects a pending MCP unregister wait and clears coordination state", async () => {
