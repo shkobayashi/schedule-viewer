@@ -389,6 +389,57 @@ function stage4aCrossFeatureImportPatternsExcept(featureSlug) {
   );
 }
 
+/** 機能外から import してよい schedule-file モジュール（拡張子なし・パスは features/schedule-file/ 以降） */
+const scheduleFilePublicImportPath =
+  "(?:model/parseScheduleText|model/serializeScheduleDocument|model/validateSchedule|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog)";
+
+/** 他機能から import してよい schedule-file の公開 model のみ */
+const scheduleFilePublicModelImportPath =
+  "(?:model/parseScheduleText|model/serializeScheduleDocument|model/validateSchedule)";
+
+/** 機能外から import してよい window モジュール（拡張子なし・パスは features/window/ 以降） */
+const windowPublicImportPath =
+  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowTitle|model/windowUiStateApply|hooks/useWindowDisplayPersistence|hooks/useWindowTitle|io/windowDisplayIo)";
+
+/** 他機能から import してよい window の公開 model のみ */
+const windowPublicModelImportPath =
+  "(?:model/windowDisplayDesktopBridge|model/windowDisplayState|model/windowDisplayTypes|model/windowTitle|model/windowUiStateApply)";
+
+/** 機能外から import してよい workspace モジュール（拡張子なし・パスは features/workspace/ 以降） */
+const workspacePublicImportPath =
+  "(?:model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave|hooks/useWorkspaceBinding|io/workspaceExport|io/workspaceSaveAppData)";
+
+/** 他機能から import してよい workspace の公開 model のみ */
+const workspacePublicModelImportPath =
+  "(?:model/workspaceDisplay|model/workspaceFieldExtensionExport|model/workspaceJson|model/workspacePath|model/workspaceReloadOnWindowFocus|model/workspaceSave)";
+
+const scheduleFileExternalImportPattern = featureExternalImportPattern("schedule-file", scheduleFilePublicImportPath, "features/schedule-file の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const scheduleFileCrossFeatureImportPattern = featureCrossFeatureImportPattern("schedule-file", scheduleFilePublicModelImportPath, "他機能から schedule-file/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+const windowExternalImportPattern = featureExternalImportPattern("window", windowPublicImportPath, "features/window の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const windowCrossFeatureImportPattern = featureCrossFeatureImportPattern("window", windowPublicModelImportPath, "他機能から window/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+const workspaceExternalImportPattern = featureExternalImportPattern("workspace", workspacePublicImportPath, "features/workspace の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const workspaceCrossFeatureImportPattern = featureCrossFeatureImportPattern("workspace", workspacePublicModelImportPath, "他機能から workspace/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+
+/** 組み立て側が読む 4b 機能の公開モジュール制限 */
+const stage4bExternalImportPatterns = [
+  scheduleFileExternalImportPattern,
+  windowExternalImportPattern,
+  workspaceExternalImportPattern,
+];
+
+/** 他機能が読む 4b 機能の公開 model 制限 */
+const stage4bCrossFeatureImportPatterns = [
+  scheduleFileCrossFeatureImportPattern,
+  windowCrossFeatureImportPattern,
+  workspaceCrossFeatureImportPattern,
+];
+
+function stage4bCrossFeatureImportPatternsExcept(featureSlug) {
+  return stage4bCrossFeatureImportPatterns.filter(
+    (pattern) => !pattern.regex.includes(`${featureSlug}/`),
+  );
+}
+
 
 
 /** src/shared が src/shared 以外のアプリモジュールを import しない。パッケージは対象外 */
@@ -545,6 +596,7 @@ export default tseslint.config(
             explainExternalImportPattern,
             mcpExternalImportPattern,
             ...stage4aExternalImportPatterns,
+            ...stage4bExternalImportPatterns,
           ],
         },
       ],
@@ -729,6 +781,7 @@ export default tseslint.config(
             explainExternalImportPattern,
             mcpExternalImportPattern,
             ...stage4aExternalImportPatterns,
+            ...stage4bExternalImportPatterns,
           ],
         },
       ],
@@ -777,6 +830,7 @@ export default tseslint.config(
             explainExternalImportPattern,
             mcpExternalImportPattern,
             ...stage4aExternalImportPatterns,
+            ...stage4bExternalImportPatterns,
           ],
         },
       ],
@@ -809,6 +863,7 @@ export default tseslint.config(
             explainExternalImportPattern,
             mcpExternalImportPattern,
             ...stage4aExternalImportPatterns,
+            ...stage4bExternalImportPatterns,
           ],
         },
       ],
@@ -834,6 +889,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -859,6 +915,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -884,6 +941,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -909,6 +967,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -934,6 +993,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -959,6 +1019,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -984,6 +1045,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1009,6 +1071,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1034,6 +1097,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1059,6 +1123,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1084,6 +1149,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1109,6 +1175,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1134,6 +1201,7 @@ export default tseslint.config(
             exportCrossFeatureImportPattern,
             explainCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1148,6 +1216,7 @@ export default tseslint.config(
           patterns: [
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("task-edit"),
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1162,6 +1231,7 @@ export default tseslint.config(
           patterns: [
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("hierarchy-edit"),
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1176,6 +1246,7 @@ export default tseslint.config(
           patterns: [
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("catalogs"),
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1190,6 +1261,7 @@ export default tseslint.config(
           patterns: [
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("settings"),
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1204,6 +1276,7 @@ export default tseslint.config(
           patterns: [
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("app-update"),
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1218,6 +1291,52 @@ export default tseslint.config(
           patterns: [
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatternsExcept("onboarding"),
+            ...stage4bCrossFeatureImportPatterns,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/schedule-file/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatternsExcept("schedule-file"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/window/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatternsExcept("window"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/workspace/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatternsExcept("workspace"),
           ],
         },
       ],
@@ -1362,6 +1481,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1400,6 +1520,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],
@@ -1444,6 +1565,7 @@ export default tseslint.config(
             explainCrossFeatureImportPattern,
             mcpCrossFeatureImportPattern,
             ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatterns,
           ],
         },
       ],

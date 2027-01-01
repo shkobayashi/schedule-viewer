@@ -1,6 +1,6 @@
 # 差分機能（`src/features/diff/`）
 
-画面とファイルの差分、起点・画面・ファイルの分類、差分列の寄せと表示、外部更新の合成判定に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`ExternalReloadDialog.tsx`）。ファイル読みは当面 `src/model/scheduleFile.ts` を呼ぶ。
+画面とファイルの差分、起点・画面・ファイルの分類、差分列の寄せと表示、外部更新の合成判定に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`src/features/schedule-file/components/ExternalReloadDialog.tsx`）。ファイル読みは当面 `src/model/scheduleFile.ts` を呼ぶ。解析は `src/features/schedule-file/model/parseScheduleText.ts` を呼ぶ。
 
 ## 層と依存
 
@@ -11,7 +11,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 次は種類だけ列挙する。差分の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
 - **画面マウント** — `App.tsx` が差分列の開閉と寄せを持ち、本機能の `components/DiffStrip.tsx` が列を描く
-- **外部更新の確認** — `ExternalReloadDialog.tsx` と `useScheduleExternalReload.ts` が合成判定を呼ぶ
+- **外部更新の確認** — `src/features/schedule-file/components/ExternalReloadDialog.tsx` と `src/features/schedule-file/hooks/useScheduleExternalReload.ts` が合成判定を呼ぶ
 - **ファイル読み** — `src/model/scheduleFile.ts`
 - **吹き出しの差分追記** — `src/features/speech-bubble/model/bubbleScheduleDiff.ts` と `baselineDiffsBubbles.ts`
 - **依存線の差分追記** — `src/features/dependency-line/model/connectionScheduleDiff.ts` と `baselineDiffsConnections.ts`
