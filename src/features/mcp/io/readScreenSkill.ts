@@ -1,7 +1,7 @@
 // 責務: 画面の状態を読むスキルを Tauri で置くか外す。
 import { invoke, isTauri } from "@tauri-apps/api/core";
 
-import type { JsonSkillToolSelection } from "../../../model/jsonSkills";
+import type { JsonSkillToolSelection } from "../model/jsonSkillToolSelection";
 
 export type InstallReadScreenSkillParams = JsonSkillToolSelection & {
   replace: boolean;

@@ -1,18 +1,12 @@
+// 責務: JSON 作成スキルを Tauri で置くか外す。
 import { invoke, isTauri } from "@tauri-apps/api/core";
 
-export type JsonSkillToolSelection = {
-  cursor: boolean;
-  claude: boolean;
-  copilot: boolean;
-};
+import type {
+  JsonSkillHomeDirs,
+  JsonSkillToolSelection,
+} from "../model/jsonSkillToolSelection";
 
 export type JsonSkillScope = "user" | "project";
-
-export type JsonSkillHomeDirs = {
-  cursor: boolean;
-  claude: boolean;
-  copilot: boolean;
-};
 
 export type InstallJsonSkillsParams = JsonSkillToolSelection & {
   scope: JsonSkillScope;
@@ -66,25 +60,4 @@ export async function uninstallJsonSkills(
     throw new Error("JSON作成スキルはデスクトップ版でのみ外せます。");
   }
   return invoke<UninstallJsonSkillsResult>("uninstall_json_skills", { params });
-}
-
-export function defaultJsonSkillToolSelection(
-  homeDirs: JsonSkillHomeDirs,
-): JsonSkillToolSelection {
-  const any =
-    homeDirs.cursor || homeDirs.claude || homeDirs.copilot;
-  if (!any) {
-    return { cursor: true, claude: true, copilot: true };
-  }
-  return {
-    cursor: homeDirs.cursor,
-    claude: homeDirs.claude,
-    copilot: homeDirs.copilot,
-  };
-}
-
-export function hasJsonSkillToolSelection(
-  tools: JsonSkillToolSelection,
-): boolean {
-  return tools.cursor || tools.claude || tools.copilot;
 }
