@@ -9,7 +9,7 @@
 書き出しだけを含むわけではない試験は、引き続き機能外に置きます。代表例は次のとおりです。
 
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` — 吹き出し画面の DOM 試験が HTML 組み立てを呼ぶ
-- `src/model/windowDisplayExcelPerWindow.test.ts` — ウィンドウ表示と Excel 列の試験
+- `src/features/export/model/windowDisplayExcelPerWindow.test.ts` — ウィンドウ表示と Excel 列の試験
 - `src/hooks/mcpActionExecutor.file.test.ts` — MCP のファイル操作試験
 - `src/features/settings/hooks/useSharedSettingsRevision.test.ts` — 設定の読み直し試験
 

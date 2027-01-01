@@ -14,7 +14,7 @@
 - **他機能** — settings と export の読み書きが表示の控えと型を呼ぶ。schedule-file の起動復旧フックが開き直しの文脈の型と、起動・ドロップの型を呼ぶ。schedule-file のフックは窓操作と見方の読み書きを、画面の組み立てから関数で受け取る
 - **窓の呼び出し** — `App.tsx` と `src/app/useScheduleFile.ts` と `src/app/useSchedulePeerNotice.ts` が本機能の `io/` を読む。MCP と catalogs の編集覆いと、アプリ更新の流れと、commands のキーボードと macOS メニューは、画面の組み立てから窓の関数を受け取る
 - **閉じる待ち** — MCP と `src/app/useScheduleFile.ts` が本機能の公開 model を読む。登録解除と破棄は `src/app/useScheduleFile.ts` が本機能の io を呼ぶ。登録解除の関数は `src/app/useScheduleFile.ts` が本機能の io から渡す
-- **残る試験** — Excel 列と表示の控えの混合試験は `src/model/windowDisplayExcelPerWindow.test.ts` に残る
+- **残る試験** — Excel 列と表示の控えの混合試験は `src/features/export/model/windowDisplayExcelPerWindow.test.ts` にある
 
 ## import 境界
 
@@ -22,7 +22,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/windowDisplayTypes.ts`、`model/windowDisplayDesktopBridge.ts`、`model/windowDisplayState.ts`、`model/windowSessionTypes.ts`、`model/windowUiStateTypes.ts`、`io/windowCloseIo.ts`、`io/windowDisplayIo.ts`、`io/windowSessionIo.ts`、`io/windowUiStateIo.ts`、`hooks/useWindowTitle.ts` は専用の単体試験を置かない。表示状態の読み書きの試験は `hooks/useWindowDisplayPersistence.test.ts` にある。閉じる待ちの早期終了の試験は `model/windowCloseCoordination.test.ts` にある。Excel 列と表示の控えの混合試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/windowDisplayTypes.ts`、`model/windowDisplayDesktopBridge.ts`、`model/windowDisplayState.ts`、`model/windowSessionTypes.ts`、`model/windowUiStateTypes.ts`、`io/windowCloseIo.ts`、`io/windowDisplayIo.ts`、`io/windowSessionIo.ts`、`io/windowUiStateIo.ts`、`hooks/useWindowTitle.ts` は専用の単体試験を置かない。表示状態の読み書きの試験は `hooks/useWindowDisplayPersistence.test.ts` にある。閉じる待ちの早期終了の試験は `model/windowCloseCoordination.test.ts` にある。Excel 列と表示の控えの混合試験は `src/features/export/model/windowDisplayExcelPerWindow.test.ts` にある。
 
 ## ファイル索引
 

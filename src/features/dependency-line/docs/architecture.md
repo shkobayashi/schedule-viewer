@@ -26,6 +26,6 @@
 - **系統** — `src/features/filter/model/dependencies.ts`
 - **listTasks** — `src/core/schedule/listTasks.ts`
 - **当たり判定とライブ端点** — `src/features/bar/model/chartHitTest.ts`、`src/features/bar/model/timelineLiveAnchors.ts`
-- **混合試験** — `src/test/chartConnectionFromChart.test.ts`、`src/test/chartLinkSelectionDrift.dom.test.tsx`、残した `src/model/connections.test.ts`
+- **混合試験** — `src/test/chartConnectionFromChart.test.ts`、`src/test/chartLinkSelectionDrift.dom.test.tsx`、`src/features/dependency-line/model/connections.test.ts`
 
 import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

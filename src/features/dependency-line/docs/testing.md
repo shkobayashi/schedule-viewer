@@ -14,7 +14,7 @@
 
 前後の依存線だけ、または繋がりだけを深く試すわけではないが、依存線を含む経路を確認する試験は、引き続きホスト側や書き出し側に置きます。
 
-- `src/model/connections.test.ts` — スケジュール JSON の `connections` 検証と永続化、系統以外のホスト向け枝刈り（詳細な繋がり幾何は機能配下へ移した）
+- `src/features/dependency-line/model/connections.test.ts` — スケジュール JSON の `connections` 検証と永続化、系統以外のホスト向け枝刈り（詳細な繋がり幾何は機能配下へ移した）
 - `src/features/filter/model/dependencies.test.ts` — 系統 FILTER-08
 - `src/test/chartConnectionFromChart.test.ts` — チャートから繋がりを1組足す混合試験
 - `src/test/chartLinkSelectionDrift.dom.test.tsx` — 線を引くモードと選択のずれ

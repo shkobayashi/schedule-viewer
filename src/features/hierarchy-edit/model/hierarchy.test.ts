@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import levels5Sample from "../../examples/hierarchy/levels-5.schedule.json";
-import levels3Sample from "../../examples/hierarchy/levels-3.schedule.json";
+import levels5Sample from "../../../../examples/hierarchy/levels-5.schedule.json";
+import levels3Sample from "../../../../examples/hierarchy/levels-3.schedule.json";
 import {
   addTopLevelMenuLabel,
   assessHierarchyAlignment,
@@ -8,20 +8,20 @@ import {
   HIERARCHY_MISMATCH_MESSAGE,
   levelBannerText,
   scheduleStoresTasksInOutline,
-} from "../core/schedule/hierarchy";
-import { hierarchyRowKind } from "../features/hierarchy-edit/model/hierarchyRowKind";
-import { computeVisibleRows } from "../features/row/model/rows";
-import { documentToJson, scheduleToJson } from "../core/schedule/serialize";
+} from "../../../core/schedule/hierarchy";
+import { hierarchyRowKind } from "./hierarchyRowKind";
+import { computeVisibleRows } from "../../row/model/rows";
+import { documentToJson, scheduleToJson } from "../../../core/schedule/serialize";
 import type {
   Category,
   OutlineRoot,
   ScheduleDocument,
   ScheduleLevelDef,
   Task,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
-import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
+import { validateScheduleSemantics } from "../../../core/schedule/scheduleSemantics";
+import { validateSchedule } from "../../schedule-file/model/validateSchedule";
 
 const MS_GROUP = "a1000001-0000-4000-8000-000000000001";
 

@@ -18,7 +18,7 @@
 - **他機能** — task-edit、hierarchy-edit、dependency-line、diff が検証エラーの日本語整形を呼ぶ。diff と mcp は解析も呼ぶ。mcp はディスクのハッシュ不一致のエラーコードも呼ぶ。explain と mcp の試験は直列化を呼ぶ。workspace、diff、mcp はファイル名と上限を呼ぶ。filter の保存フックはブラウザ保存の橋と定数を読む
 - **最近開いたファイル** — `App.tsx`、☰、macOS のファイルメニュー、コマンドパレット、`useScheduleFile.ts` が本機能の最近ファイルの model とフックと Tauri 呼び出しを読む
 - **ブラウザのドロップ購読** — `main.tsx` が本機能の `io/browserFileDropGuard.ts` を呼ぶ
-- **残る試験** — 読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る。ファイル操作の混合 DOM 試験は `src/hooks/scheduleFile/` に残る
+- **残る試験** — 読み込み前検証の試験は `model/assigneeIds.test.ts`、`model/scheduleSemantics.test.ts`、`model/scheduleMigrate.test.ts`（parse と validate の移行）、`model/taskTodos.test.ts`、`model/serialize.test.ts` にある。ほかは他機能の試験に残る。ファイル操作の混合 DOM 試験は `src/hooks/scheduleFile/` に残る
 
 ## import 境界
 
@@ -26,7 +26,7 @@
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/validateSchedule.ts` と `model/serializeScheduleDocument.ts` は専用の単体試験を置かない。読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る。`model/playgroundParse.test.ts` は playground の解析試験で、対応する本番は `model/parseScheduleText.ts` である。`model/browserFileBridge.ts` の試験は `model/browserFileBridge.dom.test.tsx` である。`applyOpenedFileOptions.ts` と各フック、各ダイアログ、`io/scheduleFileIo.ts`、`io/recentFilesAppData.ts`、`io/browserFileDropGuard.ts` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/validateSchedule.ts` と `model/serializeScheduleDocument.ts` は専用の単体試験を置かない。読み込み前検証の試験は `model/assigneeIds.test.ts`、`model/scheduleSemantics.test.ts`、`model/scheduleMigrate.test.ts`（parse と validate の移行）、`model/taskTodos.test.ts`、`model/serialize.test.ts` にある。ほかは他機能の試験に残る。`model/playgroundParse.test.ts` は playground の解析試験で、対応する本番は `model/parseScheduleText.ts` である。`model/browserFileBridge.ts` の試験は `model/browserFileBridge.dom.test.tsx` である。`applyOpenedFileOptions.ts` と各フック、各ダイアログ、`io/scheduleFileIo.ts`、`io/recentFilesAppData.ts`、`io/browserFileDropGuard.ts` は専用の単体試験を置かない。画面の混合 DOM 試験は機能外に残る。
 
 ## ファイル索引
 

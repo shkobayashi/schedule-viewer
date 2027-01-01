@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
-import validateSchema from "../core/validation/generated/scheduleValidator.js";
-import { documentToJsonString } from "../core/schedule/serialize";
-import { sampleScheduleDocument } from "../sample/schedule";
+import { validateSchedule } from "../../schedule-file/model/validateSchedule";
+import validateSchema from "../../../core/validation/generated/scheduleValidator.js";
+import { documentToJsonString } from "../../../core/schedule/serialize";
+import { sampleScheduleDocument } from "../../../sample/schedule";
 import {
   applyTaskFieldValue,
   assessFieldValuesConformanceSave,
@@ -12,15 +12,15 @@ import {
   parseTaskFieldInput,
   setTaskFieldValueOnCategories,
   validateTaskFieldValuesSemantics,
-} from "../core/schedule/taskFields";
-import { defaultFieldValuesForNewTask } from "../features/catalogs/model/fieldDefinitionEdit";
+} from "../../../core/schedule/taskFields";
+import { defaultFieldValuesForNewTask } from "../../catalogs/model/fieldDefinitionEdit";
 import type {
   ScheduleDocument,
   Task,
-} from "../core/schedule/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
-import { categoriesAfterDuplicate, insertTask } from "../features/task-edit/model/tasks";
-import type { ScheduleFieldDef } from "../core/schedule/types";
+} from "../../../core/schedule/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
+import { categoriesAfterDuplicate, insertTask } from "./tasks";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 const fieldDefs: ScheduleFieldDef[] = [
   { key: "memo", name: "メモ", type: "text" },

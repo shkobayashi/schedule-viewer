@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { cloneCategories } from "../core/schedule/cloneCategories";
-import { mapTasks } from "../features/task-edit/model/tasks";
-import { sampleCategories } from "../sample/schedule";
+import { cloneCategories } from "../../../core/schedule/cloneCategories";
+import { mapTasks } from "./tasks";
+import { sampleCategories } from "../../../sample/schedule";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
-} from "../core/schedule/scheduleSemantics";
+} from "../../../core/schedule/scheduleSemantics";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 function docWithCategories(categories: ScheduleDocument["categories"]): ScheduleDocument {
   return {

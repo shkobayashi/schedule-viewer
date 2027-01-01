@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PendingScheduleWindowOpen } from "../features/window/model/windowSessionTypes";
+import type { PendingScheduleWindowOpen } from "./windowSessionTypes";
 
 /** useScheduleStartupRecovery と同じ判定。 */
 function shouldApplyPendingScheduleOpen(

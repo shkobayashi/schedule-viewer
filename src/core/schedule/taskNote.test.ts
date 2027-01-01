@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
+import { validateScheduleSemantics } from "./scheduleSemantics";
 import {
   applyTaskNote,
   hasTaskNote,
   normalizeTaskNote,
-} from "../core/schedule/taskNote";
+} from "./taskNote";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type Task,
-} from "../core/schedule/types";
+} from "./types";
 
 function task(note?: string): Task {
   return {
