@@ -91,7 +91,7 @@ import { useTextSelectionLock } from "./shared/ui/useTextSelectionLock";
 import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";
 import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
-import { useRecentFiles } from "./hooks/useRecentFiles";
+import { useRecentFiles } from "./features/schedule-file/hooks/useRecentFiles";
 import { useWindowTitle } from "./features/window/hooks/useWindowTitle";
 import { useMemberCatalog } from "./features/catalogs/hooks/useMemberCatalog";
 import { useStatusCatalog } from "./features/catalogs/hooks/useStatusCatalog";
@@ -152,7 +152,7 @@ import {
   acceptOpenedWorkspaceViaTauri,
   loadWorkspaceBinding,
 } from "./features/workspace/io/workspaceLoad";
-import { recordRecentWorkspaceViaTauri } from "./model/recentFilesAppData";
+import { recordRecentWorkspaceViaTauri } from "./features/schedule-file/io/recentFilesAppData";
 import {
   buildFieldExtensionExportFiles,
   fieldExtensionExportTooLargeMessage,
@@ -291,7 +291,7 @@ import {
   listTaskRefsFromDocument,
   HIERARCHY_MISMATCH_MESSAGE,
 } from "./core/schedule/hierarchy";
-import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
+import { useSharedSettingsRevision } from "./features/settings/hooks/useSharedSettingsRevision";
 import { useWindowDisplayPersistence } from "./features/window/hooks/useWindowDisplayPersistence";
 import {
   getDesktopWindowDisplayCache,

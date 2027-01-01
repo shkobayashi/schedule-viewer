@@ -313,7 +313,7 @@ const catalogsPublicModelImportPath =
 
 /** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
 const settingsPublicImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences)";
 
 /** 他機能から import してよい settings の公開 model のみ */
 const settingsPublicModelImportPath =
@@ -392,7 +392,7 @@ function stage4aCrossFeatureImportPatternsExcept(featureSlug) {
 
 /** 機能外から import してよい schedule-file モジュール（拡張子なし・パスは features/schedule-file/ 以降） */
 const scheduleFilePublicImportPath =
-  "(?:model/browserFileBridge|model/constants|model/droppedScheduleExternalDispatch|model/droppedScheduleMessages|model/droppedScheduleOpenGate|model/droppedScheduleOpenRoute|model/droppedSchedulePaths|model/hashTextSha256|model/parseScheduleText|model/recentFiles|model/recentFilesMenu|model/scheduleExternalReload|model/scheduleFileErrors|model/scheduleFileLimits|model/scheduleFileName|model/schedulePathKey|model/scheduleRecovery|model/serializeScheduleDocument|model/validateSchedule|io/scheduleFileIo|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog)";
+  "(?:model/browserFileBridge|model/constants|model/droppedScheduleExternalDispatch|model/droppedScheduleMessages|model/droppedScheduleOpenGate|model/droppedScheduleOpenRoute|model/droppedSchedulePaths|model/hashTextSha256|model/parseScheduleText|model/recentFiles|model/recentFilesMenu|model/scheduleExternalReload|model/scheduleFileErrors|model/scheduleFileLimits|model/scheduleFileName|model/schedulePathKey|model/scheduleRecovery|model/serializeScheduleDocument|model/validateSchedule|io/browserFileDropGuard|io/recentFilesAppData|io/scheduleFileIo|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useRecentFiles|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog)";
 
 /** 他機能から import してよい schedule-file の公開 model のみ */
 const scheduleFilePublicModelImportPath =

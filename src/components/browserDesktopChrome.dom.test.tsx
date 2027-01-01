@@ -15,7 +15,7 @@ import {
   shouldAttachDesktopFileBridge,
 } from "../features/schedule-file/model/browserFileBridge";
 import { EXTERNAL_RELOAD_POLL_MS, RECOVERY_DEBOUNCE_MS } from "../features/schedule-file/model/constants";
-import { installBrowserFileDropGuard } from "../model/browserFileDropGuard";
+import { installBrowserFileDropGuard } from "../features/schedule-file/io/browserFileDropGuard";
 import {
   desktopFirstRunVisibility,
   isDesktopFirstRunRuntime,

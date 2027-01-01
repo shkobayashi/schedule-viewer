@@ -1,11 +1,12 @@
+// 責務: 最近開いたファイルの一覧を読み、消す。
 import { useCallback, useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauri } from "@tauri-apps/api/core";
-import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
+import type { RecentFilesStore } from "../model/recentFiles";
 import {
   clearRecentFilesViaTauri,
   readRecentFilesViaTauri,
-} from "../model/recentFilesAppData";
+} from "../io/recentFilesAppData";
 
 const EMPTY_STORE: RecentFilesStore = { schedules: [], workspaces: [] };
 
