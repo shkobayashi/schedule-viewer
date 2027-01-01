@@ -11,7 +11,7 @@ import {
 } from "../../../core/schedule/hierarchy";
 import {
   levelDefsEqual,
-} from "../../../model/hierarchyLevelEdit";
+} from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   buildScheduleDiffEntryDisplay,
   type DiffNavTarget,

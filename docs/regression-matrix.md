@@ -18,7 +18,7 @@
 | --- | --- | --- | --- | --- |
 | MX-H-1 | 集約 | できること | 対象外 | 理由:総見出し。子の見出しで確認する。この行だけでは合格にしない |
 | MX-H-2 | UI | インストールと起動 | 自動済み | 自動:src/components/browserDesktopChrome.dom.test.tsx#hides the first-run card after dismiss across a remount |
-| MX-H-3 | 計算 | インストールと起動 | 自動済み | 自動:src/model/firstRunGuidance.test.ts#keeps the screenshot shim on the desktop path and the browser off it |
+| MX-H-3 | 計算 | インストールと起動 | 自動済み | 自動:src/features/onboarding/model/firstRunGuidance.test.ts#keeps the screenshot shim on the desktop path and the browser off it |
 | MX-H-4 | 見た目 | 画面の見かた | 手動のまま | 手動:RG-S2-6。手動のまま:色が地に溶けて読めるかは人が判断する |
 | MX-H-5 | UI | 画面の見かた | 自動済み | 自動:e2e/browser-regression/specs/smoke-view-nav.spec.ts#shows the smoke fixture title and task names (VIEW-01) |
 | MX-H-6 | UI | ファイルを開く・保存する | 自動済み | 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02) |
@@ -37,7 +37,7 @@
 | MX-H-19 | 見た目 | 色と線の見かた | 自動済み | 自動:e2e/browser-regression/specs/view-appearance.spec.ts#fills in-progress bars with a darker progress segment, done in green, and not-started in gray。自動:e2e/browser-regression/specs/view-appearance.spec.ts#shows tentative hatch, committed solid bar, and no 未確定 in the task list |
 | MX-H-20 | UI | 編集する | 自動済み | 自動:e2e/browser-regression/specs/smoke-view-nav.spec.ts#moves 設計 to 2026-04-06 through 2026-04-10 on release and adds one undo (EDIT-02) |
 | MX-H-21 | 計算 | 編集する | 自動済み | 自動:src/test/headlessScheduleSession.regression.test.ts#toggles 設計 confidence without moving dates and one undo restores it |
-| MX-H-22 | 計算 | 選択と移動 | 自動済み | 自動:src/model/taskSelection.test.ts#selects a range with shift+click |
+| MX-H-22 | 計算 | 選択と移動 | 自動済み | 自動:src/features/task-edit/model/taskSelection.test.ts#selects a range with shift+click |
 | MX-H-23 | UI | 選択と移動 | 自動済み | 自動:src/operations/contextMenuItems.test.ts#lists only delete when several tasks are selected |
 | MX-H-24 | UI | 詳細パネルと線 | 手動のまま | 手動:RG-F1-1。手動のまま:変換中の Enter は実機の日本語変換でしか確認できない。2026-11-26 v2.0.0-beta.2 のあと必須の手動範囲外 |
 | MX-H-25 | 見た目 | 詳細パネルと線 | 自動済み | 自動:e2e/browser-regression/specs/links-f4.spec.ts#deletes the hovered predecessor with Delete and restores it with undo |
@@ -55,7 +55,7 @@
 | MX-H-36 | 計算 | 書き出す | 一部自動 | 自動:src/features/export/model/exportExcel.test.ts#puts the smoke task name, start date, and Japanese text in the excel payload。自動:src/features/export/model/exportHtml.test.ts#refuses export when visible rows exceed 10000。自動:src/features/export/model/exportExcel.test.ts#refuses export when visible rows exceed 10000 |
 | MX-H-37 | UI | 設定 | 自動済み | 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps the member editor open and shows the saved display name on the rows |
 | MX-H-38 | UI | 設定 | 一部自動 | 自動:src/components/settingsHierarchyDiff.dom.test.tsx#keeps the status editor open and shows the saved status name。自動:src/components/settingsHierarchyDiff.dom.test.tsx#stores dark and clears the key when returning to the system scheme。自動:src/components/settingsHierarchyDiff.dom.test.tsx#stores the display scale and applies it as --s。自動:src/hooks/useAppAutoUpdate.flow.test.tsx#TC-SET-07: shows the version on display, members, and updates in settings |
-| MX-H-56 | UI | 稼働日 | 自動済み | 自動:src/model/calendarAppData.test.ts#stores imported JSON under calendars and reads it back。自動:src/core/catalog/nonWorkingDay.test.ts#respects nonWorkingDays on weekdays。自動:src/core/catalog/nonWorkingDay.test.ts#respects workingDays override on weekends。自動:e2e/browser-regression/specs/settings-catalog.spec.ts#grays a non-working weekday and restores weekends after the calendar is removed |
+| MX-H-56 | UI | 稼働日 | 自動済み | 自動:src/features/catalogs/io/calendarAppData.test.ts#stores imported JSON under calendars and reads it back。自動:src/core/catalog/nonWorkingDay.test.ts#respects nonWorkingDays on weekdays。自動:src/core/catalog/nonWorkingDay.test.ts#respects workingDays override on weekends。自動:e2e/browser-regression/specs/settings-catalog.spec.ts#grays a non-working weekday and restores weekends after the calendar is removed |
 | MX-H-39 | UI | ほかのプログラムがファイルを書き換えたとき | 一部自動 | 自動:src/hooks/scheduleFile/externalReloadFlow.dom.test.tsx#TC-SYNC-01: applies a clean disk change after one poll interval。手動:RG-F7-1 |
 | MX-H-40 | OS | ほかのプログラムがファイルを書き換えたとき | 手動のまま | 手動のまま:他プログラムによるファイル書き換えの実機監視は mock だけでは足りない。 |
 | MX-H-41 | UI | 閉じたあとに、また開くとき | 一部自動 | 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5。手動:RG-F8-2 |
@@ -110,8 +110,8 @@
 | MX-O-30 | 計算 | 開いているウィンドウ一覧を読む | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#open_windows_lists_main_and_schedule_2_with_file_and_folder_and_only_main_front |
 | MX-O-31 | UI | コマンドパレットを開く／閉じる | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#opens and closes the command palette without the guide |
 | MX-O-32 | UI | コマンドパレットを開く／閉じる | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#opens and closes the command palette without the guide |
-| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open |
-| MX-O-34 | UI | 操作の案内を開く | 自動済み | 自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open |
+| MX-O-33 | 計算 | 操作の案内を開く | 自動済み | 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open |
+| MX-O-34 | UI | 操作の案内を開く | 自動済み | 自動:src/features/onboarding/components/GuideDialog.dom.test.tsx#shows the four headings while open |
 | MX-O-35 | UI | ショートカット一覧を開く | 一部自動 | 手動:RG-F2-2。自動:e2e/browser-regression/specs/layout-f2.spec.ts#folds the shortcut list into one column at 480 by 640 |
 | MX-O-36 | UI | ショートカット一覧を開く | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#opens the shortcut list from keys and the menu but not from search |
 | MX-O-37 | UI | タスク名／ノートで検索 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#keeps only tasks whose name contains the query |
@@ -197,11 +197,11 @@
 | MX-O-99 | UI | カテゴリ／グループ／階層を削除 | 自動済み | 自動:src/test/headlessScheduleSession.regression.test.ts#restores empty group 後半 after removeGroup and one undo。自動:src/test/headlessScheduleSession.regression.test.ts#undo removes a category added under 計画 and its default グループ |
 | MX-O-100 | UI | タスクバーをドラッグして期間変更 | 一部自動 | 手動:RG-S3-1。自動:e2e/browser-regression/specs/smoke-view-nav.spec.ts#moves 設計 to 2026-04-06 through 2026-04-10 on release and adds one undo (EDIT-02) |
 | MX-O-101 | UI | タスクバーをドラッグして期間変更 | 自動済み | 自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#commits a drag that starts as a right click and undoes it once |
-| MX-O-102 | 計算 | タスクを追加選択 | 自動済み | 自動:src/model/taskSelection.test.ts#toggles with meta+click |
+| MX-O-102 | 計算 | タスクを追加選択 | 自動済み | 自動:src/features/task-edit/model/taskSelection.test.ts#toggles with meta+click |
 | MX-O-103 | UI | タスクを追加選択 | 自動済み | 自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#selects by click, shift range, and ctrl or meta toggle |
-| MX-O-104 | 計算 | タスクを範囲選択 | 自動済み | 自動:src/model/taskSelection.test.ts#selects a range with shift+click |
+| MX-O-104 | 計算 | タスクを範囲選択 | 自動済み | 自動:src/features/task-edit/model/taskSelection.test.ts#selects a range with shift+click |
 | MX-O-105 | UI | タスクを範囲選択 | 自動済み | 自動:src/operations/contextMenuItems.test.ts#lists only delete when several tasks are selected |
-| MX-O-106 | 計算 | 選択を伸ばす | 自動済み | 自動:src/model/taskSelection.test.ts#extends selection with shift+arrow |
+| MX-O-106 | 計算 | 選択を伸ばす | 自動済み | 自動:src/features/task-edit/model/taskSelection.test.ts#extends selection with shift+arrow |
 | MX-O-107 | UI | 選択を伸ばす | 自動済み | 自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#extends the selection with shift and arrow keys |
 | MX-O-108 | 計算 | 説明を消す | 自動済み | 自動:src/test/headlessScheduleSession.test.ts#keeps both explanation filter and overlay after two date changes |
 | MX-O-109 | 計算 | 前面スケジュールを置き換え | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#replace_schedule_changes_screen_keeps_file_bytes_and_identical_second_call_returns_diff_text |
@@ -270,7 +270,7 @@
 | MX-T-4 | 計算 | baseline_diffs | 自動済み | 自動:src/features/diff/model/baselineDiffs.test.ts#reports no changes when baseline, screen, and file match |
 | MX-T-5 | 計算 | baseline_diffs | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#baseline_diffs_after_screen_edit_and_file_edit_has_screen_file_and_class_lines |
 | MX-T-6 | 計算 | selected_task | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#returns null when selection is not exactly one task |
-| MX-T-7 | 計算 | selected_task | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#matches single-task payload for one selection。自動:src/features/mcp/model/screenContext.test.ts#returns null when selection is not exactly one task。自動:src/model/bulkTaskEdit.test.ts#returns null when two tasks are selected。自動:src-tauri/tests/mcp_running_app.rs#selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_missing |
+| MX-T-7 | 計算 | selected_task | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#matches single-task payload for one selection。自動:src/features/mcp/model/screenContext.test.ts#returns null when selection is not exactly one task。自動:src/features/task-edit/model/bulkTaskEdit.test.ts#returns null when two tasks are selected。自動:src-tauri/tests/mcp_running_app.rs#selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_missing |
 | MX-T-8 | 計算 | selected_tasks | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#orders by document order not selection order |
 | MX-T-9 | 計算 | selected_tasks | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#orders by document order not selection order。自動:src/features/mcp/model/screenContext.test.ts#includes tasks outside any filter because it does not use filters。自動:src-tauri/tests/mcp_running_app.rs#selected_tasks_with_no_selection_returns_empty_array_and_catalog_keys |
 | MX-T-12 | 計算 | selected_bubbles | 自動済み | 自動:src/features/mcp/model/screenContext.test.ts#returns an empty array when nothing is selected。自動:src/features/mcp/model/screenContext.test.ts#omits deleted bubble ids and rows without omitting as error |

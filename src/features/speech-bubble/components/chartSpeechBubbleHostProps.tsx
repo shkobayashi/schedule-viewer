@@ -8,7 +8,7 @@ import {
 } from "./SpeechBubbleLayer";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
-import type { BubbleBorderWidth } from "../../../model/viewPreferences";
+import type { BubbleBorderWidth } from "../../settings/model/viewPreferences";
 import type {
   BubbleAttach,
   ScheduleId,

@@ -6,7 +6,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { loadBaselineDiffsText } from "../../diff/model/baselineDiffsLoad";
 import { loadScheduleDiffText } from "../../diff/model/scheduleDiffLoad";
-import { assessReplaceScheduleLevelCount } from "../../../model/hierarchyLevelEdit";
+import { assessReplaceScheduleLevelCount } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   assessReplaceScheduleGate,
   capReplaceScheduleDiffText,

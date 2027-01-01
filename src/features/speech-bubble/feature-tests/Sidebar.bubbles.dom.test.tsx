@@ -53,7 +53,7 @@ import {
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 import { buildScheduleHtml } from "../../export/model/exportHtml";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
-import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
+import { DISPLAY_SCALE_LS_KEY } from "../../settings/model/uiScale";
 import { shouldCaptureNodeForMcp } from "../../mcp/model/captureMainForMcp";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({

@@ -8,7 +8,7 @@ import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { StatusItem } from "../core/catalog/statusCatalog";
 import type { DiffSidebarMark } from "../features/diff/model/diffNavigation";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
-import type { SidebarColumnsPreference } from "../model/viewPreferences";
+import type { SidebarColumnsPreference } from "../features/settings/model/viewPreferences";
 import type { StickyLayout } from "../features/row/model/stickyRows";
 import type {
   Category,

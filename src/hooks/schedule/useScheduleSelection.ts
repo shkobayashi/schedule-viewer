@@ -9,7 +9,7 @@ import {
   singleTaskSelection,
   type TaskClickModifiers,
   type TaskSelectionState,
-} from "../../model/taskSelection";
+} from "../../features/task-edit/model/taskSelection";
 import type { ScheduleId } from "../../core/schedule/types";
 import type { VisibleRow } from "../../model/types";
 

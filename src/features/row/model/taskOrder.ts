@@ -1,6 +1,6 @@
 // 責務: グループ内タスクの並べ替え可否、挿入位置、握りの移動判定を扱う。
 
-import { findTaskOwner } from "../../../model/tasks";
+import { findTaskOwner } from "../../task-edit/model/tasks";
 import type {
   Category,
   ScheduleId,

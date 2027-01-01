@@ -9,7 +9,7 @@ import {
 } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { RecentFilesStore } from "../model/recentFiles";
-import { RECENT_FILES_EMPTY_HINT } from "../model/firstRunGuidance";
+import { RECENT_FILES_EMPTY_HINT } from "../features/onboarding/model/firstRunGuidance";
 import {
   macMenuAccelerator,
   macSharedMenuAccelerator,

@@ -2,7 +2,7 @@ import { parseDate } from "../shared/date/dates";
 import {
   assigneeSidebarLabel,
   resolveAssigneeRowDisplay,
-} from "./assigneeDisplay";
+} from "../features/catalogs/model/assigneeDisplay";
 import type { Member, MemberId } from "../core/catalog/memberTypes";
 import { taskBarWidthPx } from "./timeline";
 import type {

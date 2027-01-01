@@ -21,7 +21,7 @@ import type { McpSetViewPatch } from "../features/mcp/model/mcpSetView";
 import {
   emptyTaskSelection,
   type TaskSelectionState,
-} from "../model/taskSelection";
+} from "../features/task-edit/model/taskSelection";
 import type {
   ScheduleDocument,
   ScheduleId,

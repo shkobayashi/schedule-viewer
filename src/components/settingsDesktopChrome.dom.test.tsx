@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTextSelectionLock } from "../shared/ui/useTextSelectionLock";
-import { DEFAULT_SIDEBAR_COLUMNS } from "../model/viewPreferences";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
 import { SettingsDialog } from "./SettingsDialog";
 
 const invoke = vi.hoisted(() =>

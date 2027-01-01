@@ -1,6 +1,6 @@
 // 責務: Excel の書き出しペイロードを組み立てる。
 import { isoDate } from "../../../shared/date/utcDays";
-import { assigneeExcelCellLabel } from "../../../model/assigneeDisplay";
+import { assigneeExcelCellLabel } from "../../catalogs/model/assigneeDisplay";
 import {
   EXPORT_MAX_ROWS,
   exportHierarchyHeadingIndent,

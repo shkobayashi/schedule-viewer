@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { memberMapFromList } from "../../../model/assigneeDisplay";
+import { memberMapFromList } from "../../catalogs/model/assigneeDisplay";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../core/catalog/statusCatalog";
-import { statusColumnChars } from "../../../model/statusDisplay";
+import { statusColumnChars } from "../../catalogs/model/statusDisplay";
 import type { Task } from "../../../core/schedule/types";
 import type { VisibleRow } from "../../../model/types";
 import { sidebarAssigneeColumnChars, sidebarStatusColumnChars } from "./columnChars";

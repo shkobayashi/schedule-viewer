@@ -9,7 +9,7 @@ import {
   levelBannerText,
   scheduleStoresTasksInOutline,
 } from "../core/schedule/hierarchy";
-import { hierarchyRowKind } from "./hierarchyRowKind";
+import { hierarchyRowKind } from "../features/hierarchy-edit/model/hierarchyRowKind";
 import { computeVisibleRows } from "../features/row/model/rows";
 import { documentToJson, scheduleToJson } from "../core/schedule/serialize";
 import type {

@@ -13,7 +13,7 @@ import {
   moveTaskToOutlineParent,
   reorderTaskInOutlineParent,
   tasksInOutlineParent,
-} from "../../../model/outlineTasks";
+} from "../../hierarchy-edit/model/outlineTasks";
 import {
   canReorderTaskInGroup,
   visibleGroupForTaskDrop,
@@ -31,12 +31,12 @@ import {
   reorderCategories,
   reorderGroups,
   reorderTaskInGroup,
-} from "../../../model/tasks";
+} from "../../task-edit/model/tasks";
 import {
   canDeleteOutlineBranch,
   removeOutlineBranch,
-} from "../../../model/outlineCrud";
-import { removeTaskFromOutline } from "../../../model/outlineTasks";
+} from "../../hierarchy-edit/model/outlineCrud";
+import { removeTaskFromOutline } from "../../hierarchy-edit/model/outlineTasks";
 import { cloneCategories } from "../../../core/schedule/cloneCategories";
 import {
   cloneBubbles,
@@ -69,7 +69,7 @@ import {
   connectionLinkExistsInDocument,
   predecessorLinkExistsInDocument,
 } from "../../speech-bubble/model/bubbleLinkTarget";
-import { collectScheduleIds, uniqueScheduleId } from "../../../model/tasks";
+import { collectScheduleIds, uniqueScheduleId } from "../../task-edit/model/tasks";
 import { cloneConnections } from "../../dependency-line/model/connectionGraph";
 import type {
   BubbleAttach,

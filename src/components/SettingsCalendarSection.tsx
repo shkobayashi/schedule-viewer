@@ -1,15 +1,13 @@
 import { useState } from "react";
-import type { AppCalendarSettings } from "../model/calendarAppData";
-import {
-  calendarCatalogIdFromFilename,
-  pickCalendarJsonFile,
-} from "../model/calendarAppData";
+import type { AppCalendarSettings } from "../features/catalogs/io/calendarAppData";
+import { calendarCatalogIdFromFilename } from "../features/catalogs/model/calendarCatalogId";
+import { pickCalendarJsonFile } from "../features/catalogs/io/calendarAppData";
 import {
   calendarDocumentToJson,
   defaultWeekendCalendarDocument,
   nextCalendarCatalogId,
-} from "../model/calendarEdit";
-import { isCalendarsCatalogSelectionClearedNotice } from "../model/catalogSelectionCleared";
+} from "../features/catalogs/model/calendarEdit";
+import { isCalendarsCatalogSelectionClearedNotice } from "../features/catalogs/model/catalogSelectionCleared";
 import {
   formatCalendarValidationErrors,
   validateCalendar,
@@ -19,7 +17,7 @@ import {
   CALENDAR_SETTINGS_NOTE,
   calendarSettingsCatalogCopy,
   SETTINGS_CATALOG_SHARED_COPY,
-} from "../model/settingsCalendarSectionCopy";
+} from "../features/catalogs/model/settingsCalendarSectionCopy";
 
 export type SettingsCalendarSectionProps = {
   settings: AppCalendarSettings;

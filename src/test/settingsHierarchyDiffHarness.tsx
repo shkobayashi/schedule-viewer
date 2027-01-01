@@ -1,33 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppToast } from "../shared/ui/AppToast";
-import { ColorCatalogEditorOverlay } from "../components/ColorCatalogEditorOverlay";
+import { ColorCatalogEditorOverlay } from "../features/catalogs/components/ColorCatalogEditorOverlay";
 import { ContextMenu } from "../components/ContextMenu";
 import { DiffStrip } from "../features/diff/components/DiffStrip";
 import { ExternalReloadDialog } from "../components/ExternalReloadDialog";
-import { FieldExtensionEditorOverlay } from "../components/FieldExtensionEditorOverlay";
-import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
-import { HierarchyNameDialog } from "../components/HierarchyNameDialog";
-import { MemberCatalogEditorOverlay } from "../components/MemberCatalogEditorOverlay";
-import { OutlineHeadingAddDialog } from "../components/OutlineHeadingAddDialog";
+import { FieldExtensionEditorOverlay } from "../features/catalogs/components/FieldExtensionEditorOverlay";
+import { HierarchyLevelsDialog } from "../features/hierarchy-edit/components/HierarchyLevelsDialog";
+import { HierarchyNameDialog } from "../features/hierarchy-edit/components/HierarchyNameDialog";
+import { MemberCatalogEditorOverlay } from "../features/catalogs/components/MemberCatalogEditorOverlay";
+import { OutlineHeadingAddDialog } from "../features/hierarchy-edit/components/OutlineHeadingAddDialog";
 import { SettingsDialog } from "../components/SettingsDialog";
 import { StatusBar } from "../components/StatusBar";
-import { StatusCatalogEditorOverlay } from "../components/StatusCatalogEditorOverlay";
+import { StatusCatalogEditorOverlay } from "../features/catalogs/components/StatusCatalogEditorOverlay";
 import { TaskDetailPanel } from "../components/TaskDetailPanel";
 import { Toolbar } from "../components/Toolbar";
-import { useColorCatalog } from "../hooks/useColorCatalog";
-import { useColorCatalogEditorOverlay } from "../hooks/useColorCatalogEditorOverlay";
-import { useFieldExtensionCatalog } from "../hooks/useFieldExtensionCatalog";
-import { useFieldExtensionEditorOverlay } from "../hooks/useFieldExtensionEditorOverlay";
-import { useMemberCatalog } from "../hooks/useMemberCatalog";
-import { useMemberCatalogEditorOverlay } from "../hooks/useMemberCatalogEditorOverlay";
-import { useStatusCatalog } from "../hooks/useStatusCatalog";
-import { useStatusCatalogEditorOverlay } from "../hooks/useStatusCatalogEditorOverlay";
+import { useColorCatalog } from "../features/catalogs/hooks/useColorCatalog";
+import { useColorCatalogEditorOverlay } from "../features/catalogs/hooks/useColorCatalogEditorOverlay";
+import { useFieldExtensionCatalog } from "../features/catalogs/hooks/useFieldExtensionCatalog";
+import { useFieldExtensionEditorOverlay } from "../features/catalogs/hooks/useFieldExtensionEditorOverlay";
+import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
+import { useMemberCatalogEditorOverlay } from "../features/catalogs/hooks/useMemberCatalogEditorOverlay";
+import { useStatusCatalog } from "../features/catalogs/hooks/useStatusCatalog";
+import { useStatusCatalogEditorOverlay } from "../features/catalogs/hooks/useStatusCatalogEditorOverlay";
 import {
   assigneeSidebarLabel,
   duplicateMemberNames,
   memberMapFromList,
   resolveAssigneeRowDisplay,
-} from "../model/assigneeDisplay";
+} from "../features/catalogs/model/assigneeDisplay";
 import {
   workspaceMemberCatalogLabel,
   workspaceMemberError,
@@ -39,7 +39,7 @@ import {
   applyResolvedColorScheme,
   resolveColorScheme,
   type ColorSchemePreference,
-} from "../model/colorScheme";
+} from "../features/settings/model/colorScheme";
 import { collectScheduleDiffEntries, formatScheduleDiff, NO_OPEN_SCHEDULE_FILE_MESSAGE } from "../features/diff/model/scheduleDiff";
 import { resolveStripAfterExplicitLoad } from "../features/diff/model/diffStripVisibility";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
@@ -56,14 +56,14 @@ import {
   applyLevelEditorCommit,
   documentHasExplicitLevels,
   levelDefsForEditor,
-} from "../model/hierarchyLevelEdit";
+} from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import type { BaselineMergeAssessment } from "../features/diff/model/baselineMerge";
-import { appendOutlineHeadingAtLevel, insertOutlineSiblingAfter } from "../model/outlineCrud";
-import { collectOutlineIds, outlineAfterTaskEdit } from "../model/outlineTasks";
+import { appendOutlineHeadingAtLevel, insertOutlineSiblingAfter } from "../features/hierarchy-edit/model/outlineCrud";
+import { collectOutlineIds, outlineAfterTaskEdit } from "../features/hierarchy-edit/model/outlineTasks";
 import {
   resolveStatusSidebarDisplay,
   statusSidebarColumnLabel,
-} from "../model/statusDisplay";
+} from "../features/catalogs/model/statusDisplay";
 import {
   fieldDefByKey,
   parseTaskFieldInput,
@@ -77,18 +77,18 @@ import {
   collectScheduleIds,
   uniqueScheduleId,
   validateTaskEdit,
-} from "../model/tasks";
+} from "../features/task-edit/model/tasks";
 import {
   emptyTaskSelection,
   selectTaskClick,
   type TaskSelectionState,
-} from "../model/taskSelection";
+} from "../features/task-edit/model/taskSelection";
 import type {
   ScheduleDocument,
   ScheduleId,
 } from "../core/schedule/types";
-import { resolveUiScale, type DisplayScalePreference } from "../model/uiScale";
-import { DEFAULT_SIDEBAR_COLUMNS } from "../model/viewPreferences";
+import { resolveUiScale, type DisplayScalePreference } from "../features/settings/model/uiScale";
+import { DEFAULT_SIDEBAR_COLUMNS } from "../features/settings/model/viewPreferences";
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,

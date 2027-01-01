@@ -26,7 +26,7 @@ import {
   milestoneBandStageYFromAccumulated,
   milestoneGroupLocalYFromLane,
 } from "../../milestone/model/milestoneBandY";
-import { assigneeExcelCellLabel, memberMapFromList } from "../../../model/assigneeDisplay";
+import { assigneeExcelCellLabel, memberMapFromList } from "../../catalogs/model/assigneeDisplay";
 import { parseDate } from "../../../shared/date/dates";
 import { paletteFor } from "../../../shared/design/palette";
 import type { SpeechBubble } from "../../../core/schedule/types";

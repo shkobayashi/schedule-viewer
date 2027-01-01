@@ -8,7 +8,7 @@ import {
   removeMilestone,
   validateNewMilestone,
 } from "./milestones";
-import { collectScheduleIds, uniqueScheduleId } from "../../../model/tasks";
+import { collectScheduleIds, uniqueScheduleId } from "../../task-edit/model/tasks";
 import type {
   Category,
   Milestone,

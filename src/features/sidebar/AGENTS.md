@@ -12,9 +12,9 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 - **画面マウント** — `App.tsx`（`viewportRef` の所有、`useSidebarRowReorder` の呼び出し、hook の戻りを `Sidebar` へ渡す配線）
 - **可視行、固定段、並べ替え位置、握りドラッグの状態機械** — `src/features/row/` の `useSidebarRowReorder`。握りドラッグの描画は `Sidebar.tsx` が、渡された props で握り・非表示行・ゴーストを描く
-- **一覧の幅の計算と保存** — `src/model/sidebarWidth.ts`
+- **一覧の幅の計算と保存** — 計算は `src/features/settings/model/sidebarWidth.ts`。保存は `App.tsx` が `src/features/settings/io/sidebarWidth.ts` を呼ぶ。本機能は model だけを読む
 - **階層の縦線の本数** — `src/model/hierarchyGuide.ts`。描画は本機能の `components/HierarchyGuideRail.tsx`
-- **担当とステータスの文言** — `src/model/assigneeDisplay.ts` と `src/model/statusDisplay.ts`
+- **担当とステータスの文言** — `src/features/catalogs/model/assigneeDisplay.ts` と `src/features/catalogs/model/statusDisplay.ts`
 - **吹き出しの重ね** — `src/features/speech-bubble/` のまま
 - **マイルストン帯の高さと超過判定** — `src/features/milestone/`
 - **見た目の CSS** — `src/App.css` と `src/shared/design/appChrome.css`

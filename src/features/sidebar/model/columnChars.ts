@@ -5,14 +5,14 @@ import {
   assigneeSidebarLabel,
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
-} from "../../../model/assigneeDisplay";
+} from "../../catalogs/model/assigneeDisplay";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import {
   resolveStatusSidebarDisplay,
   statusColumnChars,
   statusSidebarColumnLabel,
-} from "../../../model/statusDisplay";
+} from "../../catalogs/model/statusDisplay";
 import type { VisibleRow } from "../../../model/types";
 
 export function sidebarAssigneeColumnChars(

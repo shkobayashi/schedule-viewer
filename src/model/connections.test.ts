@@ -4,8 +4,8 @@ import { cloneSnapshot, type DocumentSnapshot } from "../core/schedule/history";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";
 import { validateSchedule } from "./validateSchedule";
-import { removeTask } from "./tasks";
-import { removeTaskFromOutline } from "./outlineTasks";
+import { removeTask } from "../features/task-edit/model/tasks";
+import { removeTaskFromOutline } from "../features/hierarchy-edit/model/outlineTasks";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

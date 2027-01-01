@@ -1,7 +1,7 @@
 // 責務: 修飾キーと選択状態から、単一選択・追加選択・操作可否を決める。
 
 import { BUBBLE_MOVE_THRESHOLD_PX } from "./speechBubbleGesture";
-import { isSelectionToggleModifier } from "../../../model/taskSelection";
+import { isSelectionToggleModifier } from "../../task-edit/model/taskSelection";
 import type { ScheduleId } from "../../../core/schedule/types";
 
 export function soleSelectedBubbleId(

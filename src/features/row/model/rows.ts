@@ -2,7 +2,7 @@
 
 import { brokenLinkTaskIdsFromTasks } from "../../dependency-line/model/dependencyGraph";
 import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
-import { hierarchyRowKind } from "../../../model/hierarchyRowKind";
+import { hierarchyRowKind } from "../../hierarchy-edit/model/hierarchyRowKind";
 import {
   isOutlineBranch,
   isTaskNode,

@@ -6,19 +6,19 @@ import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import type { ChartPointer } from "../model/chartHitTest";
 import { canReorderTaskInGroup, taskIndexInGroup } from "../features/row/model/taskOrder";
-import { findTaskOwner } from "../model/tasks";
+import { findTaskOwner } from "../features/task-edit/model/tasks";
 import type { ChartLinkKind } from "../features/dependency-line/model/chartLinkMode";
 import type {
   Category,
   ScheduleId,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../model/types";
+import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
 import {
   resolveUiScale,
   stepDisplayScale,
-  writeDisplayScalePreference,
   type DisplayScalePreference,
-} from "../model/uiScale";
+} from "../features/settings/model/uiScale";
 
 type UseAppKeyboardOptions = {
   rowHeight: number;

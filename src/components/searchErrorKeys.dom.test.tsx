@@ -6,7 +6,7 @@ import type {
   Task,
 } from "../core/schedule/types";
 import type { ScheduleDiffEntry } from "../features/diff/model/scheduleDiffEntry";
-import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
+import { SIDEBAR_WIDTH_KEY_STEP } from "../features/settings/model/sidebarWidth";
 import {
   loadExampleSchedule,
   loadRegressionMembers,

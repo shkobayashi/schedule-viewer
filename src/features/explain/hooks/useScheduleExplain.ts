@@ -27,7 +27,7 @@ import {
   type PlanExplanationScrollInput,
   type ExplanationScrollPlan,
 } from "../model/explainOverlayLayout";
-import { emptyTaskSelection } from "../../../model/taskSelection";
+import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
 import type { DocumentSnapshot } from "../../../core/schedule/history";
 import type { ScheduleId } from "../../../core/schedule/types";
 import type { VisibleRow } from "../../../model/types";
@@ -36,7 +36,7 @@ import { shouldClearExplanationOnHumanViewChange } from "./scheduleExplainSessio
 export type UseScheduleExplainParams = {
   documentRef: MutableRefObject<DocumentSnapshot>;
   prunedHiddenMilestoneGroupIdsRef: MutableRefObject<ScheduleId[]>;
-  setTaskSelection: Dispatch<SetStateAction<import("../../../model/taskSelection").TaskSelectionState>>;
+  setTaskSelection: Dispatch<SetStateAction<import("../../task-edit/model/taskSelection").TaskSelectionState>>;
   displayedCollapsedRef: MutableRefObject<ReadonlySet<string>>;
   visibleRowsRef: MutableRefObject<VisibleRow[]>;
   explainOverlayRuntime?: MutableRefObject<{

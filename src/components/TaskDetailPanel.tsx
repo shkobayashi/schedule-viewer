@@ -10,7 +10,7 @@ import {
   type Ref,
 } from "react";
 import type { TaskRef } from "../features/filter/model/dependencies";
-import { AssigneeListField } from "./AssigneeListField";
+import { AssigneeListField } from "../features/task-edit/components/AssigneeListField";
 import { parseDate } from "../shared/date/dates";
 import { daysBetween } from "../shared/date/utcDays";
 import type { Member } from "../core/catalog/memberTypes";
@@ -18,8 +18,8 @@ import { StatusOptions } from "./StatusOptions";
 import {
   COLOR_NONE_VALUE,
   colorSelectOptionsForTask,
-} from "./ColorOptions";
-import { ColorSelectField } from "./ColorSelectField";
+} from "../features/task-edit/components/ColorOptions";
+import { ColorSelectField } from "../features/task-edit/components/ColorSelectField";
 import type { ResolvedColorScheme } from "../shared/design/palette";
 import type { StatusItem } from "../core/catalog/statusCatalog";
 import type { ColorItem } from "../core/catalog/colorCatalog";
@@ -28,8 +28,8 @@ import {
   captureMcpInProgressGeneration,
   isMcpInProgressCommitStale,
 } from "../model/mcpInProgressInvalidation";
-import type { TaskEditPatch } from "../model/tasks";
-import { validateTaskEdit } from "../model/tasks";
+import type { TaskEditPatch } from "../features/task-edit/model/tasks";
+import { validateTaskEdit } from "../features/task-edit/model/tasks";
 import {
   hasTaskTodos,
   taskTodoCountLabel,

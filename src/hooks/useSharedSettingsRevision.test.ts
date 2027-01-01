@@ -2,19 +2,19 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTO_UPDATE_LS_KEY } from "../model/autoUpdate";
-import { COLOR_SCHEME_LS_KEY } from "../model/colorScheme";
+import { COLOR_SCHEME_LS_KEY } from "../features/settings/model/colorScheme";
 import {
   SETTINGS_REVISION_KEY,
   SHARED_SETTINGS_REVISION_EVENT,
   type SharedSettingsRevisionPayload,
 } from "../model/sharedSettingsRevision";
-import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
+import { DISPLAY_SCALE_LS_KEY } from "../features/settings/model/uiScale";
 import {
   ROW_DENSITY_LS_KEY,
   SHOW_LIGHTNING_LS_KEY,
   SIDEBAR_COLUMNS_LS_KEY,
-} from "../model/viewPreferences";
-import { SIDEBAR_WIDTH_LS_KEY } from "../model/sidebarWidth";
+} from "../features/settings/model/viewPreferences";
+import { SIDEBAR_WIDTH_LS_KEY } from "../features/settings/model/sidebarWidth";
 import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,
   EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY,
