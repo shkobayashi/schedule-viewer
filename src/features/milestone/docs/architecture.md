@@ -5,7 +5,7 @@
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
 | model | `model/milestones.ts`、`model/milestoneBandLayout.ts` ほか `model/*.ts` | 検証、追加・編集・削除、帯レイアウト、点線の幾何、絞り込み用の文言、Excel 用の行組み立て、本体ガイド対象の選定 |
-| hooks | `hooks/useTimelineMilestoneHover.ts` | 帯上のホバー対象の保持と、表示用ラベル解決の配線 |
+| hooks | `hooks/useTimelineMilestoneHover.ts`、`hooks/useMilestoneEditDialogs.ts`、`hooks/useMilestoneMutations.ts` | 帯上のホバー対象の保持と、表示用ラベル解決の配線。編集対象の開閉と、追加・編集・削除・日付移動・確度の確定 |
 | components | `components/MilestoneBand.tsx` ほかダイアログ・フィールド | 帯の描画、ホバー重ね、追加・編集・削除 UI、詳細の対応マイルストン欄 |
 
 ## 本機能の `model/` が import しないもの
@@ -16,7 +16,7 @@
 
 次は `src/features/milestone/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
-- **タイムライン組み立て** — `Timeline.tsx` が帯コンポーネントとホバーオーバーレイを載せ、ドラッグやメニューはホストがポインタを渡す
+- **タイムライン組み立て** — `Timeline.tsx` が帯コンポーネントとホバーオーバーレイを載せ、ドラッグやメニューはホストがポインタを渡す。編集対象と文書への確定は `hooks/useMilestoneEditDialogs.ts` と `hooks/useMilestoneMutations.ts` で、`useSchedule.ts` が呼ぶ
 - **菱形のチャート横断幾何** — `src/model/taskBarLayout.ts`。帯の当たり判定は `src/model/chartHitTest.ts`
 - **スケジュール文書** — 型・検証・マイグレーションはアプリ共通の model 側
 - **書き出しの入口** — HTML / Excel のオーケストレータが期間と可視性を決めたあと、`model/excelMilestone.ts` などを呼ぶ

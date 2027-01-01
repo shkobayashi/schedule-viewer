@@ -3,30 +3,12 @@ import type { SpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbl
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../core/catalog/statusCatalog";
 import { useCallback, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
-import {
-  parseDate,
-} from "../shared/date/dates";
-import {
-  addDays,
-  isoDate,
-} from "../shared/date/utcDays";
-import {
-  dropPredecessorLink,
-  tryAddPredecessorLink,
-} from "../features/dependency-line/model/dependencyGraph";
-import {
-  removeConnectionByPair,
-  tryAddConnection,
-  tryUpdateConnectionLabel,
-} from "../features/dependency-line/model/connectionGraph";
+import { useDependencyLineMutations } from "../features/dependency-line/hooks/useDependencyLineMutations";
 import {
   bubbleRetargetWouldCycle,
   directChildrenOfBubble,
   moveSpeechBubbleToEnd,
   parseSpeechBubbleColor,
-  removeBubblesForDeletedConnection,
-  removeBubblesForDeletedMilestones,
-  removeBubblesForDeletedPredecessorLink,
   removeSpeechBubble,
   removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
@@ -53,18 +35,15 @@ import {
   levelDefsForEditor,
 } from "../features/hierarchy-edit/model/hierarchyLevelEdit";
 import {
-  findOutlineTaskOwner,
-  moveTaskToOutlineParent,
-  dropPredecessorLinkInOutline,
-  reorderTaskInOutlineParent,
-  tasksInOutlineParent,
-  tryAddPredecessorLinkInOutline,
-} from "../features/hierarchy-edit/model/outlineTasks";
-import {
   canDeleteOutlineBranch,
 } from "../features/hierarchy-edit/model/outlineCrud";
 import { useHierarchyEditDialogs } from "../features/hierarchy-edit/hooks/useHierarchyEditDialogs";
 import { useHierarchyEditMutations } from "../features/hierarchy-edit/hooks/useHierarchyEditMutations";
+import { useRowReorderPreview } from "../features/row/hooks/useRowReorderPreview";
+import {
+  useReorderInsertMarkerY,
+  useScheduleRowReorder,
+} from "../features/row/hooks/useScheduleRowReorder";
 import {
   computeVisibleRows,
 } from "../features/row/model/rows";
@@ -104,39 +83,14 @@ import {
   resolveScheduleTitleCommit,
   type ScheduleTitleCommitResult,
 } from "../features/task-edit/model/scheduleTitleEdit";
-import {
-  appendMilestone,
-  applyMilestoneEdit,
-  ensureMilestoneGroupForAdd,
-  milestoneFilterAfterDelete,
-  removeMilestone,
-  validateNewMilestone,
-} from "../features/milestone/model/milestones";
+import { useMilestoneEditDialogs } from "../features/milestone/hooks/useMilestoneEditDialogs";
+import { useMilestoneMutations } from "../features/milestone/hooks/useMilestoneMutations";
 import {
   collectScheduleIds,
-  findTaskOwner,
   canDeleteCategory,
   canDeleteGroup,
-  moveGroupToCategory,
-  moveTaskToGroup,
-  reorderCategories,
-  reorderTaskInGroup,
   uniqueScheduleId,
 } from "../features/task-edit/model/tasks";
-import {
-  categoryIndex,
-  categoryInsertMarkerY,
-  visibleCategorySpans,
-} from "../features/row/model/categoryOrder";
-import {
-  groupInsertMarkerY,
-  visibleGroupSpans,
-} from "../features/row/model/groupOrder";
-import {
-  insertMarkerY,
-  taskIndexInGroup,
-  visibleGroupTaskRows,
-} from "../features/row/model/taskOrder";
 import type { Member } from "../core/catalog/memberTypes";
 import {
   SCHEDULE_SCHEMA_VERSION,
@@ -206,9 +160,16 @@ export function useSchedule(
     setSelectedBubbleId,
     skipBubbleAutoSelectIdsRef,
   } = useScheduleBubbleSelection();
-  const [editingMilestoneId, setEditingMilestoneId] = useState<ScheduleId | null>(
-    null,
-  );
+  const {
+    editingMilestoneId,
+    setEditingMilestoneId,
+    pruneMilestoneEditForDocument,
+    openMilestoneEdit,
+    closeMilestoneEdit,
+    editingMilestone,
+  } = useMilestoneEditDialogs({
+    milestones,
+  });
   const {
     editingHierarchy,
     setEditingHierarchy,
@@ -388,22 +349,16 @@ export function useSchedule(
     () => explainTaskIdsForFilter(explanationView),
     [explanationView],
   );
-  const [reorderPreview, setReorderPreview] = useState<
-    | {
-        kind: "task";
-        taskId: ScheduleId;
-        targetGroupId: ScheduleId;
-        insertIndex: number;
-      }
-    | { kind: "category"; categoryId: ScheduleId; insertIndex: number }
-    | {
-        kind: "group";
-        groupId: ScheduleId;
-        targetCategoryId: ScheduleId;
-        insertIndex: number;
-      }
-    | null
-  >(null);
+  const {
+    reorderPreview,
+    setReorderPreview,
+    cancelReorder,
+    previewTaskReorder,
+    previewCategoryReorder,
+    previewGroupReorder,
+  } = useRowReorderPreview({
+    blockDocumentEditsRef,
+  });
   const [diskEpoch, setDiskEpoch] = useState(0);
   const today = useToday();
 
@@ -423,17 +378,12 @@ export function useSchedule(
       }
       return pruned.lineageTaskId;
     });
-    setEditingMilestoneId((current) =>
-      current != null &&
-      snapshot.milestones.some((milestone) => milestone.id === current)
-        ? current
-        : null,
-    );
+    pruneMilestoneEditForDocument(snapshot);
     pruneHierarchyDialogsForDocument(snapshot);
     setSelectedBubbleIds((current) =>
       pruneBubbleSelectionForDocument(snapshot, current),
     );
-  }, [pruneHierarchyDialogsForDocument, pruneTaskEditDialogsForDocument, setLineageIncludesConnections, setLineageTaskId, setSelectedBubbleIds, setTaskSelection]);
+  }, [pruneHierarchyDialogsForDocument, pruneMilestoneEditForDocument, pruneTaskEditDialogsForDocument, setLineageIncludesConnections, setLineageTaskId, setSelectedBubbleIds, setTaskSelection]);
 
   const documentSettersRef = useRef({
     setTitle,
@@ -608,6 +558,57 @@ export function useSchedule(
   );
 
   const {
+    displayOutline,
+    displayCategories,
+    commitTaskReorder,
+    commitCategoryReorder,
+    commitGroupReorder,
+  } = useScheduleRowReorder({
+    categories,
+    outline,
+    usesOutlineStorage,
+    hierarchyAligned: hierarchyLayout.aligned,
+    hierarchyLevelCount: hierarchyLayout.levelCount,
+    reorderPreview,
+    setReorderPreview,
+    commitDocument,
+    commitCategories,
+    blockDocumentEditsRef,
+  });
+
+  const {
+    moveMilestoneByDays,
+    saveMilestoneEdit,
+    setMilestoneConfidence,
+    addMilestone,
+    deleteMilestone,
+  } = useMilestoneMutations({
+    commitDocument,
+    commitMilestones,
+    documentRef,
+    editingMilestoneId,
+    setEditingMilestoneId,
+    hiddenMilestoneGroupIds,
+    setHiddenMilestoneGroupIds,
+    setHiddenMilestoneIds,
+    setFilters,
+  });
+
+  const {
+    addPredecessorLink,
+    removePredecessorLink,
+    addTaskConnection,
+    updateTaskConnectionLabel,
+    removeTaskConnection,
+  } = useDependencyLineMutations({
+    commitDocument,
+    commitCategories,
+    documentRef,
+    title,
+    usesOutlineStorage,
+  });
+
+  const {
     moveTaskByDays,
     moveSelectedTasksByDays,
     setTaskStart,
@@ -686,78 +687,6 @@ export function useSchedule(
     ],
   );
 
-  const displayOutline = useMemo(() => {
-    if (!usesOutlineStorage || outline == null || reorderPreview?.kind !== "task") {
-      return outline;
-    }
-    const levelCount = hierarchyLayout.levelCount;
-    const owner = findOutlineTaskOwner(
-      outline,
-      reorderPreview.taskId,
-      levelCount,
-    );
-    if (owner == null) return outline;
-    if (
-      levelCount === 1 ||
-      owner.parentBranchId === reorderPreview.targetGroupId
-    ) {
-      return reorderTaskInOutlineParent(
-        outline,
-        reorderPreview.taskId,
-        reorderPreview.insertIndex,
-        levelCount,
-      );
-    }
-    if (!hierarchyLayout.aligned) return outline;
-    return moveTaskToOutlineParent(
-      outline,
-      reorderPreview.taskId,
-      reorderPreview.targetGroupId,
-      reorderPreview.insertIndex,
-      levelCount,
-    );
-  }, [
-    hierarchyLayout.aligned,
-    hierarchyLayout.levelCount,
-    outline,
-    reorderPreview,
-    usesOutlineStorage,
-  ]);
-
-  const displayCategories = useMemo(() => {
-    if (reorderPreview == null) return categories;
-    if (reorderPreview.kind === "task") {
-      if (usesOutlineStorage) return categories;
-      const owner = findTaskOwner(categories, reorderPreview.taskId);
-      if (owner?.groupId === reorderPreview.targetGroupId) {
-        return reorderTaskInGroup(
-          categories,
-          reorderPreview.taskId,
-          reorderPreview.insertIndex,
-        );
-      }
-      return moveTaskToGroup(
-        categories,
-        reorderPreview.taskId,
-        reorderPreview.targetGroupId,
-        reorderPreview.insertIndex,
-      );
-    }
-    if (reorderPreview.kind === "group") {
-      return moveGroupToCategory(
-        categories,
-        reorderPreview.groupId,
-        reorderPreview.targetCategoryId,
-        reorderPreview.insertIndex,
-      );
-    }
-    return reorderCategories(
-      categories,
-      reorderPreview.categoryId,
-      reorderPreview.insertIndex,
-    );
-  }, [categories, reorderPreview, usesOutlineStorage]);
-
   const hierarchyRowOptionsForDisplay = useMemo(
     () => ({
       levels: levels ?? null,
@@ -815,271 +744,12 @@ export function useSchedule(
   const displayVisibleRowsRef = useRef(displayVisibleRows);
   displayVisibleRowsRef.current = displayVisibleRows;
 
-  const cancelReorder = useCallback(() => {
-    setReorderPreview(null);
-  }, [setReorderPreview]);
-
-  const previewTaskReorder = useCallback(
-    (taskId: ScheduleId, targetGroupId: ScheduleId, insertIndex: number) => {
-      if (blockDocumentEditsRef?.current) return;
-      setReorderPreview({
-        kind: "task",
-        taskId,
-        targetGroupId,
-        insertIndex,
-      });
-    },
-    [blockDocumentEditsRef, setReorderPreview],
-  );
-
-  const commitTaskReorder = useCallback(
-    (taskId: ScheduleId, targetGroupId: ScheduleId, insertIndex: number) => {
-      if (blockDocumentEditsRef?.current) {
-        setReorderPreview(null);
-        return;
-      }
-      setReorderPreview(null);
-      if (usesOutlineStorage && outline != null) {
-        const levelCount = hierarchyLayout.levelCount;
-        const owner = findOutlineTaskOwner(outline, taskId, levelCount);
-        if (owner == null) return;
-        const sameParent =
-          levelCount === 1 ||
-          owner.parentBranchId === targetGroupId;
-        if (sameParent) {
-          const currentIndex = tasksInOutlineParent(
-            outline,
-            owner.parentBranchId,
-            levelCount,
-          ).findIndex((task) => task.id === taskId);
-          if (currentIndex === insertIndex) return;
-          commitDocument((current) => ({
-            ...current,
-            outline: reorderTaskInOutlineParent(
-              current.outline ?? [],
-              taskId,
-              insertIndex,
-              levelCount,
-            ),
-          }));
-          return;
-        }
-        if (!hierarchyLayout.aligned) return;
-        const next = moveTaskToOutlineParent(
-          outline,
-          taskId,
-          targetGroupId,
-          insertIndex,
-          levelCount,
-        );
-        commitDocument((current) => ({ ...current, outline: next }));
-        return;
-      }
-      const owner = findTaskOwner(categories, taskId);
-      if (owner == null) return;
-      if (owner.groupId === targetGroupId) {
-        const currentIndex = taskIndexInGroup(categories, taskId);
-        if (currentIndex == null || currentIndex === insertIndex) return;
-        commitCategories((prev) =>
-          reorderTaskInGroup(prev, taskId, insertIndex),
-        );
-        return;
-      }
-      if (!hierarchyLayout.aligned) return;
-      const next = moveTaskToGroup(
-        categories,
-        taskId,
-        targetGroupId,
-        insertIndex,
-      );
-      if (next === categories) return;
-      commitCategories(() => next);
-    },
-    [
-      blockDocumentEditsRef,
-      categories,
-      commitCategories,
-      commitDocument,
-      hierarchyLayout.aligned,
-      hierarchyLayout.levelCount,
-      outline,
-      setReorderPreview,
-      usesOutlineStorage,
-    ],
-  );
-
-  const previewCategoryReorder = useCallback(
-    (categoryId: ScheduleId, insertIndex: number) => {
-      if (blockDocumentEditsRef?.current) return;
-      setReorderPreview({ kind: "category", categoryId, insertIndex });
-    },
-    [blockDocumentEditsRef, setReorderPreview],
-  );
-
-  const commitCategoryReorder = useCallback(
-    (categoryId: ScheduleId, insertIndex: number) => {
-      if (blockDocumentEditsRef?.current) {
-        setReorderPreview(null);
-        return;
-      }
-      const currentIndex = categoryIndex(categories, categoryId);
-      setReorderPreview(null);
-      if (currentIndex == null || currentIndex === insertIndex) return;
-      commitCategories((prev) => reorderCategories(prev, categoryId, insertIndex));
-    },
-    [blockDocumentEditsRef, categories, commitCategories, setReorderPreview],
-  );
-
-  const previewGroupReorder = useCallback(
-    (
-      groupId: ScheduleId,
-      targetCategoryId: ScheduleId,
-      insertIndex: number,
-    ) => {
-      if (blockDocumentEditsRef?.current) return;
-      setReorderPreview({
-        kind: "group",
-        groupId,
-        targetCategoryId,
-        insertIndex,
-      });
-    },
-    [blockDocumentEditsRef, setReorderPreview],
-  );
-
-  const commitGroupReorder = useCallback(
-    (
-      groupId: ScheduleId,
-      targetCategoryId: ScheduleId,
-      insertIndex: number,
-    ) => {
-      if (blockDocumentEditsRef?.current) {
-        setReorderPreview(null);
-        return;
-      }
-      setReorderPreview(null);
-      const next = moveGroupToCategory(
-        categories,
-        groupId,
-        targetCategoryId,
-        insertIndex,
-      );
-      if (next === categories) return;
-      commitCategories(() => next);
-    },
-    [blockDocumentEditsRef, categories, commitCategories, setReorderPreview],
-  );
-
-  const reorderInsertMarkerY = useMemo(() => {
-    if (reorderPreview == null) return null;
-    if (reorderPreview.kind === "category") {
-      const spans = visibleCategorySpans(displayCategories, visibleRows, rowHeight);
-      if (spans == null) return null;
-      return categoryInsertMarkerY(reorderPreview.insertIndex, spans);
-    }
-    if (reorderPreview.kind === "group") {
-      const spans = visibleGroupSpans(
-        displayCategories,
-        reorderPreview.targetCategoryId,
-        visibleRows,
-        rowHeight,
-      );
-      if (spans == null) return null;
-      return groupInsertMarkerY(reorderPreview.insertIndex, spans);
-    }
-    const owner = findTaskOwner(displayCategories, reorderPreview.taskId);
-    if (owner == null) return null;
-    const groupRows = visibleGroupTaskRows(
-      displayCategories,
-      reorderPreview.targetGroupId,
-      visibleRows,
-    );
-    if (groupRows == null) return null;
-    return insertMarkerY(
-      reorderPreview.insertIndex,
-      rowHeight,
-      groupRows,
-    );
-  }, [displayCategories, reorderPreview, rowHeight, visibleRows]);
-
-  const moveMilestoneByDays = useCallback(
-    (id: ScheduleId, deltaDays: number) => {
-      if (deltaDays === 0) return;
-      commitMilestones((prev) =>
-        prev.map((milestone) =>
-          milestone.id === id
-            ? {
-                ...milestone,
-                date: isoDate(addDays(parseDate(milestone.date), deltaDays)),
-              }
-            : milestone,
-        ),
-      );
-    },
-    [commitMilestones],
-  );
-
-  const openMilestoneEdit = useCallback((id: ScheduleId) => {
-    setEditingMilestoneId(id);
-  }, []);
-
-  const closeMilestoneEdit = useCallback(() => {
-    setEditingMilestoneId(null);
-  }, []);
-
-  const saveMilestoneEdit = useCallback(
-    (patch: {
-      name: string;
-      date: string;
-      confidence: Milestone["confidence"];
-      groupId: ScheduleId;
-    }) => {
-      if (!patch.date || editingMilestoneId == null) return false;
-      const current = documentRef.current;
-      const before = current.milestones.find(
-        (milestone) => milestone.id === editingMilestoneId,
-      );
-      if (before == null) return false;
-      const nextMilestones = applyMilestoneEdit(
-        current.milestones,
-        editingMilestoneId,
-        current.milestoneGroups,
-        patch,
-      );
-      const after = nextMilestones.find(
-        (milestone) => milestone.id === editingMilestoneId,
-      );
-      if (after == null) return false;
-      commitMilestones(() => nextMilestones);
-      if (
-        before.groupId !== after.groupId &&
-        hiddenMilestoneGroupIds.includes(after.groupId)
-      ) {
-        setHiddenMilestoneGroupIds((prev) =>
-          prev.filter((id) => id !== after.groupId),
-        );
-      }
-      setEditingMilestoneId(null);
-      return true;
-    },
-    [commitMilestones, documentRef, editingMilestoneId, hiddenMilestoneGroupIds],
-  );
-
-  const setMilestoneConfidence = useCallback(
-    (id: ScheduleId, confidence: Milestone["confidence"]) => {
-      commitMilestones((prev) =>
-        prev.map((milestone) =>
-          milestone.id === id ? { ...milestone, confidence } : milestone,
-        ),
-      );
-    },
-    [commitMilestones],
-  );
-
-  const editingMilestone = useMemo(
-    () => milestones.find((milestone) => milestone.id === editingMilestoneId) ?? null,
-    [editingMilestoneId, milestones],
-  );
+  const reorderInsertMarkerY = useReorderInsertMarkerY({
+    reorderPreview,
+    displayCategories,
+    visibleRows,
+    rowHeight,
+  });
 
   const applyBulkTaskDraft = useCallback(
     (taskIds: readonly ScheduleId[], draft: BulkTaskDraft): string | null => {
@@ -1114,193 +784,6 @@ export function useSchedule(
       return null;
     },
     [commitDocument, documentRef, title, usesOutlineStorage],
-  );
-
-  const addMilestone = useCallback(
-    (input: {
-      name: string;
-      date: string;
-      confidence: Milestone["confidence"];
-      groupId: ScheduleId | null;
-    }): string | null => {
-      const message = validateNewMilestone(input);
-      if (message) return message;
-      const id = uniqueScheduleId(
-        collectScheduleIds(
-          documentRef.current.categories,
-          documentRef.current.milestoneGroups,
-          documentRef.current.milestones,
-        ),
-      );
-      commitDocument((current) => {
-        const taken = collectScheduleIds(
-          current.categories,
-          current.milestoneGroups,
-          current.milestones,
-        );
-        taken.add(id);
-        const ensured = ensureMilestoneGroupForAdd(
-          current.milestoneGroups,
-          taken,
-          () => uniqueScheduleId(taken),
-          input.groupId,
-        );
-        const milestone: Milestone = {
-          id,
-          name: input.name.trim(),
-          date: input.date,
-          confidence: input.confidence,
-          groupId: ensured.groupId,
-        };
-        return {
-          ...current,
-          milestoneGroups: ensured.milestoneGroups,
-          milestones: appendMilestone(current.milestones, milestone),
-        };
-      });
-      return null;
-    },
-    [commitDocument, documentRef],
-  );
-
-  const deleteMilestone = useCallback(
-    (id: ScheduleId) => {
-      const deletedMilestones = new Set<ScheduleId>([id]);
-      commitDocument((current) => {
-        const next = removeMilestone(
-          current.categories,
-          current.milestones,
-          id,
-        );
-        return {
-          ...current,
-          categories: next.categories,
-          milestones: next.milestones,
-          bubbles: removeBubblesForDeletedMilestones(
-            current.bubbles,
-            deletedMilestones,
-          ),
-        };
-      });
-      setFilters((prev) => ({
-        ...prev,
-        milestone: milestoneFilterAfterDelete(prev.milestone, id),
-      }));
-      setHiddenMilestoneIds((prev) => prev.filter((item) => item !== id));
-    },
-    [commitDocument],
-  );
-
-  const addPredecessorLink = useCallback(
-    (predecessorId: ScheduleId, successorId: ScheduleId): string | null => {
-      const current = documentRef.current;
-      if (usesOutlineStorage && current.outline != null) {
-        const result = tryAddPredecessorLinkInOutline(
-          current.outline,
-          current.milestones,
-          title,
-          predecessorId,
-          successorId,
-        );
-        if (!result.ok) return result.message;
-        commitDocument((doc) => ({ ...doc, outline: result.outline }));
-        return null;
-      }
-      const result = tryAddPredecessorLink(
-        current.categories,
-        predecessorId,
-        successorId,
-      );
-      if (!result.ok) return result.message;
-      commitCategories(() => result.categories);
-      return null;
-    },
-    [commitCategories, commitDocument, documentRef, title, usesOutlineStorage],
-  );
-
-  const removePredecessorLink = useCallback(
-    (predecessorId: ScheduleId, successorId: ScheduleId) => {
-      const current = documentRef.current;
-      if (usesOutlineStorage && current.outline != null) {
-        commitDocument((doc) => ({
-          ...doc,
-          outline: dropPredecessorLinkInOutline(
-            doc.outline ?? [],
-            predecessorId,
-            successorId,
-          ),
-          bubbles: removeBubblesForDeletedPredecessorLink(
-            doc.bubbles,
-            predecessorId,
-            successorId,
-          ),
-        }));
-        return;
-      }
-      commitDocument((doc) => ({
-        ...doc,
-        categories: dropPredecessorLink(
-          doc.categories,
-          predecessorId,
-          successorId,
-        ),
-        bubbles: removeBubblesForDeletedPredecessorLink(
-          doc.bubbles,
-          predecessorId,
-          successorId,
-        ),
-      }));
-    },
-    [commitDocument, documentRef, usesOutlineStorage],
-  );
-
-  const addTaskConnection = useCallback(
-    (
-      anchorTaskId: ScheduleId,
-      otherTaskId: ScheduleId,
-      label: string,
-    ): string | null => {
-      const result = tryAddConnection(
-        documentRef.current.connections,
-        anchorTaskId,
-        otherTaskId,
-        label,
-      );
-      if (!result.ok) return result.message;
-      commitDocument((doc) => ({ ...doc, connections: result.connections }));
-      return null;
-    },
-    [commitDocument, documentRef],
-  );
-
-  const updateTaskConnectionLabel = useCallback(
-    (
-      anchorTaskId: ScheduleId,
-      otherTaskId: ScheduleId,
-      label: string,
-    ): string | null => {
-      const result = tryUpdateConnectionLabel(
-        documentRef.current.connections,
-        anchorTaskId,
-        otherTaskId,
-        label,
-      );
-      if (!result.ok) return result.message;
-      commitDocument((doc) => ({ ...doc, connections: result.connections }));
-      return null;
-    },
-    [commitDocument, documentRef],
-  );
-
-  const removeTaskConnection = useCallback(
-    (a: ScheduleId, b: ScheduleId) => {
-      commitDocument((doc) => ({
-        ...doc,
-        connections: removeConnectionByPair(doc.connections, a, b),
-        bubbles: removeBubblesForDeletedConnection(doc.bubbles, a, b),
-      }));
-    },
-    [commitDocument],
   );
 
   const [speechBubbleAutoEditId, setSpeechBubbleAutoEditId] =
