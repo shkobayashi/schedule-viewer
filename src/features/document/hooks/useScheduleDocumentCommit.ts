@@ -51,10 +51,13 @@ import {
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
 
+export type ScheduleSelectionSetters = {
+  setTaskSelection: Dispatch<SetStateAction<TaskSelectionState>>;
+};
+
 export type ScheduleDocumentCommitBridge = {
   setHiddenMilestoneGroupIds: Dispatch<SetStateAction<ScheduleId[]>>;
   setHiddenMilestoneIds: Dispatch<SetStateAction<ScheduleId[]>>;
-  setTaskSelection: Dispatch<SetStateAction<TaskSelectionState>>;
   setLineageTaskId: (id: ScheduleId | null) => void;
   setDuplicatingTaskId: (id: ScheduleId | null) => void;
   setEditingNoteTaskId: (id: ScheduleId | null) => void;
@@ -85,6 +88,7 @@ export type UseScheduleDocumentCommitParams = {
   effectiveFieldDefs: readonly ScheduleFieldDef[];
   documentRef: MutableRefObject<DocumentSnapshot>;
   documentSettersRef: MutableRefObject<ScheduleDocumentSetters>;
+  selectionSettersRef: MutableRefObject<ScheduleSelectionSetters>;
   bridgeRef: MutableRefObject<ScheduleDocumentCommitBridge>;
   blockDocumentEditsRef?: { current: boolean };
   onHistoryUndoApplied?: (landed: DocumentSnapshot) => void;
@@ -125,6 +129,7 @@ export function useScheduleDocumentCommit({
   effectiveFieldDefs,
   documentRef,
   documentSettersRef,
+  selectionSettersRef,
   bridgeRef,
   blockDocumentEditsRef,
   onHistoryUndoApplied,
@@ -309,7 +314,7 @@ export function useScheduleDocumentCommit({
       if (!pushed.applied) return null;
       documentRef.current = pushed.applied;
       applyDocumentSnapshotFields(documentSettersRef.current, pushed.applied);
-      bridge.setTaskSelection((current) =>
+      selectionSettersRef.current.setTaskSelection((current) =>
         pruneTaskSelection(
           pushed.applied!.categories,
           pushed.applied!.outline,
@@ -332,7 +337,13 @@ export function useScheduleDocumentCommit({
       }
       return { before, after: pushed.applied };
     },
-    [blockDocumentEditsRef, bridgeRef, documentSettersRef, syncHistoryUi],
+    [
+      blockDocumentEditsRef,
+      bridgeRef,
+      documentSettersRef,
+      selectionSettersRef,
+      syncHistoryUi,
+    ],
   );
 
   const replaceDocument = useCallback(
@@ -352,7 +363,7 @@ export function useScheduleDocumentCommit({
       if (resetFileBoundView) {
         bridge.setHiddenMilestoneGroupIds([]);
         bridge.setHiddenMilestoneIds([]);
-        bridge.setTaskSelection(emptyTaskSelection());
+        selectionSettersRef.current.setTaskSelection(emptyTaskSelection());
         bridge.setLineageTaskId(null);
         bridge.setDuplicatingTaskId(null);
         bridge.setEditingNoteTaskId(null);
@@ -369,7 +380,7 @@ export function useScheduleDocumentCommit({
       bridge.setReorderPreview(null);
       syncHistoryUi();
     },
-    [bridgeRef, documentSettersRef, syncHistoryUi],
+    [bridgeRef, documentSettersRef, selectionSettersRef, syncHistoryUi],
   );
 
   const reloadDocumentFromDisk = useCallback(

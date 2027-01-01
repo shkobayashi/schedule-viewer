@@ -1,3 +1,4 @@
+// 責務: タスク選択の状態と、クリック・矢印・右クリックでの選択操作を保持する。
 import { useCallback, useState } from "react";
 import {
   emptyTaskSelection,
@@ -9,9 +10,9 @@ import {
   singleTaskSelection,
   type TaskClickModifiers,
   type TaskSelectionState,
-} from "../../features/task-edit/model/taskSelection";
-import type { ScheduleId } from "../../core/schedule/types";
-import type { VisibleRow } from "../../model/types";
+} from "../../task-edit/model/taskSelection";
+import type { ScheduleId } from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
 
 export function useScheduleSelection() {
   const [taskSelection, setTaskSelection] = useState<TaskSelectionState>(

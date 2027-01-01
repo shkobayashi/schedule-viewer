@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { DocumentSnapshot } from "../../core/schedule/history";
-import { emptyTaskSelection, singleTaskSelection } from "../../features/task-edit/model/taskSelection";
-import { pruneSelectionAndLineageForDocument } from "./scheduleViewPrune";
+import type { DocumentSnapshot } from "../../../core/schedule/history";
+import { emptyTaskSelection, singleTaskSelection } from "../../task-edit/model/taskSelection";
+import {
+  pruneBubbleSelectionForDocument,
+  pruneSelectionAndLineageForDocument,
+} from "./scheduleViewPrune";
 
 const snapshot: DocumentSnapshot = {
   title: "t",
@@ -75,5 +78,27 @@ describe("pruneSelectionAndLineageForDocument", () => {
     );
     expect(result.lineageTaskId).toBeNull();
     expect(result.clearLineageIncludesConnections).toBe(true);
+  });
+});
+
+describe("pruneBubbleSelectionForDocument", () => {
+  it("drops bubble ids that are gone from the document", () => {
+    const withBubbles: DocumentSnapshot = {
+      ...snapshot,
+      bubbles: [
+        {
+          id: "bubble-1",
+          text: "A",
+          target: { kind: "row", id: "task-1" },
+          attach: { side: "right", ratio: 0.5 },
+          dx: 0,
+          dy: 0,
+          width: 120,
+        },
+      ],
+    };
+    expect(
+      pruneBubbleSelectionForDocument(withBubbles, ["bubble-1", "bubble-gone"]),
+    ).toEqual(["bubble-1"]);
   });
 });

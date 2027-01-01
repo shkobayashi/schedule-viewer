@@ -9,6 +9,7 @@ import {
   type ScheduleDocumentCommitBridge,
 } from "./useScheduleDocumentCommit";
 import type { ScheduleDocumentSetters } from "./useScheduleDocumentState";
+import type { ScheduleSelectionSetters } from "./useScheduleDocumentCommit";
 
 function makeDocumentSetters(): ScheduleDocumentSetters {
   return {
@@ -23,11 +24,16 @@ function makeDocumentSetters(): ScheduleDocumentSetters {
   };
 }
 
+function makeSelectionSetters(): ScheduleSelectionSetters {
+  return {
+    setTaskSelection: vi.fn(),
+  };
+}
+
 function makeBridge(): ScheduleDocumentCommitBridge {
   return {
     setHiddenMilestoneGroupIds: vi.fn(),
     setHiddenMilestoneIds: vi.fn(),
-    setTaskSelection: vi.fn(),
     setLineageTaskId: vi.fn(),
     setDuplicatingTaskId: vi.fn(),
     setEditingNoteTaskId: vi.fn(),
@@ -68,6 +74,7 @@ describe("reloadDocumentFromDisk — external reflect / same path", () => {
   it("does not reset filters, collapse, or selection defaults", () => {
     const documentRef = { current: initialSnapshot() };
     const documentSetters = makeDocumentSetters();
+    const selectionSetters = makeSelectionSetters();
     const bridgeRef = { current: makeBridge() };
     const { result } = renderHook(() =>
       useScheduleDocumentCommit({
@@ -78,6 +85,7 @@ describe("reloadDocumentFromDisk — external reflect / same path", () => {
         effectiveFieldDefs: [],
         documentRef,
         documentSettersRef: { current: documentSetters },
+        selectionSettersRef: { current: selectionSetters },
         bridgeRef,
       }),
     );
@@ -94,7 +102,7 @@ describe("reloadDocumentFromDisk — external reflect / same path", () => {
       defaults.searchField,
     );
     expect(bridgeRef.current.setCollapsed).not.toHaveBeenCalledWith(new Set());
-    expect(bridgeRef.current.setTaskSelection).not.toHaveBeenCalled();
+    expect(selectionSetters.setTaskSelection).not.toHaveBeenCalled();
     expect(bridgeRef.current.setLineageTaskId).not.toHaveBeenCalled();
   });
 });
