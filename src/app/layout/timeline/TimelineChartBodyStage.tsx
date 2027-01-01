@@ -1,47 +1,47 @@
 import type { MutableRefObject, ReactNode } from "react";
 import { Group, Layer, Line, Rect, Stage } from "react-konva";
 import type Konva from "konva";
-import { parseDate } from "../../shared/date/dates";
+import { parseDate } from "../../../shared/date/dates";
 import {
   hitTaskAnchor,
   hitTaskResizeEdge,
   type ChartHover,
-} from "../../model/chartHitTest";
-import { nearestLinkHit } from "../../features/dependency-line/model/dependencyLineGeometry";
-import type { DragBarGeometry, DragDatePreview } from "../../features/bar/model/dragDates";
-import type { ExplanationOverlayGeometry } from "../../features/explain/model/explainOverlayLayout";
+} from "../../../model/chartHitTest";
+import { nearestLinkHit } from "../../../features/dependency-line/model/dependencyLineGeometry";
+import type { DragBarGeometry, DragDatePreview } from "../../../features/bar/model/dragDates";
+import type { ExplanationOverlayGeometry } from "../../../features/explain/model/explainOverlayLayout";
 import {
   isExplanationTrialVisibleRow,
   type ExplanationTrialBarLayout,
   type ExplanationTrialPredecessorArc,
-} from "../../features/explain/model/explainOverlayPatterns";
-import { MILESTONE_GUIDE_DASH } from "../../features/milestone/model/milestoneBandLayout";
-import { milestonesExceededBy } from "../../features/milestone/model/milestones";
-import type { StatusItem } from "../../core/catalog/statusCatalog";
-import type { Member, MemberId } from "../../core/catalog/memberTypes";
-import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../shared/design/palette";
-import type { StickyLayout } from "../../features/row/model/stickyRows";
-import type { PreparedTimelineConnectionArc } from "../../features/dependency-line/model/timelinePreparedConnectionArcs";
-import type { TimelineLinkPolyline } from "../../features/dependency-line/model/timelineLinkPolylines";
-import type { TimelineLiveAnchor } from "../../model/timelineLiveAnchors";
-import { timelineVisibleBarObstacles } from "../../features/bar/model/timelineVisibleBarObstacles";
+} from "../../../features/explain/model/explainOverlayPatterns";
+import { MILESTONE_GUIDE_DASH } from "../../../features/milestone/model/milestoneBandLayout";
+import { milestonesExceededBy } from "../../../features/milestone/model/milestones";
+import type { StatusItem } from "../../../core/catalog/statusCatalog";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../../shared/design/palette";
+import type { StickyLayout } from "../../../features/row/model/stickyRows";
+import type { PreparedTimelineConnectionArc } from "../../../features/dependency-line/model/timelinePreparedConnectionArcs";
+import type { TimelineLinkPolyline } from "../../../features/dependency-line/model/timelineLinkPolylines";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import { timelineVisibleBarObstacles } from "../../../features/bar/model/timelineVisibleBarObstacles";
 import type {
   Milestone,
   ScheduleId,
   Task,
-} from "../../core/schedule/types";
-import type { VisibleRow } from "../../model/types";
-import { TimelineLightningLine } from "../../features/lightning-line/components/TimelineLightningLine";
-import { TimelineSummaryBar as SummaryBar } from "../../features/summary-bar/components/TimelineSummaryBar";
-import { TimelineTaskBar as TaskBar } from "../../features/bar/components/TimelineTaskBar";
-import { TimelineResizeHandles as ResizeHandles } from "../../features/bar/components/TimelineResizeHandles";
-import { TimelineDragDateLabels } from "../../features/bar/components/TimelineDragDateLabels";
+} from "../../../core/schedule/types";
+import type { VisibleRow } from "../../../model/types";
+import { TimelineLightningLine } from "../../../features/lightning-line/components/TimelineLightningLine";
+import { TimelineSummaryBar as SummaryBar } from "../../../features/summary-bar/components/TimelineSummaryBar";
+import { TimelineTaskBar as TaskBar } from "../../../features/bar/components/TimelineTaskBar";
+import { TimelineResizeHandles as ResizeHandles } from "../../../features/bar/components/TimelineResizeHandles";
+import { TimelineDragDateLabels } from "../../../features/bar/components/TimelineDragDateLabels";
 import {
   TimelineLinkPreviewArrow,
   TimelinePredecessorLinks,
-} from "../../features/dependency-line/components/TimelinePredecessorLinks";
-import { TimelineConnectionArcs } from "../../features/dependency-line/components/TimelineConnectionArcs";
-import { TimelineStageExplanationLayers } from "../../features/explain/components/TimelineBodyExplanationLayers";
+} from "../../../features/dependency-line/components/TimelinePredecessorLinks";
+import { TimelineConnectionArcs } from "../../../features/dependency-line/components/TimelineConnectionArcs";
+import { TimelineStageExplanationLayers } from "../../../features/explain/components/TimelineBodyExplanationLayers";
 
 export type TimelineChartBodyStageProps = {
   width: number;

@@ -10,10 +10,10 @@ import { HierarchyNameDialog } from "../features/hierarchy-edit/components/Hiera
 import { MemberCatalogEditorOverlay } from "../features/catalogs/components/MemberCatalogEditorOverlay";
 import { OutlineHeadingAddDialog } from "../features/hierarchy-edit/components/OutlineHeadingAddDialog";
 import { SettingsDialog } from "../components/SettingsDialog";
-import { StatusBar } from "../components/StatusBar";
+import { StatusBar } from "../app/layout/StatusBar";
 import { StatusCatalogEditorOverlay } from "../features/catalogs/components/StatusCatalogEditorOverlay";
 import { TaskDetailPanel } from "../components/TaskDetailPanel";
-import { Toolbar } from "../components/Toolbar";
+import { Toolbar } from "../app/layout/Toolbar";
 import { useColorCatalog } from "../features/catalogs/hooks/useColorCatalog";
 import { useColorCatalogEditorOverlay } from "../features/catalogs/hooks/useColorCatalogEditorOverlay";
 import { useFieldExtensionCatalog } from "../features/catalogs/hooks/useFieldExtensionCatalog";

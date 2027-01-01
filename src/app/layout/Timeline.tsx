@@ -8,27 +8,27 @@ import {
   type MutableRefObject,
 } from "react";
 import type Konva from "konva";
-import { parseDate } from "../shared/date/dates";
+import { parseDate } from "../../shared/date/dates";
 import {
   hitTaskResizeEdge,
   type ChartPointer,
-} from "../model/chartHitTest";
-import type { DependencyLink } from "../features/dependency-line/model/dependencyGraph";
-import { useTimelinePointer } from "../app/layout/useTimelinePointer";
-import { useTimelineChartPan } from "../app/layout/useTimelineChartPan";
-import { useTimelineDragDates } from "../features/bar/hooks/useTimelineDragDates";
-import { useTimelineLinkGesture } from "../features/dependency-line/hooks/useTimelineLinkGesture";
-import { useTimelineSpacePanArm } from "../app/layout/useTimelineSpacePanArm";
-import { useTimelineMilestoneHover } from "../features/milestone/hooks/useTimelineMilestoneHover";
-import type { StatusItem } from "../core/catalog/statusCatalog";
-import type { ColorItem } from "../core/catalog/colorCatalog";
-import { visibleDayIndexRange } from "../model/timelineVisibleDays";
-import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
-import { buildTimelineLightningPolyline } from "../features/lightning-line/model/lightningPolyline";
-import { timelineDragDateChipMetrics } from "../features/bar/model/timelineDragDateChipMetrics";
-import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
-import type { StickyLayout } from "../features/row/model/stickyRows";
+} from "../../model/chartHitTest";
+import type { DependencyLink } from "../../features/dependency-line/model/dependencyGraph";
+import { useTimelinePointer } from "./useTimelinePointer";
+import { useTimelineChartPan } from "./useTimelineChartPan";
+import { useTimelineDragDates } from "../../features/bar/hooks/useTimelineDragDates";
+import { useTimelineLinkGesture } from "../../features/dependency-line/hooks/useTimelineLinkGesture";
+import { useTimelineSpacePanArm } from "./useTimelineSpacePanArm";
+import { useTimelineMilestoneHover } from "../../features/milestone/hooks/useTimelineMilestoneHover";
+import type { StatusItem } from "../../core/catalog/statusCatalog";
+import type { ColorItem } from "../../core/catalog/colorCatalog";
+import { visibleDayIndexRange } from "../../model/timelineVisibleDays";
+import { filterTimelineBodyGuideLineMilestones } from "../../features/milestone/model/timelineBodyGuideMilestones";
+import { buildTimelineLightningPolyline } from "../../features/lightning-line/model/lightningPolyline";
+import { timelineDragDateChipMetrics } from "../../features/bar/model/timelineDragDateChipMetrics";
+import { LAYOUT_HEADER_HEIGHT } from "../../model/layoutSizes";
+import type { Member, MemberId } from "../../core/catalog/memberTypes";
+import type { StickyLayout } from "../../features/row/model/stickyRows";
 import type {
   Category,
   Milestone,
@@ -36,58 +36,59 @@ import type {
   ScheduleId,
   Task,
   TaskConnection,
-} from "../core/schedule/types";
-import type { VisibleRow } from "../model/types";
-import type { CalendarDocument } from "../core/catalog/calendarTypes";
-import { paletteFor, type ResolvedColorScheme } from "../shared/design/palette";
-import { MilestoneBand } from "../features/milestone/components/MilestoneBand";
+} from "../../core/schedule/types";
+import type { VisibleRow } from "../../model/types";
+import type { CalendarDocument } from "../../core/catalog/calendarTypes";
+import { paletteFor, type ResolvedColorScheme } from "../../shared/design/palette";
+import { MilestoneBand } from "../../features/milestone/components/MilestoneBand";
 import { buildTimelineChartHeaderContent } from "./timeline/TimelineChartHeaderContent";
 import { TimelineHeaderPanel } from "./timeline/TimelineHeaderPanel";
 import { buildTimelineBodyBackgroundContent } from "./timeline/TimelineBodyBackground";
-import { buildTimelineStickyParentRowContent } from "../features/row/components/TimelineStickyParentRows";
-import { TimelineSummaryBar } from "../features/summary-bar/components/TimelineSummaryBar";
+import { buildTimelineBodyColumnNodes } from "./timeline/TimelineBodyGrid";
+import { buildTimelineStickyParentRowContent } from "../../features/row/components/TimelineStickyParentRows";
+import { TimelineSummaryBar } from "../../features/summary-bar/components/TimelineSummaryBar";
 import { TimelineChartBodyStage } from "./timeline/TimelineChartBodyStage";
-import { useTimelineExplanationLayers } from "../features/explain/hooks/useTimelineExplanationLayers";
-import { buildTimelineMilestoneBandExplanationProps } from "../features/explain/model/timelineExplanationBandProps";
-import type { ExplanationOverlayState } from "../features/explain/model/explainOverlay";
-import { isExplanationTrialVisibleRow } from "../features/explain/model/explainOverlayPatterns";
-import { visibleRowRetargetCandidates } from "../features/speech-bubble/model/bubbleLayout";
+import { useTimelineExplanationLayers } from "../../features/explain/hooks/useTimelineExplanationLayers";
+import { buildTimelineMilestoneBandExplanationProps } from "../../features/explain/model/timelineExplanationBandProps";
+import type { ExplanationOverlayState } from "../../features/explain/model/explainOverlay";
+import { isExplanationTrialVisibleRow } from "../../features/explain/model/explainOverlayPatterns";
+import { visibleRowRetargetCandidates } from "../../features/speech-bubble/model/bubbleLayout";
 import {
   buildChartBubbleRetargetContext,
   chartBarRetargetCandidates,
   type BubbleSnapAnchor,
-} from "../features/speech-bubble/model/chartBubbleRetarget";
-import { chartBarBubbleLayoutEnvFromTimeline } from "../features/speech-bubble/model/chartBarBubbleLayout";
-import { SidebarChartBarRetargetOverlay } from "../features/speech-bubble/components/SidebarChartBarRetargetOverlay";
-import { TimelineBodyExplanationBalloons } from "../features/explain/components/TimelineBodyExplanationLayers";
-import { TimelineMilestoneExplanationBalloons } from "../features/explain/components/TimelineMilestoneExplanationBalloons";
-import { ExplanationKonvaVeilLayer } from "../features/explain/components/ExplanationKonvaVeil";
+} from "../../features/speech-bubble/model/chartBubbleRetarget";
+import { chartBarBubbleLayoutEnvFromTimeline } from "../../features/speech-bubble/model/chartBarBubbleLayout";
+import { SidebarChartBarRetargetOverlay } from "../../features/speech-bubble/components/SidebarChartBarRetargetOverlay";
+import { TimelineBodyExplanationBalloons } from "../../features/explain/components/TimelineBodyExplanationLayers";
+import { TimelineMilestoneExplanationBalloons } from "../../features/explain/components/TimelineMilestoneExplanationBalloons";
+import { ExplanationKonvaVeilLayer } from "../../features/explain/components/ExplanationKonvaVeil";
 import {
   applyDragPreviewsToTimelineAnchors,
   buildTimelineTaskAnchors,
-} from "../model/timelineLiveAnchors";
-import { buildTimelineLinkPolylines } from "../features/dependency-line/model/timelineLinkPolylines";
-import { buildTimelineLinkPreviewPoints } from "../features/dependency-line/model/timelineLinkPreviewPoints";
-import { prepareTimelineConnectionArcs } from "../features/dependency-line/model/timelinePreparedConnectionArcs";
+} from "../../model/timelineLiveAnchors";
+import { buildTimelineLinkPolylines } from "../../features/dependency-line/model/timelineLinkPolylines";
+import { buildTimelineLinkPreviewPoints } from "../../features/dependency-line/model/timelineLinkPreviewPoints";
+import { prepareTimelineConnectionArcs } from "../../features/dependency-line/model/timelinePreparedConnectionArcs";
 import {
   MilestoneHoverOverlay,
-} from "../features/milestone/components/MilestoneHoverOverlay";
-import { MilestoneDateChipOverlay } from "../features/milestone/components/MilestoneDateChipOverlay";
+} from "../../features/milestone/components/MilestoneHoverOverlay";
+import { MilestoneDateChipOverlay } from "../../features/milestone/components/MilestoneDateChipOverlay";
 import {
   resolveMilestoneDateChipDrag,
-} from "../features/milestone/model/milestoneDateChip";
-import type { MilestoneDateDragPreviewState } from "../features/milestone/components/MilestoneBand";
-import { ChartBarBubbles } from "../features/speech-bubble/components/ChartBarBubbles";
-import { ChartLinkBubbles } from "../features/speech-bubble/components/ChartLinkBubbles";
-import { ChartMilestoneBubbles } from "../features/speech-bubble/components/ChartMilestoneBubbles";
-import { SidebarBubbles } from "../features/speech-bubble/components/SidebarBubbles";
-import type { BubbleBorderWidth } from "../features/settings/model/viewPreferences";
-import type { SpeechBubble } from "../core/schedule/types";
+} from "../../features/milestone/model/milestoneDateChip";
+import type { MilestoneDateDragPreviewState } from "../../features/milestone/components/MilestoneBand";
+import { ChartBarBubbles } from "../../features/speech-bubble/components/ChartBarBubbles";
+import { ChartLinkBubbles } from "../../features/speech-bubble/components/ChartLinkBubbles";
+import { ChartMilestoneBubbles } from "../../features/speech-bubble/components/ChartMilestoneBubbles";
+import { SidebarBubbles } from "../../features/speech-bubble/components/SidebarBubbles";
+import type { BubbleBorderWidth } from "../../features/settings/model/viewPreferences";
+import type { SpeechBubble } from "../../core/schedule/types";
 import {
   createChartSpace,
   type ChartStageRects,
-} from "../shared/chart-space/model/chartDateScale";
-import { ChartSpaceProvider } from "../shared/chart-space/components/ChartSpaceProvider";
+} from "../../shared/chart-space/model/chartDateScale";
+import { ChartSpaceProvider } from "../../shared/chart-space/components/ChartSpaceProvider";
 
 type TimelineProps = {
   visibleRows: VisibleRow[];
@@ -127,7 +128,7 @@ type TimelineProps = {
   onWheelHeader: (e: Konva.KonvaEventObject<WheelEvent>) => void;
   onPan: (dx: number, dy: number) => void;
   milestones: Milestone[];
-  milestoneBandLayout: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
+  milestoneBandLayout: import("../../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
   milestoneBandHeight: number;
   milestoneLaneHeight: number;
   milestoneDiamondSize: number;
@@ -146,7 +147,7 @@ type TimelineProps = {
   colorScheme: ResolvedColorScheme;
   rowColors: readonly ColorItem[] | null;
   linkSourceId: ScheduleId | null;
-  chartLinkKind: import("../features/dependency-line/model/chartLinkMode").ChartLinkKind | null;
+  chartLinkKind: import("../../features/dependency-line/model/chartLinkMode").ChartLinkKind | null;
   onLinkTargetClick: (taskId: ScheduleId) => void;
   onLinkContextMenu: (
     fromId: ScheduleId,
@@ -169,7 +170,7 @@ type TimelineProps = {
   explainOverlayCategories?: Category[];
   explainOverlayOutline?: OutlineRoot;
   explainOverlayLiveAnchorsRef?: React.MutableRefObject<
-    Map<ScheduleId, import("../model/chartTextMetrics").TaskBarAnchor>
+    Map<ScheduleId, import("../../model/chartTextMetrics").TaskBarAnchor>
   >;
   uiScale?: number;
   sidebarWidth: number;
@@ -185,7 +186,7 @@ type TimelineProps = {
   onCommitSpeechBubbleRetarget: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
-    attach: import("../core/schedule/types").BubbleAttach,
+    attach: import("../../core/schedule/types").BubbleAttach,
     dx: number,
     dy: number,
   ) => void;
@@ -224,7 +225,7 @@ type TimelineProps = {
     ReadonlyMap<ScheduleId, number>
   >;
   linkPolylinesRef?: MutableRefObject<
-    readonly import("../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
+    readonly import("../../features/dependency-line/model/timelineLinkPolylines").TimelineLinkPolyline[]
   >;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
@@ -565,6 +566,7 @@ export function Timeline({
         calendar,
         chart,
         SummaryBar: TimelineSummaryBar,
+        buildBodyColumnNodes: buildTimelineBodyColumnNodes,
       }),
     [
       barHeight,

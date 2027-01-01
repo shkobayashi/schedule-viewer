@@ -6,7 +6,6 @@ import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
 import type { ChartPalette } from "../../../shared/design/palette";
 import type { StickyLayout } from "../model/stickyRows";
 import type { VisibleRow } from "../../../model/types";
-import { buildTimelineBodyColumnNodes } from "../../../components/timeline/TimelineBodyGrid";
 import type { SummarySpan } from "../../summary-bar/model/summary";
 
 export function buildTimelineStickyParentRowContent(input: {
@@ -34,6 +33,21 @@ export function buildTimelineStickyParentRowContent(input: {
     dateToX: (d: Date) => number;
     chart: ChartPalette;
   }) => ReactNode;
+  buildBodyColumnNodes: (input: {
+    keyPrefix: string;
+    width: number;
+    height: number;
+    tier: "day" | "week" | "month";
+    timelineStart: Date;
+    timelineEnd: Date;
+    totalDays: number;
+    dayStart: number;
+    dayEnd: number;
+    dateToX: (d: Date) => number;
+    pxPerDay: number;
+    calendar: CalendarDocument | null;
+    chart: ChartPalette;
+  }) => ReactNode[];
 }): ReactNode[] {
   return input.sticky.draws.map((draw) => {
     const row = input.visibleRows[draw.index];
@@ -69,7 +83,7 @@ export function buildTimelineStickyParentRowContent(input: {
           fill="transparent"
           listening={false}
         />
-        {buildTimelineBodyColumnNodes({
+        {input.buildBodyColumnNodes({
           keyPrefix: `s${draw.index}-`,
           width: input.width,
           height: input.bodyHeight,

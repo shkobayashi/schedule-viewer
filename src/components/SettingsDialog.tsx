@@ -67,7 +67,7 @@ import {
 } from "../features/mcp/io/readScreenSkill";
 import { normalizeVersionLabel } from "../model/releaseNotes";
 import { fetchMcpConfigJson } from "../features/mcp/io/mcpRegistration";
-import { UpdateOfferNotice } from "./UpdateOfferNotice";
+import { UpdateOfferNotice } from "../app/layout/UpdateOfferNotice";
 import type { ApplicationUpdateUiPhase } from "../model/appUpdateUi";
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
 import { workspaceFileDisplayLabel } from "../features/workspace/model/workspaceDisplay";
