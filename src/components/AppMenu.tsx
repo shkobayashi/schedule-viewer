@@ -8,12 +8,12 @@ import {
   type SharedFileMenuActionId,
 } from "../model/appMenuStructure";
 import { OPERATION_FORMAL } from "../model/operationLabels";
-import type { RecentFilesStore } from "../model/recentFiles";
+import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 import {
   hasRecentMenuItems,
   recentMenuItemAriaLabel,
   recentMenuSections,
-} from "../model/recentFilesMenu";
+} from "../features/schedule-file/model/recentFilesMenu";
 import { diffCopyShortcutHint, fileShortcutHint, usesCommandKey } from "../model/shortcuts";
 import {
   dispatchHamburgerTailAction,

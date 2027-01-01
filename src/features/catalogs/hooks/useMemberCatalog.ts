@@ -14,10 +14,9 @@ import {
   setSelectedMemberCatalog,
   type AppMembersSettings,
 } from "../io/memberAppData";
-import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 import { memberMapFromList } from "../model/assigneeDisplay";
 
-export function useMemberCatalog() {
+export function useMemberCatalog(bumpSharedSettingsRevision: () => void) {
   const [settings, setSettings] = useState<AppMembersSettings>({
     selectedCatalogId: null,
     catalogs: [],
@@ -84,7 +83,7 @@ export function useMemberCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const removeCatalog = useCallback(
@@ -93,7 +92,7 @@ export function useMemberCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const saveCatalog = useCallback(
@@ -102,7 +101,7 @@ export function useMemberCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const memberMap = useMemo(() => memberMapFromList(members), [members]);

@@ -1,5 +1,4 @@
 // 責務: デスクトップ版の表示状態の控えを持つ。
-import { isTauri } from "@tauri-apps/api/core";
 import type { WindowDisplayState } from "./windowDisplayTypes";
 
 let desktopCache: WindowDisplayState | null = null;
@@ -15,13 +14,13 @@ export function registerWindowDisplayPersistListener(
 export function patchDesktopWindowDisplay(
   partial: Partial<WindowDisplayState>,
 ): void {
-  if (!isTauri() || !desktopHydrated || !desktopCache) return;
+  if (!desktopHydrated || !desktopCache) return;
   desktopCache = { ...desktopCache, ...partial };
   persistListener?.(desktopCache);
 }
 
 export function isDesktopWindowDisplayHydrated(): boolean {
-  return isTauri() && desktopHydrated;
+  return desktopHydrated;
 }
 
 export function getDesktopWindowDisplayCache(): WindowDisplayState | null {

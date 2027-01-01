@@ -51,14 +51,16 @@ import {
 } from "../features/settings/io/viewPreferences";
 import {
   defaultJsonSkillToolSelection,
-  fetchJsonSkillHomeDirs,
   hasJsonSkillToolSelection,
+  type JsonSkillToolSelection,
+} from "../features/mcp/model/jsonSkillToolSelection";
+import {
+  fetchJsonSkillHomeDirs,
   installJsonSkills,
   pickJsonSkillFolder,
   uninstallJsonSkills,
   type JsonSkillScope,
-  type JsonSkillToolSelection,
-} from "../model/jsonSkills";
+} from "../features/mcp/io/jsonSkills";
 import {
   installReadScreenSkill,
   uninstallReadScreenSkill,
@@ -76,7 +78,7 @@ import {
   workspaceMemberError,
   workspaceStatusesError,
   workspaceColorsError,
-} from "../model/workspaceLoad";
+} from "../features/workspace/model/workspaceBindingDisplay";
 import { parseFieldExtensionCatalogText } from "../features/catalogs/model/fieldExtensionCatalogText";
 import { pickFieldExtensionsJsonFile } from "../features/catalogs/io/fieldExtensionAppData";
 import type { AppFieldExtensionsSettings } from "../core/catalog/fieldExtensionTypes";

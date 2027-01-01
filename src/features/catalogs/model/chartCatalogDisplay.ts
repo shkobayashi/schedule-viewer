@@ -4,7 +4,7 @@ import type { Member } from "../../../core/catalog/memberTypes";
 import {
   workspaceCalendarForDisplay,
   workspaceMembersForDisplay,
-} from "../../../model/workspaceLoad";
+} from "../../workspace/model/workspaceBindingDisplay";
 import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 
 /** Members shown on the chart: workspace file wins over the window entry's library id. */

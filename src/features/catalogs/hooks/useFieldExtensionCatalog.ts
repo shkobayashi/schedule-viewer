@@ -15,10 +15,9 @@ import {
 } from "../io/fieldExtensionAppData";
 import { mergeExtensionFieldDefs } from "../../../core/catalog/fieldExtensionMerge";
 
-import { bumpSharedSettingsRevision } from "../../../model/sharedSettingsRevision";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
-export function useFieldExtensionCatalog() {
+export function useFieldExtensionCatalog(bumpSharedSettingsRevision: () => void) {
   const [settings, setSettings] = useState({
     selectedCatalogIds: [] as string[],
     catalogs: [] as import("../../../core/catalog/fieldExtensionTypes").FieldExtensionCatalogInfo[],
@@ -83,7 +82,7 @@ export function useFieldExtensionCatalog() {
       bumpSharedSettingsRevision();
       return catalogId;
     },
-    [refresh, settings.selectedCatalogIds],
+    [bumpSharedSettingsRevision, refresh, settings.selectedCatalogIds],
   );
 
   const saveCatalog = useCallback(
@@ -107,7 +106,7 @@ export function useFieldExtensionCatalog() {
       bumpSharedSettingsRevision();
       return nextId;
     },
-    [refresh, settings.catalogs, settings.selectedCatalogIds],
+    [bumpSharedSettingsRevision, refresh, settings.catalogs, settings.selectedCatalogIds],
   );
 
   const removeCatalog = useCallback(
@@ -116,7 +115,7 @@ export function useFieldExtensionCatalog() {
       await refresh();
       bumpSharedSettingsRevision();
     },
-    [refresh],
+    [bumpSharedSettingsRevision, refresh],
   );
 
   const setSelectedCatalogIds = useCallback(

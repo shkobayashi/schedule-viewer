@@ -77,6 +77,17 @@ function baseMcpInput(
     mcpUiBlocking: () => false,
     readExcelExportColumns,
     readExcelExportFieldColumns,
+    scheduleFileAccess: {
+      resolveComparisonPath: async (path) => path,
+      readOpenFile: async () => "",
+      checkChanged: async () => false,
+      saveAtPath: async (path) => path,
+    },
+    windowAccess: {
+      createScheduleWindowViaTauri: async () => "main",
+      focusScheduleWindowViaTauri: async () => {},
+      readDroppedScheduleFileViaTauri: async () => "",
+    },
     ...overrides,
   };
 }

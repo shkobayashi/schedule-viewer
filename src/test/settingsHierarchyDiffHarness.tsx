@@ -28,11 +28,13 @@ import {
   memberMapFromList,
   resolveAssigneeRowDisplay,
 } from "../features/catalogs/model/assigneeDisplay";
+import { bumpSharedSettingsRevision } from "../features/settings/io/sharedSettingsRevision";
+import { focusScheduleWindowViaTauri } from "../features/window/io/windowSessionIo";
 import {
   workspaceMemberCatalogLabel,
   workspaceMemberError,
   workspaceMembersForDisplay,
-} from "../model/workspaceLoad";
+} from "../features/workspace/model/workspaceBindingDisplay";
 import type { ColorItem } from "../core/catalog/colorCatalog";
 import { rowFillForColorId } from "../core/catalog/colorCatalog";
 import {
@@ -154,7 +156,7 @@ export function SettingsHierarchyDiffHarness({
   const [colorScheme, setColorScheme] = useState<ColorSchemePreference>("system");
   const diffListRef = useRef<HTMLDivElement>(null);
 
-  const memberCatalog = useMemberCatalog();
+  const memberCatalog = useMemberCatalog(bumpSharedSettingsRevision);
   const displayMembers = useMemo(() => {
     if (workspaceBinding) {
       return workspaceMembersForDisplay(workspaceBinding.members);
@@ -175,9 +177,9 @@ export function SettingsHierarchyDiffHarness({
   const membersCatalogError = workspaceBinding
     ? workspaceMemberError(workspaceBinding.members)
     : memberCatalog.error;
-  const statusCatalog = useStatusCatalog();
-  const colorCatalog = useColorCatalog();
-  const fieldCatalog = useFieldExtensionCatalog();
+  const statusCatalog = useStatusCatalog(bumpSharedSettingsRevision);
+  const colorCatalog = useColorCatalog(bumpSharedSettingsRevision);
+  const fieldCatalog = useFieldExtensionCatalog(bumpSharedSettingsRevision);
 
   const workspaceMemberTarget = useMemo(() => {
     if (!workspaceBinding) return null;
@@ -199,6 +201,7 @@ export function SettingsHierarchyDiffHarness({
     workspaceTarget: workspaceMemberTarget,
     onWorkspaceMembersWritten: async () => {},
     onRemovedWhileEditing: noop,
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   const statusEditor = useStatusCatalogEditorOverlay({
     settings: statusCatalog.settings,
@@ -208,6 +211,7 @@ export function SettingsHierarchyDiffHarness({
     workspaceTarget: null,
     onWorkspaceStatusesWritten: async () => {},
     onRemovedWhileEditing: noop,
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   const colorEditor = useColorCatalogEditorOverlay({
     settings: colorCatalog.settings,
@@ -217,6 +221,7 @@ export function SettingsHierarchyDiffHarness({
     workspaceTarget: null,
     onWorkspaceColorsWritten: async () => {},
     onRemovedWhileEditing: noop,
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   const fieldEditor = useFieldExtensionEditorOverlay({
     settings: fieldCatalog.settings,
@@ -232,6 +237,8 @@ export function SettingsHierarchyDiffHarness({
       setSettingsSection("fieldExtensions");
       setSettingsOpen(true);
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
+    bumpSharedSettingsRevision,
   });
 
   useEffect(() => {

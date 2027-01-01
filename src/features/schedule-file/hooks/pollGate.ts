@@ -1,5 +1,5 @@
 // 責務: 外部更新の監視を止める条件と、読み取り失敗の回数を判定する。
-import { MISSING_FILE_READ_FAILURES } from "../../../hooks/scheduleFile/constants";
+import { MISSING_FILE_READ_FAILURES } from "../model/constants";
 
 export function shouldSkipPollTick(flags: {
   cancelled: boolean;

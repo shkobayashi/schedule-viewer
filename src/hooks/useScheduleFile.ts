@@ -14,16 +14,18 @@ import type {
 import { errorMessage } from "../model/errors";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
-  isTauri,
   openScheduleViaBrowserInput,
   openScheduleViaTauri,
+} from "../features/schedule-file/io/scheduleFileIo";
+import { SCHEDULE_FILE_NOT_FOUND } from "../features/schedule-file/model/scheduleFileErrors";
+import {
   scheduleJsonFilename,
   scheduleParentDirectory,
-  SCHEDULE_FILE_NOT_FOUND,
-} from "../model/scheduleFile";
+} from "../features/schedule-file/model/scheduleFileName";
 import { useScheduleExternalReload } from "../features/schedule-file/hooks/useScheduleExternalReload";
 import { useScheduleRecoveryDraft } from "../features/schedule-file/hooks/useScheduleRecoveryDraft";
 import {
@@ -55,6 +57,7 @@ import {
   rejectMcpWindowCloseUnregisterWait,
   resolveMcpWindowCloseUnregisterWait,
   setMcpWindowCloseFinishDestroy,
+  setUnregisterWindowSessionForClose,
   unregisterWindowSessionForClose,
 } from "./useWindowSession";
 import { listen } from "@tauri-apps/api/event";
@@ -64,15 +67,30 @@ import {
 } from "../features/app-update/io/applicationUpdate";
 import {
   acceptApplicationQuitViaTauri,
+  ackExternalScheduleDropViaTauri,
+  ackPendingScheduleWindowOpenViaTauri,
   cancelApplicationQuitViaTauri,
+  completeApplicationExitRecoveryFlushViaTauri,
   createScheduleWindowViaTauri,
+  emitWorkspaceReloadViaTauri,
+  focusScheduleWindowViaTauri,
+  forwardScheduleExternalDropViaTauri,
   readDroppedScheduleFileViaTauri,
+  readOpenWindowsSnapshotViaTauri,
+  readWindowStartupViaTauri,
+  recordPendingWorkspaceStartupStageViaTauri,
   recoveryCloseActionViaTauri,
   recoveryLiveActionViaTauri,
   releaseScheduleRecoveryViaTauri,
+  takePendingScheduleWindowOpenViaTauri,
+  unregisterWindowSessionViaTauri,
   windowCloseQuitEquivalentViaTauri,
   reportExternalScheduleDropReadyViaTauri,
-} from "../model/windowSession";
+} from "../features/window/io/windowSessionIo";
+import {
+  readWindowUiStateViaTauri,
+  writeWindowUiStateViaTauri,
+} from "../features/window/io/windowUiStateIo";
 import {
   CLOSE_CHAIN_BUDGET_MS,
   CLOSE_PROBE_ATTEMPT_MS,
@@ -85,18 +103,21 @@ import { useScheduleDropOpen } from "../features/schedule-file/hooks/useSchedule
 import {
   recordRecentScheduleViaTauri,
   recordRecentWorkspaceViaTauri,
-} from "../model/recentFilesAppData";
+} from "../features/schedule-file/io/recentFilesAppData";
 import { classifyOpenedJson } from "../features/workspace/model/workspaceJson";
 import {
   acceptOpenedWorkspaceViaTauri,
   openWorkspaceFromFile,
+  readJsonFileLimitedViaTauri,
   reloadWorkspaceFromDisk,
+  type WorkspaceOpened,
+} from "../features/workspace/io/workspaceLoad";
+import {
   WORKSPACE_DESKTOP_ONLY_DIALOG_TITLE,
   WORKSPACE_DESKTOP_ONLY_MESSAGE,
-  type WorkspaceOpened,
-} from "../model/workspaceLoad";
+} from "../features/workspace/model/workspaceBindingDisplay";
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
-import type { RecentFilesStore } from "../model/recentFiles";
+import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 
 export type { ApplyOpenedFileOptions } from "../features/schedule-file/hooks/applyOpenedFileOptions";
 
@@ -133,9 +154,9 @@ type UseScheduleFileOptions = {
   onSchedulePathOpened: (
     ctx: import("../features/window/model/windowUiStateApply").SchedulePathOpenContext,
   ) => void;
-  getWindowUiSnapshot: () => import("../model/windowUiState").WindowUiStateWrite;
+  getWindowUiSnapshot: () => import("../features/window/model/windowUiStateTypes").WindowUiStateWrite;
   applyWindowUiState: (
-    state: import("../model/windowUiState").WindowUiStateRead,
+    state: import("../features/window/model/windowUiStateTypes").WindowUiStateRead,
     ctx: { previousPath: string | null; nextPath: string | null },
   ) => void;
   initialBaselineJson: string;
@@ -158,6 +179,8 @@ type UseScheduleFileOptions = {
   resetFileBoundView?: () => void;
   onWindowCloseDisplayPersist?: (options: { quitting: boolean }) => Promise<void>;
 };
+
+setUnregisterWindowSessionForClose(unregisterWindowSessionViaTauri);
 
 export function useScheduleFile({
   title,
@@ -340,6 +363,10 @@ export function useScheduleFile({
       }),
     setErrorMessageText,
     filePathRef,
+    windowUiState: {
+      readWindowUiStateViaTauri,
+      writeWindowUiStateViaTauri,
+    },
   });
   const restoreFiltersForPathRef = useRef(filterPersistence.restoreFiltersForPath);
   restoreFiltersForPathRef.current = filterPersistence.restoreFiltersForPath;
@@ -347,7 +374,7 @@ export function useScheduleFile({
     async (ctx: { previousPath: string | null; nextPath: string | null }) => {
       if (!isTauri() || !ctx.nextPath) return;
       try {
-        const state = await import("../model/windowUiState").then((m) =>
+        const state = await import("../features/window/io/windowUiStateIo").then((m) =>
           m.readWindowUiStateViaTauri(),
         );
         applyWindowUiState(state, ctx);
@@ -361,7 +388,7 @@ export function useScheduleFile({
   restoreWindowUiForOpenRef.current = async (ctx) => {
     if (!isTauri() || !ctx.nextPath) return;
     try {
-      const { readWindowUiStateViaTauri } = await import("../model/windowUiState");
+      const { readWindowUiStateViaTauri } = await import("../features/window/io/windowUiStateIo");
       const state = await readWindowUiStateViaTauri();
       if (state == null || typeof state !== "object") return;
       applyWindowUiState(state, ctx);
@@ -395,6 +422,10 @@ export function useScheduleFile({
     isDirtyRef,
     currentJsonRef,
     baselineJsonRef,
+    windowSession: {
+      completeApplicationExitRecoveryFlushViaTauri,
+      recoveryLiveActionViaTauri,
+    },
   });
 
   const {
@@ -1043,6 +1074,17 @@ export function useScheduleFile({
     restoreFiltersForPath: filterPersistence.restoreFiltersForPath,
     restoreWindowUiForOpen: (ctx) => restoreWindowUiForOpenRef.current(ctx),
     onWorkspaceBindingChange,
+    windowSession: {
+      ackPendingScheduleWindowOpenViaTauri,
+      readWindowStartupViaTauri,
+      recordPendingWorkspaceStartupStageViaTauri,
+      takePendingScheduleWindowOpenViaTauri,
+    },
+    workspaceLoad: {
+      readJsonFileLimitedViaTauri,
+      openWorkspaceFromFile,
+      acceptOpenedWorkspaceViaTauri,
+    },
   });
 
   useEffect(() => {
@@ -1530,6 +1572,13 @@ export function useScheduleFile({
       openDroppedScheduleInNewWindow,
       setDropErrorMessage: setErrorMessageText,
       readAndValidateDroppedPath,
+    },
+    windowSession: {
+      ackExternalScheduleDropViaTauri,
+      emitWorkspaceReloadViaTauri,
+      focusScheduleWindowViaTauri,
+      forwardScheduleExternalDropViaTauri,
+      readOpenWindowsSnapshotViaTauri,
     },
   });
 

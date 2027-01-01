@@ -175,6 +175,12 @@ export default defineConfig({
           branches: 65,
           statements: 72,
         },
+        "src/features/app-update/model/**": {
+          lines: 80,
+          functions: 85,
+          branches: 65,
+          statements: 72,
+        },
       },
     },
     projects: [

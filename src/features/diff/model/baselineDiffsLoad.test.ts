@@ -13,14 +13,28 @@ const tauri = vi.hoisted(() => ({
   readOpen: vi.fn<() => Promise<string>>(),
 }));
 
-vi.mock("../../../model/scheduleFile", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../model/scheduleFile")>();
-  return {
-    ...actual,
-    isTauri: () => tauri.isTauri,
-    readOpenScheduleFileViaTauri: () => tauri.readOpen(),
-  };
-});
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => tauri.isTauri,
+}));
+
+const fileRead = {
+  resolveComparisonPath: async (filePath: string | null) => filePath,
+  readOpenFile: () => tauri.readOpen(),
+};
+
+function load(
+  filePath: string | null,
+  baselineJson: string,
+  screenJson: string,
+) {
+  return loadBaselineDiffsText(
+    filePath,
+    baselineJson,
+    screenJson,
+    undefined,
+    fileRead,
+  );
+}
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const CAT_A = "c1000001-0000-4000-8000-000000000001";
@@ -84,19 +98,19 @@ describe("loadBaselineDiffsText", () => {
   // feature: FILE-07
   it("returns the no-file message without Tauri and the classification text with Tauri", async () => {
     tauri.isTauri = false;
-    await expect(loadBaselineDiffsText(PATH, baselineJson, screenJson)).resolves.toEqual({
+    await expect(load(PATH, baselineJson, screenJson)).resolves.toEqual({
       ok: false,
       message: "比べるファイルがありません",
       isError: false,
     });
-    await expect(loadBaselineDiffsText(null, baselineJson, screenJson)).resolves.toEqual({
+    await expect(load(null, baselineJson, screenJson)).resolves.toEqual({
       ok: false,
       message: "比べるファイルがありません",
       isError: false,
     });
 
     tauri.isTauri = true;
-    await expect(loadBaselineDiffsText(PATH, baselineJson, screenJson)).resolves.toEqual({
+    await expect(load(PATH, baselineJson, screenJson)).resolves.toEqual({
       ok: true,
       text: CLASSIFICATION_TEXT,
     });
@@ -104,25 +118,25 @@ describe("loadBaselineDiffsText", () => {
 
   // feature: FILE-07
   it("returns parse errors for baseline, screen, and file JSON", async () => {
-    await expect(loadBaselineDiffsText(PATH, "{", screenJson)).resolves.toEqual({
+    await expect(load(PATH, "{", screenJson)).resolves.toEqual({
       ok: false,
       message: "JSON の形式が正しくありません。",
       isError: true,
     });
-    await expect(loadBaselineDiffsText(PATH, baselineJson, "{")).resolves.toEqual({
+    await expect(load(PATH, baselineJson, "{")).resolves.toEqual({
       ok: false,
       message: "JSON の形式が正しくありません。",
       isError: true,
     });
     tauri.readOpen.mockResolvedValue("{");
-    await expect(loadBaselineDiffsText(PATH, baselineJson, screenJson)).resolves.toEqual({
+    await expect(load(PATH, baselineJson, screenJson)).resolves.toEqual({
       ok: false,
       message: "JSON の形式が正しくありません。",
       isError: true,
     });
 
     tauri.readOpen.mockResolvedValue(baselineJson);
-    await expect(loadBaselineDiffsText(PATH, baselineJson, screenJson)).resolves.toEqual({
+    await expect(load(PATH, baselineJson, screenJson)).resolves.toEqual({
       ok: true,
       text: CLASSIFICATION_TEXT,
     });
@@ -131,14 +145,14 @@ describe("loadBaselineDiffsText", () => {
   // feature: FILE-07
   it("returns the read error and the classification text for the same documents", async () => {
     tauri.readOpen.mockRejectedValue(new Error("ディスクを読めません。"));
-    await expect(loadBaselineDiffsText(PATH, baselineJson, screenJson)).resolves.toEqual({
+    await expect(load(PATH, baselineJson, screenJson)).resolves.toEqual({
       ok: false,
       message: "ディスクを読めません。",
       isError: true,
     });
 
     tauri.readOpen.mockResolvedValue(baselineJson);
-    await expect(loadBaselineDiffsText(PATH, baselineJson, screenJson)).resolves.toEqual({
+    await expect(load(PATH, baselineJson, screenJson)).resolves.toEqual({
       ok: true,
       text: CLASSIFICATION_TEXT,
     });

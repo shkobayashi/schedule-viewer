@@ -14,13 +14,8 @@ import {
 import type { McpActionResult } from "../features/mcp/model/mcpActionExecutor";
 import type { McpActionEnvelope } from "../features/mcp/model/mcpOperationGate";
 import { DEFAULT_FILTERS } from "../features/filter/model/filterChips";
-import {
-  checkScheduleFileChangedViaTauri,
-  DISK_HASH_MISMATCH,
-  resolveScheduleComparisonPath,
-  saveScheduleAtPathViaTauri,
-} from "../model/scheduleFile";
-import { AUTO_UPDATE_LS_KEY, readAutoUpdateEnabled } from "../model/autoUpdate";
+import { DISK_HASH_MISMATCH } from "../features/schedule-file/model/scheduleFileErrors";
+import { AUTO_UPDATE_LS_KEY, readAutoUpdateEnabled } from "../features/app-update/model/autoUpdate";
 import { importMemberCatalog, readMemberCatalog } from "../features/catalogs/io/memberAppData";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
@@ -45,15 +40,10 @@ vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({ setFocus: vi.fn(), label: "main" }),
 }));
 
-vi.mock("../model/scheduleFile", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../model/scheduleFile")>();
-  return {
-    ...actual,
-    resolveScheduleComparisonPath: vi.fn(),
-    checkScheduleFileChangedViaTauri: vi.fn(),
-    saveScheduleAtPathViaTauri: vi.fn(),
-  };
-});
+const resolveScheduleComparisonPath = vi.fn();
+const checkScheduleFileChangedViaTauri = vi.fn();
+const saveScheduleAtPathViaTauri = vi.fn();
+const readOpenScheduleFileViaTauri = vi.fn();
 
 const memory = new Map<string, string>();
 
@@ -136,6 +126,17 @@ function baseInput(
       return { ok: true, text: "設定ファイルを保存しました。" };
     },
     mcpUiBlocking: () => false,
+    scheduleFileAccess: {
+      resolveComparisonPath: resolveScheduleComparisonPath,
+      readOpenFile: readOpenScheduleFileViaTauri,
+      checkChanged: checkScheduleFileChangedViaTauri,
+      saveAtPath: saveScheduleAtPathViaTauri,
+    },
+    windowAccess: {
+      createScheduleWindowViaTauri: async () => "main",
+      focusScheduleWindowViaTauri: async () => {},
+      readDroppedScheduleFileViaTauri: async () => "",
+    },
     ...overrides,
   };
 }
@@ -238,15 +239,15 @@ describe("useMcpActionExecutor file_action export", () => {
 
 describe("useMcpActionExecutor file_action", () => {
   beforeEach(() => {
-    vi.mocked(resolveScheduleComparisonPath).mockReset();
-    vi.mocked(checkScheduleFileChangedViaTauri).mockReset();
-    vi.mocked(saveScheduleAtPathViaTauri).mockReset();
+    resolveScheduleComparisonPath.mockReset();
+    checkScheduleFileChangedViaTauri.mockReset();
+    saveScheduleAtPathViaTauri.mockReset();
   });
 
   // feature: MCP-01
   it("TC-MCP-425h: file_action save without a path returns 保存先がありません。", async () => {
     const { result } = renderHook(() => useMcpActionExecutor(baseInput()));
-    vi.mocked(resolveScheduleComparisonPath).mockResolvedValue(null);
+    resolveScheduleComparisonPath.mockResolvedValue(null);
     const response = await executeMcpActionTool(
       MCP_TOOL_FILE_ACTION,
       { action: "save" },
@@ -265,8 +266,8 @@ describe("useMcpActionExecutor file_action", () => {
         }),
       ),
     );
-    vi.mocked(resolveScheduleComparisonPath).mockResolvedValue("/tmp/plan.schedule.json");
-    vi.mocked(checkScheduleFileChangedViaTauri).mockResolvedValue(true);
+    resolveScheduleComparisonPath.mockResolvedValue("/tmp/plan.schedule.json");
+    checkScheduleFileChangedViaTauri.mockResolvedValue(true);
     const response = await executeMcpActionTool(
       MCP_TOOL_FILE_ACTION,
       { action: "save", path: "/tmp/plan.schedule.json" },

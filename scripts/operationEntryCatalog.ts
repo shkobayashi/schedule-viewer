@@ -18,10 +18,10 @@ import {
   MCP_WINDOW_TARGET_TOOL_NAMES,
   mcpToolRejectsWindowArgument,
 } from "../src/model/mcpToolNames.ts";
-import { recentMenuCommandPalettePrefix } from "../src/model/recentFilesMenu.ts";
+import { recentMenuCommandPalettePrefix } from "../src/features/schedule-file/model/recentFilesMenu.ts";
 import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../src/model/operationLabels.ts";
 import { lineagePaletteLabel } from "../src/model/operationLabels.ts";
-import { recentFileCommandPaletteLabel } from "../src/model/recentFiles.ts";
+import { recentFileCommandPaletteLabel } from "../src/features/schedule-file/model/recentFiles.ts";
 import {
   chartScrollShortcutHint,
   commandPaletteShortcutHint,
@@ -713,7 +713,7 @@ export function buildOperationEntryCatalog() {
     externalFeatureIds: parseExternalFeatureIds(),
     recentFilePaletteFactory:
       "recentFileCommandPaletteLabel(`${prefix}${entry.label}`)",
-    recentFilePaletteFactoryFile: "src/model/recentFiles.ts",
+    recentFilePaletteFactoryFile: "src/features/schedule-file/model/recentFiles.ts",
     recentFileMenuLabelPattern: "サブメニュー内 `entry.label`",
     shortcutHints: shortcutHintCatalog(),
     paletteShortcutByCommandId: paletteShortcutByCommandId(),

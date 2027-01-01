@@ -91,7 +91,7 @@ import { useTextSelectionLock } from "./shared/ui/useTextSelectionLock";
 import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";
 import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
-import { useRecentFiles } from "./hooks/useRecentFiles";
+import { useRecentFiles } from "./features/schedule-file/hooks/useRecentFiles";
 import { useWindowTitle } from "./features/window/hooks/useWindowTitle";
 import { useMemberCatalog } from "./features/catalogs/hooks/useMemberCatalog";
 import { useStatusCatalog } from "./features/catalogs/hooks/useStatusCatalog";
@@ -127,10 +127,10 @@ import { colorsToJson } from "./features/catalogs/model/colorEdit";
 import { useAppCalendar } from "./features/catalogs/hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./features/workspace/hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exportWorkspaceBundleViaTauri } from "./features/workspace/io/workspaceExport";
-import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
+import { collectWorkspaceSaveSlots } from "./features/workspace/io/collectWorkspaceSaveSlots";
 import { executeMcpCalendarAction } from "./features/mcp/model/mcpCalendarAction";
 import {
   assessWorkspaceSaveReady,
@@ -151,19 +151,19 @@ import {
 import {
   acceptOpenedWorkspaceViaTauri,
   loadWorkspaceBinding,
-} from "./model/workspaceLoad";
-import { recordRecentWorkspaceViaTauri } from "./model/recentFilesAppData";
+} from "./features/workspace/io/workspaceLoad";
+import { recordRecentWorkspaceViaTauri } from "./features/schedule-file/io/recentFilesAppData";
 import {
   buildFieldExtensionExportFiles,
   fieldExtensionExportTooLargeMessage,
   type FieldExtensionExportFile,
 } from "./features/workspace/model/workspaceFieldExtensionExport";
+import { SCHEDULE_FILE_NOT_FOUND } from "./features/schedule-file/model/scheduleFileErrors";
+import { MAX_SCHEDULE_BYTES } from "./features/schedule-file/model/scheduleFileLimits";
 import {
-  MAX_SCHEDULE_BYTES,
-  SCHEDULE_FILE_NOT_FOUND,
   safeScheduleJsonFilename,
   scheduleJsonFilename,
-} from "./model/scheduleFile";
+} from "./features/schedule-file/model/scheduleFileName";
 import {
   REPLACE_SCHEDULE_APPLIED_BASELINE_SAME_TOAST,
   REPLACE_SCHEDULE_APPLIED_TOAST,
@@ -183,10 +183,24 @@ import { writeColorsAtPath } from "./features/catalogs/io/colorAppData";
 import { writeFieldExtensionAtPath } from "./features/catalogs/io/fieldExtensionAppData";
 import type { McpActionResult } from "./features/mcp/model/mcpActionExecutor";
 import { useMcpActionExecutor } from "./features/mcp/hooks/useMcpActionExecutor";
-import { readDroppedScheduleFileViaTauri } from "./model/windowSession";
+import {
+  createScheduleWindowViaTauri,
+  focusScheduleWindowViaTauri,
+  isAnyScheduleWindowFocusedViaTauri,
+  listOpenWindowLabelsViaTauri,
+  readDroppedScheduleFileViaTauri,
+  readFocusedWindowLabelViaTauri,
+  reportStartupSettledViaTauri,
+} from "./features/window/io/windowSessionIo";
 import { errorMessage } from "./model/errors";
 import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
-import { acceptOpenedScheduleViaTauri } from "./model/scheduleFile";
+import {
+  acceptOpenedScheduleViaTauri,
+  checkScheduleFileChangedViaTauri,
+  readOpenScheduleFileViaTauri,
+  resolveScheduleComparisonPath,
+  saveScheduleAtPathViaTauri,
+} from "./features/schedule-file/io/scheduleFileIo";
 import type { McpSetViewPatch } from "./features/mcp/model/mcpSetView";
 import { cloneDocumentForMcpEditPlan } from "./features/mcp/model/mcpEditPlan";
 import {
@@ -205,7 +219,7 @@ import {
   markPrepareLlmStepsVisible,
   readPrepareLlmStepsVisible,
 } from "./features/onboarding/model/firstRunLlmSteps";
-import { hasRecentMenuItems } from "./model/recentFilesMenu";
+import { hasRecentMenuItems } from "./features/schedule-file/model/recentFilesMenu";
 import { memberMapFromList } from "./features/catalogs/model/assigneeDisplay";
 import { mcpMembersForReadTools } from "./features/mcp/model/screenContext";
 import {
@@ -246,15 +260,17 @@ import {
   workspaceFieldExtensionsForDisplay,
   workspaceMergedFieldExtensionsForDisplay,
   workspacePinnedFieldExtensionPluginIds,
+} from "./features/workspace/model/workspaceBindingDisplay";
+import {
   readJsonFileLimitedViaTauri,
   WORKSPACE_CALENDAR_MAX_BYTES,
   WORKSPACE_COLORS_MAX_BYTES,
   WORKSPACE_FIELD_EXTENSIONS_MAX_BYTES,
   WORKSPACE_MEMBERS_MAX_BYTES,
   WORKSPACE_STATUSES_MAX_BYTES,
-} from "./model/workspaceLoad";
+} from "./features/workspace/io/workspaceLoad";
 import { useSchedule } from "./hooks/useSchedule";
-import { useAppUpdateFlow } from "./hooks/useAppAutoUpdate";
+import { useAppUpdateFlow } from "./features/app-update/hooks/useAppAutoUpdate";
 import { readStoreDistribution } from "./model/storeDistribution";
 import { UpdateOfferNotice } from "./components/UpdateOfferNotice";
 import { getVersion } from "@tauri-apps/api/app";
@@ -275,7 +291,7 @@ import {
   listTaskRefsFromDocument,
   HIERARCHY_MISMATCH_MESSAGE,
 } from "./core/schedule/hierarchy";
-import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
+import { useSharedSettingsRevision } from "./features/settings/hooks/useSharedSettingsRevision";
 import { useWindowDisplayPersistence } from "./features/window/hooks/useWindowDisplayPersistence";
 import {
   getDesktopWindowDisplayCache,
@@ -312,7 +328,6 @@ import {
 } from "./features/diff/model/diffStripVisibility";
 import { useMcpScreenBridge } from "./features/mcp/hooks/useMcpScreenBridge";
 import { serializeScheduleDocument } from "./features/schedule-file/model/serializeScheduleDocument";
-import { isTauri } from "./model/scheduleFile";
 import {
   dependencyCountFromTasks,
   successorIdsFromTasks,
@@ -404,7 +419,7 @@ import {
   AUTO_UPDATE_LS_KEY,
   readAutoUpdateEnabled,
   writeAutoUpdateEnabled,
-} from "./model/autoUpdate";
+} from "./features/app-update/model/autoUpdate";
 import {
   applyResolvedColorScheme,
   COLOR_SCHEME_LS_KEY,
@@ -447,7 +462,8 @@ import type {
   RowDensity,
   SidebarColumnsPreference,
 } from "./features/settings/model/viewPreferences";
-import { SETTINGS_REVISION_KEY } from "./model/sharedSettingsRevision";
+import { SETTINGS_REVISION_KEY } from "./features/settings/model/sharedSettingsRevision";
+import { bumpSharedSettingsRevision } from "./features/settings/io/sharedSettingsRevision";
 import {
   adoptMemberCatalogIfPlainUnset,
   seedSampleMemberCatalogOnce,
@@ -838,11 +854,13 @@ function App() {
     [mainWidth, uiScale],
   );
 
-  const memberCatalogState = useMemberCatalog();
-  const fieldExtensionCatalogState = useFieldExtensionCatalog();
-  const statusCatalogState = useStatusCatalog();
-  const colorCatalogState = useColorCatalog();
-  const appCalendarState = useAppCalendar();
+  const memberCatalogState = useMemberCatalog(bumpSharedSettingsRevision);
+  const fieldExtensionCatalogState = useFieldExtensionCatalog(
+    bumpSharedSettingsRevision,
+  );
+  const statusCatalogState = useStatusCatalog(bumpSharedSettingsRevision);
+  const colorCatalogState = useColorCatalog(bumpSharedSettingsRevision);
+  const appCalendarState = useAppCalendar(bumpSharedSettingsRevision);
   const {
     workspaceBinding,
     setWorkspaceBinding,
@@ -1004,6 +1022,8 @@ function App() {
       setSettingsSection("fieldExtensions");
       setSettingsOpen(true);
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
+    bumpSharedSettingsRevision,
   });
 
   const refreshMemberCatalog = memberCatalogState.refresh;
@@ -1549,7 +1569,7 @@ function App() {
 
   const applyWindowUiState = useCallback(
     (
-      state: import("./model/windowUiState").WindowUiStateRead,
+      state: import("./features/window/model/windowUiStateTypes").WindowUiStateRead,
       ctx: { previousPath: string | null; nextPath: string | null },
     ) => {
       const restores = fileBoundWindowUiRestores(ctx);
@@ -1845,6 +1865,7 @@ function App() {
         "編集していた一覧が設定で外されたため、編集を閉じました。",
       );
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   statusEditorOverlayRef.current = statusEditorOverlay;
 
@@ -1864,6 +1885,7 @@ function App() {
         "編集していた一覧が設定で外されたため、編集を閉じました。",
       );
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   colorEditorOverlayRef.current = colorEditorOverlay;
 
@@ -1883,6 +1905,7 @@ function App() {
         "編集していた一覧が設定で外されたため、編集を閉じました。",
       );
     },
+    focusScheduleWindow: focusScheduleWindowViaTauri,
   });
   memberEditorOverlayRef.current = memberEditorOverlay;
 
@@ -2633,6 +2656,10 @@ function App() {
     onUpdateToast: showUpdateToast,
     prepareForApplicationUpdate: scheduleFile.prepareForApplicationUpdate,
     onUpdatePromptCancel: scheduleFile.onUpdatePromptCancel,
+    readFocusedWindowLabel: readFocusedWindowLabelViaTauri,
+    isAnyScheduleWindowFocused: isAnyScheduleWindowFocusedViaTauri,
+    listOpenWindowLabels: listOpenWindowLabelsViaTauri,
+    reportStartupSettled: reportStartupSettledViaTauri,
   });
 
   const handleSettingsClose = useCallback(() => {
@@ -3631,6 +3658,10 @@ function App() {
       scheduleFile.filePath,
       getCanonicalJson(),
       editableFieldDefs,
+      {
+        resolveComparisonPath: resolveScheduleComparisonPath,
+        readOpenFile: readOpenScheduleFileViaTauri,
+      },
     );
     if (result.ok) {
       return { ok: true, text: result.text, entries: result.entries };
@@ -3939,6 +3970,7 @@ function App() {
             selectedFieldExtensionIds:
               fieldExtensionCatalogState.settings.selectedCatalogIds,
           },
+          collectWorkspaceSaveSlots,
           selectCatalog: appCalendarState.selectCatalog,
           importCatalog: appCalendarState.importCatalog,
           readDroppedCalendarFile: readDroppedScheduleFileViaTauri,
@@ -4017,6 +4049,17 @@ function App() {
     mcpUiBlocking,
     readExcelExportColumns,
     readExcelExportFieldColumns,
+    scheduleFileAccess: {
+      resolveComparisonPath: resolveScheduleComparisonPath,
+      readOpenFile: readOpenScheduleFileViaTauri,
+      checkChanged: checkScheduleFileChangedViaTauri,
+      saveAtPath: saveScheduleAtPathViaTauri,
+    },
+    windowAccess: {
+      createScheduleWindowViaTauri,
+      focusScheduleWindowViaTauri,
+      readDroppedScheduleFileViaTauri,
+    },
   });
 
   useMcpScreenBridge({
@@ -4104,6 +4147,10 @@ function App() {
     collapsedBubbleIds: schedule.getDisplayedCollapsedBubbleIdsForMcp(),
     userCollapsedBubbleIds: schedule.getCollapsedBubbleIdsForMcp(),
     bubblesHidden: schedule.bubblesHidden,
+    openScheduleFileRead: {
+      resolveComparisonPath: resolveScheduleComparisonPath,
+      readOpenFile: readOpenScheduleFileViaTauri,
+    },
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {

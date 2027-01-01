@@ -1,7 +1,6 @@
 // 責務: カタログ編集覆いの開閉、同時編集、外部同期を扱う。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { focusScheduleWindowViaTauri } from "../../../model/windowSession";
 
 export type CatalogEditorOverlayMode = "app" | "workspace";
 
@@ -57,6 +56,7 @@ export type CatalogEditorOverlayCoreConfig<Item, Catalog extends { id: string }>
   reloadWorkspaceOnlyWhenItemsDiffer: boolean;
   resetPromptsBeforeForceClose: boolean;
   messages: CatalogEditorOverlayMessages;
+  focusScheduleWindow: (label: string) => Promise<void>;
 };
 
 export type CatalogEditorOverlayCoreResult<Item, Catalog extends { id: string }> = {
@@ -121,6 +121,7 @@ export function useCatalogEditorOverlayCore<Item, Catalog extends { id: string }
     reloadWorkspaceOnlyWhenItemsDiffer,
     resetPromptsBeforeForceClose,
     messages,
+    focusScheduleWindow,
   } = config;
 
   const [open, setOpen] = useState(false);
@@ -245,7 +246,7 @@ export function useCatalogEditorOverlayCore<Item, Catalog extends { id: string }
           }
           if (!claim.claimed) {
             if (claim.holderLabel) {
-              await focusScheduleWindowViaTauri(claim.holderLabel);
+              await focusScheduleWindow(claim.holderLabel);
             }
             setMessage(messages.fileClaimedElsewhere);
             setEditingCatalogId(null);
@@ -272,6 +273,7 @@ export function useCatalogEditorOverlayCore<Item, Catalog extends { id: string }
     claimEdit,
     emptyItems,
     loadWorkspaceItems,
+    focusScheduleWindow,
     messages.fileClaimedElsewhere,
     releaseClaim,
     workspaceTarget,
@@ -293,7 +295,7 @@ export function useCatalogEditorOverlayCore<Item, Catalog extends { id: string }
           }
           if (!claim.claimed) {
             if (claim.holderLabel) {
-              await focusScheduleWindowViaTauri(claim.holderLabel);
+              await focusScheduleWindow(claim.holderLabel);
             }
             setMessage(messages.catalogClaimedElsewhere);
             return false;
@@ -314,7 +316,13 @@ export function useCatalogEditorOverlayCore<Item, Catalog extends { id: string }
         }
       }
     },
-    [claimEdit, loadItems, messages.catalogClaimedElsewhere, releaseClaim],
+    [
+      claimEdit,
+      focusScheduleWindow,
+      loadItems,
+      messages.catalogClaimedElsewhere,
+      releaseClaim,
+    ],
   );
 
   const openImportedCatalog = useCallback(
@@ -330,7 +338,7 @@ export function useCatalogEditorOverlayCore<Item, Catalog extends { id: string }
         }
         if (!claim.claimed) {
           if (claim.holderLabel) {
-            await focusScheduleWindowViaTauri(claim.holderLabel);
+            await focusScheduleWindow(claim.holderLabel);
           }
           setMessage(messages.catalogClaimedElsewhere);
           return false;
@@ -346,7 +354,13 @@ export function useCatalogEditorOverlayCore<Item, Catalog extends { id: string }
       await loadItems(catalogId);
       return !isOverlayStale(generation);
     },
-    [claimEdit, loadItems, messages.catalogClaimedElsewhere, releaseClaim],
+    [
+      claimEdit,
+      focusScheduleWindow,
+      loadItems,
+      messages.catalogClaimedElsewhere,
+      releaseClaim,
+    ],
   );
 
   const createCatalogInAppData = useCallback(

@@ -1,11 +1,14 @@
 // 責務: 画面橋の要求を受け、読み取りと置き換えと操作を実行して応答する。
 import { useEffect, useRef, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { loadBaselineDiffsText } from "../../diff/model/baselineDiffsLoad";
-import { loadScheduleDiffText } from "../../diff/model/scheduleDiffLoad";
+import {
+  loadScheduleDiffText,
+  type OpenScheduleFileRead,
+} from "../../diff/model/scheduleDiffLoad";
 import { assessReplaceScheduleLevelCount } from "../../hierarchy-edit/model/hierarchyLevelEdit";
 import {
   assessReplaceScheduleGate,
@@ -60,7 +63,6 @@ import {
   type McpToolResultBody,
 } from "../model/screenContext";
 import { captureMainElementForMcp } from "../model/captureMainForMcp";
-import { isTauri } from "../../../model/scheduleFile";
 import { setMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
 import type {
   ScheduleDocument,
@@ -122,6 +124,7 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
     /** App から渡されるが bridge 本体では未参照（型互換のため残す）。 */
     headerHeight?: number;
     milestoneBandHeight?: number;
+    openScheduleFileRead: OpenScheduleFileRead;
   };
 
 export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
@@ -353,6 +356,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         snap.getScheduleFilePath(),
         replaceResult.screenJson,
         snap.fields,
+        snap.openScheduleFileRead,
       );
       const diffText = diff.ok ? diff.text : diff.message;
       if (!diff.ok && diff.isError) {
@@ -410,6 +414,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
             snap.getScheduleFilePath(),
             screenJson,
             snap.fields,
+            snap.openScheduleFileRead,
           );
           const scheduleDiffText = diff.ok ? diff.text : diff.message;
           const scheduleDiffIsError = !diff.ok && diff.isError;
@@ -428,6 +433,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
             baselineJson,
             screenJson,
             snap.fields,
+            snap.openScheduleFileRead,
           );
           const body = mcpPlainTextToolBody(
             result.ok ? result.text : result.message,

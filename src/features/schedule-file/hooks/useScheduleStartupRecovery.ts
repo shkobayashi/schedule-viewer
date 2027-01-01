@@ -7,30 +7,25 @@ import {
   actionIgnoresDraft,
   decideRecoveryStartup,
   parseRecoveryDraft,
-} from "../../../model/scheduleRecovery";
+} from "../model/scheduleRecovery";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
   deleteScheduleRecoveryViaTauri,
-  isTauri,
+} from "../io/scheduleFileIo";
+import {
   scheduleJsonFilename,
   scheduleParentDirectory,
-} from "../../../model/scheduleFile";
+} from "../model/scheduleFileName";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
-  ackPendingScheduleWindowOpenViaTauri,
   PENDING_STARTUP_STAGE_WORKSPACE_FAILED,
-  readWindowStartupViaTauri,
-  recordPendingWorkspaceStartupStageViaTauri,
-  takePendingScheduleWindowOpenViaTauri,
-} from "../../../model/windowSession";
-import { recordRecentWorkspaceViaTauri } from "../../../model/recentFilesAppData";
-import {
-  acceptOpenedWorkspaceViaTauri,
-  openWorkspaceFromFile,
-  readJsonFileLimitedViaTauri,
-  WORKSPACE_STARTUP_FAILED_MESSAGE,
-} from "../../../model/workspaceLoad";
+  type PendingScheduleWindowOpen,
+  type WindowStartupRead,
+} from "../../window/model/windowSessionTypes";
+import { recordRecentWorkspaceViaTauri } from "../io/recentFilesAppData";
+import { WORKSPACE_STARTUP_FAILED_MESSAGE } from "../../workspace/model/workspaceBindingDisplay";
 import type { WorkspaceWindowBinding } from "../../../core/catalog/workspaceTypes";
 import { applyAfterAccept } from "./recoveryApply";
 
@@ -72,6 +67,37 @@ type UseScheduleStartupRecoveryOptions = {
   setDeferredExternalContents: (contents: string | null) => void;
   markMissingFilePrompted: () => void;
   beginOpen: (initialDirectory: string | null) => void;
+  windowSession: {
+    ackPendingScheduleWindowOpenViaTauri: () => Promise<void>;
+    readWindowStartupViaTauri: () => Promise<WindowStartupRead>;
+    recordPendingWorkspaceStartupStageViaTauri: (
+      stage: typeof PENDING_STARTUP_STAGE_WORKSPACE_FAILED,
+    ) => Promise<void>;
+    takePendingScheduleWindowOpenViaTauri: () => Promise<PendingScheduleWindowOpen | null>;
+  };
+  workspaceLoad: {
+    readJsonFileLimitedViaTauri: (
+      path: string,
+      maxBytes: number,
+    ) => Promise<string>;
+    openWorkspaceFromFile: (
+      workspacePath: string,
+      workspaceText: string,
+    ) => Promise<
+      | {
+          ok: true;
+          binding: WorkspaceWindowBinding;
+          schedulePath: string;
+          scheduleContents: string;
+        }
+      | { ok: false; message: string }
+    >;
+    acceptOpenedWorkspaceViaTauri: (
+      workspacePath: string,
+      schedulePath: string,
+      scheduleContents: string,
+    ) => Promise<void>;
+  };
   applyOpenedFile: (
     pick: {
       path: string | null;
@@ -112,11 +138,17 @@ export function useScheduleStartupRecovery({
   setDeferredExternalContents,
   markMissingFilePrompted,
   beginOpen,
+  windowSession,
+  workspaceLoad,
   applyOpenedFile,
   restoreFiltersForPath,
   restoreWindowUiForOpen,
   onWorkspaceBindingChange,
 }: UseScheduleStartupRecoveryOptions) {
+  const windowSessionRef = useRef(windowSession);
+  windowSessionRef.current = windowSession;
+  const workspaceLoadRef = useRef(workspaceLoad);
+  workspaceLoadRef.current = workspaceLoad;
   const [recoveryConflictOpen, setRecoveryConflictOpen] = useState(false);
   const [recoveryInvalidOpen, setRecoveryInvalidOpen] = useState(false);
   const [recoveryInvalidMessage, setRecoveryInvalidMessage] = useState<
@@ -216,8 +248,14 @@ export function useScheduleStartupRecovery({
         return true;
       }
       try {
-        const text = await readJsonFileLimitedViaTauri(workspacePath, 64 * 1024);
-        const opened = await openWorkspaceFromFile(workspacePath, text);
+        const text = await workspaceLoadRef.current.readJsonFileLimitedViaTauri(
+          workspacePath,
+          64 * 1024,
+        );
+        const opened = await workspaceLoadRef.current.openWorkspaceFromFile(
+          workspacePath,
+          text,
+        );
         if (opened.ok) {
           onWorkspaceBindingChangeRef.current?.(opened.binding);
           return true;
@@ -252,7 +290,8 @@ export function useScheduleStartupRecovery({
     };
     void (async () => {
       try {
-        const pending = await takePendingScheduleWindowOpenViaTauri();
+        const pending =
+          await windowSessionRef.current.takePendingScheduleWindowOpenViaTauri();
         if (cancelled || recoveryStartupRef.current !== startupId) return;
         if (pending) {
           const windowLabel = await getCurrentWindow().label;
@@ -267,7 +306,7 @@ export function useScheduleStartupRecovery({
             if (!workspaceStartupOk) {
               setErrorMessageText(WORKSPACE_STARTUP_FAILED_MESSAGE);
               try {
-                await recordPendingWorkspaceStartupStageViaTauri(
+                await windowSessionRef.current.recordPendingWorkspaceStartupStageViaTauri(
                   PENDING_STARTUP_STAGE_WORKSPACE_FAILED,
                 );
               } catch {
@@ -279,11 +318,11 @@ export function useScheduleStartupRecovery({
                 // open_windows 行の観測を sample に戻す。失敗しても起動は続行する。
               }
               setStartupContentReady(true);
-              await ackPendingScheduleWindowOpenViaTauri();
+              await windowSessionRef.current.ackPendingScheduleWindowOpenViaTauri();
               releaseStartupBusy();
               return;
             }
-            await acceptOpenedWorkspaceViaTauri(
+            await workspaceLoadRef.current.acceptOpenedWorkspaceViaTauri(
               pending.workspacePath,
               pending.path,
               pending.contents,
@@ -310,12 +349,13 @@ export function useScheduleStartupRecovery({
               { recordRecent: true, restoreFilters: true },
             );
           }
-          await ackPendingScheduleWindowOpenViaTauri();
+          await windowSessionRef.current.ackPendingScheduleWindowOpenViaTauri();
           setStartupContentReady(true);
           releaseStartupBusy();
           return;
         }
-        const startup = await readWindowStartupViaTauri();
+        const startup =
+          await windowSessionRef.current.readWindowStartupViaTauri();
         if (startup.transientMain) {
           releaseStartupBusy();
           return;
