@@ -1,4 +1,4 @@
-// 責務: タスクの日付、内容、タグ、TODO、追加項目、確度、ノートの確定を行う。
+// 責務: タスクの日付、内容、タグ、TODO、追加項目、確度、ノート、一括編集の確定を行う。
 import { useCallback } from "react";
 import { parseDate } from "../../../shared/date/dates";
 import { addDays, isoDate } from "../../../shared/date/utcDays";
@@ -31,6 +31,11 @@ import {
   outlineAfterTaskEdit,
   removeTaskTagInOutline,
 } from "../../hierarchy-edit/model/outlineTasks";
+import {
+  applyBulkTaskEdit,
+  applyBulkTaskEditOutline,
+  type BulkTaskDraft,
+} from "../model/bulkTaskEdit";
 import {
   addTaskTag,
   categoriesAfterTaskEdit,
@@ -358,6 +363,41 @@ export function useTaskEditCommit({
     [commitCategories, commitDocument, documentRef, usesOutlineStorage],
   );
 
+  const applyBulkTaskDraft = useCallback(
+    (taskIds: readonly ScheduleId[], draft: BulkTaskDraft): string | null => {
+      const current = documentRef.current;
+      if (usesOutlineStorage && current.outline != null) {
+        const result = applyBulkTaskEditOutline(
+          current.outline,
+          current.milestones,
+          title,
+          taskIds,
+          draft,
+        );
+        if (!result.ok) return result.message;
+        commitDocument((doc) => ({
+          ...doc,
+          outline: result.outline,
+        }));
+        return null;
+      }
+      const result = applyBulkTaskEdit(
+        current.categories,
+        current.milestones,
+        title,
+        taskIds,
+        draft,
+      );
+      if (!result.ok) return result.message;
+      commitDocument((doc) => ({
+        ...doc,
+        categories: result.categories,
+      }));
+      return null;
+    },
+    [commitDocument, documentRef, title, usesOutlineStorage],
+  );
+
   return {
     moveTaskByDays,
     moveSelectedTasksByDays,
@@ -371,5 +411,6 @@ export function useTaskEditCommit({
     setTaskFieldValue,
     setTaskTodos,
     dropTaskTag,
+    applyBulkTaskDraft,
   };
 }

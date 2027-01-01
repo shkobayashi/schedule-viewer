@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます。いま 1 対 1 があるのは `taskFilters`、`fieldFilters`、`fieldFiltersTypes`、`filterChips`、`scheduleFilterPersistence`、`dependencies`、`filterPanelLayout`、`scheduleFilterViewApply`、`scheduleLineageToggle`、`useScheduleFilterPersistence` です。`scheduleFilterWindowPersistence.test.ts` は `scheduleFilterPersistence.ts` の保存形式を見ます。`useScheduleFilters` の追加試験は `hooks/useScheduleFilters.bubblesHidden.test.ts` と `hooks/useScheduleFilters.explainBubbleCollapse.test.ts` です。`io/scheduleFilterFile.ts` の Tauri 呼び出しは、専用の単体試験を置きません。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます。いま 1 対 1 があるのは `taskFilters`、`fieldFilters`、`fieldFiltersTypes`、`filterChips`、`scheduleFilterPersistence`、`dependencies`、`filterPanelLayout`、`scheduleFilterViewApply`、`scheduleLineageToggle`、`useScheduleFilterPersistence`、`useScheduleLineage` です。`scheduleFilterWindowPersistence.test.ts` は `scheduleFilterPersistence.ts` の保存形式を見ます。`useScheduleFilters` の追加試験は `hooks/useScheduleFilters.bubblesHidden.test.ts` と `hooks/useScheduleFilters.explainBubbleCollapse.test.ts` です。`io/scheduleFilterFile.ts` の Tauri 呼び出しは、専用の単体試験を置きません。
 
 ## 機能外に残す試験
 
