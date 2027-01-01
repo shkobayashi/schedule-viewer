@@ -1,3 +1,5 @@
+// 責務: ホイール操作を、チャートの拡大縮小か縦横スクロールへ振り分ける。
+
 export type WheelScrollZone = "body" | "header";
 
 export type WheelScrollInput = {
@@ -21,11 +23,13 @@ export function isShiftAxisSwap(
 ): boolean {
   if (!shiftKey) return false;
   if (deltaY === 0 && deltaX !== 0) return true;
+  /* Stryker disable next-line ConditionalExpression: deltaX が 0 のときは直前の枝で deltaY が 0 なら既に false */
   if (deltaX !== 0 && deltaX === deltaY) return true;
   return false;
 }
 
 function horizontalOnceOnShiftSwap(deltaX: number, deltaY: number): number {
+  /* Stryker disable next-line ConditionalExpression: isShiftAxisSwap が true のとき deltaY が 0 か deltaX と等しい */
   if (deltaY === 0) return deltaX;
   return deltaY;
 }

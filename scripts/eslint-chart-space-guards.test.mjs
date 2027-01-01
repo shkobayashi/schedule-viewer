@@ -36,6 +36,7 @@ const ruleTester = new RuleTester({
 const milestoneBandFile = "src/features/milestone/components/MilestoneBand.tsx";
 const chartDomOverlayFile = "src/shared/chart-space/components/ChartDomOverlay.tsx";
 const chartScrollMapFile = "src/shared/chart-space/model/chartScrollMap.ts";
+const chartScrollFile = "src/shared/chart-space/model/chartScroll.ts";
 const chartDateScaleFile = "src/shared/chart-space/model/chartDateScale.ts";
 const milestoneFieldFile = "src/features/milestone/components/MilestoneField.tsx";
 const milestoneHoverOverlayFile =
@@ -278,8 +279,17 @@ describe("chart-space eslint rules (RuleTester)", () => {
         code: "const a = x + scrollX;",
         filename: chartScrollMapFile,
       },
+      {
+        code: "const viewRight = scrollX + chartWidth;",
+        filename: chartScrollFile,
+      },
     ],
     invalid: [
+      {
+        code: "const viewRight = scrollX + chartWidth;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
       {
         code: "const a = x + scrollX;",
         filename: milestoneBandFile,

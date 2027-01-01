@@ -6,12 +6,14 @@ import {
   type MutableRefObject,
   type RefObject,
 } from "react";
-import { clientToStage } from "../../shared/chart-space/model/chartClientMap";
+import {
+  clientOffsetInRect,
+  clientPointInRect,
+  clientToStage,
+} from "../../shared/chart-space/model/chartClientMap";
 import type { ChartStageRects } from "../../shared/chart-space/model/chartDateScale";
 import {
   chartHoverEquals,
-  clientOffsetInRect,
-  clientPointInRect,
   hitMilestoneDiamond,
   previewEndEquals,
   resolveChartHover,

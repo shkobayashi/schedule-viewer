@@ -153,7 +153,7 @@ import {
   reportStartupSettledViaTauri,
   requestApplicationQuitViaTauri,
 } from "../features/window/io/windowSessionIo";
-import { errorMessage } from "../model/errors";
+import { errorMessage } from "../shared/ui/errorMessage";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
   acceptOpenedScheduleViaTauri,
@@ -269,7 +269,7 @@ import {
   scrollXToPreserveVisibleBarSpan,
   scrollXToRevealTask,
   visibleBarSpanInChart,
-} from "../model/chartScroll";
+} from "../shared/chart-space/model/chartScroll";
 import {
   type DiffStripContentKind,
   type DiffStripView,

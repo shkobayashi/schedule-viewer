@@ -478,8 +478,7 @@ node:test と Vitest の試験名の表は置かない（識別はソースの `
 | `src/features/schedule-file/io/scheduleFileIo.ts` | Tauri とブラウザの I/O は未テスト |
 | `tasks.ts` | 末尾への追加と削除は未テスト。複製の直後挿入と先行の写しはテストしている |
 | `validationMessages.ts` | 文言の組み立ては未テスト |
-| `errors.ts` | `errors.test.ts` が `errorMessage` をテストする |
-| `timelineVisibleDays.ts` | 未テスト |
+| `src/shared/ui/errorMessage.ts` | `src/shared/ui/errorMessage.test.ts` が `errorMessage` をテストする |
 | `layoutSizes.ts` | `layoutSizes.test.ts` がヘッダー高さ（40px 基準と `scaledChartHeaderHeight` との一致）とマイルストンバンドの画面外カリング余白（40）をテストしている |
 | `src/components/`、`src/hooks/`、`App.tsx` | 検索、絞り込み、エラー表示、メニュー、パレット、ショートカットの DOM は `searchErrorKeys.dom.test.tsx` がテストしている。設定、階層、差分列の DOM は `settingsHierarchyDiff.dom.test.tsx` と `settingsDesktopChrome.dom.test.tsx` がテストしている。Issue #548 の `App.dom.test.tsx` は `App.tsx` 配線上で workspace 操作と外部反映を mock の Tauri・ディスクで見る。`App.flows.dom.test.tsx` は同じ条件でパレット、保存、取り消し、設定、書き出しなどの配線を追加で見る。`settingsHierarchyDiff.dom.test.tsx` はハーネス上の部品を見ており、`App.tsx` への配線までは見ない。Konva の描画、Tauri のダイアログ、ファイルの監視は手で確かめる。キーの判断、チャートの当たり、保存の直列化、起動の世代、監視の停止は純粋関数としてもテストしている |
 

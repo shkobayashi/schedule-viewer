@@ -18,7 +18,7 @@ import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import packageJson from "../../../package.json";
 import { SettingsCalendarSection } from "../../features/catalogs/components/SettingsCalendarSection";
 import type { SettingsCalendarSectionProps } from "../../features/catalogs/components/SettingsCalendarSection";
-import { errorMessage } from "../../model/errors";
+import { errorMessage } from "../../shared/ui/errorMessage";
 
 import { usesCommandKey } from "../../features/commands/model/shortcuts";
 import { ModalDialog } from "../../shared/ui/ModalDialog";

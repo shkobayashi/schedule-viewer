@@ -22,7 +22,7 @@ import { useTimelineSpacePanArm } from "./useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../../features/milestone/hooks/useTimelineMilestoneHover";
 import type { StatusItem } from "../../core/catalog/statusCatalog";
 import type { ColorItem } from "../../core/catalog/colorCatalog";
-import { visibleDayIndexRange } from "../../model/timelineVisibleDays";
+import { visibleDayIndexRange } from "../../shared/chart-space/model/chartScrollMap";
 import { filterTimelineBodyGuideLineMilestones } from "../../features/milestone/model/timelineBodyGuideMilestones";
 import { buildTimelineLightningPolyline } from "../../features/lightning-line/model/lightningPolyline";
 import { timelineDragDateChipMetrics } from "../../features/bar/model/timelineDragDateChipMetrics";

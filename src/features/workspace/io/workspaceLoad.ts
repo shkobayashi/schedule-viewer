@@ -35,7 +35,7 @@ import { SCHEDULE_FILE_NOT_FOUND } from "../../schedule-file/model/scheduleFileE
 import { MAX_SCHEDULE_BYTES } from "../../schedule-file/model/scheduleFileLimits";
 import { scheduleJsonFilename } from "../../schedule-file/model/scheduleFileName";
 import { schedulePathKey } from "../../schedule-file/model/schedulePathKey";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 
 export const WORKSPACE_MEMBERS_MAX_BYTES = 2 * 1024 * 1024;
 export const WORKSPACE_CALENDAR_MAX_BYTES = 2 * 1024 * 1024;

@@ -1,8 +1,8 @@
 // 責務: 系統モードの押下、スクロール、対象クリックを扱う。
 import { useCallback, useEffect, useRef } from "react";
 import type Konva from "konva";
+import { clientOffsetInRect } from "../../../shared/chart-space/model/chartClientMap";
 import {
-  clientOffsetInRect,
   hitTaskAnchor,
   type LinkModePointerButton,
   type LinkModePressSurface,

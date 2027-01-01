@@ -17,11 +17,6 @@ import type {
 } from "../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 
-export {
-  LAYOUT_BAR_HEIGHT,
-  LAYOUT_HEADER_HEIGHT,
-  LAYOUT_ROW_HEIGHT,
-} from "./layoutSizes";
 export const MIN_PX_PER_DAY = 3;
 export const MAX_PX_PER_DAY = 90;
 export const DEFAULT_PX_PER_DAY = 22;

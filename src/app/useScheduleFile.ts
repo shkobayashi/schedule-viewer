@@ -10,7 +10,7 @@ import type {
   SpeechBubble,
   TaskConnection,
 } from "../core/schedule/types";
-import { errorMessage } from "../model/errors";
+import { errorMessage } from "../shared/ui/errorMessage";
 import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { serializeScheduleDocument } from "../features/schedule-file/model/serializeScheduleDocument";
 import {

@@ -39,6 +39,14 @@ describe("isShiftAxisSwap", () => {
   it("is false when vertical and horizontal differ", () => {
     expect(isShiftAxisSwap(true, 5, 10)).toBe(false);
   });
+
+  it("is false when shift is on but only vertical delta is set", () => {
+    expect(isShiftAxisSwap(true, 0, 18)).toBe(false);
+  });
+
+  it("is false when shift is on but both deltas are zero", () => {
+    expect(isShiftAxisSwap(true, 0, 0)).toBe(false);
+  });
 });
 
 describe("resolveWheelScroll body", () => {
@@ -143,6 +151,14 @@ describe("resolveWheelScroll header", () => {
     });
   });
 
+  it("maps horizontal-only shift swap in the header to deltaX", () => {
+    expect(header({ deltaX: 33, deltaY: 0, shiftKey: true })).toEqual({
+      type: "scroll",
+      deltaScrollX: 33,
+      deltaScrollY: 0,
+    });
+  });
+
   // feature: NAV-01
   it("adds both axes under shift when they differ", () => {
     expect(header({ deltaX: 5, deltaY: 40, shiftKey: true })).toEqual({
@@ -175,6 +191,13 @@ describe("resolveWheelScroll zoom", () => {
     expect(body({ deltaX: 50, deltaY: -1, ctrlKey: true })).toEqual({
       type: "zoom",
       factor: 1.15,
+    });
+  });
+
+  it("zooms out when deltaY is zero", () => {
+    expect(body({ deltaY: 0, ctrlKey: true })).toEqual({
+      type: "zoom",
+      factor: 1 / 1.15,
     });
   });
 });

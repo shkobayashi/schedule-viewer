@@ -1,6 +1,6 @@
 // 責務: スケジュールの保存と別名保存を進め、失敗を知らせる。
 import { useCallback, useRef, useState } from "react";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import { parseScheduleText } from "../model/parseScheduleText";
 import { isTauri } from "@tauri-apps/api/core";
 import { DISK_HASH_MISMATCH } from "../model/scheduleFileErrors";

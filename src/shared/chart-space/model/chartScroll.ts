@@ -1,6 +1,9 @@
-import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
-import { clamp, parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
+// 責務: 今日位置、見える棒の区間、選択タスクへの横スクロール位置を求める。
+
+import { dateToContentX } from "./chartDateScale";
+import { clamp, parseDate } from "../../date/dates";
+import { daysBetween } from "../../date/utcDays";
+import { CHART_HEADER_HEIGHT } from "./chartLayoutTokens";
 
 /** 今日の日付がチャートの左寄りに見える横スクロール位置。期間外は端で止める。 */
 export function scrollXForToday(
@@ -11,12 +14,14 @@ export function scrollXForToday(
   viewportWidth: number,
 ): number {
   const maxScrollX = Math.max(0, totalDays * pxPerDay - viewportWidth);
+  /* Stryker disable next-line ConditionalExpression,EqualityOperator,LogicalOperator: maxScrollX が 0 のとき clamp も 0。pxPerDay が 0 以下なら maxScrollX は 0 */
   if (maxScrollX <= 0 || pxPerDay <= 0) return 0;
   const dayIdx = daysBetween(timelineStart, parseDate(todayIso));
+  /* Stryker disable next-line ConditionalExpression,EqualityOperator: dayIdx が 0 のとき dateToContentX は 0 で clamp 後も 0 */
   if (dayIdx < 0) return 0;
   if (dayIdx >= totalDays) return maxScrollX;
   const x = dateToContentX(timelineStart, parseDate(todayIso), pxPerDay);
-  return clamp(x - 40, 0, maxScrollX);
+  return clamp(x - CHART_HEADER_HEIGHT, 0, maxScrollX);
 }
 
 export type VisibleBarSpan = { visLeft: number; visRight: number };
@@ -28,6 +33,7 @@ export function visibleBarSpanInChart(
   scrollX: number,
   chartWidth: number,
 ): VisibleBarSpan | null {
+  /* Stryker disable next-line ConditionalExpression,EqualityOperator: chartWidth が 0 のときも重なり幅判定で null と同じ */
   if (chartWidth <= 0) return null;
   const viewLeft = scrollX;
   const viewRight = scrollX + chartWidth;
@@ -72,6 +78,7 @@ export function scrollXToRevealTask(
   viewportWidth: number,
 ): number {
   const maxScrollX = Math.max(0, totalDays * pxPerDay - viewportWidth);
+  /* Stryker disable next-line ConditionalExpression,EqualityOperator,LogicalOperator: maxScrollX が 0 のとき返り値は 0。pxPerDay が 0 以下なら maxScrollX は 0 */
   if (maxScrollX <= 0 || pxPerDay <= 0) return 0;
   const barLeft = dateToContentX(timelineStart, taskStart, pxPerDay);
   const barRight = barLeft + barWidthPx;
@@ -80,5 +87,5 @@ export function scrollXToRevealTask(
   if (barRight > viewLeft && barLeft < viewRight) {
     return currentScrollX;
   }
-  return clamp(barLeft - 40, 0, maxScrollX);
+  return clamp(barLeft - CHART_HEADER_HEIGHT, 0, maxScrollX);
 }

@@ -65,7 +65,7 @@ import {
   formatYearMonth,
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
-} from "../../../model/monthHeader";
+} from "../../../shared/chart-space/model/monthHeader";
 import { paletteFor, type ResolvedColorScheme } from "../../../shared/design/palette";
 
 export type ScheduleExportInput = {

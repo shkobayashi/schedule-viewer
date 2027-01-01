@@ -30,7 +30,7 @@ import {
 import {
   milestoneDiamondRectInBand,
   type TaskBarBodyRect,
-} from "../../../model/taskBarLayout";
+} from "../../../shared/chart-space/model/taskBarLayout";
 import { applyMilestoneEdit } from "../../milestone/model/milestones";
 import type {
   Category,

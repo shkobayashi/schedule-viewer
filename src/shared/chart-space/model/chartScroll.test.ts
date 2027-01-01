@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../shared/date/dates";
+import { parseDate } from "../../date/dates";
 import {
   scrollXForToday,
   scrollXToPreserveVisibleBarSpan,
@@ -25,12 +25,50 @@ describe("scrollXForToday", () => {
     const max = 30 * pxPerDay - width;
     expect(scrollXForToday("2026-05-15", start, 30, pxPerDay, width)).toBe(max);
   });
+
+  it("returns max scroll when today is the first day after the range and the viewport is narrower than the header", () => {
+    expect(scrollXForToday("2026-05-01", start, 30, pxPerDay, 20)).toBe(640);
+  });
+
+  it("returns max scroll when today is past the range and a narrow viewport would otherwise clamp short", () => {
+    expect(scrollXForToday("2026-05-02", start, 30, 8, 20)).toBe(220);
+  });
+
+  it("returns zero when the viewport is wider than the timeline", () => {
+    expect(scrollXForToday("2026-04-15", start, 5, pxPerDay, 500)).toBe(0);
+  });
+
+  it("returns zero when pxPerDay is negative", () => {
+    expect(scrollXForToday("2026-04-10", start, 30, -3, width)).toBe(0);
+  });
+
+  it("returns zero when pxPerDay is zero", () => {
+    expect(scrollXForToday("2026-04-10", start, 30, 0, width)).toBe(0);
+  });
+
+  it("returns zero when the timeline fits without scrolling even for a mid-range day", () => {
+    expect(scrollXForToday("2026-04-08", start, 10, pxPerDay, 400)).toBe(0);
+  });
+
+  it("scrolls for an in-range day before the right clamp", () => {
+    expect(scrollXForToday("2026-04-11", start, 30, pxPerDay, width)).toBe(
+      10 * pxPerDay - 40,
+    );
+  });
+
+  it("clamps today inside the left margin", () => {
+    expect(scrollXForToday("2026-04-02", start, 30, pxPerDay, width)).toBe(0);
+  });
 });
 
 describe("visibleBarSpanInChart", () => {
   // feature: EDIT-01
   it("returns null when the chart has no width", () => {
     expect(visibleBarSpanInChart(10, 200, 0, 0)).toBeNull();
+  });
+
+  it("returns null when the chart width is negative", () => {
+    expect(visibleBarSpanInChart(10, 200, 0, -2)).toBeNull();
   });
 
   // feature: EDIT-01
@@ -63,6 +101,28 @@ describe("visibleBarSpanInChart", () => {
     expect(visibleBarSpanInChart(80, 900, scrollX, chartWidth)).toEqual({
       visLeft: 80,
       visRight: scrollX + chartWidth,
+    });
+  });
+
+  it("returns null when overlap is thinner than one micro pixel", () => {
+    expect(visibleBarSpanInChart(12, 12 + 1e-7, 0, 400)).toBeNull();
+  });
+
+  it("returns null when overlap equals one micro pixel", () => {
+    expect(visibleBarSpanInChart(0, 1e-6, 0, 400)).toBeNull();
+  });
+
+  it("returns a span when overlap is barely wider than one micro pixel", () => {
+    expect(visibleBarSpanInChart(12, 12 + 2e-6, 0, 400)).toEqual({
+      visLeft: 12,
+      visRight: 12 + 2e-6,
+    });
+  });
+
+  it("returns a span when the chart is only one pixel wide", () => {
+    expect(visibleBarSpanInChart(0, 100, 0, 1)).toEqual({
+      visLeft: 0,
+      visRight: 1,
     });
   });
 });
@@ -199,6 +259,16 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
   it("keeps the left end one pixel inside when the span does not fit and would otherwise leave the chart", () => {
     expect(scrollXToPreserveVisibleBarSpan(400, 900, 0, 50, maxScrollX)).toBe(351);
   });
+
+  it("aligns the right edge when the span exactly matches the narrowed chart", () => {
+    expect(scrollXToPreserveVisibleBarSpan(220, 275, 180, 55, maxScrollX)).toBe(220);
+  });
+
+  it("uses the fit-right branch when span width equals narrowed width plus one micro pixel", () => {
+    expect(
+      scrollXToPreserveVisibleBarSpan(130, 185.000001, 88, 55, maxScrollX),
+    ).toBe(130);
+  });
 });
 
 describe("scrollXToRevealTask", () => {
@@ -239,5 +309,102 @@ describe("scrollXToRevealTask", () => {
         width,
       ),
     ).toBe(19 * pxPerDay - 40);
+  });
+
+  it("scrolls when the bar ends exactly at the viewport left edge", () => {
+    const taskStart = parseDate("2026-04-05");
+    const barWidth = 4 * pxPerDay;
+    const barLeft = 4 * pxPerDay;
+    const scrollX = barLeft + barWidth;
+    expect(
+      scrollXToRevealTask(
+        taskStart,
+        barWidth,
+        scrollX,
+        start,
+        totalDays,
+        pxPerDay,
+        width,
+      ),
+    ).toBe(barLeft - 40);
+  });
+
+  it("scrolls when the bar starts exactly at the viewport right edge", () => {
+    const taskStart = parseDate("2026-04-12");
+    const barWidth = 2 * pxPerDay;
+    const barLeft = 11 * pxPerDay;
+    const scrollX = barLeft - width;
+    expect(
+      scrollXToRevealTask(
+        taskStart,
+        barWidth,
+        scrollX,
+        start,
+        totalDays,
+        pxPerDay,
+        width,
+      ),
+    ).toBe(barLeft - 40);
+  });
+
+  it("returns zero when the viewport covers the whole timeline", () => {
+    const taskStart = parseDate("2026-04-20");
+    expect(
+      scrollXToRevealTask(
+        taskStart,
+        3 * pxPerDay,
+        50,
+        start,
+        8,
+        pxPerDay,
+        500,
+      ),
+    ).toBe(0);
+  });
+
+  it("returns zero when pxPerDay is negative", () => {
+    expect(
+      scrollXToRevealTask(
+        parseDate("2026-04-10"),
+        44,
+        12,
+        start,
+        30,
+        -5,
+        width,
+      ),
+    ).toBe(0);
+  });
+
+  it("returns zero when pxPerDay is zero", () => {
+    expect(
+      scrollXToRevealTask(
+        parseDate("2026-04-10"),
+        44,
+        12,
+        start,
+        30,
+        0,
+        width,
+      ),
+    ).toBe(0);
+  });
+
+  it("keeps scroll when the bar barely crosses the viewport interior", () => {
+    const taskStart = parseDate("2026-04-06");
+    const barWidth = 4 * pxPerDay;
+    const barLeft = 5 * pxPerDay;
+    const scrollX = barLeft + barWidth - 1;
+    expect(
+      scrollXToRevealTask(
+        taskStart,
+        barWidth,
+        scrollX,
+        start,
+        totalDays,
+        pxPerDay,
+        width,
+      ),
+    ).toBe(scrollX);
   });
 });

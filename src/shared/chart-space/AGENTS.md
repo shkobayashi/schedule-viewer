@@ -20,11 +20,11 @@
 
 内容 x と表示 x、日インデックスは [model/chartScrollMap.ts](model/chartScrollMap.ts)。
 
-クライアント座標と Stage の変換正本は [model/chartClientMap.ts](model/chartClientMap.ts)（`clientOffsetInRect` / `clientToStage` / `stageToClient`）。[src/model/chartHitTest.ts](../../model/chartHitTest.ts) は薄い皮として `clientOffsetInRect` などを再 export する。
+クライアント座標と Stage の変換正本は [model/chartClientMap.ts](model/chartClientMap.ts)（`clientOffsetInRect` / `clientToStage` / `stageToClient`）。呼び出しはこの正本を直接 import する。
 
 縦の内容 y と表示 y、Stage y は [model/chartVerticalMap.ts](model/chartVerticalMap.ts)。行の高さ定数（`LAYOUT_ROW_HEIGHT` など）は chart-space では触っていない。縦スクロール `scrollY` は `chartVerticalMap` と `createChartSpace` で扱う。
 
-UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である。chart-space の本番はこれを読み、[src/shared/date/dates.ts](../date/dates.ts) は読まない。
+UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である。chart-space の多くの本番は utcDays と chartDateScale だけを読む。[model/chartScroll.ts](model/chartScroll.ts) と [model/taskBarLayout.ts](model/taskBarLayout.ts) は横スクロールと日付列の都合で [src/shared/date/dates.ts](../date/dates.ts) の `parseDate` と `clamp` も読む。
 
 横の日付変換は `pxPerDay` と `scrollX` だけを見る。`uiScale` は見ない。日・週・月の 40/22/8 は `timeline.ts` に残る。
 
@@ -52,7 +52,7 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。対象と規則の正本は [eslint.config.js](../../../eslint.config.js) である。`src/features/row/` と `src/features/sidebar/` の本番ファイルには `chart-space/no-scroll-y-math-outside-helper` だけを掛ける。試験ファイルは対象外である。フォルダ全体のガードは、`src/shared/chart-space/` と、同ファイルがフォルダ全体を対象にした `src/features/<feature>/` に掛ける。後ろの機能フォルダには、マイルストンと同じ規則に `chart-space/no-scroll-y-math-outside-helper` を足す。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。一日幅（`pxPerDay` / `dayWidth`）、`scrollX`、`offsetY` については、識別子名だけでなく代入した別名でも直接の算術を止める。`getBoundingClientRect` と `getAbsolutePosition` は名前そのもの、数値リテラル 40 と 48 は値そのものを禁止する。
 
-`chartPxToDays` など変換モジュール（`chartDateScale.ts` ほか）での割り算と、`chartDaysToPx` の掛け算は対象外である。
+`chartPxToDays` など変換モジュール（`chartDateScale.ts`・`chartScroll.ts` ほか）での割り算と、`chartDaysToPx` の掛け算は対象外である。横スクロール位置の計算そのものも `chartScroll.ts` が担う。
 
 土台（5種類の座標変換、DOM 重ね部品、画面矩形の試験道具）はそろっている。二重定義を残さない。
 
@@ -78,6 +78,11 @@ ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出�
 | [model/chartLayers.ts](model/chartLayers.ts) | チャートに重ねるレイヤーの名前と、下から上への重なり順を定数で持つ。 |
 | [model/chartLayoutTokens.ts](model/chartLayoutTokens.ts) | 表示倍率を掛けて丸めたチャートのヘッダー高さと、CSS 変数名を返す。 |
 | [model/chartOverlayLayout.ts](model/chartOverlayLayout.ts) | チャート座標とレイヤーと寄せ方から、重ねる DOM の位置と z 順を計算する。 |
+| [model/chartScroll.ts](model/chartScroll.ts) | 今日位置、見える棒の区間、選択タスクへの横スクロール位置を求める。 |
 | [model/chartScrollMap.ts](model/chartScrollMap.ts) | チャート横方向の内容 x と表示 x の対応と、表示位置からの暦日・日インデックスを求める。 |
 | [model/chartVerticalMap.ts](model/chartVerticalMap.ts) | 内容 y と表示 y、Stage 上の y をチャート柱の中の位置へ写す。 |
+| [model/dragDateChipSize.ts](model/dragDateChipSize.ts) | 日付チップの幅と高さを、表示用の文字サイズから求める。 |
+| [model/monthHeader.ts](model/monthHeader.ts) | 月見出しの文字と、重ならない月ラベルだけを返す。 |
+| [model/taskBarLayout.ts](model/taskBarLayout.ts) | 日付列とマイルストン菱形の矩形を、チャート座標で求める。 |
+| [model/wheelScroll.ts](model/wheelScroll.ts) | ホイール操作を、チャートの拡大縮小か縦横スクロールへ振り分ける。 |
 <!-- feature-file-index:end -->

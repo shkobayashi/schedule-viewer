@@ -6,12 +6,6 @@ import {
 import { MILESTONE_LABEL_GAP, milestoneLabelWidth } from "../features/milestone/model/milestoneBandLayout";
 import type { ScheduleId } from "../core/schedule/types";
 
-export {
-  clientOffsetInRect,
-  clientPointInRect,
-  type ClientRectLike,
-} from "../shared/chart-space/model/chartClientMap";
-
 /** ひし形の当たり円が、見た目の半径へ足す余裕。 */
 const MILESTONE_HIT_SLOP = 2;
 

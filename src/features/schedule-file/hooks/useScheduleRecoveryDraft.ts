@@ -1,7 +1,7 @@
 // 責務: 未保存の編集を復旧用の控えへ書き、終了時に揃える。
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef } from "react";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import { parseScheduleText } from "../model/parseScheduleText";
 import { isTauri } from "@tauri-apps/api/core";
 import {

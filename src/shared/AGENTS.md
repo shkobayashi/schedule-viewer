@@ -21,6 +21,7 @@
 | メニューの位置 | メニューをアンカーの下へ置き、画面の端や右側のパネルと重ならないようずらす。 | `anchorBelowRect`、`menuShiftForRect`、`menuViewportShift`、`menuShiftForRectWithObstacles`、`collectContextMenuObstacles` | `src/shared/ui/anchoredMenu.ts` |
 | メニューのフォーカス | メニュー項目を端へ移し、↑↓ と Home/End で動かす。 | `menuItems`、`focusMenuEdge`、`moveMenuFocus` | `src/shared/ui/menuFocus.ts` |
 | 知らせの帯 | 短い知らせを画面の帯として出す。押せる帯にもできる。 | `AppToast` | `src/shared/ui/AppToast.tsx` |
+| 失敗メッセージ | 握りつぶした例外や文字列から、画面に出す文言を返す。 | `errorMessage` | `src/shared/ui/errorMessage.ts` |
 | 日付欄 | ISO 日付の入力とカレンダーからの選択を一か所で持つ。 | `DateInput` | `src/shared/ui/DateInput.tsx` |
 | ステータスの選択肢 | 渡されたステータス一覧と、一覧に無い現在値の表示名から option を並べる。 | `StatusOptions` | `src/shared/ui/StatusOptions.tsx` |
 | 日付カレンダーの位置 | 月のマスを作り、欄の下か上へカレンダーを置き、画面内へずらす。 | `monthCells`、`datePopoverAnchorTop`、`placeDatePopover`、`isDatePopoverTarget` | `src/shared/ui/datePopover.ts` |
@@ -31,6 +32,11 @@
 | 日付と横位置 | 暦日とチャートの横位置、一日幅と px の換算を行う。 | `dateToContentX`、`dateToViewportX`、`viewportXToDate`、`chartPxToDays`、`chartDaysToPx` | `src/shared/chart-space/model/chartDateScale.ts` |
 | チャート空間をまとめて使う | いまの原点・一日幅・スクロール・倍率から、日付と座標の変換をまとめて持つ。 | `createChartSpace`、`ChartSpace`、`ChartStageRects` | `src/shared/chart-space/model/chartDateScale.ts` |
 | 横スクロール | 内容 x と表示 x、表示位置からの暦日と日インデックスを求める。 | `contentXToViewportX`、`viewportXToContentX`、`chartDayIndexAtViewportX`、`isoDateAtChartX`、`timelineHeaderScrollAnchorDay`、`visibleDayIndexRange` | `src/shared/chart-space/model/chartScrollMap.ts` |
+| 横スクロール行為 | 今日位置、見える棒の区間、選択タスクへの横スクロール位置を求める。 | `scrollXForToday`、`visibleBarSpanInChart`、`scrollXToPreserveVisibleBarSpan`、`scrollXToRevealTask` | `src/shared/chart-space/model/chartScroll.ts` |
+| 月見出し | 月ラベルの文字と、重ならない月だけを返す。 | `formatYearMonth`、`monthHeaderLabelWidth`、`visibleMonthHeaderLabels` | `src/shared/chart-space/model/monthHeader.ts` |
+| 日付チップ寸法 | 日付チップの幅と高さを、表示用の文字サイズから求める。 | `dragDateChipSize` | `src/shared/chart-space/model/dragDateChipSize.ts` |
+| ホイール | ホイール操作を、チャートの拡大縮小か縦横スクロールへ振り分ける。 | `resolveWheelScroll`、`isShiftAxisSwap` | `src/shared/chart-space/model/wheelScroll.ts` |
+| 日付列と菱形矩形 | 日付列とマイルストン菱形の矩形を、チャート座標で求める。 | `dateColumnRectInHeader`、`milestoneMarkGroupX`、`milestoneDiamondRectInBand` | `src/shared/chart-space/model/taskBarLayout.ts` |
 | 縦位置 | 内容 y と表示 y、Stage 上の y をチャート柱の中の位置へ写す。 | `contentYToViewportY`、`viewportYToContentY`、`stageYToTimelineY`、`ChartStageKind` | `src/shared/chart-space/model/chartVerticalMap.ts` |
 | クライアント座標 | クライアント座標と Stage 相対、矩形内外の判定を行う。 | `clientOffsetInRect`、`clientPointInRect`、`clientToStage`、`stageToClient` | `src/shared/chart-space/model/chartClientMap.ts` |
 | ヘッダー高さ | 表示倍率を掛けて丸めたチャートのヘッダー高さと CSS 変数名を返す。 | `CHART_HEADER_HEIGHT`、`CHART_HEADER_HEIGHT_CSS_VAR`、`scaledChartHeaderHeight` | `src/shared/chart-space/model/chartLayoutTokens.ts` |

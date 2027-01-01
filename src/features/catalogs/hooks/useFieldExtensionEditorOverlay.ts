@@ -21,7 +21,7 @@ import type {
 } from "../../../core/catalog/fieldExtensionTypes";
 import type { FieldDefinitionDraft } from "../model/fieldDefinitionEdit";
 import { cloneFieldDefinitionDrafts } from "../model/fieldDefinitionEdit";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 
 export type WorkspaceFieldExtensionEditTarget = {
   pluginId: string;

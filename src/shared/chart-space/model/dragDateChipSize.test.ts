@@ -9,4 +9,11 @@ describe("dragDateChipSize", () => {
     expect(at22.width).toBeGreaterThan(at11.width * 1.5);
     expect(at22.height).toBeGreaterThan(at11.height);
   });
+
+  it("counts code point 255 as half width and 256 as full width", () => {
+    const half = dragDateChipSize("\u00ff", 10, 3, 2);
+    const full = dragDateChipSize("\u0100", 10, 3, 2);
+    expect(half.width).toBe(15);
+    expect(full.width).toBe(19);
+  });
 });
