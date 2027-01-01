@@ -12,7 +12,7 @@
 | 正式名 | ☰・macOS・パレット・右クリック・案内の共通ラベル（`src/shared/operations/operationLabels.ts` の `OPERATION_FORMAL`。右クリックは `operationLabelLink.ts` の `OPERATION_FORMAL_LINK` 経由） |
 | 略称 | ツールバーだけの短いラベル（同ファイルの `TOOLBAR_SHORT`） |
 | ツールバー | 画面上部ツールバー。略称がある操作は `TOOLBAR_SHORT`、それ以外は正式名 |
-| 右クリック | チャート／一覧のコンテキストメニュー（`src/operations/contextMenuItems.tsx`。操作 ID は `src/shared/operations/operationIds.ts`、ラベルは `src/shared/operations/operationLabelLink.ts` と `operationLabels.ts`） |
+| 右クリック | チャート／一覧のコンテキストメニュー。組み立ては `src/operations/contextMenuItems.tsx`。タスク行は `src/features/task-edit/operations/taskContextMenu.tsx`、マイルストンは `src/features/milestone/operations/milestoneContextMenu.tsx`、カテゴリ・グループ・見出しは `src/features/hierarchy-edit/operations/hierarchyContextMenu.tsx`。操作 ID は `src/shared/operations/operationIds.ts`、ラベルは `src/shared/operations/operationLabelLink.ts` と `operationLabels.ts` |
 | コマンドパレット | ⌘/Ctrl+K の一覧（`src/model/commandPalette.ts` の `label`。実行は `src/operations/dispatchPaletteCommand.ts`） |
 | ショートカット (Mac / Win) | キー割り当て（`src/model/shortcuts.ts` とメニューに出すヒント。未記載の入口は空） |
 | macOS メニュー | Tauri アプリメニュー（`src/hooks/useMacOSAppMenu.ts`。デスクトップ macOS のみ） |
