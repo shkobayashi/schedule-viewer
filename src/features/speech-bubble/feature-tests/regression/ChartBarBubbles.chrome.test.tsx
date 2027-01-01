@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MCP_TOOL_EXPLAIN_OVERLAY, MCP_TOOL_SET_VIEW } from "../../../../model/mcpToolNames";
+import { MCP_TOOL_EXPLAIN_OVERLAY, MCP_TOOL_SET_VIEW } from "../../../mcp/model/mcpToolNames";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

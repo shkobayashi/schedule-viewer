@@ -1,3 +1,4 @@
+// 責務: Pre-release の表示と保存可否を返す。
 import { compareReleaseVersions, parseReleaseVersion } from "./releaseVersion";
 
 const PRERELEASE_TAG_RE = /^v(\d+\.\d+\.\d+-(?:alpha|beta)\.\d+)$/i;

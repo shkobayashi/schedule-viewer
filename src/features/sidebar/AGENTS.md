@@ -13,7 +13,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 - **画面マウント** — `App.tsx`（`viewportRef` の所有、`useSidebarRowReorder` の呼び出し、hook の戻りを `Sidebar` へ渡す配線）
 - **可視行、固定段、並べ替え位置、握りドラッグの状態機械** — `src/features/row/` の `useSidebarRowReorder`。握りドラッグの描画は `Sidebar.tsx` が、渡された props で握り・非表示行・ゴーストを描く
 - **一覧の幅の計算と保存** — 計算は `src/features/settings/model/sidebarWidth.ts`。保存は `App.tsx` が `src/features/settings/io/sidebarWidth.ts` を呼ぶ。本機能は model だけを読む
-- **階層の縦線の本数** — `src/model/hierarchyGuide.ts`。描画は本機能の `components/HierarchyGuideRail.tsx`
+- **階層の縦線の本数** — 本機能の `model/hierarchyGuide.ts`。描画は本機能の `components/HierarchyGuideRail.tsx`
 - **担当とステータスの文言** — `src/features/catalogs/model/assigneeDisplay.ts` と `src/features/catalogs/model/statusDisplay.ts`
 - **吹き出しの重ね** — `src/features/speech-bubble/` のまま
 - **マイルストン帯の高さと超過判定** — `src/features/milestone/`
@@ -69,5 +69,6 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [hooks/useSidebarWheel.ts](hooks/useSidebarWheel.ts) | 一覧の上のホイールを onWheelRows へ渡す。 |
 | [hooks/useSidebarWidthResize.ts](hooks/useSidebarWidthResize.ts) | 一覧幅の境界のドラッグ、キー、ダブルクリックを扱う。 |
 | [model/columnChars.ts](model/columnChars.ts) | 左一覧の担当列とステータス列の表示幅用の文字数を、行全体から数える。 |
+| [model/hierarchyGuide.ts](model/hierarchyGuide.ts) | 階層行の縦線の本数と、折りたたみや絞り込みのあとの案内を返す。 |
 | [model/visibleRows.ts](model/visibleRows.ts) | 左一覧で描画する見える行の切り出しと、行レイヤの内容の高さを返す。 |
 <!-- feature-file-index:end -->

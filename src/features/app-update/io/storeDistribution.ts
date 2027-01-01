@@ -1,3 +1,4 @@
+// 責務: Microsoft Store 配布かどうかを Tauri から読む。
 import { invoke, isTauri } from "@tauri-apps/api/core";
 
 let cached: boolean | null = null;

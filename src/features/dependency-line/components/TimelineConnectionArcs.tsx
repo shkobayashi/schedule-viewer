@@ -1,7 +1,7 @@
 // 責務: タイムライン上の繋がり円弧とラベルを描画する。
 import { Group, Line, Text } from "react-konva";
-import type { ChartHover } from "../../../model/chartHitTest";
-import { collectTaskBarLabelObstacles } from "../../../model/chartTextMetrics";
+import type { ChartHover } from "../../bar/model/chartHitTest";
+import { collectTaskBarLabelObstacles } from "../../bar/model/chartTextMetrics";
 import {
   CONNECTION_HALO_STROKE_WIDTH,
   CONNECTION_STROKE_WIDTH,
@@ -14,7 +14,7 @@ import { duplicateMemberNamesFromCatalog } from "../../catalogs/model/assigneeDi
 import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
 import type { ChartPalette } from "../../../shared/design/palette";
 import type { PreparedTimelineConnectionArc } from "../model/timelinePreparedConnectionArcs";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type { ScheduleId } from "../../../core/schedule/types";
 import type { VisibleRow } from "../../row/model/visibleRow";

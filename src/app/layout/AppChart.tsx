@@ -36,8 +36,8 @@ import type {
 import type { MilestoneBandLayout } from "../../features/milestone/model/milestoneBandLayout";
 import { emptyTaskSelection } from "../../features/task-edit/model/taskSelection";
 import type { StickyLayout } from "../../features/row/model/stickyRows";
-import type { ChartPointer } from "../../model/chartHitTest";
-import type { TaskBarAnchor } from "../../model/chartTextMetrics";
+import type { ChartPointer } from "../../features/bar/model/chartHitTest";
+import type { TaskBarAnchor } from "../../features/bar/model/chartTextMetrics";
 import type { VisibleRow } from "../../features/row/model/visibleRow";
 import type { ResolvedColorScheme } from "../../shared/design/resolvedColorScheme";
 import type { useSchedule } from "../useSchedule";

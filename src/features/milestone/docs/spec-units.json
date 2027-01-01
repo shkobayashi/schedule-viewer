@@ -78,7 +78,7 @@
       "summary": "帯に出している名前と右端の年月ラベルが収まるまで、期間の右を延ばす。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "既存: `src/model/timelineRightPadding.test.ts#adds days when a visible milestone name extends past the base right edge`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover`、手動 TC-VIEW-04。",
+      "noMainFtReason": "既存: `src/features/milestone/model/timelineRightPadding.test.ts#adds days when a visible milestone name extends past the base right edge`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover`、手動 TC-VIEW-04。",
       "unitTestNotes": "—"
     },
     {

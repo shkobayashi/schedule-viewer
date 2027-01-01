@@ -29,7 +29,7 @@ import {
   HIERARCHY_GUIDE_RAIL_WIDTH_PX,
   SIDEBAR_ROW_GRIP_WIDTH_PX,
   hierarchyGuideSpecsForRows,
-} from "../../../model/hierarchyGuide";
+} from "../model/hierarchyGuide";
 import {
   explanationSidebarMarkByMilestoneGroup,
   explanationSidebarMarkByTask,

@@ -6,7 +6,7 @@ import {
   type DragDatePreview,
   type Rect as ChipRect,
 } from "../model/dragDates";
-import { TASK_HANDLE_WIDTH } from "../../../model/chartHitTest";
+import { TASK_HANDLE_WIDTH } from "../model/chartHitTest";
 import type { ChartPalette } from "../../../shared/design/palette";
 import { Group, Rect, Text } from "react-konva";
 

@@ -22,7 +22,7 @@ import { todayIso } from "../../../shared/date/dates";
 import {
   MCP_TOOL_FILE_ACTION,
   MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+} from "../model/mcpToolNames";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
 import { taskMatchesFilter } from "../../filter/model/taskFilters";
 import {

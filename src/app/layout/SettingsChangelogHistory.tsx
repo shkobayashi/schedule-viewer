@@ -5,7 +5,7 @@ import {
   bundledChangelogCategoryKey,
   parseBundledChangelogVersions,
   type BundledReleaseNotesVersion,
-} from "../../model/releaseNotes";
+} from "../../features/app-update/model/releaseNotes";
 
 const GITHUB_REPO = "shkobayashi/schedule-viewer";
 

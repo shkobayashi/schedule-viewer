@@ -14,7 +14,7 @@ import {
   dateToContentX,
   type ChartSpace,
 } from "../../../shared/chart-space/model/chartDateScale";
-import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_HEADER_HEIGHT } from "../../settings/model/layoutSizes";
 import type { DependencyLink } from "../../dependency-line/model/dependencyGraph";
 import {
   renderHtmlDependencyLinks,
@@ -45,7 +45,7 @@ import {
   hierarchyGuideSpecsForRows,
   renderHierarchyGuideSvg,
   type HierarchyGuideSpec,
-} from "../../../model/hierarchyGuide";
+} from "../../sidebar/model/hierarchyGuide";
 import type {
   Milestone,
   ScheduleId,
@@ -59,7 +59,7 @@ import {
   renderExportSpeechBubblesSvg,
 } from "../../speech-bubble/model/exportSpeechBubble";
 import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
-import { hatchPatternId, hatchPatternMarkup } from "../../../model/hatch";
+import { hatchPatternId, hatchPatternMarkup } from "../../bar/model/hatch";
 import { nonWorkingDayClipRects } from "../../../core/catalog/nonWorkingDay";
 import {
   formatYearMonth,

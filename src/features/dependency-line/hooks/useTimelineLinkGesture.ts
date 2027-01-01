@@ -7,8 +7,8 @@ import {
   type LinkModePointerButton,
   type LinkModePressSurface,
   resolveLinkModeGesture,
-} from "../../../model/chartHitTest";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+} from "../../bar/model/chartHitTest";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import {
   shouldFireTimelineLinkPointerClick,
   TIMELINE_LINK_DOUBLE_CLICK_MS,

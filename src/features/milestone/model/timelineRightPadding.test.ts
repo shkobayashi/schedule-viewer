@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { parseDate } from "../shared/date/dates";
-import { daysBetween } from "../shared/date/utcDays";
-import { monthHeaderLabelWidth } from "../shared/chart-space/model/monthHeader";
+import { parseDate } from "../../../shared/date/dates";
+import { daysBetween } from "../../../shared/date/utcDays";
+import { monthHeaderLabelWidth } from "../../../shared/chart-space/model/monthHeader";
 import {
   layoutMilestoneBand,
   MILESTONE_LABEL_GAP,
-} from "../features/milestone/model/milestoneBandLayout";
-import { computeTimelineRange } from "../core/schedule/timeline";
+} from "./milestoneBandLayout";
+import { computeTimelineRange } from "../../../core/schedule/timeline";
 import { extraTimelineDaysForRightEdge } from "./timelineRightPadding";
 import type {
   Category,
   Milestone,
   MilestoneGroup,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 const GRP = "e1000001-0000-4000-8000-000000000001";
 const MS = "00000000-0000-4000-8000-0000000000a1";

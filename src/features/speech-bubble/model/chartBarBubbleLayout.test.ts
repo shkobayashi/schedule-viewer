@@ -6,7 +6,7 @@ import {
   layoutChartBarBubblePaint,
   layoutVisibleChartBarBubblePaints,
 } from "./chartBarBubbleLayout";
-import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../../bar/model/timelineLiveAnchors";
 import type { SpeechBubble } from "../../../core/schedule/types";
 import type { VisibleRow } from "../../row/model/visibleRow";
 

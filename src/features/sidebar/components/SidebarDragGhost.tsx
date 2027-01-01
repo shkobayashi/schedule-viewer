@@ -1,7 +1,7 @@
 // 責務: 並べ替え中の半透明の行または塊を描く。
 import { useMemo, type CSSProperties } from "react";
 import { reorderDragBlockRows } from "../../row/model/reorderDragBlock";
-import { hierarchyGuideSpecsForDragBlock } from "../../../model/hierarchyGuide";
+import { hierarchyGuideSpecsForDragBlock } from "../model/hierarchyGuide";
 import type { SidebarColumnsPreference } from "../../settings/model/viewPreferences";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";

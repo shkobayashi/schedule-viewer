@@ -2,7 +2,7 @@
 import React, { useRef } from "react";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../../mcp/model/mcpToolNames";
 import { linkSpeechBubbleAddOffer } from "../model/chartLinkBubbleLayout";
 import { bubbleAttachPointOnBox } from "../model/bubbleLayout";
 import { documentToJsonString } from "../../../core/schedule/serialize";
@@ -20,19 +20,19 @@ import {
   hitTaskResizeEdge,
   taskBarContainsPoint,
   TASK_HANDLE_WIDTH,
-} from "../../../model/chartHitTest";
+} from "../../bar/model/chartHitTest";
 import { isBrokenLink } from "../../dependency-line/model/dependencyGraph";
 import {
   nearestLinkHit,
   pointOnPolylineAtRatio,
 } from "../../dependency-line/model/dependencyLineGeometry";
-import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../settings/model/layoutSizes";
 import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
 } from "../../dependency-line/model/timelineLinkPolylines";
 import { prepareTimelineConnectionArcs } from "../../dependency-line/model/timelinePreparedConnectionArcs";
-import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { TimelineLiveAnchor } from "../../bar/model/timelineLiveAnchors";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,

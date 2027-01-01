@@ -21,7 +21,7 @@ import {
 import { parseExplanationMarkColor } from "./explanationMarkColor";
 import { computeTimelineRange } from "../../../core/schedule/timeline";
 import { connectionArcGeometry } from "../../dependency-line/model/connectionArcGeometry";
-import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
+import type { TaskBarAnchor } from "../../bar/model/chartTextMetrics";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,

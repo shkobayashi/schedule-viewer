@@ -17,12 +17,12 @@ import {
 import { shouldCaptureNodeForMcp } from "../../mcp/model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
-import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../../bar/model/timelineLiveAnchors";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+} from "../../mcp/model/mcpToolNames";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import { DISPLAY_SCALE_LS_KEY } from "../../settings/model/uiScale";

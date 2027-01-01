@@ -1,6 +1,6 @@
 // 責務: キー押下から、アプリが実行する操作を決める。
 
-import type { ChartPointer } from "../../../model/chartHitTest";
+import type { ChartPointer } from "../../bar/model/chartHitTest";
 import {
   blocksBrowserShortcut,
   blocksEditShortcut,

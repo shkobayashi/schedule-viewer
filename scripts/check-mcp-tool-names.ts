@@ -5,7 +5,7 @@ import {
   MCP_READ_TOOL_NAMES,
   MCP_STDIN_ACTION_TOOL_NAMES,
   MCP_WINDOW_TARGET_TOOL_NAMES,
-} from "../src/model/mcpToolNames.ts";
+} from "../src/features/mcp/model/mcpToolNames.ts";
 
 function extractRustStrArray(source: string, constName: string): string[] {
   const re = new RegExp(
@@ -64,4 +64,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log("MCP tool names match between src/model/mcpToolNames.ts and mcp_tool_names.rs");
+console.log("MCP tool names match between src/features/mcp/model/mcpToolNames.ts and mcp_tool_names.rs");

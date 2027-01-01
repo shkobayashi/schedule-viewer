@@ -5,7 +5,7 @@ import {
   bumpMinor,
   bumpPatch,
   stripBetaSuffix,
-} from "../src/model/releaseVersion.ts";
+} from "../src/features/app-update/model/releaseVersion.ts";
 import {
   readPackageJsonVersion,
   writeProjectVersion,

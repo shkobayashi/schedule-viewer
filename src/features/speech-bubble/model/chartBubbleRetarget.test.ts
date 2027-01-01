@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../../bar/model/timelineLiveAnchors";
 import { parseDate } from "../../../shared/date/dates";
 import {
   buildChartBubbleRetargetContext,

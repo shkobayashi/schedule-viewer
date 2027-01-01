@@ -1,15 +1,17 @@
-import { parseDate } from "../shared/date/dates";
+// 責務: チャート上の棒ラベル文言と文字幅の見積もりを返す。
+import { parseDate } from "../../../shared/date/dates";
 import {
   assigneeSidebarLabel,
   resolveAssigneeRowDisplay,
-} from "../features/catalogs/model/assigneeDisplay";
-import type { Member, MemberId } from "../core/catalog/memberTypes";
-import { taskBarWidthPx } from "../core/schedule/timeline";
+} from "../../catalogs/model/assigneeDisplay";
+import type { Member, MemberId } from "../../../core/catalog/memberTypes";
+import { taskBarWidthPx } from "../../../core/schedule/timeline";
 import type {
   ScheduleId,
   Task,
-} from "../core/schedule/types";
-import type { VisibleRow } from "../features/row/model/visibleRow";
+} from "../../../core/schedule/types";
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export type TextObstacleRect = {
   left: number;
@@ -88,7 +90,7 @@ export function collectTaskBarLabelObstacles(
   const rects: TextObstacleRect[] = [];
   for (const row of rows) {
     if (row.type !== "task") continue;
-    const y = row.y - scrollY;
+    const y = contentYToViewportY(row.y, scrollY);
     if (y + rowHeight < 0 || y > bodyHeight) continue;
     const anchor = liveAnchors.get(row.task.id);
     const barLeft = anchor?.x ?? dateToX(parseDate(row.task.start));

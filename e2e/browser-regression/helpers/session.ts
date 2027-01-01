@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Page } from "playwright/test";
-import { clearScheduleViewerLocalStorageEvaluateSource } from "../../../src/model/devFreshStart.ts";
+import { clearScheduleViewerLocalStorageEvaluateSource } from "../../../src/app/devFreshStart.ts";
 
 const helperDir = path.dirname(fileURLToPath(import.meta.url));
 

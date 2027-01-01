@@ -5,7 +5,7 @@ import {
   hierarchyCollapseKey,
   groupCollapseKey,
 } from "../../row/model/rows";
-import type { HierarchyGuideSpec } from "../../../model/hierarchyGuide";
+import type { HierarchyGuideSpec } from "../model/hierarchyGuide";
 import { HierarchyGuideRail } from "./HierarchyGuideRail";
 import { CollapseButton } from "./CollapseButton";
 import { RowGrip } from "./RowGrip";

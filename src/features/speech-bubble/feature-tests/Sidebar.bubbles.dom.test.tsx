@@ -48,7 +48,7 @@ import {
   MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+} from "../../mcp/model/mcpToolNames";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 import { buildScheduleHtml } from "../../export/model/exportHtml";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";

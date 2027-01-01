@@ -1,18 +1,23 @@
-import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
-import { addUtcMonths, parseDate, utcMonthStart } from "../shared/date/dates";
-import { addDays } from "../shared/date/utcDays";
-import { formatYearMonth, monthHeaderLabelWidth } from "../shared/chart-space/model/monthHeader";
+// 責務: マイルストン名が右端を越えるときに足す日数を返す。
+import {
+  chartDaysToPx,
+  chartPxToDays,
+  dateToContentX,
+} from "../../../shared/chart-space/model/chartDateScale";
+import { addUtcMonths, parseDate, utcMonthStart } from "../../../shared/date/dates";
+import { addDays } from "../../../shared/date/utcDays";
+import { formatYearMonth, monthHeaderLabelWidth } from "../../../shared/chart-space/model/monthHeader";
 import {
   layoutMilestoneBand,
   MILESTONE_LABEL_GAP,
   type MilestoneLayoutMode,
-} from "../features/milestone/model/milestoneBandLayout";
-import type { GridTier } from "../core/schedule/timeline";
+} from "./milestoneBandLayout";
+import type { GridTier } from "../../../core/schedule/timeline";
 import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
-} from "../core/schedule/types";
+} from "../../../core/schedule/types";
 
 const MONTH_LABEL_OFFSET_X = 6;
 const MAX_PADDING_ITERATIONS = 24;
@@ -38,7 +43,7 @@ function milestoneNameWidthPx(name: string, fontSize: number): number {
 
 function neededContentRightPx(input: TimelineRightPaddingInput): number {
   const pxPerDay = Math.max(input.pxPerDay, 0.5);
-  const baseContentWidth = input.baseTotalDays * pxPerDay;
+  const baseContentWidth = chartDaysToPx(input.baseTotalDays, pxPerDay);
   let neededRight = baseContentWidth;
 
   const band = layoutMilestoneBand(
@@ -98,14 +103,14 @@ export function extraTimelineDaysForRightEdge(
 
   for (let iter = 0; iter < MAX_PADDING_ITERATIONS; iter += 1) {
     const totalDays = input.baseTotalDays + extraDays;
-    const contentWidth = totalDays * pxPerDay;
+    const contentWidth = chartDaysToPx(totalDays, pxPerDay);
     const neededRight = neededContentRightPx({
       ...input,
       baseTotalDays: totalDays,
     });
     const deficit = neededRight - contentWidth;
     if (deficit <= 0) break;
-    const add = Math.ceil(deficit / pxPerDay);
+    const add = Math.ceil(chartPxToDays(deficit, pxPerDay));
     if (add <= 0) break;
     extraDays += add;
   }

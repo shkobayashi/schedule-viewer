@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { Group, Layer, Line, RegularPolygon, Shape, Stage, Text } from "react-konva";
 import type Konva from "konva";
-import { milestoneMarkHit } from "../../../model/chartHitTest";
+import { milestoneMarkHit } from "../../bar/model/chartHitTest";
 import { KONVA_FONT_FAMILY } from "../../../shared/design/fontStack";
 import {
   MILESTONE_GUIDE_DASH,
@@ -30,7 +30,7 @@ import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKo
 import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
 import { clientToStage } from "../../../shared/chart-space/model/chartClientMap";
 import { milestoneDragDeltaDays } from "../model/milestoneDragDeltaDays";
-import { MILESTONE_BAND_OFFSCREEN_CULL_PX } from "../../../model/layoutSizes";
+import { MILESTONE_BAND_OFFSCREEN_CULL_PX } from "../../settings/model/layoutSizes";
 
 /** Konva の dblClickWindow と同じ。 */
 const MILESTONE_GUIDE_CLICK_DELAY_MS = 400;

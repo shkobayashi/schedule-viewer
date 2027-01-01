@@ -1,8 +1,8 @@
 // 責務: タスク棒本体のポインタ移動ドラッグと確定・キャンセル・MCP 世代ガードを扱う。
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import type Konva from "konva";
-import { TASK_DRAG_THRESHOLD_PX } from "../../../model/chartHitTest";
-import { captureMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
+import { TASK_DRAG_THRESHOLD_PX } from "../model/chartHitTest";
+import { captureMcpInProgressGeneration } from "../../mcp/model/mcpInProgressInvalidation";
 import { chartDaysToPx } from "../../../shared/chart-space/model/chartDateScale";
 import { dragMoveDeltaDays, type DragBarGeometry } from "../model/dragDates";
 import { shouldApplyTimelineDragCommit } from "../model/timelineDragCommit";

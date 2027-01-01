@@ -44,6 +44,7 @@ model・io・hooks・docs の分担と依存の向きは [docs/architecture.md](
 | [hooks/useMcpActionExecutor.ts](hooks/useMcpActionExecutor.ts) | 画面の操作を MCP の実行口へ渡し、ファイルと見方の要求を実行する。 |
 | [hooks/useMcpScreenBridge.ts](hooks/useMcpScreenBridge.ts) | 画面橋の要求を受け、読み取りと置き換えと操作を実行して応答する。 |
 | [io/jsonSkills.ts](io/jsonSkills.ts) | JSON 作成スキルを Tauri で置くか外す。 |
+| [io/mcpOpenNewWindowDiagnostic.ts](io/mcpOpenNewWindowDiagnostic.ts) | 新しいウィンドウを開く MCP 操作の診断を記録する。 |
 | [io/mcpRegistration.ts](io/mcpRegistration.ts) | MCP の登録用 JSON を実行ファイルのパスから作る。 |
 | [io/readScreenSkill.ts](io/readScreenSkill.ts) | 画面の状態を読むスキルを Tauri で置くか外す。 |
 | [model/captureMainForMcp.ts](model/captureMainForMcp.ts) | MCP の読み取り用に本体の PNG を取り、説明の印を外す。 |
@@ -52,9 +53,11 @@ model・io・hooks・docs の分担と依存の向きは [docs/architecture.md](
 | [model/mcpCalendarAction.ts](model/mcpCalendarAction.ts) | MCP のカレンダー操作を検証し、保存計画を返す。 |
 | [model/mcpCatalogAction.ts](model/mcpCatalogAction.ts) | MCP のカタログ操作の内容を検証する。 |
 | [model/mcpEditPlan.ts](model/mcpEditPlan.ts) | MCP の編集計画を検証し、文書へ適用する。 |
+| [model/mcpInProgressInvalidation.ts](model/mcpInProgressInvalidation.ts) | MCP 読み取り中の世代を保持し、古い確定を判定する。 |
 | [model/mcpOperationGate.ts](model/mcpOperationGate.ts) | MCP 操作の拒否条件と、画面が操作途中かを判定する。 |
 | [model/mcpScreenBridgeSnap.ts](model/mcpScreenBridgeSnap.ts) | 画面橋の控えから読み取り用の欄を組み立てる。 |
 | [model/mcpSetView.ts](model/mcpSetView.ts) | MCP の set_view の要求を検証し、見方の差分を返す。 |
+| [model/mcpToolNames.ts](model/mcpToolNames.ts) | MCP ツール名の定数を置く。 |
 | [model/mcpVisible.ts](model/mcpVisible.ts) | MCP の読み取りで見える行と範囲を決める。 |
 | [model/replaceSchedule.ts](model/replaceSchedule.ts) | MCP の replace_schedule の入力を検証し、置き換えの可否を返す。 |
 | [model/screenContext.ts](model/screenContext.ts) | MCP の読み取り応答を画面の状態から組み立てる。 |

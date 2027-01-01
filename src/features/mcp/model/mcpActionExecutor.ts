@@ -19,7 +19,7 @@ import {
   MCP_TOOL_OPEN_NEW_WINDOW,
   MCP_TOOL_SET_PREFERENCES,
   MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+} from "./mcpToolNames";
 import {
   applyExplanationPatternToDocument,
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,

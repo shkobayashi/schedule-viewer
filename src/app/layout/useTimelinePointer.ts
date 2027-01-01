@@ -20,7 +20,7 @@ import {
   type ChartHover,
   type ChartPointer,
   type ChartTaskAnchor,
-} from "../../model/chartHitTest";
+} from "../../features/bar/model/chartHitTest";
 import type { LinkPolyline } from "../../features/dependency-line/model/dependencyLineGeometry";
 import type { ScheduleId } from "../../core/schedule/types";
 

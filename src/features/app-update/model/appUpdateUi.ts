@@ -1,3 +1,4 @@
+// 責務: 更新知らせの画面状態を返す。
 import { normalizeVersionLabel } from "./releaseNotes";
 
 export type ApplicationUpdateUiPhase =

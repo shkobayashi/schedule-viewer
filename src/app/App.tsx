@@ -43,7 +43,7 @@ import {
 } from "../features/speech-bubble/model/chartMilestoneBubbleLayout";
 import { linkSpeechBubbleAddOffer } from "../features/speech-bubble/model/chartLinkBubbleLayout";
 import { connectionPairKey } from "../features/dependency-line/model/connectionGraph";
-import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../features/bar/model/timelineLiveAnchors";
 import {
   contextMenuTarget,
   type ContextMenuState,
@@ -228,10 +228,10 @@ import {
 } from "../features/workspace/io/workspaceLoad";
 import { useSchedule } from "./useSchedule";
 import { useAppUpdateFlow } from "../features/app-update/hooks/useAppAutoUpdate";
-import { readStoreDistribution } from "../model/storeDistribution";
+import { readStoreDistribution } from "../features/app-update/io/storeDistribution";
 import { getVersion } from "@tauri-apps/api/app";
-import { pickSaveableBetaVersion } from "../model/betaRelease";
-import { normalizeVersionLabel } from "../model/releaseNotes";
+import { pickSaveableBetaVersion } from "../features/app-update/model/betaRelease";
+import { normalizeVersionLabel } from "../features/app-update/model/releaseNotes";
 import {
   fetchBetaReleaseTagsViaTauri,
   saveBetaInstallerViaTauri,
@@ -264,7 +264,7 @@ import {
   collapsedSetFromIds,
   defaultScheduleFilterViewState,
 } from "../features/filter/model/scheduleFilterPersistence";
-import type { TaskBarAnchor } from "../model/chartTextMetrics";
+import type { TaskBarAnchor } from "../features/bar/model/chartTextMetrics";
 import {
   scrollXToPreserveVisibleBarSpan,
   scrollXToRevealTask,
@@ -336,7 +336,7 @@ import {
   type MilestoneBandLayout,
 } from "../features/milestone/model/milestoneBandLayout";
 import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
-import type { ChartPointer } from "../model/chartHitTest";
+import type { ChartPointer } from "../features/bar/model/chartHitTest";
 import { useStickyRowLayout } from "../features/row/hooks/useStickyRowLayout";
 import { useSidebarRowReorder } from "../features/row/hooks/useSidebarRowReorder";
 import {
@@ -346,13 +346,13 @@ import {
 import {
   LAYOUT_HEADER_HEIGHT,
   scaledLayoutSizes,
-} from "../model/layoutSizes";
+} from "../features/settings/model/layoutSizes";
 import {
   computeTimelineRange,
   gridTier,
   taskBarWidthPx,
 } from "../core/schedule/timeline";
-import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
+import { extraTimelineDaysForRightEdge } from "../features/milestone/model/timelineRightPadding";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

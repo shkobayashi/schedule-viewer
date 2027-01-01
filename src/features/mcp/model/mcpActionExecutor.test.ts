@@ -3,7 +3,7 @@ import {
   executeMcpActionTool,
   type McpActionExecutorContext,
 } from "./mcpActionExecutor";
-import { MCP_TOOL_APPLY_EXPLANATION_PATTERN } from "../../../model/mcpToolNames";
+import { MCP_TOOL_APPLY_EXPLANATION_PATTERN } from "./mcpToolNames";
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
