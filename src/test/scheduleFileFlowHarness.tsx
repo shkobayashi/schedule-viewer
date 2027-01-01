@@ -17,7 +17,10 @@ import { RecoveryConflictDialog } from "../features/schedule-file/components/Rec
 import { RecoveryInvalidDialog } from "../features/schedule-file/components/RecoveryInvalidDialog";
 import { MissingScheduleFileDialog } from "../features/schedule-file/components/MissingScheduleFileDialog";
 import { StatusBar } from "../components/StatusBar";
-import { useAppKeyboard } from "../hooks/useAppKeyboard";
+import { useAppKeyboard } from "../features/commands/hooks/useAppKeyboard";
+import { writeDisplayScalePreference } from "../features/settings/io/uiScale";
+import { requestApplicationQuitViaTauri } from "../features/window/io/windowSessionIo";
+import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useScheduleFile } from "../hooks/useScheduleFile";
 import { useSchedule } from "../hooks/useSchedule";
 import { useMemberCatalog } from "../features/catalogs/hooks/useMemberCatalog";
@@ -241,6 +244,11 @@ export const ScheduleFileFlowHarness = forwardRef<
     displayScalePreferenceRef: { current: "auto" },
     uiScaleRef: { current: 1 },
     onDisplayScaleChange: () => {},
+    writeDisplayScalePreference,
+    requestApplicationQuit: () => {
+      void requestApplicationQuitViaTauri();
+    },
+    isSpeechBubbleDragInteractionLocked,
     onOpenShortcuts: () => {},
     visibleRows: schedule.visibleRows,
     selectTask: (taskId) =>
