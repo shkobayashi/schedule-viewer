@@ -1,6 +1,6 @@
 # スケジュールファイル機能（`src/features/schedule-file/`）
 
-スケジュール JSON の読み込み前検証と、検証エラーの日本語整形はこのディレクトリに置く。JSON の解析、直列化、ファイル名、ブラウザと Tauri の読み書きは、いまは `src/model/scheduleFile.ts` に残る。Tauri 呼び出しは段階 5 までそこに残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`）。
+スケジュール JSON の読み込み前検証、検証エラーの日本語整形、文字列の解析はこのディレクトリに置く。直列化、ファイル名、ブラウザと Tauri の読み書きは、いまは `src/model/scheduleFile.ts` に残る。Tauri 呼び出しは段階 5 までそこに残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`）。
 
 ## 層と依存
 
@@ -8,12 +8,12 @@
 
 ## 外に残る接点
 
-次は種類だけ列挙する。読み込み前検証の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+次は種類だけ列挙する。読み込み前検証と解析の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
 
-- **ファイル解析** — `src/model/scheduleFile.ts` の `parseScheduleText` が読み込み前検証を呼ぶ
-- **検証スクリプト** — `scripts/check-schedule.ts` と `scripts/validate-schedule-cli.ts` が同じ検証を呼ぶ
+- **ファイル読み込み** — `useScheduleFile.ts` と `App.tsx` が解析結果を受け取る。Tauri とブラウザの読み書きは `src/model/scheduleFile.ts` に残る
+- **検証スクリプト** — `scripts/check-schedule.ts` と `scripts/validate-schedule-cli.ts` が読み込み前検証を呼ぶ
 - **持ち出しスキル** — write-schedule の検証バンドルが同じ検証を含む
-- **他機能** — task-edit、hierarchy-edit、dependency-line、diff が検証エラーの日本語整形を呼ぶ。diff は合成後の文書検証も呼ぶ
+- **他機能** — task-edit、hierarchy-edit、dependency-line、diff が検証エラーの日本語整形を呼ぶ。diff と mcp は解析も呼ぶ
 - **残る試験** — 読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る
 
 ## import 境界
@@ -22,7 +22,7 @@
 
 ## 試験の置き場
 
-`model/validateSchedule.ts` は専用の単体試験を置かない。読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る。
+単体試験は、触った本番ファイルの隣に置く。`model/validateSchedule.ts` は専用の単体試験を置かない。読み込み前検証の試験は、いまは `src/model/` と他機能の試験に残る。`model/playgroundParse.test.ts` は playground の解析試験で、対応する本番は `model/parseScheduleText.ts` である。
 
 ## ファイル索引
 
@@ -31,5 +31,6 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [model/parseScheduleText.ts](model/parseScheduleText.ts) | スケジュール JSON の文字列を解析し、検証済み文書と正規化 JSON を返す。 |
 | [model/validateSchedule.ts](model/validateSchedule.ts) | スケジュール JSON の読み込み前検証と、検証エラーの日本語整形を扱う。 |
 <!-- feature-file-index:end -->

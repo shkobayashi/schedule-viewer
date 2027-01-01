@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../core/schedule/types";
 import type { HeadlessSchedule } from "./headlessScheduleSession";
 

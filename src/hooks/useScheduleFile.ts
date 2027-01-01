@@ -12,13 +12,13 @@ import type {
   TaskConnection,
 } from "../core/schedule/types";
 import { errorMessage } from "../model/errors";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,
   isTauri,
   openScheduleViaBrowserInput,
   openScheduleViaTauri,
-  parseScheduleText,
   scheduleJsonFilename,
   scheduleParentDirectory,
   serializeScheduleDocument,

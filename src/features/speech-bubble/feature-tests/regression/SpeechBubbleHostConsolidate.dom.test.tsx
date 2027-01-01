@@ -6,7 +6,7 @@ import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
 } from "../../../../model/mcpToolNames";
-import { parseScheduleText } from "../../../../model/scheduleFile";
+import { parseScheduleText } from "../../../schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../../../../core/schedule/types";
 import {
   lastMcpReplyText,

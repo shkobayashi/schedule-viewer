@@ -20,11 +20,13 @@ import {
   shouldKeepExternalReloadConfirmation,
 } from "../../model/scheduleExternalReload";
 import {
+  parseScheduleText,
+  type ParseScheduleResult,
+} from "../../features/schedule-file/model/parseScheduleText";
+import {
   acknowledgeScheduleFileContentsViaTauri,
   hashTextSha256,
   isTauri,
-  parseScheduleText,
-  type ParseScheduleResult,
   pollScheduleFileUpdateViaTauri,
 } from "../../model/scheduleFile";
 

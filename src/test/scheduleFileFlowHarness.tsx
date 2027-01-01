@@ -26,7 +26,7 @@ import { useColorCatalog } from "../features/catalogs/hooks/useColorCatalog";
 import { useColorCatalogEditorOverlay } from "../features/catalogs/hooks/useColorCatalogEditorOverlay";
 import { useFieldExtensionCatalog } from "../features/catalogs/hooks/useFieldExtensionCatalog";
 import { useFieldExtensionEditorOverlay } from "../features/catalogs/hooks/useFieldExtensionEditorOverlay";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { BUILTIN_STATUS_ITEMS } from "../core/catalog/statusCatalog";
 import { listTasks } from "../core/schedule/listTasks";
 import { findTaskInDocument } from "../core/schedule/hierarchy";

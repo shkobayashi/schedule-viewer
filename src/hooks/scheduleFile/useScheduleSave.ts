@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { errorMessage } from "../../model/errors";
+import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
 import {
   DISK_HASH_MISMATCH,
   checkScheduleFileChangedViaTauri,
   downloadScheduleJson,
   isTauri,
-  parseScheduleText,
   saveScheduleViaTauri,
   suggestedJsonFilename,
 } from "../../model/scheduleFile";

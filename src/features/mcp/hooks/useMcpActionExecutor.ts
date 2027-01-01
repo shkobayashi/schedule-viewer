@@ -22,8 +22,8 @@ import {
   readDroppedScheduleFileViaTauri,
 } from "../../../model/windowSession";
 import { beginMcpWindowCloseUnregisterWait } from "../../../hooks/useWindowSession";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import {
-  parseScheduleText,
   saveScheduleAtPathViaTauri,
   checkScheduleFileChangedViaTauri,
   DISK_HASH_MISMATCH,

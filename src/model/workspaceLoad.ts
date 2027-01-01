@@ -31,9 +31,9 @@ import type {
   WorkspaceWindowBinding,
 } from "../core/catalog/workspaceTypes";
 import type { FieldExtensionDocument } from "../core/catalog/fieldExtensionTypes";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import {
   MAX_SCHEDULE_BYTES,
-  parseScheduleText,
   SCHEDULE_FILE_NOT_FOUND,
   scheduleJsonFilename,
 } from "./scheduleFile";

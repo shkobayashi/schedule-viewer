@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SCHEDULE_SAVE_ERROR_DIALOG_TITLE } from "./useScheduleSave";
 import { documentToJsonString } from "../../core/schedule/serialize";
-import { parseScheduleText } from "../../model/scheduleFile";
+import { parseScheduleText } from "../../features/schedule-file/model/parseScheduleText";
 import {
   FileSaveFlowHarness,
   type FileSaveFlowHandle,

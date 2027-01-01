@@ -5,7 +5,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
   CHART_BAR_BUBBLE,

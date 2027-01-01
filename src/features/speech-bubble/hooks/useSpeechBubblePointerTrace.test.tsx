@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import { parseScheduleText } from "../../../model/scheduleFile";
+import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import { BUBBLE_MOVE_THRESHOLD_PX } from "../model/speechBubbleGesture";
 import {
   getSpeechBubblePointerTraceEntries,

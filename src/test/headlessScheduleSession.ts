@@ -39,7 +39,7 @@ import {
 import { removeBubblesForDeletedRows } from "../features/speech-bubble/model/bubbles";
 import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";
 import { computeVisibleRows } from "../features/row/model/rows";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
 import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../features/diff/model/scheduleDiff";
 import { resolveScheduleTitleCommit } from "../features/task-edit/model/scheduleTitleEdit";
 import { documentToJsonString } from "../core/schedule/serialize";

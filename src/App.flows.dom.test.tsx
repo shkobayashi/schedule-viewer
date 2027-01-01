@@ -15,7 +15,7 @@ import {
   ROW_DENSITY_LS_KEY,
 } from "./features/settings/model/viewPreferences";
 import { getDesktopWindowDisplayCache } from "./model/windowDisplayState";
-import { parseScheduleText } from "./model/scheduleFile";
+import { parseScheduleText } from "./features/schedule-file/model/parseScheduleText";
 import {
   expandSidebarUntilTask,
   installMatchMedia,
