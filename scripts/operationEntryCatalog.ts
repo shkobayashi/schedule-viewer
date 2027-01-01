@@ -7,7 +7,7 @@ import {
   HAMBURGER_MENU_MID_ROWS,
   HAMBURGER_MENU_TAIL_ROWS,
   SHARED_FILE_MENU_ROWS,
-} from "../src/model/appMenuStructure.ts";
+} from "../src/features/commands/model/appMenuStructure.ts";
 import { buildCommandPaletteItems, type CommandPaletteContext } from "../src/features/commands/model/commandPalette.ts";
 import { commandPaletteCommandShortcut } from "../src/features/commands/model/commandPaletteShortcuts.ts";
 import type { CommandPaletteCommandId } from "../src/features/commands/model/commandPalette.ts";
@@ -40,7 +40,7 @@ import {
   shortcutReferenceRows,
   undoShortcutHint,
   viewTierShortcutHint,
-} from "../src/model/shortcuts.ts";
+} from "../src/features/commands/model/shortcuts.ts";
 import {
   CONTEXT_MENU_FIXED_LABEL,
   contextMenuLabel,

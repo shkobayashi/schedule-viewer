@@ -1,4 +1,6 @@
-import type { ScheduleId } from "../core/schedule/types";
+// 責務: ショートカットの判定と、画面に出すキー文言を返す。
+
+import type { ScheduleId } from "../../../core/schedule/types";
 
 export type AppShortcut =
   | "save"
