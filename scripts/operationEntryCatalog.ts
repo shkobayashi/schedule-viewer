@@ -19,8 +19,8 @@ import {
   mcpToolRejectsWindowArgument,
 } from "../src/model/mcpToolNames.ts";
 import { recentMenuCommandPalettePrefix } from "../src/features/schedule-file/model/recentFilesMenu.ts";
-import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../src/model/operationLabels.ts";
-import { lineagePaletteLabel } from "../src/model/operationLabels.ts";
+import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../src/shared/operations/operationLabels.ts";
+import { lineagePaletteLabel } from "../src/shared/operations/operationLabels.ts";
 import { recentFileCommandPaletteLabel } from "../src/features/schedule-file/model/recentFiles.ts";
 import {
   chartScrollShortcutHint,
@@ -44,8 +44,8 @@ import {
 import {
   CONTEXT_MENU_FIXED_LABEL,
   contextMenuLabel,
-} from "../src/operations/operationLabelLink.ts";
-import { OPERATION_ID } from "../src/operations/operationIds.ts";
+} from "../src/shared/operations/operationLabelLink.ts";
+import { OPERATION_ID } from "../src/shared/operations/operationIds.ts";
 
 const MCP_FILE_ACTIONS = [
   "open",

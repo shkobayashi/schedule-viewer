@@ -718,6 +718,7 @@ export default tseslint.config(
       "src/shared/*.{ts,tsx}",
       "src/shared/date/**/*.{ts,tsx}",
       "src/shared/design/**/*.{ts,tsx}",
+      "src/shared/operations/**/*.{ts,tsx}",
       "src/shared/ui/**/*.{ts,tsx}",
       "src/shared/chart-space/*.{ts,tsx}",
     ],

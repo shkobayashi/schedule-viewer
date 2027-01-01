@@ -25,6 +25,7 @@
 | 日付カレンダーの位置 | 月のマスを作り、欄の下か上へカレンダーを置き、画面内へずらす。 | `monthCells`、`datePopoverAnchorTop`、`placeDatePopover`、`isDatePopoverTarget` | `src/shared/ui/datePopover.ts` |
 | 入力欄の判定 | 文字を入力する欄かどうかを、要素の種類と input の type から決める。 | `isTextEntryElement` | `src/shared/ui/textSelectionLock.ts` |
 | 文字選択の止め | 入力欄の外では文字の反転とドラッグ開始を止め、押したときに選択範囲を消す。 | `useTextSelectionLock` | `src/shared/ui/useTextSelectionLock.ts` |
+| 操作 ID とラベル | 複数箇所が読む操作 ID と正式名・右クリックラベルを一か所で持つ。入口定義は置かない。 | `OPERATION_ID`、`OPERATION_FORMAL`、`contextMenuLabel` | `src/shared/operations/operationIds.ts`、`src/shared/operations/operationLabels.ts`、`src/shared/operations/operationLabelLink.ts` |
 | チャートの座標の型 | 内容座標、表示座標、Stage 相対、Konva 絶対座標、クライアント座標を型で区別する。 | `ChartContentPoint`、`ChartViewportPoint`、`ChartStagePoint`、`KonvaAbsolutePoint`、`ClientPoint` | `src/shared/chart-space/model/chartCoordinates.ts` |
 | 日付と横位置 | 暦日とチャートの横位置、一日幅と px の換算を行う。 | `dateToContentX`、`dateToViewportX`、`viewportXToDate`、`chartPxToDays`、`chartDaysToPx` | `src/shared/chart-space/model/chartDateScale.ts` |
 | チャート空間をまとめて使う | いまの原点・一日幅・スクロール・倍率から、日付と座標の変換をまとめて持つ。 | `createChartSpace`、`ChartSpace`、`ChartStageRects` | `src/shared/chart-space/model/chartDateScale.ts` |
