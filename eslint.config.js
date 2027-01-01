@@ -12,7 +12,7 @@ const speechBubblePublicImportPath =
 
 /** 機能外から import してよい milestone モジュール（拡張子なし・パスは features/milestone/ 以降） */
 const milestonePublicImportPath =
-  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover)";
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover|hooks/useMilestoneEditDialogs|hooks/useMilestoneMutations)";
 
 /** 他機能から import してよい speech-bubble の公開 model のみ */
 const speechBubblePublicModelImportPath =
@@ -24,7 +24,7 @@ const milestonePublicModelImportPath =
 
 /** 機能外から import してよい row モジュール（拡張子なし・パスは features/row/ 以降） */
 const rowPublicImportPath =
-  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder)";
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder|hooks/useRowReorderPreview|hooks/useScheduleRowReorder)";
 
 /** 他機能から import してよい row の公開 model のみ */
 const rowPublicModelImportPath =
@@ -169,7 +169,7 @@ const lightningLineCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい dependency-line モジュール（拡張子なし・パスは features/dependency-line/ 以降） */
 const dependencyLinePublicImportPath =
-  "(?:model/connectionGraph|model/connectionArcGeometry|model/connectionArcLabelLayout|model/dependencyGraph|model/dependencyLineGeometry|model/htmlDependencyLine|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector|model/timelinePreparedConnectionArcs|model/excelConnectionCurve|model/connectionScheduleDiff|model/baselineDiffsConnections|model/chartLinkMode|components/TimelinePredecessorLinks|components/TimelineConnectionArcs|components/AddConnectionDialog|components/TaskConnectionSection|hooks/useTimelineLinkGesture)";
+  "(?:model/connectionGraph|model/connectionArcGeometry|model/connectionArcLabelLayout|model/dependencyGraph|model/dependencyLineGeometry|model/htmlDependencyLine|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector|model/timelinePreparedConnectionArcs|model/excelConnectionCurve|model/connectionScheduleDiff|model/baselineDiffsConnections|model/chartLinkMode|components/TimelinePredecessorLinks|components/TimelineConnectionArcs|components/AddConnectionDialog|components/TaskConnectionSection|hooks/useTimelineLinkGesture|hooks/useDependencyLineMutations)";
 
 /** 他機能から import してよい dependency-line の公開 model のみ */
 const dependencyLinePublicModelImportPath =

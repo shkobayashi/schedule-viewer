@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/milestones.ts` と `model/milestones.test.ts`）。`model/` 配下にこの形の試験が並んでいます。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/milestones.ts` と `model/milestones.test.ts`）。`model/` 配下にこの形の試験が並んでいます。編集対象の開閉は `hooks/useMilestoneEditDialogs.test.ts`、追加・編集・削除・日付移動は `hooks/useMilestoneMutations.test.ts` にあります。
 
 `test/` 配下の共有ハーネスは、まだマイルストン機能にはありません。
 
