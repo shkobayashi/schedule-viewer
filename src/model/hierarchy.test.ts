@@ -21,7 +21,7 @@ import type {
 } from "../core/schedule/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../core/schedule/types";
 import { validateScheduleSemantics } from "../core/schedule/scheduleSemantics";
-import { validateSchedule } from "./validateSchedule";
+import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
 
 const MS_GROUP = "a1000001-0000-4000-8000-000000000001";
 

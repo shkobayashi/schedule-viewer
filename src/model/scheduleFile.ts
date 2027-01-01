@@ -10,7 +10,7 @@ import type {
 import {
   formatValidationErrors,
   validateSchedule,
-} from "./validateSchedule";
+} from "../features/schedule-file/model/validateSchedule";
 import { scheduleJsonFilename as jsonFilenameFromTitle } from "../features/export/model/exportFilename";
 import { documentToJsonString, scheduleToJson } from "../core/schedule/serialize";
 import type {

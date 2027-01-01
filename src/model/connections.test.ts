@@ -3,7 +3,7 @@ import { collectTasksFromDocument } from "../core/schedule/hierarchy";
 import { cloneSnapshot, type DocumentSnapshot } from "../core/schedule/history";
 import { documentToJsonString } from "../core/schedule/serialize";
 import { removeConnectionsForDeletedTasks } from "../features/dependency-line/model/connectionGraph";
-import { validateSchedule } from "./validateSchedule";
+import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
 import { removeTask } from "../features/task-edit/model/tasks";
 import { removeTaskFromOutline } from "../features/hierarchy-edit/model/outlineTasks";
 import {

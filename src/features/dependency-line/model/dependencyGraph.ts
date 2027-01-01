@@ -11,7 +11,7 @@ import {
   type ScheduleId,
   type Task,
 } from "../../../core/schedule/types";
-import { formatValidationErrors } from "../../../model/validateSchedule";
+import { formatValidationErrors } from "../../schedule-file/model/validateSchedule";
 
 export type DependencyLink = {
   fromId: ScheduleId;

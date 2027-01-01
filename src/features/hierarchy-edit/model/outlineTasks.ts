@@ -4,7 +4,7 @@ import {
   validateDependencyCycles,
   validatePredecessorRefs,
 } from "../../../core/schedule/scheduleSemantics";
-import { formatValidationErrors } from "../../../model/validateSchedule";
+import { formatValidationErrors } from "../../schedule-file/model/validateSchedule";
 import { applyTaskColorId } from "../../../core/schedule/taskColorId";
 import { applyTaskNote } from "../../../core/schedule/taskNote";
 import { resolveTaskEditProgress } from "../../../core/schedule/taskTodos";

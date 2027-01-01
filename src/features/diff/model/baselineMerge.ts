@@ -7,7 +7,7 @@ import {
   collectBaselineClassificationLines,
   isBaselineConflictLabel,
 } from "./baselineDiffs";
-import { formatValidationErrors, validateSchedule } from "../../../model/validateSchedule";
+import { formatValidationErrors, validateSchedule } from "../../schedule-file/model/validateSchedule";
 import { documentToJson } from "../../../core/schedule/serialize";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 

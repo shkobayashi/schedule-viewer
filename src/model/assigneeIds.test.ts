@@ -8,7 +8,7 @@ import {
   normalizeAssigneesInDocument,
   validateAssigneeIdsSemantics,
 } from "../core/schedule/assigneeIds";
-import { validateSchedule } from "./validateSchedule";
+import { validateSchedule } from "../features/schedule-file/model/validateSchedule";
 import { documentToJson, documentToJsonString } from "../core/schedule/serialize";
 import {
   SCHEDULE_SCHEMA_VERSION,

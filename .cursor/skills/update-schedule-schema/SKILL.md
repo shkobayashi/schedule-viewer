@@ -17,7 +17,7 @@ description: >-
 | スキーマ正本 | [docs/schedule.schema.json](../../../docs/schedule.schema.json) |
 | 型 | [src/core/schedule/types.ts](../../../src/core/schedule/types.ts) |
 | 意味規則（アプリ） | [src/core/schedule/scheduleSemantics.ts](../../../src/core/schedule/scheduleSemantics.ts) |
-| Ajv 検証 | [src/model/validateSchedule.ts](../../../src/model/validateSchedule.ts) |
+| Ajv 検証 | [src/features/schedule-file/model/validateSchedule.ts](../../../src/features/schedule-file/model/validateSchedule.ts) |
 | サンプル | [src/sample/schedule.ts](../../../src/sample/schedule.ts), [src/sample/ids.ts](../../../src/sample/ids.ts) |
 | 持ち出し Skill のスキーマコピー | [.cursor/skills/write-schedule/schedule.schema.json](../write-schedule/schedule.schema.json) |
 | 持ち出し Skill の検証 | [.cursor/skills/write-schedule/scripts/validate-schedule.mjs](../write-schedule/scripts/validate-schedule.mjs) |
