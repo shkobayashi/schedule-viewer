@@ -2,7 +2,7 @@
 
 使う側は、やりたいことからこの表を引き、入口の名前だけを見る。内部の計算は書かない。チャート座標の詳しい説明は [chart-space/AGENTS.md](chart-space/AGENTS.md) を見る。
 
-`src/shared/` のファイルは `src/shared/` の中だけを読む。パッケージは読んでよい。層と import の向きの正本は [eslint.config.js](../../eslint.config.js) と [internal-spec.md](../../docs/internal-spec.md) の「コードの境界」である。
+`src/shared/` のファイルは `src/shared/` の中だけを読む。`src/app` は読まない。パッケージは読んでよい。層と import の向きの正本は [eslint.config.js](../../eslint.config.js) と [internal-spec.md](../../docs/internal-spec.md) の「コードの境界」である。
 
 新しい横断の仕組みを `src/shared/` に足すときは、この表に 1 行足す。
 

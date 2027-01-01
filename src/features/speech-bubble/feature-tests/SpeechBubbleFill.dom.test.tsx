@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import "../../../app/App.css";
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
