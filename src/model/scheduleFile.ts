@@ -1,5 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { MAX_SCHEDULE_BYTES } from "../features/schedule-file/model/scheduleFileLimits";
+import type { ScheduleRecoveryDraft } from "../features/schedule-file/model/scheduleRecovery";
 
 export type ScheduleFilePick = {
   path: string | null;
@@ -32,8 +33,6 @@ export async function acceptOpenedScheduleViaTauri(
 }
 
 export const DISK_HASH_MISMATCH = "DISK_HASH_MISMATCH";
-
-export const SCHEDULE_FILE_NOT_FOUND = "SCHEDULE_FILE_NOT_FOUND";
 
 export async function checkScheduleFileChangedViaTauri(): Promise<boolean> {
   return invoke<boolean>("check_schedule_file_changed");
@@ -137,12 +136,6 @@ export function downloadScheduleJson(filename: string, contents: string): void {
   anchor.click();
   URL.revokeObjectURL(url);
 }
-
-export type ScheduleRecoveryDraft = {
-  path: string;
-  baselineJson: string;
-  documentJson: string;
-};
 
 export async function readScheduleRecoveryViaTauri(
   path?: string | null,

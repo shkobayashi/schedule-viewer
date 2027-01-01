@@ -1,6 +1,6 @@
 # スケジュールファイル機能（`src/features/schedule-file/`）
 
-スケジュール JSON の読み込み前検証、検証エラーの日本語整形、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザでは監視を始めない判定、ドロップ判定、最近開いたファイルの純粋関数、ファイル操作のフック、ファイル操作のダイアログはこのディレクトリに置く。ブラウザと Tauri の読み書きは、いまは `src/model/scheduleFile.ts` に残る。最近開いたファイルの Tauri 呼び出しは `src/model/recentFilesAppData.ts` に残る。Tauri 呼び出しは段階 5 の io までそこに残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`）。画面の混合 DOM 試験も機能外に残る。
+スケジュール JSON の読み込み前検証、検証エラーの日本語整形、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザでは監視を始めない判定、ドロップ判定、最近開いたファイルの純粋関数、起動復旧と外部更新の純粋関数、ファイルが見つからないときのエラーコード、ファイル操作のフック、ファイル操作のダイアログはこのディレクトリに置く。ブラウザと Tauri の読み書きは、いまは `src/model/scheduleFile.ts` に残る。最近開いたファイルの Tauri 呼び出しは `src/model/recentFilesAppData.ts` に残る。Tauri 呼び出しは段階 5 の io までそこに残る。画面の組み立てホストは外に残る（`App.tsx`、`useScheduleFile.ts`）。画面の混合 DOM 試験も機能外に残る。
 
 ## 層と依存
 
@@ -65,9 +65,12 @@
 | [model/parseScheduleText.ts](model/parseScheduleText.ts) | スケジュール JSON の文字列を解析し、検証済み文書と正規化 JSON を返す。 |
 | [model/recentFiles.ts](model/recentFiles.ts) | 最近開いたパスの読み書きと、一覧の並べ方を扱う。 |
 | [model/recentFilesMenu.ts](model/recentFilesMenu.ts) | 最近開いたファイルのメニュー見出しと項目を組み立てる。 |
+| [model/scheduleExternalReload.ts](model/scheduleExternalReload.ts) | ディスクの本文と未保存の有無から、外部更新を反映するか確認するかを決める。 |
+| [model/scheduleFileErrors.ts](model/scheduleFileErrors.ts) | スケジュールファイルが見つからないときのエラーコードを持つ。 |
 | [model/scheduleFileLimits.ts](model/scheduleFileLimits.ts) | スケジュール JSON の読み込み上限バイト数を持つ。 |
 | [model/scheduleFileName.ts](model/scheduleFileName.ts) | スケジュールのパスからファイル名と親ディレクトリを取り、保存の提案名を作る。 |
 | [model/schedulePathKey.ts](model/schedulePathKey.ts) | 同じファイルを別表記で開いているウィンドウを突き合わせる鍵を作る。 |
+| [model/scheduleRecovery.ts](model/scheduleRecovery.ts) | 起動時の控えとディスク内容から、開く・復元・競合・欠落を決める。 |
 | [model/serializeScheduleDocument.ts](model/serializeScheduleDocument.ts) | スケジュール文書の各部を、保存用の JSON 文字列へ直列化する。 |
 | [model/validateSchedule.ts](model/validateSchedule.ts) | スケジュール JSON の読み込み前検証と、検証エラーの日本語整形を扱う。 |
 <!-- feature-file-index:end -->

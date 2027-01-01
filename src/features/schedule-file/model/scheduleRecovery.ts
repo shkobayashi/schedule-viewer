@@ -1,9 +1,13 @@
-import type { ScheduleDocument } from "../core/schedule/types";
-import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
-import {
-  SCHEDULE_FILE_NOT_FOUND,
-  type ScheduleRecoveryDraft,
-} from "./scheduleFile";
+// 責務: 起動時の控えとディスク内容から、開く・復元・競合・欠落を決める。
+import type { ScheduleDocument } from "../../../core/schedule/types";
+import { parseScheduleText } from "./parseScheduleText";
+import { SCHEDULE_FILE_NOT_FOUND } from "./scheduleFileErrors";
+
+export type ScheduleRecoveryDraft = {
+  path: string;
+  baselineJson: string;
+  documentJson: string;
+};
 
 export type ParsedRecoveryDraft =
   | { ok: true; draft: ScheduleRecoveryDraft }

@@ -1,5 +1,6 @@
-import { parseScheduleText } from "../features/schedule-file/model/parseScheduleText";
-import type { ScheduleDocument } from "../core/schedule/types";
+// 責務: ディスクの本文と未保存の有無から、外部更新を反映するか確認するかを決める。
+import { parseScheduleText } from "./parseScheduleText";
+import type { ScheduleDocument } from "../../../core/schedule/types";
 
 export type ExternalReloadAction =
   | { kind: "noop" }

@@ -7,7 +7,7 @@ import {
   actionIgnoresDraft,
   decideRecoveryStartup,
   parseRecoveryDraft,
-} from "../../../model/scheduleRecovery";
+} from "../model/scheduleRecovery";
 import {
   acceptOpenedScheduleViaTauri,
   clearLastSchedulePathViaTauri,

@@ -158,7 +158,7 @@ import {
   fieldExtensionExportTooLargeMessage,
   type FieldExtensionExportFile,
 } from "./features/workspace/model/workspaceFieldExtensionExport";
-import { SCHEDULE_FILE_NOT_FOUND } from "./model/scheduleFile";
+import { SCHEDULE_FILE_NOT_FOUND } from "./features/schedule-file/model/scheduleFileErrors";
 import { MAX_SCHEDULE_BYTES } from "./features/schedule-file/model/scheduleFileLimits";
 import {
   safeScheduleJsonFilename,
