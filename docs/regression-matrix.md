@@ -80,7 +80,7 @@
 | --- | --- | --- | --- | --- |
 | MX-O-1 | UI | 開く | 手動のまま | 手動のまま:実機の「開く」ダイアログでファイルを選ぶ操作は mock だけでは足りない。 |
 | MX-O-2 | OS | 開く | 手動のまま | 手動のまま:OS の「開く」ダイアログでファイルを選ぶ操作は mock だけでは足りない。 |
-| MX-O-3 | 計算 | 最近開いたファイルの1件を開く | 自動済み | 自動:src/model/recentFiles.test.ts#prepends a new path |
+| MX-O-3 | 計算 | 最近開いたファイルの1件を開く | 自動済み | 自動:src/features/schedule-file/model/recentFiles.test.ts#prepends a new path |
 | MX-O-4 | UI | 最近開いたファイルの1件を開く | 自動済み | 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#opening from history resets filters and fit。自動:src/components/AppMenu.recent.dom.test.tsx#opens the first recent schedule when chosen from the submenu |
 | MX-O-5 | UI | 履歴を消す | 一部自動 | 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#clear history leaves the open schedule and the recovery file。手動:RG-F9-2 |
 | MX-O-6 | UI | 新しいウィンドウで開く | 手動のまま | 手動:RG-F9-1。手動のまま:「新しいウィンドウで開く」と、2 枚目で `members.json` を選ぶ操作は、ファイルを選ぶ画面が要る。 |

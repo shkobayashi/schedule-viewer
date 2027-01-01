@@ -1,3 +1,4 @@
+// 責務: 画面の操作が途中のとき、ドロップを受けられるかを判定する。
 import { DROP_SCHEDULE_UI_BUSY } from "./droppedScheduleMessages";
 
 export function domModalDialogBlocksScheduleDrop(): boolean {

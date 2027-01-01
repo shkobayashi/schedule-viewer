@@ -1,3 +1,4 @@
+// 責務: 外部ドロップを、拒否・無視・開くのいずれかに決める。
 import { classifyDroppedSchedulePaths } from "./droppedSchedulePaths";
 import {
   scheduleDropBlockedReason,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauri } from "../model/scheduleFile";
-import type { RecentFilesStore } from "../model/recentFiles";
+import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 import {
   clearRecentFilesViaTauri,
   readRecentFilesViaTauri,

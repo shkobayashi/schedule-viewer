@@ -1,8 +1,9 @@
+// 責務: 最近開いたパスの読み書きと、一覧の並べ方を扱う。
 import {
   scheduleJsonFilename,
   scheduleParentDirectory,
-} from "../features/schedule-file/model/scheduleFileName";
-import { schedulePathKey } from "../features/schedule-file/model/schedulePathKey";
+} from "./scheduleFileName";
+import { schedulePathKey } from "./schedulePathKey";
 
 export const RECENT_FILES_MAX = 5;
 

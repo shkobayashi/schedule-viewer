@@ -98,7 +98,7 @@ import {
   type WorkspaceOpened,
 } from "../model/workspaceLoad";
 import type { WorkspaceWindowBinding } from "../core/catalog/workspaceTypes";
-import type { RecentFilesStore } from "../model/recentFiles";
+import type { RecentFilesStore } from "../features/schedule-file/model/recentFiles";
 
 export type { ApplyOpenedFileOptions } from "../features/schedule-file/hooks/applyOpenedFileOptions";
 

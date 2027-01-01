@@ -205,7 +205,7 @@ import {
   markPrepareLlmStepsVisible,
   readPrepareLlmStepsVisible,
 } from "./features/onboarding/model/firstRunLlmSteps";
-import { hasRecentMenuItems } from "./model/recentFilesMenu";
+import { hasRecentMenuItems } from "./features/schedule-file/model/recentFilesMenu";
 import { memberMapFromList } from "./features/catalogs/model/assigneeDisplay";
 import { mcpMembersForReadTools } from "./features/mcp/model/screenContext";
 import {

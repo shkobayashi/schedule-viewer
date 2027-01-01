@@ -1,4 +1,5 @@
-import { schedulePathKey } from "../features/schedule-file/model/schedulePathKey";
+// 責務: ドロップしたパスを、どのウィンドウで開くか決める。
+import { schedulePathKey } from "./schedulePathKey";
 
 export type OpenWindowSnapshotEntry = {
   label: string;

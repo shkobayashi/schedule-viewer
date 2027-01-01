@@ -3,7 +3,7 @@ import {
   appendRecentSchedule,
   appendRecentWorkspace,
   type RecentFilesStore,
-} from "./recentFiles";
+} from "../features/schedule-file/model/recentFiles";
 
 const RECORD_RETRIES = 3;
 
