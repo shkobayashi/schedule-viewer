@@ -1,6 +1,6 @@
 # 階層編集機能（`src/features/hierarchy-edit/`）
 
-見出しの追加・削除・改名、アウトライン上のタスク操作、段定義の編集、行の種類判定に触れる純粋関数、階層の改名・追加・削除と段定義の確定フック、階層・見出し・改名・削除のダイアログ、カテゴリ・グループ・見出し行の右クリック項目、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。縦線の案内は `src/model/hierarchyGuide.ts` に残る。
+見出しの追加・削除・改名、アウトライン上のタスク操作、段定義の編集、行の種類判定に触れる純粋関数、階層の改名・追加・削除と段定義の確定フック、階層・見出し・改名・削除のダイアログ、カテゴリ・グループ・見出し行の右クリック項目、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。縦線の案内は `src/features/sidebar/model/hierarchyGuide.ts` に置く。
 
 ## 層と依存
 
@@ -13,7 +13,7 @@
 - **画面マウント** — `App.tsx` が階層・見出し追加・改名・削除のダイアログを載せる
 - **文書確定** — `useSchedule.ts` が本機能の改名・追加・削除と段定義のフックを呼び、core の確定型と文書の控えを渡す。`src/features/schedule-file/hooks/useScheduleSave.ts` がアウトライン操作と保存判定を呼ぶ
 - **他機能** — task-edit、row、mcp、explain、diff、speech-bubble が公開 model を呼ぶ
-- **縦線の案内** — `src/model/hierarchyGuide.ts` は左一覧の描画が読む
+- **縦線の案内** — `src/features/sidebar/model/hierarchyGuide.ts` は左一覧の描画が読む
 
 ## import 境界
 

@@ -32,7 +32,7 @@ const outsideFiles = [
   "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",
   "src/features/speech-bubble/model/speechBubbleContextMenu.test.ts",
   "src/features/speech-bubble/model/speechBubbleVisibility.test.ts",
-  "src/test/sidebarBubbleExplanationChrome.dom.test.tsx",
+  "src/app/sidebarBubbleExplanationChrome.dom.test.tsx",
 ];
 
 // feature: EDIT-24
@@ -368,7 +368,7 @@ test("docs missing an outside main FT path fails", () => {
       root,
       "src/features/speech-bubble/docs/testing.md",
       "src/features/export/model/exportHtml.test.ts",
-      "src/model/exportHtml.removed.test.ts",
+      "src/core/schedule/exportHtml.removed.test.ts",
     );
     assert.failWith(run(root), "src/features/speech-bubble/docs/testing.md に機能外の主 FT が無い: src/features/export/model/exportHtml.test.ts");
   });

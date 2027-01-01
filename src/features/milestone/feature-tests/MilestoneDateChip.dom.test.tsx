@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fmtShort, parseDate } from "../../../shared/date/dates";
 import { documentToJsonString } from "../../../core/schedule/serialize";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
-import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";
+import { MCP_TOOL_CURRENT_SCHEDULE } from "../../mcp/model/mcpToolNames";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../../../core/schedule/types";
 import {
@@ -18,13 +18,13 @@ import {
   flushMicrotasks,
   installMatchMedia,
   mountApp,
-} from "../../../test/appDomMount";
-import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+} from "../../../test-support/appDomMount";
+import { seedRegressionCatalogs } from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
 import {
   loadRegressionSchedule,
   readRegressionText,
-} from "../../../test/searchErrorKeysFixtures";
+} from "../../../test-support/searchErrorKeysFixtures";
 type McpScreenBridgeHarness = {
   mcpScreenRequestHandler: {
     current: null | ((event: { payload: McpScreenRequest }) => void);
@@ -90,7 +90,7 @@ async function runMcpTool(
 }
 
 vi.mock("react-konva", async () => {
-  const { createReactKonvaDomMock } = await import("../../../test/reactKonvaDomMock");
+  const { createReactKonvaDomMock } = await import("../../../test-support/reactKonvaDomMock");
   return createReactKonvaDomMock();
 });
 

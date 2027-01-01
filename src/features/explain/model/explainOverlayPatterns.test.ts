@@ -19,16 +19,16 @@ import {
 import { parseExplainOverlayRequest } from "./explainOverlay";
 import { tasksInOutlineParent } from "../../hierarchy-edit/model/outlineTasks";
 import { taskBarAnchorInBody, taskBarRectInBody } from "../../bar/model/taskBarLayout";
-import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
+import { milestoneDiamondRectInBand } from "../../../shared/chart-space/model/taskBarLayout";
 import { serializeScheduleDocument } from "../../schedule-file/model/serializeScheduleDocument";
-import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
+import type { TaskBarAnchor } from "../../bar/model/chartTextMetrics";
 import type {
   Category,
   Milestone,
   ScheduleDocument,
   Task,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { SCHEDULE_SCHEMA_VERSION } from "../../../core/schedule/types";
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 

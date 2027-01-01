@@ -17,7 +17,7 @@ import {
   MCP_READ_TOOL_NAMES,
   MCP_WINDOW_TARGET_TOOL_NAMES,
   mcpToolRejectsWindowArgument,
-} from "../src/model/mcpToolNames.ts";
+} from "../src/features/mcp/model/mcpToolNames.ts";
 import { recentMenuCommandPalettePrefix } from "../src/features/schedule-file/model/recentFilesMenu.ts";
 import { OPERATION_FORMAL, TOOLBAR_SHORT } from "../src/shared/operations/operationLabels.ts";
 import { lineagePaletteLabel } from "../src/shared/operations/operationLabels.ts";

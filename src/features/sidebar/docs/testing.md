@@ -12,7 +12,7 @@
 
 `columnChars.test.ts` は、担当列の文字数が 4 と 8、ステータス列が 5 と 8 であることを見ます。
 
-`Sidebar.dom.test.tsx` は、`src/test/sidebarDomTestHelpers.tsx` が `src/test/sidebarRowReorderHost.tsx` 経由で `Sidebar` を描画し、ホストが実 hook の `useSidebarRowReorder` を呼ぶ。カテゴリ行の進捗 `60%`、グループ行の進捗 `40%`、見出し行の進捗 `15%`、タスク「調査」の追加列進捗 `25%`、未割当、期限超過、マイルストン超過、説明の印、ノートボタン、ステータス札、階層の縦線を見ます。カテゴリの進捗を null にしたときは、同じ準備で先に `60%` が出ていることを見てから消え、グループの `40%` は残ることを見ます。タスク「実装」に TODO があるときは件数 `1/2` を見、「調査」には件数が出ないことを見ます。カテゴリ「設計」は展開時に三角 `▼` を見たあと、折りたたみにすると三角 `▶` とボタンラベル `設計 を展開` を見ます。タスク「実装」をクリックすると `onSelectTask` が実装の id と修飾キー false で呼ばれ、同じ行の握りでは呼ばれないことを見ます。カテゴリ「設計」をダブルクリックすると `onHierarchyDoubleClick` が `category` と設計の id で呼ばれ、タスク「実装」のダブルクリックでは呼ばれないことを見ます。
+`Sidebar.dom.test.tsx` は、`src/test-support/sidebarDomTestHelpers.tsx` が `src/test-support/sidebarRowReorderHost.tsx` 経由で `Sidebar` を描画し、ホストが実 hook の `useSidebarRowReorder` を呼ぶ。カテゴリ行の進捗 `60%`、グループ行の進捗 `40%`、見出し行の進捗 `15%`、タスク「調査」の追加列進捗 `25%`、未割当、期限超過、マイルストン超過、説明の印、ノートボタン、ステータス札、階層の縦線を見ます。カテゴリの進捗を null にしたときは、同じ準備で先に `60%` が出ていることを見てから消え、グループの `40%` は残ることを見ます。タスク「実装」に TODO があるときは件数 `1/2` を見、「調査」には件数が出ないことを見ます。カテゴリ「設計」は展開時に三角 `▼` を見たあと、折りたたみにすると三角 `▶` とボタンラベル `設計 を展開` を見ます。タスク「実装」をクリックすると `onSelectTask` が実装の id と修飾キー false で呼ばれ、同じ行の握りでは呼ばれないことを見ます。カテゴリ「設計」をダブルクリックすると `onHierarchyDoubleClick` が `category` と設計の id で呼ばれ、タスク「実装」のダブルクリックでは呼ばれないことを見ます。
 
 `Sidebar.chrome.dom.test.tsx` も同じ補助とホスト経由で描画し、行高 `40` の仮想化、`scrollY` 120 のあと先頭行が消えること、切れた名前の `title`、一覧の上でのホイール（`deltaY` 48）が `onWheelRows` を呼び、一覧の外のホイールでは呼ばないこと、幅のキー操作と倍率 2 のドラッグ、握りを 4px 動かしたゴーストの `top` `84px` と高さ `40px` を見ます。`scrollY` 84 のときは行レイヤが `translateY(-84px)` になることを見ます。
 
@@ -20,9 +20,9 @@
 
 左一覧だけを含むわけではない試験は、引き続き機能外に置きます。代表例は次のとおりです。
 
-- `src/components/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
+- `src/app/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
 - `src/app/App.dom.test.tsx` — アプリ横断の DOM 試験
-- `src/components/settingsHierarchyDiff.dom.test.tsx` — 設定と階層の DOM 試験
+- `src/app/settingsHierarchyDiff.dom.test.tsx` — 設定と階層の DOM 試験
 - 吹き出しの feature-tests（`src/features/speech-bubble/feature-tests/`）
 
 ## 主 FT・spec-units・ft-map

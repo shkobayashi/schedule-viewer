@@ -12,11 +12,11 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 - **画面マウントとポインタホスト** — 棒の載せ方、ドラッグ日付の状態配線、未選択棒のリサイズ取っ手の分離描画
 - **親行の要約棒** — `src/features/summary-bar/`（本機能の外）
-- **リンクと吹き出しのアンカー** — `timelineLiveAnchors.ts`、吹き出しの `chartBarBubbleLayout`
-- **当たり判定と幅** — `chartHitTest.ts`、`timeline.ts` の棒色と幅
-- **棒ラベル文言** — `src/model/chartTextMetrics.ts` のチャート内ラベル
-- **菱形とヘッダー列矩形** — 共有 `src/model/taskBarLayout.ts` の `TaskBarBodyRect`・`dateColumnRectInHeader`・菱形
-- **日付チップ寸法** — 共有 `src/model/dragDateChipSize.ts`
+- **リンクと吹き出しのアンカー** — 本機能の `model/timelineLiveAnchors.ts`、吹き出しの `chartBarBubbleLayout`
+- **当たり判定と幅** — 本機能の `model/chartHitTest.ts`、`timeline.ts` の棒色と幅
+- **棒ラベル文言** — 本機能の `model/chartTextMetrics.ts` のチャート内ラベル
+- **菱形とヘッダー列矩形** — 共有 `src/shared/chart-space/model/taskBarLayout.ts` の `TaskBarBodyRect`・`dateColumnRectInHeader`・菱形
+- **日付チップ寸法** — 共有 `src/shared/chart-space/model/dragDateChipSize.ts`
 
 ## import 境界
 
@@ -57,12 +57,16 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [hooks/useTimelineBarResize.ts](hooks/useTimelineBarResize.ts) | タスク棒の左右リサイズ取っ手ドラッグと確定・キャンセル・MCP 世代ガードを扱う。 |
 | [hooks/useTimelineDragDates.ts](hooks/useTimelineDragDates.ts) | 棒ドラッグの日付プレビュー状態と Escape 取り消し、障害矩形の配線を扱う。 |
 | [hooks/useTimelineTaskBarMove.ts](hooks/useTimelineTaskBarMove.ts) | タスク棒本体のポインタ移動ドラッグと確定・キャンセル・MCP 世代ガードを扱う。 |
+| [model/chartHitTest.ts](model/chartHitTest.ts) | チャート上の棒・菱形・線・空白の当たりと、操作を始める移動量を返す。 |
+| [model/chartTextMetrics.ts](model/chartTextMetrics.ts) | チャート上の棒ラベル文言と文字幅の見積もりを返す。 |
 | [model/dragDates.ts](model/dragDates.ts) | 棒ドラッグの幾何、日付プレビュー、日付チップの配置候補を純粋に計算する。 |
 | [model/excelBar.ts](model/excelBar.ts) | Excel 書き出し用にタスク棒の列位置・幅・色とハッチを組み立てる。 |
+| [model/hatch.ts](model/hatch.ts) | 未確定タスクバーの斜線色と、画面と書き出しが使う斜線パターンを返す。 |
 | [model/taskBarLayout.ts](model/taskBarLayout.ts) | チャート本体座標でタスク棒の矩形とリンク用アンカーを TaskBar と同じ式で求める。 |
 | [model/timelineBarResize.ts](model/timelineBarResize.ts) | タスク棒リサイズ取っ手の寸法とドラッグ位置から新しい左端・幅を求める純粋な式。 |
 | [model/timelineDragCommit.ts](model/timelineDragCommit.ts) | MCP 読み取り中に世代が進んだあとの棒ドラッグ確定を抑止する。 |
 | [model/timelineDragDateChipMetrics.ts](model/timelineDragDateChipMetrics.ts) | ヘッダー高さから棒ドラッグ日付チップの文字サイズと余白を求める。 |
 | [model/timelineDragDatePreviews.ts](model/timelineDragDatePreviews.ts) | 棒と取っ手のドラッグ幾何から、表示用の日付プレビュー列を組み立てる。 |
+| [model/timelineLiveAnchors.ts](model/timelineLiveAnchors.ts) | 可視行からチャート本体のタスク棒アンカーとリンク右端を返す。 |
 | [model/timelineVisibleBarObstacles.ts](model/timelineVisibleBarObstacles.ts) | 日付チップ避け用に、見えているタスク棒と親棒の矩形を集める。 |
 <!-- feature-file-index:end -->

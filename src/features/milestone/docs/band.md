@@ -6,7 +6,7 @@
 
 帯上の菱形・名前・点線・試し計画の星など、スケジュールと表示状態から帯用の幾何を組み立てるのは `model/milestoneBandLayout.ts` です。左のグループ名行の高さとの対応もこの model が扱います。
 
-チャート全体で菱形のサイズや座標系を揃える計算は `src/model/taskBarLayout.ts` にあり、帯コンポーネントはそこから値を受け取ります。帯上マークの当たりは `src/model/chartHitTest.ts`（例: `milestoneMarkHit`）です。
+チャート全体で菱形のサイズや座標系を揃える計算は `src/shared/chart-space/model/taskBarLayout.ts` にあり、帯コンポーネントはそこから値を受け取ります。帯上マークの当たりは `src/features/bar/model/chartHitTest.ts`（例: `milestoneMarkHit`）です。
 
 帯レイアウトの相対 x は `dateToContentX` の差で求めます。画面のひし形と名前の横位置は `useChartSpace` の `dateToViewportX` を使います。
 

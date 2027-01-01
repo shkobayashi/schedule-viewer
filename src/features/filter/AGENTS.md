@@ -60,5 +60,6 @@ model・io・hooks・components・docs の分担と依存の向きは [docs/arch
 | [model/fieldFiltersTypes.ts](model/fieldFiltersTypes.ts) | 拡張項目の絞り込み条件の型を置く。 |
 | [model/filterChips.ts](model/filterChips.ts) | 絞り込み条件の表示用の値と、消えたマイルストン条件の掃除を扱う。 |
 | [model/scheduleFilterPersistence.ts](model/scheduleFilterPersistence.ts) | 絞り込みと表示状態の保存形式を読み書きする。 |
+| [model/scheduleFilters.ts](model/scheduleFilters.ts) | スケジュール絞り込み条件の型と定数を置く。 |
 | [model/taskFilters.ts](model/taskFilters.ts) | タスクが絞り込み条件に合うかを判定する。 |
 <!-- feature-file-index:end -->

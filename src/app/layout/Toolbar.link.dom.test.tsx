@@ -10,7 +10,7 @@ import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Toolbar } from "./Toolbar";
 import { sampleScheduleDocument } from "../../sample/schedule";
-import type { ScheduleFilters } from "../../model/types";
+import type { ScheduleFilters } from "../../features/filter/model/scheduleFilters";
 
 const OPEN_FILTERS: ScheduleFilters = {
   assignee: "all",

@@ -1,6 +1,6 @@
 // 責務: 開いているファイルを読み、画面との差分を返す。
 
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import {
   canCompareScheduleDiffOnDisk,
   readOpenScheduleFileForDiff,

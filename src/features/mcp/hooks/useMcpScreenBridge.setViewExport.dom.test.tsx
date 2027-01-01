@@ -22,7 +22,7 @@ import { todayIso } from "../../../shared/date/dates";
 import {
   MCP_TOOL_FILE_ACTION,
   MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+} from "../model/mcpToolNames";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
 import { taskMatchesFilter } from "../../filter/model/taskFilters";
 import {
@@ -30,7 +30,7 @@ import {
   type ScheduleDocument,
   type Task,
 } from "../../../core/schedule/types";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 
 const SEEDED_TASK = "現状業務ヒアリング";
 const HIDDEN_TASK = "設計レビュー";

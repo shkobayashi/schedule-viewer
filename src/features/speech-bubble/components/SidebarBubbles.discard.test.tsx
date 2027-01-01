@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { SidebarBubbles } from "./SidebarBubbles";
 import type { SpeechBubble } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const BUBBLE_A = "a1000001-0000-4000-8000-000000000001";

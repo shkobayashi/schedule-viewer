@@ -1,7 +1,7 @@
 // 責務: 行やチャート上の吹き出し位置、当たり、スナップの共通計算をする。
 
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
-import { estimateChartTextWidth } from "../../../model/chartTextMetrics";
+import { estimateChartTextWidth } from "../../bar/model/chartTextMetrics";
 import type { StickyDraw } from "../../row/model/stickyRows";
 import type {
   BubbleAnchor,
@@ -10,7 +10,7 @@ import type {
   SpeechBubble,
   SpeechBubbleTarget,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { anchorToAttach } from "./bubbleAttach";
 import {
   isBubbleSnapAnchorUncommittable,

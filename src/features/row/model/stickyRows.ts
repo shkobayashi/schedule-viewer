@@ -1,6 +1,6 @@
 // 責務: 固定見出しの段と、選択行を見せる縦スクロール位置を計算する。
 
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "./visibleRow";
 import {
   contentYToViewportY,
   viewportYToContentY,

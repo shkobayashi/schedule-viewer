@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { isValidReleaseVersion } from "../src/model/releaseVersion.ts";
+import { isValidReleaseVersion } from "../src/features/app-update/model/releaseVersion.ts";
 
 const STABLE_TAG_RE = /^v(\d+\.\d+\.\d+)$/;
 

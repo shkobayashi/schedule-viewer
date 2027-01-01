@@ -14,7 +14,7 @@ import {
   dateToContentX,
   type ChartSpace,
 } from "../../../shared/chart-space/model/chartDateScale";
-import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
+import { LAYOUT_HEADER_HEIGHT } from "../../settings/model/layoutSizes";
 import type { DependencyLink } from "../../dependency-line/model/dependencyGraph";
 import {
   renderHtmlDependencyLinks,
@@ -33,7 +33,7 @@ import {
 import { milestonesExceededBy } from "../../milestone/model/milestones";
 import { renderSummaryBarSvg } from "../../summary-bar/model/htmlSummaryBar";
 import type { SummarySpan } from "../../summary-bar/model/summary";
-import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "../../../model/timeline";
+import { barColors, barLabelFill, isOverdue, taskBarWidthPx } from "../../../core/schedule/timeline";
 import { renderHtmlLightning } from "../../lightning-line/model/htmlLightning";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../catalogs/model/assigneeDisplay";
 import { hasTaskNote, normalizeTaskNote } from "../../../core/schedule/taskNote";
@@ -45,7 +45,7 @@ import {
   hierarchyGuideSpecsForRows,
   renderHierarchyGuideSvg,
   type HierarchyGuideSpec,
-} from "../../../model/hierarchyGuide";
+} from "../../sidebar/model/hierarchyGuide";
 import type {
   Milestone,
   ScheduleId,
@@ -53,19 +53,19 @@ import type {
   Task,
   TaskConnection,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   renderExportSpeechBubblesHtml,
   renderExportSpeechBubblesSvg,
 } from "../../speech-bubble/model/exportSpeechBubble";
 import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
-import { hatchPatternId, hatchPatternMarkup } from "../../../model/hatch";
+import { hatchPatternId, hatchPatternMarkup } from "../../bar/model/hatch";
 import { nonWorkingDayClipRects } from "../../../core/catalog/nonWorkingDay";
 import {
   formatYearMonth,
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
-} from "../../../model/monthHeader";
+} from "../../../shared/chart-space/model/monthHeader";
 import { paletteFor, type ResolvedColorScheme } from "../../../shared/design/palette";
 
 export type ScheduleExportInput = {

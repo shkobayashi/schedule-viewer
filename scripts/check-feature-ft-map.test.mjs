@@ -41,8 +41,8 @@ test("feature with spec-units.json but no ft-map fails", () => {
 
 test("unknown spec id belonging to no catalog fails generic check", () => {
   withSpeechBubbleCopy((root) => {
-    mkdirSync(join(root, "src/model"), { recursive: true });
-    const probe = join(root, "src/model/ProbeUnknownGeneric.test.ts");
+    mkdirSync(join(root, "src/core/schedule"), { recursive: true });
+    const probe = join(root, "src/core/schedule/ProbeUnknownGeneric.test.ts");
     writeFileSync(
       probe,
       [
@@ -83,8 +83,11 @@ test("other feature catalog id does not fail generic check", () => {
         2,
       ),
     );
-    mkdirSync(join(root, "src/model"), { recursive: true });
-    const outsideProbe = join(root, "src/model/ProbeOtherCatalogGeneric.test.ts");
+    mkdirSync(join(root, "src/core/schedule"), { recursive: true });
+    const outsideProbe = join(
+      root,
+      "src/core/schedule/ProbeOtherCatalogGeneric.test.ts",
+    );
     writeFileSync(
       outsideProbe,
       [
@@ -128,8 +131,11 @@ test("other feature catalog id does not fail speech-bubble check", () => {
         2,
       ),
     );
-    mkdirSync(join(root, "src/model"), { recursive: true });
-    const outsideProbe = join(root, "src/model/ProbeOtherCatalogOnly.test.ts");
+    mkdirSync(join(root, "src/core/schedule"), { recursive: true });
+    const outsideProbe = join(
+      root,
+      "src/core/schedule/ProbeOtherCatalogOnly.test.ts",
+    );
     writeFileSync(
       outsideProbe,
       [
@@ -189,7 +195,7 @@ function withSpeechBubbleCopy(runCase) {
       "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",
       "src/features/speech-bubble/model/speechBubbleContextMenu.test.ts",
       "src/features/speech-bubble/model/speechBubbleVisibility.test.ts",
-      "src/test/sidebarBubbleExplanationChrome.dom.test.tsx",
+      "src/app/sidebarBubbleExplanationChrome.dom.test.tsx",
     ]) {
       const src = join(repo, rel);
       if (!existsSync(src)) continue;

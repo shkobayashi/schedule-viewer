@@ -9,11 +9,9 @@ import type {
   Milestone,
   Task,
 } from "../../../core/schedule/types";
-import {
-  NO_MILESTONE_FILTER,
-  type ScheduleFilters,
-  type VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import { NO_MILESTONE_FILTER } from "../../filter/model/scheduleFilters";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 
 const filters: ScheduleFilters = {
   assignee: "all",

@@ -21,7 +21,7 @@ import type {
   ScheduleId,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export function visibleSpeechBubbleIdSet(
   bubbles: readonly SpeechBubble[] | undefined,

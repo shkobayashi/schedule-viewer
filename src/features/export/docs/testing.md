@@ -9,8 +9,8 @@
 書き出しだけを含むわけではない試験は、引き続き機能外に置きます。代表例は次のとおりです。
 
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` — 吹き出し画面の DOM 試験が HTML 組み立てを呼ぶ
-- `src/model/windowDisplayExcelPerWindow.test.ts` — ウィンドウ表示と Excel 列の試験
-- `src/hooks/mcpActionExecutor.file.test.ts` — MCP のファイル操作試験
+- `src/features/export/model/windowDisplayExcelPerWindow.test.ts` — ウィンドウ表示と Excel 列の試験
+- `src/app/mcpActionExecutor.file.test.ts` — MCP のファイル操作試験
 - `src/features/settings/hooks/useSharedSettingsRevision.test.ts` — 設定の読み直し試験
 
 試験を足すときは、層の置き場は [architecture.md](architecture.md) に従います。[test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へは書かず、各試験の直前に `// feature: <機能ID>` を置きます（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../../docs/external-spec.md) の機能 ID）。Vitest では `it` / `test` / `it.each` / `test.each` の直前です。

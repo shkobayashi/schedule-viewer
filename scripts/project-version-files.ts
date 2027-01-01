@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { updaterEndpointForVersion } from "../src/model/releaseVersion.ts";
+import { updaterEndpointForVersion } from "../src/features/app-update/model/releaseVersion.ts";
 
 export function readPackageJsonVersion(): string {
   const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {

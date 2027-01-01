@@ -31,15 +31,8 @@ import type {
   MilestoneGroup,
   ScheduleId,
 } from "../../../core/schedule/types";
-import {
-  UNASSIGNED_FILTER,
-  UNASSIGNED_LABEL,
-  type ConfidenceFilter,
-  type OverdueFilter,
-  type RelationFilter,
-  type ScheduleFilters,
-  type StatusFilter,
-} from "../../../model/types";
+import { UNASSIGNED_FILTER, UNASSIGNED_LABEL } from "../model/scheduleFilters";
+import type { ConfidenceFilter, OverdueFilter, RelationFilter, ScheduleFilters, StatusFilter } from "../model/scheduleFilters";
 import { anchorBelowRect, menuShiftForRect } from "../../../shared/ui/anchoredMenu";
 import type { AssigneeFilterOption } from "./assigneeFilterOption";
 import {

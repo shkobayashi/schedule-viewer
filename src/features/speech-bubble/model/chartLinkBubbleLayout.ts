@@ -17,7 +17,7 @@ import type { DependencyLink } from "../../dependency-line/model/dependencyGraph
 import { pointOnPolylineAtRatio } from "../../dependency-line/model/dependencyLineGeometry";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { prepareTimelineConnectionArcs } from "../../dependency-line/model/timelinePreparedConnectionArcs";
-import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../../bar/model/timelineLiveAnchors";
 import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
@@ -29,7 +29,7 @@ import type {
   SpeechBubble,
   TaskConnection,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 export type ChartLinkBubbleLayoutEnv = {
   /** ライブ経路では points の x がチャート表示座標（scrollX 適用済み）。 */

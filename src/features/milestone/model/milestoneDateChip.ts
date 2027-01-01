@@ -1,6 +1,6 @@
 // 責務: マイルストン帯の日付チップの文言と、アンカー位置（帯 Stage・viewport x）を純粋に解決する。
 
-import { dragDateChipSize } from "../../../model/dragDateChipSize";
+import { dragDateChipSize } from "../../../shared/chart-space/model/dragDateChipSize";
 import { fmtShort, parseDate } from "../../../shared/date/dates";
 import type { ScheduleId } from "../../../core/schedule/types";
 import { addDays } from "../../../shared/date/utcDays";

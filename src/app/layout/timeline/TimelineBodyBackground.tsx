@@ -3,7 +3,7 @@ import { Line, Rect } from "react-konva";
 import { rowFillForColorId, type ColorItem } from "../../../core/catalog/colorCatalog";
 import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
 import type { ChartPalette, ResolvedColorScheme } from "../../../shared/design/palette";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../../features/row/model/visibleRow";
 import { buildTimelineBodyColumnNodes } from "./TimelineBodyGrid";
 
 export function buildTimelineBodyBackgroundContent(input: {

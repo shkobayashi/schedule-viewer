@@ -1,6 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { isoDate } from "../../date/utcDays";
+import { parseDate } from "../../date/dates";
+import { addDays, isoDate } from "../../date/utcDays";
 import * as fixture from "../chartSpaceFixture";
+import {
+  scrollXForToday,
+  scrollXToPreserveVisibleBarSpan,
+  scrollXToRevealTask,
+  visibleBarSpanInChart,
+} from "./chartScroll";
+import { dragDateChipSize } from "./dragDateChipSize";
+import {
+  formatYearMonth,
+  monthHeaderLabelWidth,
+  visibleMonthHeaderLabels,
+} from "./monthHeader";
+import {
+  dateColumnRectInHeader,
+  milestoneBandBlockRectInBand,
+  milestoneDiamondRectInBand,
+  milestoneMarkGroupX,
+  milestoneMarkLaneCenterY,
+} from "./taskBarLayout";
+import { isShiftAxisSwap, resolveWheelScroll } from "./wheelScroll";
 import {
   clientOffsetInRect,
   clientPointInRect,
@@ -472,5 +493,263 @@ describe("chartSpaceConcreteTable", () => {
       height: 18,
       zIndex: 4,
     });
+  });
+
+  it("reads chartScroll dragDateChipSize monthHeader taskBarLayout and wheelScroll from the shared fixture as concrete values", () => {
+    const { origin, pxPerDay, scrollX, totalDays, visibleWidth } = fixture;
+    const viewportWidth = visibleWidth;
+
+    expect(scrollXForToday("2026-03-08", origin, totalDays, pxPerDay, 0)).toBe(
+      0,
+    );
+    expect(
+      scrollXForToday("2026-02-20", origin, totalDays, pxPerDay, viewportWidth),
+    ).toBe(0);
+    expect(
+      scrollXForToday("2026-05-20", origin, totalDays, pxPerDay, viewportWidth),
+    ).toBe(850);
+    expect(scrollXForToday("2026-03-18", origin, totalDays, pxPerDay, viewportWidth)).toBe(
+      79,
+    );
+    expect(scrollXForToday("2026-03-18", origin, totalDays, 0, viewportWidth)).toBe(
+      0,
+    );
+    expect(
+      scrollXForToday(
+        isoDate(addDays(origin, totalDays)),
+        origin,
+        totalDays,
+        pxPerDay,
+        viewportWidth,
+      ),
+    ).toBe(850);
+
+    expect(visibleBarSpanInChart(80, 160, scrollX, 0)).toBeNull();
+    expect(visibleBarSpanInChart(200, 260, scrollX, visibleWidth)).toBeNull();
+    expect(visibleBarSpanInChart(90, 91, scrollX, visibleWidth)).toBeNull();
+    expect(visibleBarSpanInChart(0, 1e-6, 0, visibleWidth)).toBeNull();
+    expect(visibleBarSpanInChart(130, 210, scrollX, visibleWidth)).toEqual({
+      visLeft: 130,
+      visRight: 152,
+    });
+    expect(visibleBarSpanInChart(50, 250, scrollX, visibleWidth)).toEqual({
+      visLeft: 101,
+      visRight: 152,
+    });
+
+    expect(scrollXToPreserveVisibleBarSpan(130, 180, 88, 0, 900)).toBe(88);
+    expect(scrollXToPreserveVisibleBarSpan(130, 180, 88, 60, 900)).toBe(120);
+    expect(scrollXToPreserveVisibleBarSpan(130, 200, 88, 50, 900)).toBe(88);
+    expect(scrollXToPreserveVisibleBarSpan(130, 180, 88, 55, 900)).toBe(125);
+
+    const taskStart = parseDate("2026-03-17");
+    const barWidthPx = 51;
+    const revealingScrollX = 80;
+    expect(
+      scrollXToRevealTask(
+        taskStart,
+        barWidthPx,
+        revealingScrollX,
+        origin,
+        totalDays,
+        pxPerDay,
+        viewportWidth,
+      ),
+    ).toBe(revealingScrollX);
+    const offScreenTask = parseDate("2026-03-25");
+    expect(
+      scrollXToRevealTask(
+        offScreenTask,
+        barWidthPx,
+        0,
+        origin,
+        totalDays,
+        pxPerDay,
+        viewportWidth,
+      ),
+    ).toBe(198);
+    expect(
+      scrollXToRevealTask(
+        taskStart,
+        barWidthPx,
+        0,
+        origin,
+        totalDays,
+        0,
+        viewportWidth,
+      ),
+    ).toBe(0);
+
+    expect(dragDateChipSize("12/31", 13, 5, 3)).toEqual({
+      width: 54,
+      height: 19,
+    });
+    expect(dragDateChipSize("日", 13, 5, 3)).toEqual({
+      width: 27,
+      height: 19,
+    });
+
+    expect(formatYearMonth(parseDate("2026-03-18"))).toBe("2026年3月");
+    expect(monthHeaderLabelWidth("Mar", 11)).toBe(25.96);
+    expect(monthHeaderLabelWidth("3月", 11)).toBe(23.32);
+    const monthVisible = visibleMonthHeaderLabels(
+      [
+        { key: "near", x: 48, text: "overlap", fontSize: 11 },
+        { key: "far", x: 112, text: "clear", fontSize: 11 },
+      ],
+      [{ left: 12, text: "fixed", fontSize: 11 }],
+      7,
+    );
+    expect(monthVisible.map((item) => item.key)).toEqual(["far"]);
+
+    const dateToX = (d: Date) =>
+      Math.floor((d.getTime() - origin.getTime()) / 86400000) * pxPerDay -
+      scrollX;
+    expect(
+      dateColumnRectInHeader({
+        dateIso: "2026-03-18",
+        dateToX,
+        pxPerDay,
+        headerHeight: 60,
+      }),
+    ).toEqual({ x: 18, y: 0, width: 17, height: 60 });
+    expect(milestoneMarkGroupX("2026-03-18", dateToX)).toBe(18);
+    expect(milestoneMarkLaneCenterY(2, 19)).toBe(47.5);
+    expect(
+      milestoneBandBlockRectInBand({
+        offsetY: 13,
+        height: 37,
+        timelineWidth: 401,
+      }),
+    ).toEqual({ x: 0, y: 13, width: 401, height: 37 });
+    expect(
+      milestoneDiamondRectInBand({
+        dateIso: "2026-03-18",
+        dateToX,
+        centerY: 29,
+        diamondSize: 15,
+      }),
+    ).toEqual({
+      x: 10.5,
+      y: 21.5,
+      width: 15,
+      height: 15,
+    });
+
+    expect(isShiftAxisSwap(false, 9, 0)).toBe(false);
+    expect(isShiftAxisSwap(true, 9, 0)).toBe(true);
+    expect(isShiftAxisSwap(true, 6, 6)).toBe(true);
+    expect(isShiftAxisSwap(true, 6, 11)).toBe(false);
+
+    expect(
+      resolveWheelScroll({
+        deltaX: 0,
+        deltaY: -24,
+        shiftKey: false,
+        ctrlKey: true,
+        metaKey: false,
+        zone: "body",
+      }),
+    ).toEqual({ type: "zoom", factor: 1.15 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 0,
+        deltaY: 24,
+        shiftKey: false,
+        ctrlKey: true,
+        metaKey: false,
+        zone: "body",
+      }),
+    ).toEqual({ type: "zoom", factor: 1 / 1.15 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 0,
+        deltaY: -19,
+        shiftKey: false,
+        ctrlKey: false,
+        metaKey: true,
+        zone: "body",
+      }),
+    ).toEqual({ type: "zoom", factor: 1.15 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 0,
+        deltaY: 18,
+        shiftKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        zone: "header",
+      }),
+    ).toEqual({ type: "scroll", deltaScrollX: 18, deltaScrollY: 0 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 14,
+        deltaY: 0,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: false,
+        zone: "header",
+      }),
+    ).toEqual({ type: "scroll", deltaScrollX: 14, deltaScrollY: 0 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 8,
+        deltaY: 8,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: false,
+        zone: "header",
+      }),
+    ).toEqual({ type: "scroll", deltaScrollX: 8, deltaScrollY: 0 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 0,
+        deltaY: 22,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: false,
+        zone: "body",
+      }),
+    ).toEqual({ type: "scroll", deltaScrollX: 22, deltaScrollY: 0 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 11,
+        deltaY: 9,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: false,
+        zone: "body",
+      }),
+    ).toEqual({ type: "scroll", deltaScrollX: 9, deltaScrollY: 0 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 16,
+        deltaY: 0,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: false,
+        zone: "body",
+      }),
+    ).toEqual({ type: "scroll", deltaScrollX: 16, deltaScrollY: 0 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 7,
+        deltaY: 7,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: false,
+        zone: "body",
+      }),
+    ).toEqual({ type: "scroll", deltaScrollX: 7, deltaScrollY: 0 });
+    expect(
+      resolveWheelScroll({
+        deltaX: 11,
+        deltaY: 9,
+        shiftKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        zone: "body",
+      }),
+    ).toEqual({ type: "scroll", deltaScrollX: 11, deltaScrollY: 9 });
   });
 });

@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { DocumentSnapshot } from "../../../core/schedule/history";
 import type { SpeechBubble } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { sampleScheduleDocument } from "../../../sample/schedule";
 import { snapshotFromDocument } from "../model/documentSnapshot";
 import { useScheduleBubbleSelection } from "./useScheduleBubbleSelection";

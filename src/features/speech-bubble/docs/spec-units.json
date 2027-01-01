@@ -558,7 +558,7 @@
       "pinCandidate": true,
       "pinNote": "一時畳みと人の畳み",
       "noMainFtReason": null,
-      "unitTestNotes": "`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view_collapsedBubbleIds_clearRemovesOverride`；`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState`；`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view apply and clear`"
+      "unitTestNotes": "`src/app/headlessScheduleSession.explain.regression.test.ts` の `explain_view_collapsedBubbleIds_clearRemovesOverride`；`src/app/headlessScheduleSession.explain.regression.test.ts` の `explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState`；`src/app/headlessScheduleSession.explain.regression.test.ts` の `explain_view apply and clear`"
     },
     {
       "id": "VIEW-16-OVERLAY-BUBBLE-MARK",

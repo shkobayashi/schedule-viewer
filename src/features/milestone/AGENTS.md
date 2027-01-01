@@ -13,7 +13,7 @@
 - **画面マウントとポインタホスト** — タイムラインへの帯の載せ方、全体ジェスチャ、コンテキストメニューからダイアログを開く配線
 - **文書確定** — `useSchedule.ts` が編集対象のフックと追加・編集・削除・日付移動のフックを呼び、core の確定型と文書の控えを渡す
 - **スケジュール型・検証・マイグレーション** — `milestones` / `milestoneGroups` フィールドと文書全体の検証
-- **チャート横断の菱形幾何** — `src/model/taskBarLayout.ts` の菱形サイズ・位置。帯上の当たりは `src/model/chartHitTest.ts`（例: `milestoneMarkHit`）
+- **チャート横断の菱形幾何** — `src/shared/chart-space/model/taskBarLayout.ts` の菱形サイズ・位置。帯上の当たりは `src/features/bar/model/chartHitTest.ts`（例: `milestoneMarkHit`）
 - **HTML・Excel 書き出しのオーケストレーション** — 期間や帯の有無を決めてから、本機能の `model/excelMilestone.ts` などを呼ぶ側
 - **絞り込みチップと行の絞り込み** — FILTER-07 の条件 UI とタスク行への適用（帯の線・印 FILTER-11 / FILTER-13 とは別）
 - **説明オーバーレイ** — 帯の説明吹き出しは説明機能にあり、帯のベールは差し込みで受け取る
@@ -44,7 +44,7 @@
 
 `feature-tests/` の外でも主 FT として走査する試験は次の 6 ファイルである。`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`。これらの `// spec:` も対応の正本に含む。
 
-アプリ横断の DOM 試験でマイルストン文脈を含むが主 FT ではないもの（`src/components/searchErrorKeys.dom.test.tsx` のキーボード・追加・保存 walk、`App.flows.dom.test.tsx` のマイルストン追加、MCP の `hiddenMilestoneIds`、`ChartMilestoneBubbles` など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
+アプリ横断の DOM 試験でマイルストン文脈を含むが主 FT ではないもの（`src/app/searchErrorKeys.dom.test.tsx` のキーボード・追加・保存 walk、`App.flows.dom.test.tsx` のマイルストン追加、MCP の `hiddenMilestoneIds`、`ChartMilestoneBubbles` など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
 
 ## ファイル索引
 
@@ -73,5 +73,6 @@
 | [model/milestoneHoverLabel.ts](model/milestoneHoverLabel.ts) | 切り詰めたマイルストン名のホバー全文の配置を計算する。 |
 | [model/milestones.ts](model/milestones.ts) | マイルストンの検証、追加、編集、削除、超過判定、グループ生成を扱う。 |
 | [model/timelineBodyGuideMilestones.ts](model/timelineBodyGuideMilestones.ts) | チャート本体に縦ガイドを描くマイルストンを選ぶ。 |
+| [model/timelineRightPadding.ts](model/timelineRightPadding.ts) | マイルストン名が右端を越えるときに足す日数を返す。 |
 | [operations/milestoneContextMenu.tsx](operations/milestoneContextMenu.tsx) | マイルストン、帯の空き、グループ行の右クリック項目を組み立てる。 |
 <!-- feature-file-index:end -->

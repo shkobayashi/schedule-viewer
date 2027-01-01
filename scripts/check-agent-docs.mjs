@@ -691,6 +691,10 @@ export function collectRestoredUniversalRuleErrors(root) {
   }
 
   let corpus = skillRels.map((rel) => readIfExists(root, rel)).join("\n");
+  const agentsDocsAndTestsRel = "docs/agents-docs-and-tests.md";
+  if (fs.existsSync(path.join(root, agentsDocsAndTestsRel))) {
+    corpus += `\n${readIfExists(root, agentsDocsAndTestsRel)}`;
+  }
   const notesDir = path.join(root, "docs/feature-notes");
   if (fs.existsSync(notesDir)) {
     for (const name of fs.readdirSync(notesDir)) {

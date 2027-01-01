@@ -12,7 +12,7 @@ import { parseDate } from "../../shared/date/dates";
 import {
   hitTaskResizeEdge,
   type ChartPointer,
-} from "../../model/chartHitTest";
+} from "../../features/bar/model/chartHitTest";
 import type { DependencyLink } from "../../features/dependency-line/model/dependencyGraph";
 import { useTimelinePointer } from "./useTimelinePointer";
 import { useTimelineChartPan } from "./useTimelineChartPan";
@@ -22,11 +22,11 @@ import { useTimelineSpacePanArm } from "./useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../../features/milestone/hooks/useTimelineMilestoneHover";
 import type { StatusItem } from "../../core/catalog/statusCatalog";
 import type { ColorItem } from "../../core/catalog/colorCatalog";
-import { visibleDayIndexRange } from "../../model/timelineVisibleDays";
+import { visibleDayIndexRange } from "../../shared/chart-space/model/chartScrollMap";
 import { filterTimelineBodyGuideLineMilestones } from "../../features/milestone/model/timelineBodyGuideMilestones";
 import { buildTimelineLightningPolyline } from "../../features/lightning-line/model/lightningPolyline";
 import { timelineDragDateChipMetrics } from "../../features/bar/model/timelineDragDateChipMetrics";
-import { LAYOUT_HEADER_HEIGHT } from "../../model/layoutSizes";
+import { LAYOUT_HEADER_HEIGHT } from "../../features/settings/model/layoutSizes";
 import type { Member, MemberId } from "../../core/catalog/memberTypes";
 import type { StickyLayout } from "../../features/row/model/stickyRows";
 import type {
@@ -37,7 +37,7 @@ import type {
   Task,
   TaskConnection,
 } from "../../core/schedule/types";
-import type { VisibleRow } from "../../model/types";
+import type { VisibleRow } from "../../features/row/model/visibleRow";
 import type { CalendarDocument } from "../../core/catalog/calendarTypes";
 import { paletteFor, type ResolvedColorScheme } from "../../shared/design/palette";
 import { MilestoneBand } from "../../features/milestone/components/MilestoneBand";
@@ -66,7 +66,7 @@ import { ExplanationKonvaVeilLayer } from "../../features/explain/components/Exp
 import {
   applyDragPreviewsToTimelineAnchors,
   buildTimelineTaskAnchors,
-} from "../../model/timelineLiveAnchors";
+} from "../../features/bar/model/timelineLiveAnchors";
 import { buildTimelineLinkPolylines } from "../../features/dependency-line/model/timelineLinkPolylines";
 import { buildTimelineLinkPreviewPoints } from "../../features/dependency-line/model/timelineLinkPreviewPoints";
 import { prepareTimelineConnectionArcs } from "../../features/dependency-line/model/timelinePreparedConnectionArcs";
@@ -247,7 +247,7 @@ type TimelineExplainProps = {
   explainOverlayCategories?: Category[];
   explainOverlayOutline?: OutlineRoot;
   explainOverlayLiveAnchorsRef?: React.MutableRefObject<
-    Map<ScheduleId, import("../../model/chartTextMetrics").TaskBarAnchor>
+    Map<ScheduleId, import("../../features/bar/model/chartTextMetrics").TaskBarAnchor>
   >;
 };
 

@@ -6,7 +6,7 @@ import {
 } from "./stickyRows";
 import type { SummarySpan } from "../../../features/summary-bar/model/summary";
 import type { Task } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "./visibleRow";
 
 const H = 32;
 const VIEWPORT = 200;

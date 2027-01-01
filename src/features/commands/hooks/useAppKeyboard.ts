@@ -2,7 +2,7 @@
 
 import { useEffect, type MutableRefObject } from "react";
 import { decideAppKey, type AppKeyTarget } from "../model/appKeyboard";
-import type { ChartPointer } from "../../../model/chartHitTest";
+import type { ChartPointer } from "../../bar/model/chartHitTest";
 import { canReorderTaskInGroup, taskIndexInGroup } from "../../row/model/taskOrder";
 import { findTaskOwner } from "../../task-edit/model/tasks";
 import type { ChartLinkKind } from "../../dependency-line/model/chartLinkMode";
@@ -10,7 +10,7 @@ import type {
   Category,
   ScheduleId,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   resolveUiScale,
   stepDisplayScale,

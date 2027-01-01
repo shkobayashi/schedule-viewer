@@ -19,9 +19,9 @@ import {
   taskHiddenByCollapsedAncestors,
 } from "../../mcp/model/mcpVisible";
 import { parseExplanationMarkColor } from "./explanationMarkColor";
-import { computeTimelineRange } from "../../../model/timeline";
+import { computeTimelineRange } from "../../../core/schedule/timeline";
 import { connectionArcGeometry } from "../../dependency-line/model/connectionArcGeometry";
-import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
+import type { TaskBarAnchor } from "../../bar/model/chartTextMetrics";
 import {
   clipTaskBarRectToDate,
   taskBarAnchorInBody,
@@ -30,7 +30,7 @@ import {
 import {
   milestoneDiamondRectInBand,
   type TaskBarBodyRect,
-} from "../../../model/taskBarLayout";
+} from "../../../shared/chart-space/model/taskBarLayout";
 import { applyMilestoneEdit } from "../../milestone/model/milestones";
 import type {
   Category,
@@ -39,7 +39,7 @@ import type {
   ScheduleId,
   Task,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import type { ExplainOverlayValidationContext } from "./explainOverlayTypes";
 export {
   isExplanationTrialVisibleRow,

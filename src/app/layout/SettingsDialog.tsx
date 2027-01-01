@@ -18,7 +18,7 @@ import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import packageJson from "../../../package.json";
 import { SettingsCalendarSection } from "../../features/catalogs/components/SettingsCalendarSection";
 import type { SettingsCalendarSectionProps } from "../../features/catalogs/components/SettingsCalendarSection";
-import { errorMessage } from "../../model/errors";
+import { errorMessage } from "../../shared/ui/errorMessage";
 
 import { usesCommandKey } from "../../features/commands/model/shortcuts";
 import { ModalDialog } from "../../shared/ui/ModalDialog";
@@ -65,10 +65,10 @@ import {
   installReadScreenSkill,
   uninstallReadScreenSkill,
 } from "../../features/mcp/io/readScreenSkill";
-import { normalizeVersionLabel } from "../../model/releaseNotes";
+import { normalizeVersionLabel } from "../../features/app-update/model/releaseNotes";
 import { fetchMcpConfigJson } from "../../features/mcp/io/mcpRegistration";
 import { UpdateOfferNotice } from "./UpdateOfferNotice";
-import type { ApplicationUpdateUiPhase } from "../../model/appUpdateUi";
+import type { ApplicationUpdateUiPhase } from "../../features/app-update/model/appUpdateUi";
 import type { WorkspaceWindowBinding } from "../../core/catalog/workspaceTypes";
 import { workspaceFileDisplayLabel } from "../../features/workspace/model/workspaceDisplay";
 import {

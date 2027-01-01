@@ -1,6 +1,6 @@
 // 責務: 対応マイルストン欄と帯の印候補の表示用の文言と絞り込みを扱う。
 
-import { NO_MILESTONE_FILTER } from "../../../model/types";
+import { NO_MILESTONE_FILTER } from "../../filter/model/scheduleFilters";
 import type {
   Milestone,
   ScheduleId,

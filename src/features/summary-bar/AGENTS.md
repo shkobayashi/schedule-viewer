@@ -12,7 +12,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 
 - **画面マウント** — `Timeline.tsx` と `TimelineChartBodyStage.tsx` が `TimelineSummaryBar` を載せ、日付→横座標とパレットを渡す
 - **可視行の summary 組み立て** — `src/features/row/model/rows.ts` が子の期間から親行の表示データを作る
-- **共有の可視行型** — `src/model/types.ts` の `VisibleRow` など
+- **共有の可視行型** — `src/features/row/model/visibleRow.ts` の `VisibleRow` など
 - **日付チップ避けの障害矩形** — `src/features/bar/model/timelineVisibleBarObstacles.ts` が親棒矩形も集める
 - **HTML 書き出し入口** — `src/features/export/model/exportHtml.ts` が `htmlSummaryBar` を呼び、親バーの HTML / SVG を payload に載せる
 - **Excel 書き出し入口** — `src/features/export/model/exportExcel.ts` が `excelSummaryBar` を呼ぶ

@@ -24,14 +24,14 @@ import {
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
-} from "../../../test/appDomMount";
+} from "../../../test-support/appDomMount";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
   TASK_DESIGN,
-} from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+} from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
 import { useSpeechBubbleSelectionGesture } from "./useSpeechBubbleSelectionGesture";
 import { useSpeechBubblePointerTrace } from "./useSpeechBubblePointerTrace";
 

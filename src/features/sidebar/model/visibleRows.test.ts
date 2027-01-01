@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Task } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { sidebarContentHeight, visibleSidebarRowEntries } from "./visibleRows";
 
 const baseTask: Task = {

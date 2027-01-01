@@ -8,22 +8,22 @@
 
 | 原則 | 読む場所 |
 | --- | --- |
-| 1 | implement-change [docs.md](../.cursor/skills/implement-change/references/docs.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)、[mcp-and-skills.md](feature-notes/mcp-and-skills.md) |
+| 1 | implement-change [docs.md](../.cursor/skills/implement-change/references/docs.md)、[docs-and-tests.md](agents-docs-and-tests.md)、[mcp-and-skills.md](../src/features/mcp/docs/mcp-and-skills.md) |
 | 2 | implement-change [SKILL.md](../.cursor/skills/implement-change/SKILL.md)「着手前」、[tests.md](../.cursor/skills/implement-change/references/tests.md)、consult / write-* |
 | 3 | implement-change [state.md](../.cursor/skills/implement-change/references/state.md)、[internal-spec.md](internal-spec.md)「コードの境界」 |
 | 4 | implement-change [screen.md](../.cursor/skills/implement-change/references/screen.md)、[dialogs-menus.md](feature-notes/dialogs-menus.md)、[operation-entries.md](operation-entries.md) |
 | 5 | [screen.md](../.cursor/skills/implement-change/references/screen.md)、[state.md](../.cursor/skills/implement-change/references/state.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、[tauri-and-files.md](feature-notes/tauri-and-files.md)、[review-pr](../.cursor/skills/review-pr/reference.md) |
-| 6 | [explain-overlay.md](../src/features/explain/docs/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、`src/features/bar/model/taskBarLayout.ts` と `src/model/taskBarLayout.ts` / `explainOverlayLayout.ts` のテスト（旧分割の履歴は [agents-implement-change-51-split.md](agents-implement-change-51-split.md)） |
-| 7 | implement-change [tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)、[review-pr](../.cursor/skills/review-pr/reference.md) |
-| 8 | implement-change [SKILL.md](../.cursor/skills/implement-change/SKILL.md)「完了条件」、[review-pr](../.cursor/skills/review-pr/SKILL.md)、[mcp-and-skills.md](feature-notes/mcp-and-skills.md) |
+| 6 | [explain-overlay.md](../src/features/explain/docs/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)、`src/features/bar/model/taskBarLayout.ts` と `src/shared/chart-space/model/taskBarLayout.ts` / `explainOverlayLayout.ts` のテスト（旧分割の履歴は [agents-implement-change-51-split.md](agents-implement-change-51-split.md)） |
+| 7 | implement-change [tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](agents-docs-and-tests.md)、[review-pr](../.cursor/skills/review-pr/reference.md) |
+| 8 | implement-change [SKILL.md](../.cursor/skills/implement-change/SKILL.md)「完了条件」、[review-pr](../.cursor/skills/review-pr/SKILL.md)、[mcp-and-skills.md](../src/features/mcp/docs/mcp-and-skills.md) |
 
 ---
 
 ## 原則 1 — 同じ事実の写し
 
-**サンプル:** 入口表と `operation-entries`、19 図と `capture:manual-screenshots`、`JSON_SKILL_NAMES` と MSIX 同梱、MCP ツール名と Rust、read-screen 照合句（[mcp-and-skills.md](feature-notes/mcp-and-skills.md)）、版番号 5 ファイル（cut-release）、MCP の接続と応答の秒数（1 つの定数で兼ねて秒数だけ変え、external-spec と internal-spec の「5 秒」が残った）、Tauri 命令と `permissions/*.toml` の `commands.allow`（許可に足さないと invoke が拒否され、黙って失敗する）。
+**サンプル:** 入口表と `operation-entries`、19 図と `capture:manual-screenshots`、`JSON_SKILL_NAMES` と MSIX 同梱、MCP ツール名と Rust、read-screen 照合句（[mcp-and-skills.md](../src/features/mcp/docs/mcp-and-skills.md)）、版番号 5 ファイル（cut-release）、MCP の接続と応答の秒数（1 つの定数で兼ねて秒数だけ変え、external-spec と internal-spec の「5 秒」が残った）、Tauri 命令と `permissions/*.toml` の `commands.allow`（許可に足さないと invoke が拒否され、黙って失敗する）。
 
-**読む場所:** 上表の原則 1（[docs.md](../.cursor/skills/implement-change/references/docs.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)、[mcp-and-skills.md](feature-notes/mcp-and-skills.md)）。implement-change「完了条件」。
+**読む場所:** 上表の原則 1（[docs.md](../.cursor/skills/implement-change/references/docs.md)、[docs-and-tests.md](agents-docs-and-tests.md)、[mcp-and-skills.md](../src/features/mcp/docs/mcp-and-skills.md)）。implement-change「完了条件」。
 
 ---
 
@@ -69,9 +69,9 @@
 
 ## 原則 7 — テストと手動
 
-**サンプル:** jsdom の `offsetParent`、Konva/Tauri は手動、計画語とテスト名の対応表、誤計算でも通る入力の禁止（[tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)）。画面の見出しは部品の定数を期待にせず、出す文を書く。重複試験を消すときは、残す試験が同じ当たり（上辺・角・箱自身・別文字）と、同じ開始状態（選択済みの中身ドラッグ）を実際に操作しているかを本文で見る。検査が「再帰的に走査する」と書いてあるときは、入れ子の未掲載試験でも落ちることを試験する。回帰表の行へ試験名を足すときは、閉じ `|` の前の行き先セルへ入れ、閉じたあとに続けない。
+**サンプル:** jsdom の `offsetParent`、Konva/Tauri は手動、計画語とテスト名の対応表、誤計算でも通る入力の禁止（[tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](agents-docs-and-tests.md)）。画面の見出しは部品の定数を期待にせず、出す文を書く。重複試験を消すときは、残す試験が同じ当たり（上辺・角・箱自身・別文字）と、同じ開始状態（選択済みの中身ドラッグ）を実際に操作しているかを本文で見る。検査が「再帰的に走査する」と書いてあるときは、入れ子の未掲載試験でも落ちることを試験する。回帰表の行へ試験名を足すときは、閉じ `|` の前の行き先セルへ入れ、閉じたあとに続けない。
 
-**読む場所:** 上表の原則 7（[tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)）、[review-pr](../.cursor/skills/review-pr/reference.md)「試験を足した・直した・消した」。
+**読む場所:** 上表の原則 7（[tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](agents-docs-and-tests.md)）、[review-pr](../.cursor/skills/review-pr/reference.md)「試験を足した・直した・消した」。
 
 ---
 

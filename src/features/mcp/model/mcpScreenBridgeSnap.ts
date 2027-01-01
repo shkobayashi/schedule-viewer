@@ -7,7 +7,7 @@ import type { DisplayScalePreference } from "../../settings/model/uiScale";
 import type { RowDensity, SidebarColumnsPreference } from "../../settings/model/viewPreferences";
 import type { ColorItem } from "../../../core/catalog/colorCatalog";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
-import type { TaskBarAnchor } from "../../../model/chartTextMetrics";
+import type { TaskBarAnchor } from "../../bar/model/chartTextMetrics";
 import type {
   BuildMcpExplanationOverlayInput,
   ExplanationOverlayState,
@@ -33,10 +33,8 @@ import type {
   ScheduleLevelDef,
   SpeechBubble,
 } from "../../../core/schedule/types";
-import type {
-  ScheduleFilters,
-  VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 /** Rust `BridgeRequest` と同じ形（webview へ届くペイロード）。 */

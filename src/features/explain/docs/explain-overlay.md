@@ -4,7 +4,7 @@
 
 ## レイアウト計算
 
-タスク棒、日付列、マイルストン菱形の抜きと、TaskBar・期間ハンドル・リンク用アンカーは、描画側が呼ぶ `src/features/bar/model/taskBarLayout.ts`（棒矩形）と共有 `src/model/taskBarLayout.ts`（日付列・菱形）と `explainOverlayLayout.ts` の関数の戻り値だけを使い、同じ式を説明用に別途書かない。戻り値の一致は既存の単体テストがガードする。ここでは運用上の注意だけを書く。
+タスク棒、日付列、マイルストン菱形の抜きと、TaskBar・期間ハンドル・リンク用アンカーは、描画側が呼ぶ `src/features/bar/model/taskBarLayout.ts`（棒矩形）と共有 `src/shared/chart-space/model/taskBarLayout.ts`（日付列・菱形）と `explainOverlayLayout.ts` の関数の戻り値だけを使い、同じ式を説明用に別途書かない。戻り値の一致は既存の単体テストがガードする。ここでは運用上の注意だけを書く。
 
 吹き出し配置とスクロールは `explainOverlayLayout.ts` で決める。マイルストン帯の絞り込みは `explainView.ts` の `resolveExplanationMilestoneBand` で決め、`useSchedule` の `visibleMilestoneGroupIds` と `milestonesForBandLayout` に載せる。星の印と帯の行の印の穴は `milestoneDiamondRectInBand` と `milestoneBandBlockRectInBand` の戻り値だけを使う。
 

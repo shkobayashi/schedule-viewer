@@ -39,7 +39,7 @@ import {
   removeBubblesForDeletedRows,
   removeBubblesForDeletedTasks,
 } from "../../speech-bubble/model/bubbles";
-import type { ScheduleFilters } from "../../../model/types";
+import type { ScheduleFilters } from "../../filter/model/scheduleFilters";
 import {
   removeDeletedTasksFromSelection,
   singleTaskSelection,

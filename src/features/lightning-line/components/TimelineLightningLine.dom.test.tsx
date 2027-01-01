@@ -2,12 +2,12 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { paletteFor } from "../../../shared/design/palette";
-import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
+import { createReactKonvaDomMock } from "../../../test-support/reactKonvaDomMock";
 import { TimelineLightningLine } from "./TimelineLightningLine";
 
 vi.mock("react-konva", async () => {
   const { createReactKonvaDomMock: createMock } = await import(
-    "../../../test/reactKonvaDomMock"
+    "../../../test-support/reactKonvaDomMock"
   );
   return createMock();
 });

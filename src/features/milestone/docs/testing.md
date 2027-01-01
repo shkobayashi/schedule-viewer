@@ -10,7 +10,7 @@
 
 マイルストンだけを含むわけではない DOM 試験は、引き続き機能外に置きます。代表例は次のとおりです。
 
-- `src/components/searchErrorKeys.dom.test.tsx` — キーボード・追加ダイアログ・保存 walk など（マイルストン絞り込みの本体 6 本は `feature-tests/` へ移済み）
+- `src/app/searchErrorKeys.dom.test.tsx` — キーボード・追加ダイアログ・保存 walk など（マイルストン絞り込みの本体 6 本は `feature-tests/` へ移済み）
 - `src/app/App.flows.dom.test.tsx` — マイルストン追加の配線
 - MCP の `hiddenMilestoneIds` 系
 - 吹き出しの `ChartMilestoneBubbles`（`src/features/speech-bubble/`）

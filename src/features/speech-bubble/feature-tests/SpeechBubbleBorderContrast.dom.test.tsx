@@ -8,7 +8,7 @@ import {
   COLOR_SCHEME_LS_KEY,
 } from "../../settings/model/colorScheme";
 import { contrastRatio } from "../../../shared/design/contrast";
-import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../../mcp/model/mcpToolNames";
 import { paletteFor } from "../../../shared/design/palette";
 import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import type { ScheduleDocument } from "../../../core/schedule/types";
@@ -37,10 +37,10 @@ import {
   mountApp,
   realDoubleClick,
   realPrimaryClick,
-} from "../../../test/appDomMount";
-import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+} from "../../../test-support/appDomMount";
+import { seedRegressionCatalogs } from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 import type { ResolvedColorScheme } from "../../../shared/design/palette";
 

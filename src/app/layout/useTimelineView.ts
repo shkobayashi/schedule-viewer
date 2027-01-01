@@ -6,8 +6,8 @@ import {
   dateToViewportX,
   viewportXToDate,
 } from "../../shared/chart-space/model/chartDateScale";
-import { scrollXForToday, scrollXToRevealTask } from "../../model/chartScroll";
-import { resolveWheelScroll } from "../../model/wheelScroll";
+import { scrollXForToday, scrollXToRevealTask } from "../../shared/chart-space/model/chartScroll";
+import { resolveWheelScroll } from "../../shared/chart-space/model/wheelScroll";
 import {
   DEFAULT_PX_PER_DAY,
   fitPxPerDayToViewport,
@@ -18,7 +18,7 @@ import {
   pxPerDayForTier,
   resolveTimelineOrigin,
   tierLabel,
-} from "../../model/timeline";
+} from "../../core/schedule/timeline";
 
 type TimelineRange = {
   timelineStart: Date;

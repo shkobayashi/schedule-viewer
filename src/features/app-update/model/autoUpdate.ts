@@ -1,5 +1,5 @@
 // 責務: 自動更新のオンオフと、更新確認の受け入れと失敗の分け方を判定する。
-import { compareReleaseVersions, parseReleaseVersion } from "../../../model/releaseVersion";
+import { compareReleaseVersions, parseReleaseVersion } from "./releaseVersion";
 
 export const AUTO_UPDATE_LS_KEY = "schedule-viewer/auto-update";
 

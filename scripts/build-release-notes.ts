@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { buildFullReleaseBody } from "../src/model/releaseNotes.ts";
+import { buildFullReleaseBody } from "../src/features/app-update/model/releaseNotes.ts";
 
 const version = process.argv[2];
 const repo = process.argv[3] ?? "shkobayashi/schedule-viewer";

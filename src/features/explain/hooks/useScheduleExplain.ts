@@ -30,7 +30,7 @@ import {
 import { emptyTaskSelection } from "../../task-edit/model/taskSelection";
 import type { DocumentSnapshot } from "../../../core/schedule/history";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import { shouldClearExplanationOnHumanViewChange } from "./scheduleExplainSession";
 
 export type UseScheduleExplainParams = {

@@ -10,9 +10,9 @@ import {
   isoDate,
 } from "../../../shared/date/utcDays";
 import { isNonWorkingDay } from "../../../core/catalog/nonWorkingDay";
-import { formatYearMonth } from "../../../model/monthHeader";
+import { formatYearMonth } from "../../../shared/chart-space/model/monthHeader";
 import type { CalendarDocument } from "../../../core/catalog/calendarTypes";
-import type { GridTier } from "../../../model/timeline";
+import type { GridTier } from "../../../core/schedule/timeline";
 
 export type ExcelTimeColumn = {
   startIso: string;

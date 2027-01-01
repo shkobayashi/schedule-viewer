@@ -234,7 +234,7 @@ npm run tauri:dev:fresh
 - ディスク上のスケジュール JSON、設定ファイル、メンバー JSON など（開いていたパスは忘れるが、ファイル自体は削除しない）
 - `~/.cursor/skills/` などへ手で置いたスキル（アプリデータ外）
 
-**テストと撮影** `applyFreshStartForRuntime`（Tauri では `dev_fresh_start_active`）が localStorage のリセット本体である。Vitest は `src/model/devFreshStart.test.ts`、Playwright 系は `clearScheduleViewerLocalStorageEvaluateSource` を `page.evaluate` から呼ぶ（例: `tsx scripts/capture-first-run-impl-screenshots.ts`）。
+**テストと撮影** `applyFreshStartForRuntime`（Tauri では `dev_fresh_start_active`）が localStorage のリセット本体である。Vitest は `src/app/devFreshStart.test.ts`、Playwright 系は `clearScheduleViewerLocalStorageEvaluateSource` を `page.evaluate` から呼ぶ（例: `tsx scripts/capture-first-run-impl-screenshots.ts`）。
 
 FILE-08 のブラウザ版は、`npm run dev` で開き、Finder などから JSON をウィンドウへドロップしても、ブラウザがそのファイルを開こうとしないことを見る。ウィンドウや Dock へのドロップは `npm run tauri dev` で手元の OS 上で見る。macOS と Linux の `fileAssociations` は `src-tauri/tauri.macos.conf.json` と `src-tauri/tauri.linux.conf.json` にあり、同じ OS で `npm run tauri build` すると Tauri がマージする。Windows は関連付けを登録しない。インストーラでの関連付けと、動いているあいだに OS がパスを渡さない件は、この Mac では見ない。
 
@@ -395,7 +395,7 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
 - ソースから関連テスト: `node scripts/compile-validators.mjs && npx vitest related ソースのパス`
 - `scripts/*.test.mjs` を触ったとき: `node --test scripts/そのファイル.test.mjs`
 
-`package.json`、`vitest.config.ts`、`vite.config.ts` が変わるとき、Vitest は全部回す。`src/test/setupDomTests.ts` を変えたときは、dom のテストが全部対象になる。
+`package.json`、`vitest.config.ts`、`vite.config.ts` が変わるとき、Vitest は全部回す。`src/test-support/setupDomTests.ts` を変えたときは、dom のテストが全部対象になる。
 
 **PR 前の一回**
 
@@ -924,7 +924,7 @@ Microsoft Store Developer CLI は、Partner Center で一度掲載したアプ�
 
 カレンダー JSON を変えるときも、`docs/calendar.schema.json`、アプリの検証、`.cursor/skills/write-calendar/` を揃える。メンバー JSON も同様に `docs/members.schema.json`、アプリの検証、`.cursor/skills/write-members/` を揃える。色の一覧 JSON も同様に `docs/colors.schema.json`、アプリの検証、`.cursor/skills/write-colors/` を揃える。
 
-検証器は `scripts/compile-validators.mjs` がスキーマから `src/core/validation/generated/` へ生成する。`npm run dev`、`npm run build`、`npm test` は先にこれを実行する。スキルに同梱する検証スクリプトは `npm run build:validate-skill` で作り直す。`src/model/`、`src/core/catalog/`、または `src/core/schedule/` を変えて検証 CLI がそれを取り込むときも、スキーマを変えていなくても同じコマンドで bundle を作り直す。作り直したファイルをコミットしないと、CI のフロントジョブが落ちる。CI は、生成後の `src/core/validation/generated/` とスキル同梱物がコミット済みの内容と一致することを `git diff --exit-code` で見る。
+検証器は `scripts/compile-validators.mjs` がスキーマから `src/core/validation/generated/` へ生成する。`npm run dev`、`npm run build`、`npm test` は先にこれを実行する。スキルに同梱する検証スクリプトは `npm run build:validate-skill` で作り直す。`src/core/catalog/` または `src/core/schedule/` を変えて検証 CLI がそれを取り込むときも、スキーマを変えていなくても同じコマンドで bundle を作り直す。作り直したファイルをコミットしないと、CI のフロントジョブが落ちる。CI は、生成後の `src/core/validation/generated/` とスキル同梱物がコミット済みの内容と一致することを `git diff --exit-code` で見る。
 
 ## ドキュメントの更新ルール
 

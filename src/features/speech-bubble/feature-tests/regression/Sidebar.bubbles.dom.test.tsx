@@ -20,18 +20,18 @@ import {
   pressKey,
   realPrimaryClick,
   waitForAppReady,
-} from "../../../../test/appDomMount";
-import { createAppDomInvoke } from "../../../../test/appDomInvoke";
+} from "../../../../test-support/appDomMount";
+import { createAppDomInvoke } from "../../../../test-support/appDomInvoke";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
-} from "../../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../../test/searchErrorKeysFixtures";
+} from "../../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../../test-support/searchErrorKeysFixtures";
 import {
   MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_REPLACE_SCHEDULE,
-} from "../../../../model/mcpToolNames";
+} from "../../../mcp/model/mcpToolNames";
 import type { McpScreenRequest } from "../../../mcp/model/mcpScreenBridgeSnap";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({

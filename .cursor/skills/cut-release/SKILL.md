@@ -16,7 +16,7 @@ description: >-
 ## 着手前
 
 1. [docs/agents-agent-index.md](../../../docs/agents-agent-index.md) で [docs/development.md](../../../docs/development.md) を読み、触る箇所を絞る
-2. 版番号の純粋関数は [src/model/releaseVersion.ts](../../../src/model/releaseVersion.ts) が正本である。スクリプトはここを import する
+2. 版番号の純粋関数は [src/features/app-update/model/releaseVersion.ts](../../../src/features/app-update/model/releaseVersion.ts) が正本である。スクリプトはここを import する
 3. 挙動の正本は [.github/workflows/release.yml](../../../.github/workflows/release.yml) と上の TypeScript である
 
 ## 版番号
@@ -24,7 +24,7 @@ description: >-
 1. 許容する版は `X.Y.Z`、`X.Y.Z-alpha.N`、`X.Y.Z-beta.N` である。`X` `Y` `Z` と `N` は、1 桁なら `0` を許す。2 桁以上で先頭の `0` は付けない。`N` は 1 以上である。同一 `X.Y.Z` では semver 上 `alpha.N` ＜ `beta.N` ＜ 安定版である
 2. [scripts/bump-version.ts](../../../scripts/bump-version.ts) と [scripts/check-version-sync.ts](../../../scripts/check-version-sync.ts) を、純粋関数と揃える
 3. `major`、`minor`、`patch` は安定版のときだけ上げる。`alpha`、`beta`、`stable` を足す。`alpha` は安定版または alpha から N を増やす。`beta` は安定版または alpha から `beta.1`、beta から N を増やす。`stable` は beta からだけ接尾辞を外す
-4. 書き換える 5 ファイルは `package.json`、`package-lock.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock` の schedule-viewer 版である。`tauri.conf.json` の `plugins.updater.endpoints` は 1 件だけとし、[src/model/releaseVersion.ts](../../../src/model/releaseVersion.ts) の `updaterEndpointForVersion` でメジャーに合わせて書く
+4. 書き換える 5 ファイルは `package.json`、`package-lock.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock` の schedule-viewer 版である。`tauri.conf.json` の `plugins.updater.endpoints` は 1 件だけとし、[src/features/app-update/model/releaseVersion.ts](../../../src/features/app-update/model/releaseVersion.ts) の `updaterEndpointForVersion` でメジャーに合わせて書く
 
 ## ワークフロー
 
@@ -58,7 +58,7 @@ description: >-
 
 ## 確認
 
-1. [src/model/releaseVersion.test.ts](../../../src/model/releaseVersion.test.ts) に判定と bump を足す
+1. [src/features/app-update/model/releaseVersion.test.ts](../../../src/features/app-update/model/releaseVersion.test.ts) に判定と bump を足す
 2. リリース前は [docs/development.md](../../../docs/development.md) の「リリース前に回す検査」に従い、そこに書いてある自動は通す。緊急のときは手動の回帰だけ飛ばしてよい
 3. GitHub 上の Pre-release と、安定版の Store 提出は、最初の該当 Release を出したときに手で見る
 

@@ -1,6 +1,6 @@
 // 責務: ウィンドウごとの表示状態を保存し、起動時に戻す。
 import { useCallback, useEffect, useRef } from "react";
-import { errorMessage } from "../../../model/errors";
+import { errorMessage } from "../../../shared/ui/errorMessage";
 import type {
   WindowUiStateRead,
   WindowUiStateWrite,

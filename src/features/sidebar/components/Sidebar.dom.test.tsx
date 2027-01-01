@@ -3,7 +3,7 @@ import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ExplanationOverlayState } from "../../explain/model/explainOverlay";
 import type { ScheduleId } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   CAT_ID,
   defaultRows,
@@ -23,7 +23,7 @@ import {
   TASK_CHOSA_ID,
   TASK_JISSO_ID,
   taskRowByName,
-} from "../../../test/sidebarDomTestHelpers";
+} from "../../../test-support/sidebarDomTestHelpers";
 
 describe("Sidebar dom render", () => {
   // feature: VIEW-03, NAV-04

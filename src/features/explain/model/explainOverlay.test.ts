@@ -17,7 +17,7 @@ import type {
   Category,
   Milestone,
 } from "../../../core/schedule/types";
-import type { VisibleRow } from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
 
 const taskRow = (
   id: string,

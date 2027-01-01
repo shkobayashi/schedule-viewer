@@ -4,13 +4,13 @@ import { Group, Rect, Text } from "react-konva";
 import type Konva from "konva";
 import { parseDate } from "../../../shared/date/dates";
 import type { DragBarGeometry } from "../model/dragDates";
-import { hatchCanvas } from "../../../model/hatch";
-import { taskBarResizeEdgeAt } from "../../../model/chartHitTest";
-import { barColors, barLabelFill } from "../../../model/timeline";
+import { hatchCanvas } from "../model/hatch";
+import { taskBarResizeEdgeAt } from "../model/chartHitTest";
+import { barColors, barLabelFill } from "../../../core/schedule/timeline";
 import {
   taskBarChartLabelStrings,
   taskBarLabelFontSize,
-} from "../../../model/chartTextMetrics";
+} from "../model/chartTextMetrics";
 import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../catalogs/model/assigneeDisplay";
 import type { StatusItem } from "../../../core/catalog/statusCatalog";
 import type { Member, MemberId } from "../../../core/catalog/memberTypes";

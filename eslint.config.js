@@ -5,6 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import speechBubble from "./scripts/eslint-rules/speech-bubble/index.js";
 import chartSpace from "./scripts/eslint-rules/chart-space/index.js";
+import legacyDirectories from "./scripts/eslint-rules/legacy-directories/index.js";
 
 /** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
 const speechBubblePublicImportPath =
@@ -12,7 +13,7 @@ const speechBubblePublicImportPath =
 
 /** 機能外から import してよい milestone モジュール（拡張子なし・パスは features/milestone/ 以降） */
 const milestonePublicImportPath =
-  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover|hooks/useMilestoneEditDialogs|hooks/useMilestoneMutations|operations/milestoneContextMenu)";
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|model/timelineRightPadding|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover|hooks/useMilestoneEditDialogs|hooks/useMilestoneMutations|operations/milestoneContextMenu)";
 
 /** 他機能から import してよい speech-bubble の公開 model のみ */
 const speechBubblePublicModelImportPath =
@@ -20,23 +21,23 @@ const speechBubblePublicModelImportPath =
 
 /** 他機能から import してよい milestone の公開 model のみ */
 const milestonePublicModelImportPath =
-  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones)";
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|model/timelineRightPadding)";
 
 /** 機能外から import してよい row モジュール（拡張子なし・パスは features/row/ 以降） */
 const rowPublicImportPath =
-  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder|hooks/useRowReorderPreview|hooks/useScheduleRowReorder)";
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|model/visibleRow|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder|hooks/useRowReorderPreview|hooks/useScheduleRowReorder)";
 
 /** 他機能から import してよい row の公開 model のみ */
 const rowPublicModelImportPath =
-  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock)";
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|model/visibleRow)";
 
 /** 機能外から import してよい bar モジュール（拡張子なし・パスは features/bar/ 以降） */
 const barPublicImportPath =
-  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout|hooks/useTimelineDragDates|components/TimelineTaskBar|components/TimelineResizeHandles|components/TimelineDragDateLabels|components/timelineBarResizeHit)";
+  "(?:model/chartHitTest|model/chartTextMetrics|model/timelineLiveAnchors|model/hatch|model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout|hooks/useTimelineDragDates|components/TimelineTaskBar|components/TimelineResizeHandles|components/TimelineDragDateLabels|components/timelineBarResizeHit)";
 
 /** 他機能から import してよい bar の公開 model のみ */
 const barPublicModelImportPath =
-  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout)";
+  "(?:model/chartHitTest|model/chartTextMetrics|model/timelineLiveAnchors|model/hatch|model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout)";
 
 /** 機能外から features/<feature>/ へ import するときの no-restricted-imports パターン */
 function featureExternalImportPattern(featureSlug, publicImportPath, message) {
@@ -130,10 +131,10 @@ const barCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 );
 
 /** 機能外から import してよい sidebar モジュール（拡張子なし・パスは features/sidebar/ 以降） */
-const sidebarPublicImportPath = "(?:components/Sidebar)";
+const sidebarPublicImportPath = "(?:model/hierarchyGuide|components/Sidebar)";
 
 /** 他機能から import してよい sidebar の公開 model のみ */
-const sidebarPublicModelImportPath = "(?:model/__no_public_model__)";
+const sidebarPublicModelImportPath = "(?:model/hierarchyGuide)";
 
 const sidebarExternalImportPattern = featureExternalImportPattern(
   "sidebar",
@@ -209,11 +210,11 @@ const dependencyLineCrossFeatureImportPattern = featureCrossFeatureImportPattern
 
 /** 機能外から import してよい filter モジュール（拡張子なし・パスは features/filter/ 以降） */
 const filterPublicImportPath =
-  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|io/scheduleFilterFile|components/FilterPanel|components/ActiveFilterBar|components/assigneeFilterOption|hooks/useScheduleFilters|hooks/useScheduleLineage|hooks/useScheduleFilterPersistence)";
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|model/scheduleFilters|io/scheduleFilterFile|components/FilterPanel|components/ActiveFilterBar|components/assigneeFilterOption|hooks/useScheduleFilters|hooks/useScheduleLineage|hooks/useScheduleFilterPersistence)";
 
 /** 他機能から import してよい filter の公開 model のみ */
 const filterPublicModelImportPath =
-  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies)";
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|model/scheduleFilters)";
 
 const filterExternalImportPattern = featureExternalImportPattern(
   "filter",
@@ -289,11 +290,11 @@ const explainCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい mcp モジュール（拡張子なし・パスは features/mcp/ 以降） */
 const mcpPublicImportPath =
-  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection|hooks/useMcpScreenBridge|hooks/useMcpActionExecutor|io/mcpRegistration|io/readScreenSkill|io/jsonSkills)";
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection|model/mcpToolNames|model/mcpInProgressInvalidation|hooks/useMcpScreenBridge|hooks/useMcpActionExecutor|io/mcpRegistration|io/readScreenSkill|io/jsonSkills|io/mcpOpenNewWindowDiagnostic)";
 
 /** 他機能から import してよい mcp の公開 model のみ */
 const mcpPublicModelImportPath =
-  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection)";
+  "(?:model/screenContext|model/mcpVisible|model/mcpScreenBridgeSnap|model/captureMainForMcp|model/mcpEditPlan|model/mcpSetView|model/replaceSchedule|model/mcpOperationGate|model/mcpCalendarAction|model/mcpCatalogAction|model/mcpActionExecutor|model/jsonSkillToolSelection|model/mcpToolNames|model/mcpInProgressInvalidation)";
 
 const mcpExternalImportPattern = featureExternalImportPattern(
   "mcp",
@@ -333,18 +334,19 @@ const catalogsPublicModelImportPath =
 
 /** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
 const settingsPublicImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences|io/tauriRuntime)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|model/layoutSizes|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences|io/tauriRuntime)";
 
 /** 他機能から import してよい settings の公開 model のみ */
 const settingsPublicModelImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|model/layoutSizes)";
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
 const appUpdatePublicImportPath =
-  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate|io/appVersion|io/openExternalUrl)";
+  "(?:model/autoUpdate|model/releaseVersion|model/releaseNotes|model/betaRelease|model/appUpdateUi|hooks/useAppAutoUpdate|io/applicationUpdate|io/appVersion|io/openExternalUrl|io/storeDistribution)";
 
 /** 他機能から import してよい app-update の公開 model のみ */
-const appUpdatePublicModelImportPath = "(?:model/autoUpdate)";
+const appUpdatePublicModelImportPath =
+  "(?:model/autoUpdate|model/releaseVersion|model/releaseNotes|model/betaRelease|model/appUpdateUi)";
 
 /** 機能外から import してよい onboarding モジュール（拡張子なし・パスは features/onboarding/ 以降） */
 const onboardingPublicImportPath =
@@ -476,7 +478,6 @@ function stage4bCrossFeatureImportPatternsExcept(featureSlug) {
 /**
  * 5b の機能 hooks が他機能の hooks / io / components を読まない。
  * 同じ機能の相対 import（`./`）はパスに機能名が無いので対象外。
- * 組み立ての `src/hooks` と `src/components` は機能名が無いので対象外。
  */
 const stage5bHookCrossLayerImportPattern = {
   regex:
@@ -488,7 +489,6 @@ const stage5bHookCrossLayerImportPattern = {
 /**
  * commands の各層が他機能の hooks / io / components を読まない。
  * 同じ機能の相対 import（`./`）はパスに機能名が無いので対象外。
- * 組み立ての `src/hooks` と `src/components` は機能名が無いので対象外。
  * commands の組み立てが公開 operations を読む許可は、この制限とは別である。
  */
 const stage5cCommandsCrossLayerImportPattern = {
@@ -522,11 +522,11 @@ const sharedChartSpaceModelOutsideImportPattern = {
 
 /**
  * chart-space components。`../../date` は shared 内。
- * hooks / components / operations と src/model は既存制限に任せ、同じ import を二重に出さない。
+ * hooks / components / operations は既存制限に任せ、同じ import を二重に出さない。
  */
 const sharedChartSpaceComponentsOutsideImportPattern = {
   regex:
-    "^(?:\\.\\./){3,}(?!(?:hooks|components|operations|model)(?:/|$))|^src/(?!shared(?:/|$))",
+    "^(?:\\.\\./){3,}(?!(?:hooks|components|operations)(?:/|$))|^src/(?!shared(?:/|$))",
   message: sharedOutsideImportMessage,
 };
 
@@ -617,56 +617,6 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/model/**/*.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: sharedLayerFeatureUiImportGroup,
-              message:
-                "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
-            },
-            {
-              group: [
-                "../hooks",
-                "../hooks/**",
-                "../components",
-                "../components/**",
-                "../operations",
-                "../operations/**",
-                "../../hooks",
-                "../../hooks/**",
-                "../../components",
-                "../../components/**",
-                "../../operations",
-                "../../operations/**",
-              ],
-              message:
-                "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
-            },
-            speechBubbleExternalImportPattern,
-            milestoneExternalImportPattern,
-            rowExternalImportPattern,
-            barExternalImportPattern,
-            sidebarExternalImportPattern,
-            summaryBarExternalImportPattern,
-            lightningLineExternalImportPattern,
-            dependencyLineExternalImportPattern,
-            filterExternalImportPattern,
-            diffExternalImportPattern,
-            exportExternalImportPattern,
-            explainExternalImportPattern,
-            mcpExternalImportPattern,
-            ...stage4aExternalImportPatterns,
-            ...stage4bExternalImportPatterns,
-          ],
-        },
-      ],
-    },
-  },
-  {
     files: ["src/shared/chart-space/model/**/*.ts"],
     rules: {
       "no-restricted-imports": [
@@ -740,11 +690,9 @@ export default tseslint.config(
                 "../../../components/**",
                 "../../../operations",
                 "../../../operations/**",
-                "../../../model",
-                "../../../model/**",
               ],
               message:
-                "chart-space components は hooks / components / operations と src/model を import しない（internal-spec「段 8 の自動検査」）",
+                "chart-space components は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
             },
             sharedChartSpaceComponentsOutsideImportPattern,
           ],
@@ -808,106 +756,10 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/hooks/**/*.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "../components",
-                "../components/**",
-                "../../components",
-                "../../components/**",
-                "../../../components",
-                "../../../components/**",
-                "../features/*/components",
-                "../features/*/components/**",
-                "../../features/*/components",
-                "../../features/*/components/**",
-                "../../../features/*/components",
-                "../../../features/*/components/**",
-              ],
-              message:
-                "hooks は components を import しない（internal-spec「段 8 の自動検査」）",
-            },
-            speechBubbleExternalImportPattern,
-            milestoneExternalImportPattern,
-            rowExternalImportPattern,
-            barExternalImportPattern,
-            sidebarExternalImportPattern,
-            summaryBarExternalImportPattern,
-            lightningLineExternalImportPattern,
-            dependencyLineExternalImportPattern,
-            filterExternalImportPattern,
-            diffExternalImportPattern,
-            exportExternalImportPattern,
-            explainExternalImportPattern,
-            mcpExternalImportPattern,
-            ...stage4aExternalImportPatterns,
-            ...stage4bExternalImportPatterns,
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ["src/operations/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "../hooks",
-                "../hooks/**",
-                "../components",
-                "../components/**",
-                "../../hooks",
-                "../../hooks/**",
-                "../../components",
-                "../../components/**",
-                "../features/*/hooks",
-                "../features/*/hooks/**",
-                "../features/*/components",
-                "../features/*/components/**",
-                "../../features/*/hooks",
-                "../../features/*/hooks/**",
-                "../../features/*/components",
-                "../../features/*/components/**",
-              ],
-              message:
-                "operations は hooks / components を import しない（internal-spec「コードの境界」）",
-            },
-            speechBubbleExternalImportPattern,
-            milestoneExternalImportPattern,
-            rowExternalImportPattern,
-            barExternalImportPattern,
-            sidebarExternalImportPattern,
-            summaryBarExternalImportPattern,
-            lightningLineExternalImportPattern,
-            dependencyLineExternalImportPattern,
-            filterExternalImportPattern,
-            diffExternalImportPattern,
-            exportExternalImportPattern,
-            explainExternalImportPattern,
-            mcpExternalImportPattern,
-            ...stage4aExternalImportPatterns,
-            ...stage4bExternalImportPatterns,
-          ],
-        },
-      ],
-    },
-  },
-  {
     files: [
-      "src/components/**/*.{ts,tsx}",
       "src/*.{ts,tsx}",
       "src/app/**/*.{ts,tsx}",
-      "src/test/**/*.{ts,tsx}",
-      "src/hooks/**/*.tsx",
+      "src/test-support/**/*.{ts,tsx}",
       "e2e/**/*.{ts,tsx}",
     ],
     rules: {
@@ -2027,6 +1879,37 @@ export default tseslint.config(
     },
     rules: {
       ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["scripts/eslint-rules/legacy-directories/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["scripts/eslint-legacy-directories.test.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}", "e2e/**/*.{ts,tsx}"],
+    plugins: {
+      "legacy-directories": legacyDirectories,
+    },
+    rules: {
+      "legacy-directories/no-legacy-directory-import": "error",
     },
   },
   {

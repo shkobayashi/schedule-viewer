@@ -3,12 +3,12 @@ import { render } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type Konva from "konva";
-import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
+import { createReactKonvaDomMock } from "../../../test-support/reactKonvaDomMock";
 import { TimelineBarResizeHandlePair } from "./TimelineBarResizeHandlePair";
 
 vi.mock("react-konva", async () => {
   const { createReactKonvaDomMock: createMock } = await import(
-    "../../../test/reactKonvaDomMock"
+    "../../../test-support/reactKonvaDomMock"
   );
   return createMock();
 });

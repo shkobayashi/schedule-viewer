@@ -82,7 +82,7 @@ import {
 } from "../../speech-bubble/model/chartLinkBubbleLayout";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
 import type { TimelineLinkPolyline } from "../../dependency-line/model/timelineLinkPolylines";
-import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { buildTimelineTaskAnchors } from "../../bar/model/timelineLiveAnchors";
 import {
   createChartSpace,
   dateToContentX,
@@ -109,17 +109,9 @@ import {
   type TaskFieldValues,
   type TaskTodoItem,
 } from "../../../core/schedule/types";
-import {
-  NO_MILESTONE_FILTER,
-  UNASSIGNED_FILTER,
-  UNASSIGNED_LABEL,
-  type ConfidenceFilter,
-  type OverdueFilter,
-  type RelationFilter,
-  type ScheduleFilters,
-  type StatusFilter,
-  type VisibleRow,
-} from "../../../model/types";
+import type { VisibleRow } from "../../row/model/visibleRow";
+import { NO_MILESTONE_FILTER, UNASSIGNED_FILTER, UNASSIGNED_LABEL } from "../../filter/model/scheduleFilters";
+import type { ConfidenceFilter, OverdueFilter, RelationFilter, ScheduleFilters, StatusFilter } from "../../filter/model/scheduleFilters";
 import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export const MCP_SCREEN_CONTEXT_MAX_BYTES = 10 * 1024 * 1024;
@@ -146,7 +138,7 @@ export {
   MCP_TOOL_SET_VIEW,
   MCP_TOOL_EXPLAIN_VIEW,
   MCP_TOOL_EXPLAIN_OVERLAY,
-} from "../../../model/mcpToolNames";
+} from "./mcpToolNames";
 
 export type ScreenContextTask = {
   id: ScheduleId;

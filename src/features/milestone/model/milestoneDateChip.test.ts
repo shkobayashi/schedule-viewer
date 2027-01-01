@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dragDateChipSize } from "../../../model/dragDateChipSize";
+import { dragDateChipSize } from "../../../shared/chart-space/model/dragDateChipSize";
 import { fmtShort, parseDate } from "../../../shared/date/dates";
 import { addDays, isoDate } from "../../../shared/date/utcDays";
 import * as fixture from "../../../shared/chart-space/chartSpaceFixture";
