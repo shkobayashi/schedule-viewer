@@ -421,11 +421,22 @@ const windowCrossFeatureImportPattern = featureCrossFeatureImportPattern("window
 const workspaceExternalImportPattern = featureExternalImportPattern("workspace", workspacePublicImportPath, "features/workspace の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
 const workspaceCrossFeatureImportPattern = featureCrossFeatureImportPattern("workspace", workspacePublicModelImportPath, "他機能から workspace/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
 
+/** 機能外から import してよい document モジュール（拡張子なし・パスは features/document/ 以降） */
+const documentPublicImportPath =
+  "(?:model/documentSnapshot|hooks/useScheduleDocumentCommit)";
+
+/** 他機能から import してよい document の公開 model のみ */
+const documentPublicModelImportPath = "(?:model/documentSnapshot)";
+
+const documentExternalImportPattern = featureExternalImportPattern("document", documentPublicImportPath, "features/document の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）");
+const documentCrossFeatureImportPattern = featureCrossFeatureImportPattern("document", documentPublicModelImportPath, "他機能から document/ を import するときは公開 model/ のみ（hooks/・components/・io/ は不可。一覧の正は eslint.config.js）");
+
 /** 組み立て側が読む 4b 機能の公開モジュール制限 */
 const stage4bExternalImportPatterns = [
   scheduleFileExternalImportPattern,
   windowExternalImportPattern,
   workspaceExternalImportPattern,
+  documentExternalImportPattern,
 ];
 
 /** 他機能が読む 4b 機能の公開 model 制限 */
@@ -433,6 +444,7 @@ const stage4bCrossFeatureImportPatterns = [
   scheduleFileCrossFeatureImportPattern,
   windowCrossFeatureImportPattern,
   workspaceCrossFeatureImportPattern,
+  documentCrossFeatureImportPattern,
 ];
 
 function stage4bCrossFeatureImportPatternsExcept(featureSlug) {
@@ -1338,6 +1350,21 @@ export default tseslint.config(
             ...priorCrossFeatureImportPatterns,
             ...stage4aCrossFeatureImportPatterns,
             ...stage4bCrossFeatureImportPatternsExcept("workspace"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/document/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...priorCrossFeatureImportPatterns,
+            ...stage4aCrossFeatureImportPatterns,
+            ...stage4bCrossFeatureImportPatternsExcept("document"),
           ],
         },
       ],

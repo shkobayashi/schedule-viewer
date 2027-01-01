@@ -4,7 +4,7 @@
 
 ## 全体構成
 
-画面は React で、時間軸は react-konva で描く。ファイルの読み書きは Tauri の Rust 側が行う。Rust は JSON の意味を解釈しない。行の計算は `src/features/row/model/` にあり、書き出すファイルの生成は `src/features/export/model/` にある。カタログの型と検証は `src/core/catalog/` にある。スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則は `src/core/schedule/` にある。スキーマから作る検証コードは `src/core/validation/generated/` にある。検証の文言組み立ては `src/core/validation/validationMessages.ts` にある。スケジュール検証も同じ組み立てを直接呼ぶ。
+画面は React で、時間軸は react-konva で描く。ファイルの読み書きは Tauri の Rust 側が行う。Rust は JSON の意味を解釈しない。行の計算は `src/features/row/model/` にあり、書き出すファイルの生成は `src/features/export/model/` にある。カタログの型と検証は `src/core/catalog/` にある。スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、確定と取り消しの型、カテゴリの複製、意味規則は `src/core/schedule/` にある。スキーマから作る検証コードは `src/core/validation/generated/` にある。検証の文言組み立ては `src/core/validation/validationMessages.ts` にある。スケジュール検証も同じ組み立てを直接呼ぶ。
 
 ```mermaid
 flowchart TD
@@ -25,10 +25,10 @@ flowchart TD
 | `src/main.tsx` | React のマウント |
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログ。左一覧は `src/features/sidebar/`。詳細パネル、編集ダイアログ、`StatusOptions.tsx`、設定ダイアログは段階 6 まで残る |
-| `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーの状態。`useScheduleFile.ts` は段階 5 まで残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 まで残る。登録解除は組み立て側が window の io から渡す |
+| `src/hooks/` | 文書の選択と画面の組み立て、ファイル組み立て、ズーム、今日、メンバー、カレンダーの状態。確定と取り消しは `src/features/document/` にある。`useSchedule.ts` は段階 6 までここに残る。`useScheduleFile.ts` は段階 5 まで残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 まで残る。登録解除は組み立て側が window の io から渡す |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴。I/O を持つのは一部だけ。残る Tauri 呼び出しは段階 5 まで残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
-| `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
+| `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、確定と取り消しの型、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
@@ -68,7 +68,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/hooks/` | 状態、副作用、ファイル | `model`、`src/core/catalog`、`src/core/schedule`、`src/shared/chart-space/model`、`src/shared/date`、`operations`（入口定義の参照のみ可）。`components` は import しない |
 | `src/model/` | 純粋関数、表示用の型、検証、座標 | 同層の model、`src/core/catalog`、`src/core/schedule`、`src/core/validation`、`src/shared/chart-space/model`、`src/shared/date`、`src/shared/design`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
 | `src/core/catalog/` | カタログの型と検証、ステータス・色の参照、稼働日の判定 | 同層、`src/core/schedule`、`src/core/validation`、`src/shared/date`、`src/shared/design`。`hooks` / `components` / `operations` と機能は import しない |
-| `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 | 同層、`src/core/catalog`、`src/shared/date`。`hooks` / `components` / `operations` と機能は import しない |
+| `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、確定と取り消しの型、カテゴリの複製、意味規則 | 同層、`src/core/catalog`、`src/shared/date`。`hooks` / `components` / `operations` と機能は import しない |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て | 生成コードはパッケージのみ。文言組み立ては同層のみ。アプリの他モジュールは import しない |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の純粋計算 | なし（同層のみ） |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS | 同層のみ |
@@ -99,13 +99,13 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/main.tsx` | React のマウント |
 | `src/App.tsx` | 画面の組み立て、ダイアログの接続、右クリックメニュー。キーボードは `useAppKeyboard` |
 | `src/components/` | ツールバー、タイムライン、各ダイアログなど、機能フォルダへ未移行の UI。`TaskDetailPanel.tsx`、`BulkTaskDetailPanel.tsx`、`TaskEditDialog.tsx`、`StatusOptions.tsx`、`SettingsDialog.tsx` は段階 6 までここに残る |
-| `src/hooks/` | 文書（スケジュールの内容）、ファイル組み立て、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用。`useScheduleFile.ts` は段階 5 までここに残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 までここに残る。登録解除は組み立て側が window の io から渡す |
+| `src/hooks/` | 文書の選択と画面の組み立て、ファイル組み立て、ズーム、今日、メンバー、カレンダーなど、未移行の状態と副作用。確定と取り消しは `src/features/document/` にある。`useSchedule.ts` は段階 6 までここに残る。`useScheduleFile.ts` は段階 5 までここに残る。閉じる操作の `useWindowSession.ts` は MCP が読むので段階 5／6 までここに残る。登録解除は組み立て側が window の io から渡す |
 | `src/model/` | 表示用の型、検証、座標、カタログの履歴など、未移行の純粋関数と一部 I/O。残る Tauri 呼び出しは段階 5 までここに残る |
 | `src/core/catalog/` | メンバー、カレンダー、ステータス、色、拡張項目、設定ファイルのカタログ型と検証、ステータス・色の参照、稼働日の判定 |
-| `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、カテゴリの複製、意味規則 |
+| `src/core/schedule/` | スケジュール文書の型、拡張項目の定義の型、UUID v5、スケジュールのマイグレーション、階層とフィールド正規化、直列化、取り消し履歴、確定と取り消しの型、カテゴリの複製、意味規則 |
 | `src/core/validation/` | スキーマから作る単体の検証コードと、検証エラーの文言組み立て |
 | `src/operations/` | 操作 ID、入口定義とラベル、パレット・☰・macOS ファイルメニューの dispatch、右クリック項目の組み立て |
-| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みのパネルと状態は `src/features/filter/`、Tauri 呼び出しは `src/features/filter/io/`。差分の model は `src/features/diff/model/`、開いているファイルの比較判定と読み取りは `src/features/diff/io/`、列は `src/features/diff/components/`。書き出しの model は `src/features/export/model/`、保存と列の読み書きは `src/features/export/io/`、形式のダイアログは `src/features/export/components/`。説明の model は `src/features/explain/model/`、部品と状態は `src/features/explain/`。MCP の読み取りと編集と操作と JSON 作成スキルの道具の選択判定の model は `src/features/mcp/model/`、画面橋と操作のフックは `src/features/mcp/hooks/`、登録とスキル配置は `src/features/mcp/io/`。タスク編集の model と追加・ノート・削除などの部品は `src/features/task-edit/`。階層編集の model とダイアログは `src/features/hierarchy-edit/`。カタログの model、読み書き、フック、編集画面は `src/features/catalogs/`。設定の model と読み書きと、共有設定の改訂キーと通知と購読フックは `src/features/settings/`。アプリ更新の判定と画面の流れと Tauri 呼び出しは `src/features/app-update/`。初回案内の model、フック、画面は `src/features/onboarding/`。スケジュールの読み込み前検証、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザ保存の橋、ドロップ判定、最近開いたファイルの純粋関数と Tauri 呼び出しとフック、ブラウザのドロップ購読、起動復旧と外部更新の純粋関数、ファイルが見つからないときとディスクのハッシュが違うときのエラーコード、ファイルの開く・保存・監視・控えの書き込み、ファイル操作のフックとダイアログは `src/features/schedule-file/`。ウィンドウ見出し、表示状態、開き直しの戻し方、窓操作と見方の読み書きは `src/features/window/`。設定ファイルの解析、保存計画、表示名、束縛の表示用の値と要約、読み込みと受理と開き分け、保存スロットの収集、フォルダ書き出しと保存の Tauri 呼び出しは `src/features/workspace/` |
+| `src/features/` | 段 8 以降に切り出した機能ごとの `model`・`hooks`・`components`・`operations`。絞り込みのパネルと状態は `src/features/filter/`、Tauri 呼び出しは `src/features/filter/io/`。差分の model は `src/features/diff/model/`、開いているファイルの比較判定と読み取りは `src/features/diff/io/`、列は `src/features/diff/components/`。書き出しの model は `src/features/export/model/`、保存と列の読み書きは `src/features/export/io/`、形式のダイアログは `src/features/export/components/`。説明の model は `src/features/explain/model/`、部品と状態は `src/features/explain/`。MCP の読み取りと編集と操作と JSON 作成スキルの道具の選択判定の model は `src/features/mcp/model/`、画面橋と操作のフックは `src/features/mcp/hooks/`、登録とスキル配置は `src/features/mcp/io/`。タスク編集の model と追加・ノート・削除などの部品は `src/features/task-edit/`。階層編集の model とダイアログは `src/features/hierarchy-edit/`。カタログの model、読み書き、フック、編集画面は `src/features/catalogs/`。設定の model と読み書きと、共有設定の改訂キーと通知と購読フックは `src/features/settings/`。アプリ更新の判定と画面の流れと Tauri 呼び出しは `src/features/app-update/`。初回案内の model、フック、画面は `src/features/onboarding/`。スケジュールの読み込み前検証、文字列の解析、直列化、ファイル名、ハッシュ、読み込み上限、パス鍵、監視と保存の待ち時間、ブラウザ保存の橋、ドロップ判定、最近開いたファイルの純粋関数と Tauri 呼び出しとフック、ブラウザのドロップ購読、起動復旧と外部更新の純粋関数、ファイルが見つからないときとディスクのハッシュが違うときのエラーコード、ファイルの開く・保存・監視・控えの書き込み、ファイル操作のフックとダイアログは `src/features/schedule-file/`。ウィンドウ見出し、表示状態、開き直しの戻し方、窓操作と見方の読み書きは `src/features/window/`。設定ファイルの解析、保存計画、表示名、束縛の表示用の値と要約、読み込みと受理と開き分け、保存スロットの収集、フォルダ書き出しと保存の Tauri 呼び出しは `src/features/workspace/`。文書の確定、置き換え、取り消しと、文書から控えを作る処理は `src/features/document/` |
 | `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン、日付と横座標の変換。機能フォルダとは別の横断共通レイヤー |
 | `src/shared/date/` | 暦日の検証・整形、`clamp`、`roundToDay`、UTC 暦日の差分・加算・ISO 整形。React / Konva / chart-space / model に依存しない葉 |
 | `src/shared/design/` | 配色、字体、コントラスト、UI トークン、アプリシェル用 CSS |

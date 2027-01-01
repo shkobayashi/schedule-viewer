@@ -1,3 +1,4 @@
+// 責務: 文書の確定、置き換え、取り消しを履歴付きで行う。
 import {
   useCallback,
   useRef,
@@ -6,6 +7,7 @@ import {
   type MutableRefObject,
   type SetStateAction,
 } from "react";
+import type { DocumentCommitControls } from "../../../core/schedule/documentCommit";
 import {
   cloneSnapshot,
   createDocumentHistory,
@@ -14,39 +16,39 @@ import {
   undoDocumentHistory,
   type DocumentHistory,
   type DocumentSnapshot,
-} from "../../core/schedule/history";
-import { speechBubblesOrEmpty } from "../../features/speech-bubble/model/bubbles";
-import { coerceOutlineStorageDocument } from "../../features/mcp/model/mcpEditPlan";
+} from "../../../core/schedule/history";
+import { speechBubblesOrEmpty } from "../../speech-bubble/model/bubbles";
+import { coerceOutlineStorageDocument } from "../../mcp/model/mcpEditPlan";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
   type ReplaceScheduleDocumentResult,
-} from "../../features/mcp/model/replaceSchedule";
-import { serializeScheduleDocument } from "../../features/schedule-file/model/serializeScheduleDocument";
-import { defaultScheduleFilterViewState } from "../../features/filter/model/scheduleFilterPersistence";
+} from "../../mcp/model/replaceSchedule";
+import { serializeScheduleDocument } from "../../schedule-file/model/serializeScheduleDocument";
+import { defaultScheduleFilterViewState } from "../../filter/model/scheduleFilterPersistence";
 import {
   emptyTaskSelection,
   pruneTaskSelection,
   type TaskSelectionState,
-} from "../../features/task-edit/model/taskSelection";
+} from "../../task-edit/model/taskSelection";
 import type {
   Category,
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
   ScheduleId,
-} from "../../core/schedule/types";
-import type { ScheduleFilters } from "../../model/types";
-import type { SearchField } from "../../features/filter/model/scheduleFilterPersistence";
-import type { ExplanationOverlayState } from "../../features/explain/model/explainOverlay";
-import type { ExplanationViewState } from "../../features/explain/model/explainView";
+} from "../../../core/schedule/types";
+import type { ScheduleFilters } from "../../../model/types";
+import type { SearchField } from "../../filter/model/scheduleFilterPersistence";
+import type { ExplanationOverlayState } from "../../explain/model/explainOverlay";
+import type { ExplanationViewState } from "../../explain/model/explainView";
 import {
   snapshotFromDocument,
-} from "./documentSnapshot";
+} from "../model/documentSnapshot";
 import {
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
-} from "../../features/filter/model/filterChips";
-import type { ScheduleFieldDef } from "../../core/schedule/types";
+} from "../../filter/model/filterChips";
+import type { ScheduleFieldDef } from "../../../core/schedule/types";
 
 export type ScheduleDocumentCommitBridge = {
   setTitle: (title: string) => void;
@@ -124,7 +126,24 @@ export function useScheduleDocumentCommit({
   blockDocumentEditsRef,
   onHistoryUndoApplied,
   onHistoryRedoApplied,
-}: UseScheduleDocumentCommitParams) {
+}: UseScheduleDocumentCommitParams): DocumentCommitControls & {
+  documentRef: MutableRefObject<DocumentSnapshot>;
+  historyUi: { canUndo: boolean; canRedo: boolean };
+  syncHistoryUi: () => void;
+  getDocumentSnapshot: () => DocumentSnapshot;
+  getCanonicalJson: () => string;
+  replaceScheduleDocument: (
+    document: ScheduleDocument,
+  ) => ReplaceScheduleDocumentResult;
+  applyMergedDocument: (
+    document: ScheduleDocument,
+  ) => { before: DocumentSnapshot; after: DocumentSnapshot } | null;
+  replaceDocument: (
+    document: ScheduleDocument,
+    options?: { resetFileBoundView?: boolean },
+  ) => void;
+  reloadDocumentFromDisk: (document: ScheduleDocument) => void;
+} {
   const historyRef = useRef<DocumentHistory>(createDocumentHistory());
   const [historyUi, setHistoryUi] = useState({ canUndo: false, canRedo: false });
 

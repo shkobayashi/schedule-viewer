@@ -18,7 +18,7 @@ MCP 機能は次の層に分かれます。変更は、その仕事を受け持�
 
 - **画面マウント** — `App.tsx`
 - **設定** — `src/components/SettingsDialog.tsx`
-- **文書の確定** — `src/hooks/schedule/useScheduleDocumentCommit.ts`
+- **文書の確定** — `src/features/document/hooks/useScheduleDocumentCommit.ts`
 - **ツール名** — `src/model/mcpToolNames.ts`
 - **進行中の世代** — `src/model/mcpInProgressInvalidation.ts`
 - **新しいウィンドウの診断** — `src/model/mcpOpenNewWindowDiagnostic.ts`
