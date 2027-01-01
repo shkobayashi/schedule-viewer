@@ -1,0 +1,60 @@
+
+
+.modal.settings-dialog,
+.modal-legacy.settings-dialog {
+  width: min(880px, calc(100vw - calc(48px * var(--s))));
+  max-height: calc(100vh - calc(48px * var(--s)));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal.settings-dialog > .modal-actions,
+.modal-legacy.settings-dialog > .modal-actions,
+.modal.settings-dialog > .settings-app-version,
+.modal-legacy.settings-dialog > .settings-app-version {
+  flex-shrink: 0;
+}
+
+.modal.settings-dialog .settings-layout,
+.modal-legacy.settings-dialog .settings-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.modal.settings-dialog .settings-nav,
+.modal-legacy.settings-dialog .settings-nav {
+  min-height: 0;
+  overflow: auto;
+}
+
+.modal.settings-dialog:not(.settings-dialog--updates) .settings-panel,
+.modal-legacy.settings-dialog:not(.settings-dialog--updates) .settings-panel {
+  min-height: 0;
+  overflow: auto;
+}
+
+.modal.settings-dialog > .settings-confirm,
+.modal-legacy.settings-dialog > .settings-confirm {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.modal.settings-dialog.settings-dialog--updates .settings-panel,
+.modal-legacy.settings-dialog.settings-dialog--updates .settings-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.modal.settings-dialog.settings-dialog--updates .settings-changelog,
+.modal-legacy.settings-dialog.settings-dialog--updates .settings-changelog {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}

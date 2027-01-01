@@ -1,0 +1,12 @@
+
+
+.lineage-btn.active .menu-shortcut {
+  color: var(--on-accent);
+  opacity: 0.9;
+}
+
+.toolbar-btn-primary .menu-shortcut {
+  color: var(--on-accent);
+  -webkit-text-fill-color: var(--on-accent);
+  opacity: 0.9;
+}

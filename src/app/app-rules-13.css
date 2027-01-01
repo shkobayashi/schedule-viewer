@@ -1,0 +1,6 @@
+
+
+.zoom-controls button:hover,
+.icon-btn:hover {
+  background: var(--panel);
+}

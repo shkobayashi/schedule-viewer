@@ -1,0 +1,8 @@
+
+
+.row-rollup-percent {
+  flex: 0 0 auto;
+  margin-left: calc(6px * var(--s));
+  font-weight: inherit;
+  user-select: none;
+}

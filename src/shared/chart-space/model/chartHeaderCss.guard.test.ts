@@ -12,10 +12,15 @@ function cssRuleBlock(css: string, selector: string): string {
 
 describe("chartHeaderCss guard", () => {
   it("reads sidebar and timeline header height from the chart header css variable", () => {
-    const appCss = readFileSync("src/app/App.css", "utf8");
-    const app = cssRuleBlock(appCss, ".app");
-    const sidebar = cssRuleBlock(appCss, ".sidebar-header");
-    const timeline = cssRuleBlock(appCss, ".timeline-header");
+    const app = cssRuleBlock(readFileSync("src/app/App.css", "utf8"), ".app");
+    const sidebar = cssRuleBlock(
+      readFileSync("src/features/sidebar/sidebar-8.css", "utf8"),
+      ".sidebar-header",
+    );
+    const timeline = cssRuleBlock(
+      readFileSync("src/app/layout/layout-15.css", "utf8"),
+      ".timeline-header",
+    );
     expect(app).toContain("--chart-header-height: 40px");
     expect(sidebar).toContain("height: var(--chart-header-height)");
     expect(timeline).toContain("height: var(--chart-header-height)");

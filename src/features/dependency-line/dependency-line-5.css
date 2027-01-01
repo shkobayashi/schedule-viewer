@@ -1,0 +1,10 @@
+
+
+.link-banner {
+  font-size: calc(11px * var(--s));
+  color: var(--text-secondary);
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  flex-shrink: 0;
+}

@@ -17,7 +17,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 - **担当とステータスの文言** — `src/features/catalogs/model/assigneeDisplay.ts` と `src/features/catalogs/model/statusDisplay.ts`
 - **吹き出しの重ね** — `src/features/speech-bubble/` のまま
 - **マイルストン帯の高さと超過判定** — `src/features/milestone/`
-- **見た目の CSS** — `src/app/App.css` と `src/shared/design/appChrome.css`
+- **見た目の CSS** — 左一覧の規則は `src/features/sidebar/sidebar.css` など。混在規則は `src/app/App.css` と `src/app/app-rules-*.css`。シェルは `src/shared/design/appChrome.css`
 
 ## import 境界
 

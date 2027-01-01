@@ -1,0 +1,19 @@
+
+
+.hierarchy-guide-rail {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--guide-rail) * 1px * var(--s));
+  height: 100%;
+  margin-right: calc(2px * var(--s));
+}
+
+.hierarchy-guide-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--guide-index) * var(--guide-step) * 1px * var(--s));
+  width: calc(1px * var(--s));
+  background: var(--twist);
+  pointer-events: none;
+}

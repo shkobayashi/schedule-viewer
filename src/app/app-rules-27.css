@@ -1,0 +1,6 @@
+
+
+.task-row-title .row-label {
+  flex: 0 1 auto;
+  min-width: 0;
+}

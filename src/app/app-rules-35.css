@@ -1,0 +1,32 @@
+
+
+.modal h2,
+.ui-dialog-title {
+  /* Title chrome: .ui-dialog-title in primitives.css */
+}
+
+.modal-header,
+.ui-dialog-header {
+  /* Header row: .ui-dialog-header in primitives.css */
+}
+
+.field {
+  margin-bottom: calc(12px * var(--s));
+}
+
+.field label {
+  display: block;
+  font-size: calc(11px * var(--s));
+  color: var(--text-secondary);
+  margin-bottom: calc(4px * var(--s));
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: calc(6px * var(--s)) calc(8px * var(--s));
+  font-size: calc(12px * var(--s));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}

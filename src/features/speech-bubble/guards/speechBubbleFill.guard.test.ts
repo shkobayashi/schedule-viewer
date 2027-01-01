@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readSplitAppCss } from "../../../test/readSplitAppCss";
 
 describe("speechBubbleFill guard", () => {
   // feature: EDIT-24
   it("speechBubbleFill_guardRejectsFillOnBody", () => {
-    const appCss = readFileSync("src/app/App.css", "utf8");
+    const appCss = readSplitAppCss();
     expect(appCss.includes("sidebar-bubble--custom-fill")).toBe(false);
     const bodyRuleStart = appCss.indexOf(".sidebar-bubble-body {");
     expect(bodyRuleStart).toBeGreaterThanOrEqual(0);

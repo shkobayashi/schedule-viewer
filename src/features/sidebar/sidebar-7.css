@@ -1,0 +1,22 @@
+
+
+.sidebar-row .status-unknown-badge {
+  flex-shrink: 1;
+  min-width: 0;
+  color: var(--unknown-text);
+  background: var(--unknown-bg);
+  border-radius: var(--radius-md);
+  padding: 1px 7px;
+  font-weight: 700;
+  font-size: calc(10px * var(--s));
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-row.selected .status-unknown-badge,
+.sidebar-row.task.hovered .status-unknown-badge {
+  color: var(--unknown-text);
+  background: var(--unknown-bg);
+}

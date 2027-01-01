@@ -1,0 +1,21 @@
+
+
+@media (max-width: 900px) {
+  .field-definition-editor-workspace {
+    flex-direction: column;
+  }
+
+  .field-definition-editor-detail-slot {
+    flex: 0 0 auto;
+    max-height: min(calc(240px * var(--s)), 38vh);
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding-left: 0;
+    padding-top: calc(8px * var(--s));
+  }
+
+  .field-definition-editor-list-pane {
+    flex: 1 1 auto;
+    min-height: calc(120px * var(--s));
+  }
+}

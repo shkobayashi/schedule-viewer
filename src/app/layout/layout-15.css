@@ -1,0 +1,9 @@
+
+
+.timeline-header {
+  position: relative;
+  height: var(--chart-header-height);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}

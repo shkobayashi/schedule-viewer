@@ -1,0 +1,89 @@
+
+
+.command-palette-overlay {
+  align-items: flex-start;
+  padding-top: calc(72px * var(--s));
+}
+
+.command-palette {
+  width: min(480px, calc(100vw - 48px));
+  box-sizing: border-box;
+  max-height: calc(100vh - calc(48px * var(--s)));
+  padding: calc(20px * var(--s));
+  background: var(--surface);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--elevation-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+html[data-color-scheme="dark"] .command-palette {
+  border-color: var(--border);
+}
+
+.command-palette-title {
+  margin: 0;
+  font-family: var(--font-family-ui);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--text);
+}
+
+.command-palette-header {
+  margin-bottom: 0;
+}
+
+.command-palette-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  font-size: calc(13px * var(--s));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.command-palette-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(360px, calc(100vh - 200px));
+  overflow-y: auto;
+}
+
+.command-palette-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font-size: calc(13px * var(--s));
+  cursor: pointer;
+}
+
+.command-palette-item[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+
+.command-palette-item:disabled {
+  color: var(--text-secondary);
+  -webkit-text-fill-color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.command-palette-empty {
+  padding: calc(12px * var(--s));
+  color: var(--text-secondary);
+  font-size: calc(13px * var(--s));
+}

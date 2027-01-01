@@ -1,0 +1,67 @@
+
+
+.toolbar-btn {
+  height: calc(30px * var(--s));
+  min-height: calc(28px * var(--s));
+  padding: 0 calc(10px * var(--s));
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: calc(13px * var(--s));
+  color: var(--text);
+  white-space: nowrap;
+  transition: background 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.toolbar-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.toolbar-btn-primary:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.toolbar-btn-danger {
+  color: var(--danger-text);
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.toolbar-btn-danger:not(:disabled):hover {
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+
+.add-split {
+  display: inline-flex;
+  align-items: stretch;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.add-split > .toolbar-btn-primary:first-child {
+  border-radius: 6px 0 0 6px;
+  border-right: none;
+  padding-right: calc(8px * var(--s));
+}
+
+.add-split > .toolbar-btn-primary.add-split-toggle {
+  border-radius: 0 6px 6px 0;
+  border-left: 1px solid color-mix(in srgb, var(--on-accent) 28%, transparent);
+  padding: 0 calc(7px * var(--s));
+  min-width: calc(30px * var(--s));
+  justify-content: center;
+}
+
+.add-split .toolbar-btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(0.96);
+}
+
+.add-split-menu {
+  min-width: calc(180px * var(--s));
+}

@@ -1,0 +1,10 @@
+
+
+.task-row-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(6px * var(--s));
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}

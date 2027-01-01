@@ -8,11 +8,11 @@ import chartSpace from "./scripts/eslint-rules/chart-space/index.js";
 
 /** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
 const speechBubblePublicImportPath =
-  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|hooks/useSpeechBubbleEditRequests|hooks/useSpeechBubbleMutations|operations/speechBubbleAddMenu|operations/speechBubbleContextMenu|test/expectExpandedBubbleBorderWidths)";
+  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|hooks/useSpeechBubbleEditRequests|hooks/useSpeechBubbleMutations|operations/speechBubbleAddMenu|operations/speechBubbleContextMenu|test/expectExpandedBubbleBorderWidths|speech-bubble\\.css|speech-bubble-2\\.css|speech-bubble-3\\.css)";
 
 /** 機能外から import してよい milestone モジュール（拡張子なし・パスは features/milestone/ 以降） */
 const milestonePublicImportPath =
-  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover|hooks/useMilestoneEditDialogs|hooks/useMilestoneMutations|operations/milestoneContextMenu)";
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneDateChipOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover|hooks/useMilestoneEditDialogs|hooks/useMilestoneMutations|operations/milestoneContextMenu|milestone\\.css|milestone-2\\.css|milestone-3\\.css)";
 
 /** 他機能から import してよい speech-bubble の公開 model のみ */
 const speechBubblePublicModelImportPath =
@@ -38,7 +38,7 @@ const barPublicImportPath =
 const barPublicModelImportPath =
   "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout)";
 
-/** 機能外から features/<feature>/ へ import するときの no-restricted-imports パターン */
+/** 機能外から features/<feature>/ へ import するときの no-restricted-imports パターン。画面 CSS は `name\\.css` まで書く。 */
 function featureExternalImportPattern(featureSlug, publicImportPath, message) {
   return {
     regex: `features/${featureSlug}/(?!(?:${publicImportPath})(?:\\.tsx?)?$).+`,
@@ -130,7 +130,7 @@ const barCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 );
 
 /** 機能外から import してよい sidebar モジュール（拡張子なし・パスは features/sidebar/ 以降） */
-const sidebarPublicImportPath = "(?:components/Sidebar)";
+const sidebarPublicImportPath = "(?:components/Sidebar|sidebar\\.css|sidebar-2\\.css|sidebar-3\\.css|sidebar-4\\.css|sidebar-5\\.css|sidebar-6\\.css|sidebar-7\\.css|sidebar-8\\.css|sidebar-9\\.css|sidebar-10\\.css|sidebar-11\\.css|sidebar-12\\.css|sidebar-13\\.css)";
 
 /** 他機能から import してよい sidebar の公開 model のみ */
 const sidebarPublicModelImportPath = "(?:model/__no_public_model__)";
@@ -189,7 +189,7 @@ const lightningLineCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい dependency-line モジュール（拡張子なし・パスは features/dependency-line/ 以降） */
 const dependencyLinePublicImportPath =
-  "(?:model/connectionGraph|model/connectionArcGeometry|model/connectionArcLabelLayout|model/dependencyGraph|model/dependencyLineGeometry|model/htmlDependencyLine|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector|model/timelinePreparedConnectionArcs|model/excelConnectionCurve|model/connectionScheduleDiff|model/baselineDiffsConnections|model/chartLinkMode|components/TimelinePredecessorLinks|components/TimelineConnectionArcs|components/AddConnectionDialog|components/TaskConnectionSection|hooks/useTimelineLinkGesture|hooks/useDependencyLineMutations|operations/dependencyLineContextMenu)";
+  "(?:model/connectionGraph|model/connectionArcGeometry|model/connectionArcLabelLayout|model/dependencyGraph|model/dependencyLineGeometry|model/htmlDependencyLine|model/timelineLinkPolylines|model/timelineLinkPreviewPoints|model/timelineLinkPointerClick|model/excelConnector|model/timelinePreparedConnectionArcs|model/excelConnectionCurve|model/connectionScheduleDiff|model/baselineDiffsConnections|model/chartLinkMode|components/TimelinePredecessorLinks|components/TimelineConnectionArcs|components/AddConnectionDialog|components/TaskConnectionSection|hooks/useTimelineLinkGesture|hooks/useDependencyLineMutations|operations/dependencyLineContextMenu|dependency-line\\.css|dependency-line-2\\.css|dependency-line-3\\.css|dependency-line-4\\.css|dependency-line-5\\.css|dependency-line-6\\.css|dependency-line-7\\.css)";
 
 /** 他機能から import してよい dependency-line の公開 model のみ */
 const dependencyLinePublicModelImportPath =
@@ -209,7 +209,7 @@ const dependencyLineCrossFeatureImportPattern = featureCrossFeatureImportPattern
 
 /** 機能外から import してよい filter モジュール（拡張子なし・パスは features/filter/ 以降） */
 const filterPublicImportPath =
-  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|io/scheduleFilterFile|components/FilterPanel|components/ActiveFilterBar|components/assigneeFilterOption|hooks/useScheduleFilters|hooks/useScheduleLineage|hooks/useScheduleFilterPersistence)";
+  "(?:model/taskFilters|model/fieldFilters|model/fieldFiltersTypes|model/filterChips|model/scheduleFilterPersistence|model/dependencies|io/scheduleFilterFile|components/FilterPanel|components/ActiveFilterBar|components/assigneeFilterOption|hooks/useScheduleFilters|hooks/useScheduleLineage|hooks/useScheduleFilterPersistence|filter\\.css|filter-2\\.css|filter-3\\.css)";
 
 /** 他機能から import してよい filter の公開 model のみ */
 const filterPublicModelImportPath =
@@ -229,7 +229,7 @@ const filterCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい diff モジュール（拡張子なし・パスは features/diff/ 以降） */
 const diffPublicImportPath =
-  "(?:model/scheduleDiff|model/scheduleDiffEntry|model/scheduleDiffLoad|model/baselineDiffs|model/baselineDiffsLoad|model/baselineDiffsClassification|model/baselineMerge|model/baselineMergeDeferred|model/baselineMergeReview|model/diffNavigation|model/diffStripVisibility|components/DiffStrip)";
+  "(?:model/scheduleDiff|model/scheduleDiffEntry|model/scheduleDiffLoad|model/baselineDiffs|model/baselineDiffsLoad|model/baselineDiffsClassification|model/baselineMerge|model/baselineMergeDeferred|model/baselineMergeReview|model/diffNavigation|model/diffStripVisibility|components/DiffStrip|diff\\.css)";
 
 /** 他機能から import してよい diff の公開 model のみ */
 const diffPublicModelImportPath =
@@ -249,7 +249,7 @@ const diffCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい export モジュール（拡張子なし・パスは features/export/ 以降） */
 const exportPublicImportPath =
-  "(?:model/exportHtml|model/exportExcel|model/exportView|model/exportFilename|model/excelExportColumns|model/excelTimeColumns|model/excelExportTypes|io/scheduleExportFile|io/excelExportColumnsStore|components/ExportFormatDialog)";
+  "(?:model/exportHtml|model/exportExcel|model/exportView|model/exportFilename|model/excelExportColumns|model/excelTimeColumns|model/excelExportTypes|io/scheduleExportFile|io/excelExportColumnsStore|components/ExportFormatDialog|export\\.css)";
 
 /** 他機能から import してよい export の公開 model のみ */
 const exportPublicModelImportPath =
@@ -269,7 +269,7 @@ const exportCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい explain モジュール（拡張子なし・パスは features/explain/ 以降） */
 const explainPublicImportPath =
-  "(?:model/explainOverlay|model/explainView|model/explainOverlayLayout|model/explainOverlayPatterns|model/explainOverlayTrialVisible|model/explanationMarkColor|model/explanationKonvaCapture|model/timelineExplainLiveAnchorsRef|model/timelineExplanationBandProps|model/timelineExplanationTrialIds|hooks/useScheduleExplain|hooks/useTimelineExplanationLayers|components/ExplanationKonvaVeil|components/TimelineExplanationBalloons|components/TimelineBodyExplanationLayers|components/TimelineMilestoneExplanationBalloons)";
+  "(?:model/explainOverlay|model/explainView|model/explainOverlayLayout|model/explainOverlayPatterns|model/explainOverlayTrialVisible|model/explanationMarkColor|model/explanationKonvaCapture|model/timelineExplainLiveAnchorsRef|model/timelineExplanationBandProps|model/timelineExplanationTrialIds|hooks/useScheduleExplain|hooks/useTimelineExplanationLayers|components/ExplanationKonvaVeil|components/TimelineExplanationBalloons|components/TimelineBodyExplanationLayers|components/TimelineMilestoneExplanationBalloons|explain\\.css|explain-2\\.css)";
 
 /** 他機能から import してよい explain の公開 model のみ */
 const explainPublicModelImportPath =
@@ -309,7 +309,7 @@ const mcpCrossFeatureImportPattern = featureCrossFeatureImportPattern(
 
 /** 機能外から import してよい task-edit モジュール（拡張子なし・パスは features/task-edit/ 以降） */
 const taskEditPublicImportPath =
-  "(?:model/bulkTaskEdit|model/scheduleTitleEdit|model/taskRelationLabel|model/taskSelection|model/tasks|hooks/useTaskEditCommit|hooks/useTaskEditDialogs|hooks/useTaskEditMutations|components/AssigneeListField|components/ColorOptions|components/ColorSelectField|components/DeleteTaskDialog|components/ScheduleToolbarTitle|components/TaskAddDialog|components/TaskNoteDialog|operations/taskContextMenu)";
+  "(?:model/bulkTaskEdit|model/scheduleTitleEdit|model/taskRelationLabel|model/taskSelection|model/tasks|hooks/useTaskEditCommit|hooks/useTaskEditDialogs|hooks/useTaskEditMutations|components/AssigneeListField|components/ColorOptions|components/ColorSelectField|components/DeleteTaskDialog|components/ScheduleToolbarTitle|components/TaskAddDialog|components/TaskNoteDialog|operations/taskContextMenu|task-edit\\.css|task-edit-2\\.css|task-edit-3\\.css|task-edit-4\\.css|task-edit-5\\.css|task-edit-6\\.css|task-edit-7\\.css|task-edit-8\\.css|task-edit-9\\.css|task-edit-10\\.css|task-edit-11\\.css)";
 
 /** 他機能から import してよい task-edit の公開 model のみ */
 const taskEditPublicModelImportPath =
@@ -317,7 +317,7 @@ const taskEditPublicModelImportPath =
 
 /** 機能外から import してよい hierarchy-edit モジュール（拡張子なし・パスは features/hierarchy-edit/ 以降） */
 const hierarchyEditPublicImportPath =
-  "(?:model/hierarchyLevelEdit|model/hierarchyRowKind|model/outlineCrud|model/outlineTasks|hooks/useHierarchyEditDialogs|hooks/useHierarchyEditMutations|components/DeleteHierarchyDialog|components/HierarchyLevelsDialog|components/HierarchyNameDialog|components/OutlineHeadingAddDialog|operations/hierarchyContextMenu)";
+  "(?:model/hierarchyLevelEdit|model/hierarchyRowKind|model/outlineCrud|model/outlineTasks|hooks/useHierarchyEditDialogs|hooks/useHierarchyEditMutations|components/DeleteHierarchyDialog|components/HierarchyLevelsDialog|components/HierarchyNameDialog|components/OutlineHeadingAddDialog|operations/hierarchyContextMenu|hierarchy-edit\\.css|hierarchy-edit-2\\.css|hierarchy-edit-3\\.css|hierarchy-edit-4\\.css|hierarchy-edit-5\\.css)";
 
 /** 他機能から import してよい hierarchy-edit の公開 model のみ */
 const hierarchyEditPublicModelImportPath =
@@ -325,7 +325,7 @@ const hierarchyEditPublicModelImportPath =
 
 /** 機能外から import してよい catalogs モジュール（拡張子なし・パスは features/catalogs/ 以降） */
 const catalogsPublicImportPath =
-  "(?:model/assigneeDisplay|model/calendarCatalogId|model/calendarEdit|model/catalogEditorCopy|model/catalogMismatch|model/catalogSelectionCleared|model/chartCatalogDisplay|model/colorEdit|model/fieldDefinitionEdit|model/fieldExtensionCatalogText|model/fieldExtensionEdit|model/memberEdit|model/settingsCalendarSectionCopy|model/settingsCatalogSectionCopy|model/statusDisplay|model/statusEdit|model/stripUtf8Bom|io/calendarAppData|io/catalogAppDataLoader|io/colorAppData|io/fieldExtensionAppData|io/memberAppData|io/statusAppData|hooks/useAppCalendar|hooks/useColorCatalog|hooks/useColorCatalogEditorOverlay|hooks/useFieldExtensionCatalog|hooks/useFieldExtensionEditorOverlay|hooks/useMemberCatalog|hooks/useMemberCatalogEditorOverlay|hooks/useStatusCatalog|hooks/useStatusCatalogEditorOverlay|components/ColorCatalogEditorOverlay|components/ColorCatalogEditorPanel|components/FieldExtensionEditorOverlay|components/MemberCatalogEditorOverlay|components/MemberCatalogEditorPanel|components/StatusCatalogEditorOverlay|components/StatusCatalogEditorPanel|components/SettingsCatalogSection|components/SettingsMembersSection|components/SettingsColorsSection|components/SettingsStatusesSection|components/SettingsCalendarSection)";
+  "(?:model/assigneeDisplay|model/calendarCatalogId|model/calendarEdit|model/catalogEditorCopy|model/catalogMismatch|model/catalogSelectionCleared|model/chartCatalogDisplay|model/colorEdit|model/fieldDefinitionEdit|model/fieldExtensionCatalogText|model/fieldExtensionEdit|model/memberEdit|model/settingsCalendarSectionCopy|model/settingsCatalogSectionCopy|model/statusDisplay|model/statusEdit|model/stripUtf8Bom|io/calendarAppData|io/catalogAppDataLoader|io/colorAppData|io/fieldExtensionAppData|io/memberAppData|io/statusAppData|hooks/useAppCalendar|hooks/useColorCatalog|hooks/useColorCatalogEditorOverlay|hooks/useFieldExtensionCatalog|hooks/useFieldExtensionEditorOverlay|hooks/useMemberCatalog|hooks/useMemberCatalogEditorOverlay|hooks/useStatusCatalog|hooks/useStatusCatalogEditorOverlay|components/ColorCatalogEditorOverlay|components/ColorCatalogEditorPanel|components/FieldExtensionEditorOverlay|components/MemberCatalogEditorOverlay|components/MemberCatalogEditorPanel|components/StatusCatalogEditorOverlay|components/StatusCatalogEditorPanel|components/SettingsCatalogSection|components/SettingsMembersSection|components/SettingsColorsSection|components/SettingsStatusesSection|components/SettingsCalendarSection|catalogs\\.css|catalogs-2\\.css|catalogs-3\\.css|catalogs-4\\.css|catalogs-5\\.css)";
 
 /** 他機能から import してよい catalogs の公開 model のみ */
 const catalogsPublicModelImportPath =
@@ -333,7 +333,7 @@ const catalogsPublicModelImportPath =
 
 /** 機能外から import してよい settings モジュール（拡張子なし・パスは features/settings/ 以降） */
 const settingsPublicImportPath =
-  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences|io/tauriRuntime)";
+  "(?:model/colorScheme|model/fileBoundViewCarryOver|model/sharedSettingsRevision|model/sidebarWidth|model/uiScale|model/viewPreferences|hooks/useSharedSettingsRevision|io/sharedSettingsRevision|io/sidebarWidth|io/uiScale|io/viewPreferences|io/tauriRuntime|settings\\.css|settings-2\\.css|settings-3\\.css|settings-4\\.css|settings-5\\.css)";
 
 /** 他機能から import してよい settings の公開 model のみ */
 const settingsPublicModelImportPath =
@@ -341,14 +341,14 @@ const settingsPublicModelImportPath =
 
 /** 機能外から import してよい app-update モジュール（拡張子なし・パスは features/app-update/ 以降） */
 const appUpdatePublicImportPath =
-  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate|io/appVersion|io/openExternalUrl)";
+  "(?:model/autoUpdate|hooks/useAppAutoUpdate|io/applicationUpdate|io/appVersion|io/openExternalUrl|app-update\\.css)";
 
 /** 他機能から import してよい app-update の公開 model のみ */
 const appUpdatePublicModelImportPath = "(?:model/autoUpdate)";
 
 /** 機能外から import してよい onboarding モジュール（拡張子なし・パスは features/onboarding/ 以降） */
 const onboardingPublicImportPath =
-  "(?:model/firstRunGuidance|model/firstRunLlmSteps|model/guideContent|hooks/useDesktopFirstRunSession|components/FirstRunHintCard|components/GuideDialog|components/ShortcutsDialog)";
+  "(?:model/firstRunGuidance|model/firstRunLlmSteps|model/guideContent|hooks/useDesktopFirstRunSession|components/FirstRunHintCard|components/GuideDialog|components/ShortcutsDialog|onboarding\\.css|onboarding-2\\.css)";
 
 /** 他機能から import してよい onboarding の公開 model のみ */
 const onboardingPublicModelImportPath =
@@ -412,7 +412,7 @@ function stage4aCrossFeatureImportPatternsExcept(featureSlug) {
 
 /** 機能外から import してよい schedule-file モジュール（拡張子なし・パスは features/schedule-file/ 以降） */
 const scheduleFilePublicImportPath =
-  "(?:model/browserFileBridge|model/constants|model/droppedScheduleExternalDispatch|model/droppedScheduleMessages|model/droppedScheduleOpenGate|model/droppedScheduleOpenRoute|model/droppedSchedulePaths|model/hashTextSha256|model/parseScheduleText|model/recentFiles|model/recentFilesMenu|model/scheduleExternalReload|model/scheduleFileErrors|model/scheduleFileLimits|model/scheduleFileName|model/schedulePathKey|model/scheduleRecovery|model/serializeScheduleDocument|model/validateSchedule|io/browserFileDropGuard|io/recentFilesAppData|io/scheduleFileIo|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useRecentFiles|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog)";
+  "(?:model/browserFileBridge|model/constants|model/droppedScheduleExternalDispatch|model/droppedScheduleMessages|model/droppedScheduleOpenGate|model/droppedScheduleOpenRoute|model/droppedSchedulePaths|model/hashTextSha256|model/parseScheduleText|model/recentFiles|model/recentFilesMenu|model/scheduleExternalReload|model/scheduleFileErrors|model/scheduleFileLimits|model/scheduleFileName|model/schedulePathKey|model/scheduleRecovery|model/serializeScheduleDocument|model/validateSchedule|io/browserFileDropGuard|io/recentFilesAppData|io/scheduleFileIo|hooks/applyOpenedFileOptions|hooks/pollGate|hooks/recoveryApply|hooks/saveFlight|hooks/scheduleOpenDiscardScope|hooks/scheduleWindowCloseIntent|hooks/useRecentFiles|hooks/useScheduleDropOpen|hooks/useScheduleExternalReload|hooks/useScheduleRecoveryDraft|hooks/useScheduleSave|hooks/useScheduleStartupRecovery|hooks/useWindowUiPersistence|components/DiscardChangesDialog|components/ExternalChangeDialog|components/ExternalReloadDialog|components/JsonDialog|components/MissingScheduleFileDialog|components/RecoveryConflictDialog|components/RecoveryInvalidDialog|components/ScheduleErrorDialog|schedule-file\\.css|schedule-file-2\\.css)";
 
 /** 他機能から import してよい schedule-file の公開 model のみ */
 const scheduleFilePublicModelImportPath =

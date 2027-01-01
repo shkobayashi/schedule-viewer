@@ -1,0 +1,21 @@
+
+
+.field-definition-confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 41;
+  background: var(--overlay);
+}
+
+.field-definition-discard-dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 42;
+  background: var(--surface);
+  border-radius: calc(10px * var(--s));
+  padding: calc(16px * var(--s));
+  box-shadow: var(--elevation-modal);
+  max-width: min(calc(420px * var(--s)), calc(100vw - calc(48px * var(--s))));
+}

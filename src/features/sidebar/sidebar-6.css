@@ -1,0 +1,13 @@
+
+
+.sidebar-chart-banner-spacer {
+  flex-shrink: 0;
+}
+
+.sidebar-col.status {
+  width: calc(var(--status-chars, 3) * 1ch + 14px);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

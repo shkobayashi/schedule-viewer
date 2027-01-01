@@ -1,0 +1,92 @@
+
+
+.sidebar-row.task.hovered:not(.selected),
+.sidebar-row.category.hovered,
+.sidebar-row.group.hovered,
+.sidebar-milestones.hovered {
+  background: var(--hover-row);
+}
+
+.sidebar-milestones--explanation-mark-change {
+  outline: 2px solid var(--explanation-mark-change-ring);
+  outline-offset: -2px;
+  z-index: 2;
+}
+
+.sidebar-milestones--explanation-mark-ask {
+  outline: 2px dashed var(--explanation-mark-ask-ring);
+  outline-offset: -2px;
+  z-index: 2;
+}
+
+.sidebar-row.selected {
+  background: var(--selected-row);
+}
+
+.sidebar-row.unassigned {
+  box-shadow: inset 3px 0 0 var(--unassigned-accent);
+}
+
+.sidebar-trail {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: calc(8px * var(--s));
+  margin-left: auto;
+}
+
+.sidebar-cols {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: calc(8px * var(--s));
+  margin-left: calc(12px * var(--s));
+  color: var(--text-secondary);
+  font-size: calc(11px * var(--s));
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-col {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.sidebar-col.start,
+.sidebar-col.end {
+  width: 5ch;
+}
+
+.sidebar-col.duration {
+  width: 5ch;
+}
+
+.sidebar-col.progress {
+  width: 4ch;
+}
+
+.sidebar-alert-slot {
+  flex: 0 0 calc(16px * var(--s));
+  width: calc(16px * var(--s));
+  height: calc(16px * var(--s));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-row .assignee {
+  flex: 0 0 auto;
+  width: calc(var(--assignee-chars, 3) * 1em + 0.2em + 14px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(10px * var(--s));
+  color: var(--text-secondary);
+  padding-left: 0;
+}
+
+.sidebar-row .assignee.unassigned {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+  text-overflow: clip;
+}

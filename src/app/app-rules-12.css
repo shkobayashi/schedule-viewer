@@ -1,0 +1,12 @@
+
+
+.toolbar-btn-with-shortcut,
+.lineage-btn.toolbar-btn-with-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8px * var(--s));
+}
+
+.lineage-btn .menu-shortcut {
+  flex-shrink: 0;
+}

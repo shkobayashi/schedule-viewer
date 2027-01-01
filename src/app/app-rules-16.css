@@ -1,0 +1,20 @@
+
+
+.lineage-btn:disabled,
+.toolbar-btn:disabled {
+  color: var(--text-secondary);
+  background: var(--panel);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+.icon-btn:focus-visible,
+.toolbar-btn:focus-visible,
+.lineage-btn:focus-visible,
+.filter-chip:focus-visible,
+.status-bar-action:focus-visible,
+.status-bar-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

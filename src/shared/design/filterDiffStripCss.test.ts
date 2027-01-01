@@ -1,14 +1,6 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { uiTokensFor } from "./uiTokens";
-
-const appCssPath = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../..",
-  "app/App.css",
-);
 
 const tokens = uiTokensFor("light");
 
@@ -28,7 +20,12 @@ function cssBlock(selector: string, css: string): string {
 }
 
 describe("filter panel and diff strip spacing tokens (#551 increment 2)", () => {
-  const css = readFileSync(appCssPath, "utf8");
+  const css = [
+    readFileSync("src/features/filter/filter-2.css", "utf8"),
+    readFileSync("src/features/filter/filter-3.css", "utf8"),
+    readFileSync("src/features/diff/diff.css", "utf8"),
+    readFileSync("src/features/task-edit/task-edit-2.css", "utf8"),
+  ].join("");
 
   it("maps filter panel grid and field gaps to space tokens", () => {
     const panel = cssBlock(".filter-panel", css);

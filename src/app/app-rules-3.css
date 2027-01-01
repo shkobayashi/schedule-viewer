@@ -1,0 +1,10 @@
+
+
+.field-definition-overlay .toolbar-btn:disabled,
+.field-definition-overlay .toolbar-btn-danger:disabled {
+  opacity: 1;
+  color: var(--text-secondary);
+  background: var(--panel);
+  border-color: var(--border);
+  cursor: not-allowed;
+}

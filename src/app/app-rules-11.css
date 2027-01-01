@@ -1,0 +1,10 @@
+
+
+.filter-field-control-date .date-input {
+  min-width: 0;
+}
+
+.filter-field-control-date .date-input-button {
+  height: calc(26px * var(--s));
+  font-size: calc(13px * var(--s));
+}

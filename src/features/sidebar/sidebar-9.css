@@ -1,0 +1,19 @@
+
+
+.sidebar-drag-ghost .sidebar-row.unassigned {
+  box-shadow: none;
+}
+
+.sidebar-reorder-marker {
+  pointer-events: none;
+  border-top: 2px solid var(--accent);
+  z-index: 2;
+}
+
+.sidebar-row.task {
+  touch-action: none;
+}
+
+.sidebar-row.task .sidebar-row-body {
+  padding-left: 0;
+}

@@ -1,0 +1,11 @@
+
+
+.lineage-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.lineage-btn.active:hover {
+  background: var(--accent);
+}

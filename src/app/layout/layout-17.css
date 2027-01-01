@@ -1,0 +1,75 @@
+
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(8px * var(--s));
+  min-height: calc(28px * var(--s));
+  padding: calc(4px * var(--s)) calc(12px * var(--s));
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  font-size: calc(12px * var(--s));
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.status-bar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6px * var(--s));
+  min-width: 0;
+}
+
+.status-bar-item {
+  white-space: nowrap;
+}
+
+.status-bar-file {
+  color: var(--text);
+  font-weight: 600;
+  max-width: min(240px, 32vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-bar-sep {
+  opacity: 0.6;
+}
+
+.status-bar-count {
+  margin-left: auto;
+}
+
+.status-bar-first-run-hint {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(2px * var(--s)) calc(8px * var(--s));
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: calc(11px * var(--s));
+  white-space: nowrap;
+}
+
+.status-bar-action,
+.status-bar-link {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.status-bar-warning {
+  border: none;
+  background: transparent;
+  color: var(--warning-text);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

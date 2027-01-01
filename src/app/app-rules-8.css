@@ -1,0 +1,8 @@
+
+
+.settings-dialog .modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(8px * var(--s));
+}

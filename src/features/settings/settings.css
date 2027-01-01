@@ -1,0 +1,118 @@
+
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: calc(184px * var(--s)) minmax(0, 1fr);
+  gap: calc(16px * var(--s));
+  min-height: calc(320px * var(--s));
+}
+
+.settings-panel {
+  min-width: 0;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-nav button {
+  text-align: left;
+  border: 1px solid transparent;
+  background: var(--panel);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.settings-nav button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.settings-note {
+  font-size: calc(12px * var(--s));
+  color: var(--text-secondary);
+  margin-top: 0;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: calc(12px * var(--s));
+  margin: 12px 0;
+}
+
+.settings-field select {
+  width: min(100%, 22em);
+  max-width: 100%;
+}
+
+.settings-mcp-json {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: calc(12px * var(--s));
+  line-height: 1.45;
+  padding: calc(6px * var(--s)) calc(8px * var(--s));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  background: var(--surface);
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.settings-current {
+  font-size: calc(12px * var(--s));
+  margin: 8px 0;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--s));
+  margin: 12px 0;
+}
+
+.settings-field-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: calc(6px * var(--s));
+  min-height: calc(18px * var(--s));
+  margin: 0;
+  font-size: calc(12px * var(--s));
+}
+
+.settings-field-check input[type="checkbox"],
+.settings-field-check input[type="radio"] {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.settings-field.settings-field-check {
+  flex-direction: row;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.settings-dialog fieldset.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--s));
+  border: none;
+  margin: 12px 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.settings-dialog fieldset.settings-field > legend {
+  padding: 0;
+  margin: 0 0 calc(6px * var(--s));
+  color: var(--text);
+  font-size: calc(12px * var(--s));
+}

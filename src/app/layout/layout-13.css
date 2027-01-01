@@ -1,0 +1,6 @@
+
+
+.timeline-slot > .timeline {
+  flex: 1;
+  min-height: 0;
+}

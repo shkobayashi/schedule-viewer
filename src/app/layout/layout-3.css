@@ -1,0 +1,34 @@
+
+
+.toolbar-title-editing {
+  /* width stays on .toolbar-title */
+}
+
+.toolbar-title-label-slot {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: calc(4px * var(--s));
+}
+
+.toolbar-title-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: calc(26px * var(--s));
+  margin: 0;
+  padding: 0 calc(6px * var(--s));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(14px * var(--s));
+  font-weight: 600;
+  line-height: calc(24px * var(--s));
+  box-sizing: border-box;
+  overflow-x: auto;
+  text-overflow: clip;
+  white-space: nowrap;
+}

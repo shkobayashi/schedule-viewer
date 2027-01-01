@@ -1,0 +1,5 @@
+
+
+.toolbar-btn:hover:not(:disabled) {
+  background: var(--panel);
+}

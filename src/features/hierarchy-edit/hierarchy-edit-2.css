@@ -1,0 +1,15 @@
+
+
+.hierarchy-banner {
+  flex: 0 0 auto;
+  padding: calc(6px * var(--s)) calc(10px * var(--s));
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  font-size: calc(12px * var(--s));
+  color: var(--text-secondary);
+}
+
+.hierarchy-banner-mismatch {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+}

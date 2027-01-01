@@ -1,0 +1,12 @@
+
+
+.milestone-alert {
+  flex-shrink: 0;
+  margin-left: 6px;
+  color: var(--overdue);
+  background: var(--overdue-bg);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: calc(10px * var(--s));
+  font-weight: 700;
+}

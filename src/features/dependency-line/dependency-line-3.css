@@ -1,0 +1,7 @@
+
+
+.lineage-split > .lineage-btn:first-child {
+  border-radius: 6px 0 0 6px;
+  border-right: none;
+  padding-right: calc(8px * var(--s));
+}

@@ -1,0 +1,242 @@
+
+
+.app-menu-panel button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16px * var(--s));
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: calc(8px * var(--s)) calc(10px * var(--s));
+  border-radius: var(--radius-md);
+  font-size: calc(12px * var(--s));
+  color: var(--text);
+  appearance: none;
+  cursor: pointer;
+}
+
+.menu-shortcut {
+  color: var(--text-secondary);
+  font-size: calc(11px * var(--s));
+  white-space: nowrap;
+}
+
+.app-menu-panel button:hover:not(:disabled) {
+  background: var(--panel);
+}
+
+.app-menu-panel button:disabled {
+  color: var(--text-secondary);
+  -webkit-text-fill-color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.app-menu-panel button:disabled .menu-shortcut {
+  color: var(--text-secondary);
+  -webkit-text-fill-color: var(--text-secondary);
+}
+
+.app-menu-panel hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 4px 0;
+}
+
+.app-menu-submenu-host {
+  position: relative;
+}
+
+.app-menu-submenu-chevron {
+  color: var(--text-secondary);
+  font-size: calc(14px * var(--s));
+  line-height: 1;
+}
+
+.app-menu-submenu-panel {
+  position: fixed;
+  z-index: 46;
+  min-width: calc(220px * var(--s));
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--elevation-menu);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-menu-submenu-panel button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16px * var(--s));
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: calc(8px * var(--s)) calc(10px * var(--s));
+  border-radius: var(--radius-md);
+  font-size: calc(12px * var(--s));
+  color: var(--text);
+  appearance: none;
+  cursor: pointer;
+}
+
+.app-menu-submenu-panel button:hover:not(:disabled) {
+  background: var(--panel);
+}
+
+.app-menu-submenu-panel button:disabled {
+  color: var(--text-secondary);
+  -webkit-text-fill-color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.app-menu-submenu-panel hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 4px 0;
+}
+
+.app-menu-submenu-heading {
+  padding: calc(4px * var(--s)) calc(10px * var(--s));
+  font-size: calc(11px * var(--s));
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.app-menu-item-with-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(2px * var(--s));
+  text-align: left;
+}
+
+.app-menu-item-hint {
+  font-size: calc(11px * var(--s));
+  color: var(--text-secondary);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 40;
+  width: max-content;
+  min-width: calc(160px * var(--s));
+  max-width: calc(100vw - calc(16px * var(--s)));
+  box-sizing: border-box;
+  overflow: visible;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--elevation-menu);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.context-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16px * var(--s));
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: calc(8px * var(--s)) calc(10px * var(--s));
+  border-radius: var(--radius-md);
+  font-size: calc(12px * var(--s));
+  color: var(--text);
+  cursor: pointer;
+  overflow: visible;
+}
+
+.context-menu button:hover {
+  background: var(--panel);
+}
+
+.context-menu button.danger {
+  color: var(--danger-text);
+}
+
+.context-menu-sep {
+  height: 1px;
+  margin: calc(4px * var(--s)) calc(4px * var(--s));
+  background: var(--border);
+}
+
+.context-menu-heading {
+  padding: calc(6px * var(--s)) calc(10px * var(--s)) calc(2px * var(--s));
+  font-size: calc(11px * var(--s));
+  color: var(--muted);
+}
+
+.context-menu-check {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: calc(14px * var(--s));
+  justify-content: center;
+  opacity: 0.9;
+}
+
+.context-menu-label {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8px * var(--s));
+  flex: 1;
+  min-width: 0;
+}
+
+.context-menu .menu-shortcut {
+  flex-shrink: 0;
+  min-width: calc(6.5rem * var(--s));
+  padding-right: calc(10px * var(--s));
+  text-align: right;
+  box-sizing: border-box;
+}
+
+.context-menu-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.context-menu-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16px * var(--s));
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(6px * var(--s)) calc(10px * var(--s));
+  border-radius: var(--radius-md);
+  font-size: calc(12px * var(--s));
+  color: var(--text);
+  cursor: default;
+}
+
+.context-menu-color:hover {
+  background: var(--panel);
+}
+
+.context-menu-color-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.context-menu-color input[type="color"] {
+  flex-shrink: 0;
+  width: calc(28px * var(--s));
+  height: calc(24px * var(--s));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: calc(4px * var(--s));
+  background: transparent;
+  cursor: pointer;
+}

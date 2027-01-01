@@ -1,0 +1,6 @@
+
+
+.lineage-btn:not(.toolbar-btn-with-shortcut) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

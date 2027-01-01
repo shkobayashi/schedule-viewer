@@ -1,0 +1,19 @@
+
+
+.toolbar-title-text.diff-title-marked {
+  box-shadow: inset 0 calc(-2px * var(--s)) 0 var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbar-btn,
+  .app-menu-panel,
+  .filter-panel,
+  .detail-panel {
+    transition: none;
+  }
+}
+
+.sidebar-row .milestone-alert-icon {
+  display: inline-flex;
+  color: var(--overdue);
+}

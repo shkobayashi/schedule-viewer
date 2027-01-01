@@ -1,0 +1,8 @@
+
+
+.toolbar-btn-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(200px, 24vw);
+}

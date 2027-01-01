@@ -1,0 +1,7 @@
+
+
+.app-menu-panel--fixed,
+.filter-panel--fixed {
+  position: fixed;
+  margin: 0;
+}

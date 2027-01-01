@@ -1,0 +1,7 @@
+
+
+.modal.wide.hierarchy-levels-dialog,
+.ui-dialog-panel--hierarchy.hierarchy-levels-dialog {
+  display: flex;
+  flex-direction: column;
+}

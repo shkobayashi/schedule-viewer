@@ -1,0 +1,7 @@
+
+
+.detail-number-suffix {
+  flex: 0 0 auto;
+  color: var(--text);
+  font-size: calc(12px * var(--s));
+}

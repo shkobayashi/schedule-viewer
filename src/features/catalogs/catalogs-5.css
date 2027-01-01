@@ -1,0 +1,12 @@
+
+
+.catalog-mismatch-banner {
+  font-size: calc(13px * var(--s));
+  color: var(--unknown-text);
+  font-weight: 600;
+  padding: 8px 12px 8px 9px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid var(--unknown-text);
+  background: var(--unknown-bg);
+  flex-shrink: 0;
+}

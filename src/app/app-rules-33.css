@@ -1,0 +1,7 @@
+
+
+.modal.settings-dialog.settings-dialog--updates .settings-changelog-scroll,
+.modal-legacy.settings-dialog.settings-dialog--updates .settings-changelog-scroll {
+  flex: 1;
+  overflow: auto;
+}

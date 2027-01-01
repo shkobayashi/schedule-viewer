@@ -1,0 +1,8 @@
+
+
+.sidebar-col.status-col-unknown {
+  display: inline-flex;
+  justify-content: flex-end;
+  overflow: hidden;
+  text-overflow: clip;
+}

@@ -1,0 +1,222 @@
+
+
+.diff-strip {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  align-self: stretch;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+}
+
+.diff-strip--open {
+  width: calc(320px * var(--s));
+}
+
+.diff-strip--collapsed {
+  width: calc(28px * var(--s));
+}
+
+.diff-strip-handle {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-sm) calc(6px * var(--s));
+  box-sizing: border-box;
+  border: none;
+  background: var(--panel);
+  color: var(--text-secondary);
+  font-size: calc(12px * var(--s));
+  font-family: inherit;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+}
+
+.diff-strip-handle:hover {
+  color: var(--text);
+}
+
+.diff-strip-handle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.diff-strip--empty {
+  max-height: none;
+}
+
+.diff-strip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: calc(6px * var(--s)) calc(12px * var(--s));
+  flex-shrink: 0;
+}
+
+.diff-strip-title {
+  margin: 0;
+  font-size: calc(14px * var(--s));
+  font-weight: 600;
+  color: var(--text);
+}
+
+.diff-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.diff-strip-btn {
+  padding: calc(6px * var(--s)) var(--space-lg);
+  font-size: calc(12px * var(--s));
+  border-radius: var(--radius-md);
+  border: 1px solid var(--text-secondary);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.diff-strip-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.diff-strip-btn:disabled {
+  color: var(--text-secondary);
+  background: var(--surface);
+  cursor: not-allowed;
+  appearance: none;
+  -webkit-text-fill-color: var(--text-secondary);
+}
+
+.diff-strip-textarea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-sm) calc(12px * var(--s));
+  box-sizing: border-box;
+  resize: none;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: calc(12px * var(--s));
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+
+.diff-strip--empty .diff-strip-textarea {
+  flex: 0 0 auto;
+  min-height: calc(1.45em + calc(16px * var(--s)));
+}
+
+.diff-strip-textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.diff-strip-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  padding: var(--space-xs) 0;
+  outline: none;
+}
+
+.diff-strip-list:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.diff-strip-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.diff-strip-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--s));
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--space-sm);
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diff-strip-row--active {
+  background: var(--selected-row);
+}
+
+.diff-strip-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.diff-strip-badge {
+  flex: 0 0 auto;
+  font-size: calc(11px * var(--s));
+  color: var(--text-secondary);
+}
+
+.diff-strip-badge--delete {
+  color: var(--danger-text);
+}
+
+.diff-strip-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12px * var(--s));
+}
+
+.diff-strip-row-place {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(11px * var(--s));
+  color: var(--text-secondary);
+}
+
+.diff-strip-row-place--probe {
+  position: absolute;
+  width: auto;
+  max-width: none;
+  visibility: hidden;
+  pointer-events: none;
+  flex: 0 0 auto;
+}
+
+.diff-strip-row-body {
+  margin: 0;
+  padding: var(--space-xs) calc(12px * var(--s)) var(--space-sm);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: calc(11px * var(--s));
+  line-height: 1.45;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.diff-strip-row-status {
+  margin: 0;
+  padding: 0 calc(12px * var(--s)) var(--space-sm);
+  font-size: calc(12px * var(--s));
+  color: var(--text-secondary);
+}

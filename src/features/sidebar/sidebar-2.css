@@ -1,0 +1,10 @@
+
+
+.sidebar-row-icon-slot {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--s));
+  margin-right: calc(4px * var(--s));
+}

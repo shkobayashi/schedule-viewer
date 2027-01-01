@@ -1,0 +1,10 @@
+
+
+.toolbar-row .toolbar-btn,
+.toolbar-row .lineage-btn,
+.toolbar-row .toolbar-search,
+.toolbar-row .filter-menu,
+.toolbar-row .view-controls,
+.toolbar-row .icon-btn {
+  flex-shrink: 0;
+}

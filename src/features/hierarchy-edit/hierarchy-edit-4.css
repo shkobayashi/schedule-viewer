@@ -1,0 +1,12 @@
+
+
+.hierarchy-guide-elbow {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--guide-elbow-from) * var(--guide-step) * 1px * var(--s));
+  right: 0;
+  height: calc(1px * var(--s));
+  background: var(--twist);
+  transform: translateY(-50%);
+  pointer-events: none;
+}

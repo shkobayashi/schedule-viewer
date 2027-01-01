@@ -1,0 +1,7 @@
+
+
+.settings-update-status {
+  margin: calc(8px * var(--s)) 0 0;
+  font-size: calc(12px * var(--s));
+  color: var(--text);
+}

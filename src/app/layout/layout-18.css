@@ -1,0 +1,30 @@
+
+
+.app-toast {
+  position: fixed;
+  right: calc(12px * var(--s) + var(--diff-panel-inset, 0px));
+  bottom: calc(36px * var(--s));
+  z-index: 60;
+  padding: calc(8px * var(--s)) calc(12px * var(--s));
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation-menu);
+  font-size: calc(13px * var(--s));
+  color: var(--text);
+}
+
+.app-toast--action {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.app-toast--stacked {
+  bottom: calc(72px * var(--s));
+}
+
+.app-toast--stacked-high {
+  bottom: calc(144px * var(--s));
+}

@@ -1,0 +1,40 @@
+
+
+.modal-overlay {
+  /* Legacy alias; new modals use .ui-dialog-overlay from primitives.css */
+}
+
+.modal-overlay:not(.ui-dialog-overlay) {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: calc(10px * var(--s));
+  padding: calc(20px * var(--s));
+  width: calc(320px * var(--s));
+  box-shadow: var(--elevation-modal);
+}
+
+.modal.wide {
+  width: 440px;
+}
+
+.modal.external-reload-dialog,
+.modal-legacy.external-reload-dialog {
+  width: min(calc(640px * var(--s)), calc(100vw - calc(48px * var(--s))));
+  max-height: calc(100vh - calc(48px * var(--s)));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

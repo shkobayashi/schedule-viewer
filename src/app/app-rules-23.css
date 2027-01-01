@@ -1,0 +1,7 @@
+
+
+.field .detail-number-line input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}

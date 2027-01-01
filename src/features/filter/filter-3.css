@@ -1,0 +1,269 @@
+
+
+.filter-field-empty-control {
+  flex: 1 1 calc(120px * var(--s));
+  min-width: calc(100px * var(--s));
+}
+
+.filter-panel-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  --filter-panel-check-row: calc(18px * var(--s, 1));
+}
+
+.filter-panel-tags {
+  position: relative;
+  z-index: 2;
+}
+
+.filter-panel-milestone {
+  position: relative;
+  z-index: 2;
+}
+
+.filter-panel-milestone-label {
+  font-size: calc(11px * var(--s));
+  color: var(--text-secondary);
+}
+
+.filter-panel-milestone-combo {
+  position: relative;
+}
+
+.filter-panel-milestone-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.filter-panel-milestone-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.filter-panel-milestone-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + var(--space-xs));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  max-height: min(40vh, calc(100vh - 8px));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--elevation-menu);
+  overflow: hidden;
+}
+
+.filter-panel-milestone-options {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-xs) 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.filter-panel-milestone-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: calc(6px * var(--s, 1)) var(--space-sm);
+  font-size: calc(13px * var(--s, 1));
+  color: var(--text);
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.filter-panel-milestone-option-active,
+.filter-panel-milestone-option:hover {
+  background: var(--accent-soft);
+}
+
+.filter-panel-milestone-status {
+  margin: 0;
+  flex-shrink: 0;
+  padding: calc(6px * var(--s, 1)) var(--space-sm);
+  font-size: calc(13px * var(--s, 1));
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border);
+}
+
+.filter-panel-milestone-dropdown > .filter-panel-milestone-status:first-child {
+  border-top: 0;
+}
+
+.filter-panel-tag-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: calc(11px * var(--s));
+  min-height: calc(4px + calc(11px * var(--s) * 1.5));
+}
+
+.filter-panel-tag-label {
+  font-size: calc(11px * var(--s));
+  color: var(--text-secondary);
+}
+
+.filter-panel-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.filter-panel-tag-combo {
+  position: relative;
+}
+
+.filter-panel-tag-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.filter-panel-tag-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.filter-panel-tag-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + var(--space-xs));
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: var(--space-xs) 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--elevation-menu);
+  --filter-panel-check-row: calc(18px * var(--s, 1));
+}
+
+.filter-panel-tag-option {
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--s, 1));
+  min-height: var(--filter-panel-check-row);
+  padding: 0 var(--space-sm);
+  font-size: calc(13px * var(--s, 1));
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.filter-panel-tag-option-active,
+.filter-panel-tag-option:hover {
+  background: var(--accent-soft);
+}
+
+.filter-panel-tag-option-check {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.filter-panel-tag-option-check input[type="checkbox"] {
+  margin: 0;
+  pointer-events: none;
+}
+
+.filter-panel-tag-option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.filter-panel-tag-none {
+  padding: calc(6px * var(--s, 1)) var(--space-sm);
+  font-size: calc(13px * var(--s, 1));
+  color: var(--text-secondary);
+}
+
+.filter-panel-empty-tags {
+  margin: 0;
+  font-size: calc(13px * var(--s, 1));
+  color: var(--text-secondary);
+}
+
+.filter-panel-check {
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--s, 1));
+  min-height: var(--filter-panel-check-row);
+  font-size: calc(13px * var(--s, 1));
+}
+
+.filter-panel-check input[type="checkbox"] {
+  margin: 0;
+}
+
+.filter-panel-field select {
+  width: 100%;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  min-height: calc(28px * var(--s));
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  padding: 2px 8px;
+  font-size: calc(11px * var(--s));
+  cursor: pointer;
+  color: var(--text);
+}
+
+.filter-chip:hover {
+  background: var(--panel);
+}
+
+.filter-chip-x {
+  color: var(--text-secondary);
+  font-size: calc(13px * var(--s));
+  line-height: 1;
+}
+
+.filter-clear-all {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: calc(11px * var(--s));
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.filter-clear-all:hover {
+  text-decoration: underline;
+}

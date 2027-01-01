@@ -1,0 +1,27 @@
+
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--surface);
+  overflow: visible;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.toolbar-row-primary {
+  flex: 1 1 auto;
+}
+
+.toolbar-row-actions {
+  flex: 1 1 auto;
+}

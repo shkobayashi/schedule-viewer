@@ -1,0 +1,20 @@
+
+
+.modal.external-reload-dialog .modal-actions,
+.modal-legacy.external-reload-dialog .modal-actions {
+  margin-top: calc(4px * var(--s));
+  flex-shrink: 0;
+}
+
+.modal.editor,
+.modal-legacy.editor {
+  width: 420px;
+  max-height: calc(100vh - calc(48px * var(--s)));
+  min-height: 0;
+  overflow: auto;
+}
+
+.modal.shortcuts-modal,
+.modal.guide-modal {
+  /* Sizes: ui-dialog-panel--* in primitives.css */
+}

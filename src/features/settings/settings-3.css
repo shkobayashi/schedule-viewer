@@ -1,0 +1,25 @@
+
+
+.settings-changelog {
+  margin-top: calc(16px * var(--s));
+}
+
+.settings-changelog-heading {
+  margin: 0 0 calc(6px * var(--s));
+  font-size: calc(12px * var(--s));
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-changelog-note {
+  margin-bottom: calc(10px * var(--s));
+}
+
+.settings-changelog-scroll {
+  overflow: auto;
+  min-height: 0;
+  padding-right: calc(4px * var(--s));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}

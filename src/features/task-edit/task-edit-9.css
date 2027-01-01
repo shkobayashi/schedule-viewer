@@ -1,0 +1,8 @@
+
+
+.task-todo-count {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: calc(12px * var(--s));
+  font-variant-numeric: tabular-nums;
+}

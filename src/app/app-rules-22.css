@@ -1,0 +1,5 @@
+
+
+.assignee-list-actions .btn-compact:disabled {
+  color: var(--text-secondary);
+}

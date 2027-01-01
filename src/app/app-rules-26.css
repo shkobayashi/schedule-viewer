@@ -1,0 +1,10 @@
+
+
+.sidebar-row .assignee .assignee-badge {
+  flex-shrink: 0;
+  color: var(--unassigned-text);
+  background: var(--unassigned-bg);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-weight: 700;
+}

@@ -1,0 +1,17 @@
+
+
+.toolbar-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.search-field-toggle {
+  width: calc(72px * var(--s));
+  padding: calc(5px * var(--s)) calc(6px * var(--s));
+}
+
+.search-input {
+  width: calc(140px * var(--s));
+}

@@ -1,0 +1,25 @@
+
+
+.sidebar-drag-ghost .sidebar-row,
+.sidebar-drag-ghost .sidebar-row.category,
+.sidebar-drag-ghost .sidebar-row.group,
+.sidebar-drag-ghost .sidebar-row.task,
+.sidebar-drag-ghost .sidebar-row.selected,
+.sidebar-drag-ghost .sidebar-row.task.hovered,
+.sidebar-drag-ghost .sidebar-row.task.hovered:not(.selected),
+.sidebar-drag-ghost .row-grip,
+.sidebar-drag-ghost .twist,
+.sidebar-drag-ghost .sidebar-cols,
+.sidebar-drag-ghost .row-label.overdue,
+.sidebar-drag-ghost .task-note-btn,
+.sidebar-drag-ghost .task-note-btn.empty,
+.sidebar-drag-ghost .task-note-btn.has-note,
+.sidebar-drag-ghost .sidebar-row .assignee,
+.sidebar-drag-ghost .sidebar-row .assignee.unassigned,
+.sidebar-drag-ghost .sidebar-row .assignee.unknown-member,
+.sidebar-drag-ghost .sidebar-row .assignee .assignee-badge,
+.sidebar-drag-ghost .sidebar-row .status-unknown-badge,
+.sidebar-drag-ghost .milestone-alert-icon {
+  background: transparent;
+  color: var(--text);
+}

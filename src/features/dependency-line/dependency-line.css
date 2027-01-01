@@ -1,0 +1,14 @@
+
+
+.lineage-btn {
+  height: calc(26px * var(--s));
+  max-width: min(220px, 28vw);
+  padding: 0 calc(10px * var(--s));
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: calc(12px * var(--s));
+  color: var(--text);
+  white-space: nowrap;
+}

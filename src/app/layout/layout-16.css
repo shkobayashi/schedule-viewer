@@ -1,0 +1,26 @@
+
+
+.timeline-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.timeline-body,
+.timeline-body .konvajs-content,
+.timeline-body canvas {
+  cursor: grab;
+}
+
+.timeline-body.linking,
+.timeline-body.linking .konvajs-content,
+.timeline-body.linking canvas {
+  cursor: default;
+}
+
+.timeline-body.panning,
+.timeline-body.panning .konvajs-content,
+.timeline-body.panning canvas {
+  cursor: grabbing;
+}
