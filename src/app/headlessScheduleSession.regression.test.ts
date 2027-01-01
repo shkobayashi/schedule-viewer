@@ -28,13 +28,13 @@ import {
   renameGroup,
   type TaskEditPatch,
 } from "../features/task-edit/model/tasks";
-import { loadRegressionMembers, readRegressionText } from "./searchErrorKeysFixtures";
+import { loadRegressionMembers, readRegressionText } from "../test-support/searchErrorKeysFixtures";
 import {
   openHeadlessSchedule,
   type HeadlessSchedule,
   type HeadlessStep,
-} from "./headlessScheduleSession";
-import { commitDocument } from "./headlessScheduleSessionTestUtil";
+} from "../test-support/headlessScheduleSession";
+import { commitDocument } from "../test-support/headlessScheduleSessionTestUtil";
 import type { SearchField } from "../features/filter/model/scheduleFilterPersistence";
 import type {
   ScheduleDocument,

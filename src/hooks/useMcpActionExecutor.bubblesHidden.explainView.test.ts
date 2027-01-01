@@ -9,7 +9,7 @@ import type {
   ScheduleId,
 } from "../core/schedule/types";
 import type { VisibleRow } from "../features/row/model/visibleRow";
-import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
+import { loadRegressionSchedule } from "../test-support/searchErrorKeysFixtures";
 import { snapshotFromDocument } from "../features/document/model/documentSnapshot";
 import { useScheduleExplain } from "../features/explain/hooks/useScheduleExplain";
 import { useScheduleFilters } from "../features/filter/hooks/useScheduleFilters";

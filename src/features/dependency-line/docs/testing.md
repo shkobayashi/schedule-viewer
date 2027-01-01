@@ -16,8 +16,8 @@
 
 - `src/features/dependency-line/model/connections.test.ts` — スケジュール JSON の `connections` 検証と永続化、系統以外のホスト向け枝刈り（詳細な繋がり幾何は機能配下へ移した）
 - `src/features/filter/model/dependencies.test.ts` — 系統 FILTER-08
-- `src/test/chartConnectionFromChart.test.ts` — チャートから繋がりを1組足す混合試験
-- `src/test/chartLinkSelectionDrift.dom.test.tsx` — 線を引くモードと選択のずれ
+- `src/features/dependency-line/model/chartConnectionFromChart.test.ts` — チャートから繋がりを1組足す混合試験
+- `src/features/dependency-line/chartLinkSelectionDrift.dom.test.tsx` — 線を引くモードと選択のずれ
 - `src/app/layout/timeline/timelinePointerLayers.test.ts` — `TimelinePredecessorLinks` と `TimelineLinkPreviewArrow` の export
 - `src/features/export/model/exportHtml.test.ts` — HTML と SVG の前後の折れ線（表示と、片方の行を外したあとの非表示も見る）
 - `src/features/export/model/exportExcel.test.ts` — Excel 書き出しの前後コネクタ

@@ -39,7 +39,7 @@ import {
   pressKey,
   realContextMenu,
   realPrimaryClick,
-} from "../../../../test/appDomMount";
+} from "../../../../test-support/appDomMount";
 import {
   CHART_BAR_TASK_A,
   readCurrentScheduleDocument,
@@ -58,9 +58,9 @@ import {
   CHART_MS_ID,
   CHART_MS_TASK,
 } from "../../test/chartMilestoneBubblesAppHarness";
-import { seedRegressionCatalogs } from "../../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../../test/searchErrorKeysFixtures";
+import { seedRegressionCatalogs } from "../../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../../mcp/model/mcpScreenBridgeSnap";
 
 type KonvaHandler = (e: {

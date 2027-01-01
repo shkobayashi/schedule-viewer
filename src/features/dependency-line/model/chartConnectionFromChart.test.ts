@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   connectionPairRejection,
   tryAddConnection,
-} from "../features/dependency-line/model/connectionGraph";
-import { EMPTY_CHART_LINK_CHART_STATE, requestChartLink } from "../features/dependency-line/model/chartLinkMode";
-import type { TaskConnection } from "../core/schedule/types";
-import { openHeadlessSchedule } from "./headlessScheduleSession";
-import { commitDocument } from "./headlessScheduleSessionTestUtil";
+} from "./connectionGraph";
+import { EMPTY_CHART_LINK_CHART_STATE, requestChartLink } from "./chartLinkMode";
+import type { TaskConnection } from "../../../core/schedule/types";
+import { openHeadlessSchedule } from "../../../test-support/headlessScheduleSession";
+import { commitDocument } from "../../../test-support/headlessScheduleSessionTestUtil";
 
 const TASK_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -78,7 +78,7 @@ describe("chart connection from chart", () => {
   it("undo restores connections after a chart-style confirm", async () => {
     const session = openHeadlessSchedule(
       readFileSync(
-        `${import.meta.dirname}/../../examples/connections/schedule.json`,
+        `${import.meta.dirname}/../../../../examples/connections/schedule.json`,
         "utf8",
       ),
     );

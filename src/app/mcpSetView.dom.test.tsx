@@ -3,11 +3,11 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   loadRegressionSchedule,
-} from "./searchErrorKeysFixtures";
+} from "../test-support/searchErrorKeysFixtures";
 import {
   McpSetViewIntegrationHarness,
   type McpSetViewIntegrationHandle,
-} from "./mcpSetViewIntegrationHarness";
+} from "../test-support/mcpSetViewIntegrationHarness";
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => false,

@@ -14,8 +14,8 @@ import { parseScheduleText } from "../features/schedule-file/model/parseSchedule
 import type { ScheduleId } from "../core/schedule/types";
 import type { ScheduleFilters } from "../features/filter/model/scheduleFilters";
 import type { TaskEditPatch } from "../features/task-edit/model/tasks";
-import { openHeadlessSchedule, type HeadlessSchedule } from "./headlessScheduleSession";
-import { commitDocument } from "./headlessScheduleSessionTestUtil";
+import { openHeadlessSchedule, type HeadlessSchedule } from "../test-support/headlessScheduleSession";
+import { commitDocument } from "../test-support/headlessScheduleSessionTestUtil";
 
 const CONNECTIONS_JSON = `${import.meta.dirname}/../../examples/connections/schedule.json`;
 const CONN_TASK_A = "c5010001-0000-4000-8000-000000000001";

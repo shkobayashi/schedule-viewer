@@ -3,15 +3,15 @@ import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { parseDate } from "../../../shared/date/dates";
 import { paletteFor } from "../../../shared/design/palette";
-import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
-import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
+import { createReactKonvaDomMock } from "../../../test-support/reactKonvaDomMock";
+import type { KonvaMockDomElement } from "../../../test-support/reactKonvaDomMockNodes";
 import { DAY_MS } from "../../../shared/date/utcDays";
 import type { SummarySpan } from "../model/summary";
 import { TimelineSummaryBar } from "./TimelineSummaryBar";
 
 vi.mock("react-konva", async () => {
   const { createReactKonvaDomMock: createMock } = await import(
-    "../../../test/reactKonvaDomMock"
+    "../../../test-support/reactKonvaDomMock"
   );
   return createMock();
 });

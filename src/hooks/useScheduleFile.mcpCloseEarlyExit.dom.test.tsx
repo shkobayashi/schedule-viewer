@@ -6,7 +6,7 @@ import { documentToJsonString } from "../core/schedule/serialize";
 import {
   FileSaveFlowHarness,
   type FileSaveFlowHandle,
-} from "../test/fileSaveFlowHarness";
+} from "../test-support/fileSaveFlowHarness";
 import {
   createSaveFlowEnv,
   installDomFlowPrereqs,
@@ -15,8 +15,8 @@ import {
   TASK_DESIGN,
   FLOW_SCHEDULE_PATH,
   type FileSaveFlowInvoke,
-} from "../test/fileSaveFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+} from "../test-support/fileSaveFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test-support/scheduleFileFlowInvoke";
 import {
   beginMcpWindowCloseUnregisterWait,
   isMcpWindowCloseUnregisterWaitActive,

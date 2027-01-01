@@ -218,7 +218,7 @@ export default defineConfig({
             "src/features/mcp/hooks/useMcpActionExecutor.setView.test.ts",
           ],
           environment: "jsdom",
-          setupFiles: ["src/test/setupDomTests.ts"],
+          setupFiles: ["src/test-support/setupDomTests.ts"],
         },
       },
     ],

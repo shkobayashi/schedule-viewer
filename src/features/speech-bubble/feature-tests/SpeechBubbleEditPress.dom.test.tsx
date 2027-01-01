@@ -21,7 +21,7 @@ import {
   flushMicrotasks,
   installMatchMedia,
   mountApp,
-} from "../../../test/appDomMount";
+} from "../../../test-support/appDomMount";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_TASK_A,
@@ -43,9 +43,9 @@ import {
   CHART_MS_TASK,
   scheduleJsonMilestoneBubble,
 } from "../test/chartMilestoneBubblesAppHarness";
-import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import { seedRegressionCatalogs } from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../mcp/model/mcpScreenBridgeSnap";
 
 const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";

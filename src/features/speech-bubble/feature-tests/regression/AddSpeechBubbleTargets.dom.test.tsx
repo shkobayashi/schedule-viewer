@@ -17,7 +17,7 @@ import {
   installMatchMedia,
   mountApp,
   realPrimaryClick,
-} from "../../../../test/appDomMount";
+} from "../../../../test-support/appDomMount";
 import {
   runMcpTool,
   waitForMcpScreenBridgeReady,
@@ -31,9 +31,9 @@ import {
   CHART_LINK_TASK_B,
   predBubble,
 } from "../../test/chartLinkBubblesAppHarness";
-import { seedRegressionCatalogs } from "../../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../../test/searchErrorKeysFixtures";
+import { seedRegressionCatalogs } from "../../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../../test-support/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../../../mcp/model/mcpScreenBridgeSnap";
 
 type KonvaHandler = (e: {

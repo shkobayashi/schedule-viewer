@@ -24,16 +24,16 @@ import {
   openMenu,
   pressKey,
   saveViaShortcut,
-} from "../test/appDomMount";
+} from "../test-support/appDomMount";
 import { expectExpandedBubbleBorderWidths } from "../features/speech-bubble/test/expectExpandedBubbleBorderWidths";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
   TASK_DESIGN,
   TASK_SURVEY,
-} from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
+} from "../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../test-support/searchErrorKeysFixtures";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 

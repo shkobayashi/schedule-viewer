@@ -4,13 +4,13 @@ import { parseScheduleText } from "../../schedule-file/model/parseScheduleText";
 import {
   installMatchMedia,
   mountApp,
-} from "../../../test/appDomMount";
+} from "../../../test-support/appDomMount";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
-} from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+} from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
 
 vi.mock("react-konva", () => {
   const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;

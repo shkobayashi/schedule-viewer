@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import {
   chartLinkChartStateAfterSelectionChange,
   type ChartLinkKind,
-} from "../features/dependency-line/model/chartLinkMode";
+} from "./model/chartLinkMode";
 import {
   shouldSidebarMilestoneGroupToggle,
   shouldSidebarTaskRowSelect,
-} from "../features/dependency-line/model/chartLinkMode";
+} from "./model/chartLinkMode";
 
 const TASK_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

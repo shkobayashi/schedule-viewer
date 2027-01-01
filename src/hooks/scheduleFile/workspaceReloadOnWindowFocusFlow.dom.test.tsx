@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { documentToJsonString } from "../../core/schedule/serialize";
 import {
   ScheduleFileFlowHarness,
-} from "../../test/scheduleFileFlowHarness";
-import { createSaveFlowEnv, installDomFlowPrereqs, seedRegressionCatalogs } from "../../test/fileSaveFlowTestEnv";
-import { FLOW_SCHEDULE_PATH } from "../../test/scheduleFileFlowInvoke";
-import { loadRegressionSchedule, readRegressionText } from "../../test/searchErrorKeysFixtures";
+} from "../../test-support/scheduleFileFlowHarness";
+import { createSaveFlowEnv, installDomFlowPrereqs, seedRegressionCatalogs } from "../../test-support/fileSaveFlowTestEnv";
+import { FLOW_SCHEDULE_PATH } from "../../test-support/scheduleFileFlowInvoke";
+import { loadRegressionSchedule, readRegressionText } from "../../test-support/searchErrorKeysFixtures";
 
 const invoke = vi.hoisted(() => vi.fn());
 

@@ -24,21 +24,21 @@ import {
   realContextMenu,
   realPrimaryClick,
   waitForAppReady,
-} from "../../../test/appDomMount";
+} from "../../../test-support/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
   timelineSetViewScrollXForTaskBar,
-} from "../../../test/timelineBodyPointerDom";
+} from "../../../test-support/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
-import { createAppDomInvoke } from "../../../test/appDomInvoke";
+import { createAppDomInvoke } from "../../../test-support/appDomInvoke";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
-} from "../../../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+} from "../../../test-support/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test-support/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test-support/searchErrorKeysFixtures";
 import {
   CHART_BAR_TASK_A,
   scheduleJsonFilteredBarBubble,

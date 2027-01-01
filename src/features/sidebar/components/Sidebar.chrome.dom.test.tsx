@@ -12,7 +12,7 @@ import {
   renderSidebar,
   task,
   taskRowByName,
-} from "../../../test/sidebarDomTestHelpers";
+} from "../../../test-support/sidebarDomTestHelpers";
 
 const FIVE_TASK_IDS = [
   "a1111111-1111-4111-8111-111111111101",

@@ -12,11 +12,11 @@ import {
   loadRegressionMembers,
   loadRegressionSchedule,
   readRegressionText,
-} from "../test/searchErrorKeysFixtures";
+} from "../test-support/searchErrorKeysFixtures";
 import {
   SearchErrorKeysChrome,
   type SearchErrorKeysHandle,
-} from "../test/searchErrorKeysHarness";
+} from "../test-support/searchErrorKeysHarness";
 import type { ScheduleFieldDef } from "../core/schedule/types";
 
 class ResizeObserverStub {

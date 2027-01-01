@@ -18,7 +18,7 @@ import { DISK_HASH_MISMATCH } from "../features/schedule-file/model/scheduleFile
 import { AUTO_UPDATE_LS_KEY, readAutoUpdateEnabled } from "../features/app-update/model/autoUpdate";
 import { importMemberCatalog, readMemberCatalog } from "../features/catalogs/io/memberAppData";
 import { documentToJsonString } from "../core/schedule/serialize";
-import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
+import { loadRegressionSchedule } from "../test-support/searchErrorKeysFixtures";
 import type { ScheduleDocument } from "../core/schedule/types";
 import {
   EXCEL_EXPORT_COLUMNS_LS_KEY,

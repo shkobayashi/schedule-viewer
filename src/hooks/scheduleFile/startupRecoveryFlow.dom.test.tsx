@@ -6,8 +6,8 @@ import { documentToJsonString } from "../../core/schedule/serialize";
 import {
   ScheduleFileFlowHarness,
   type ScheduleFileFlowHandle,
-} from "../../test/scheduleFileFlowHarness";
-import { createSaveFlowEnv, FLOW_SCHEDULE_PATH, seedRegressionCatalogs } from "../../test/fileSaveFlowTestEnv";
+} from "../../test-support/scheduleFileFlowHarness";
+import { createSaveFlowEnv, FLOW_SCHEDULE_PATH, seedRegressionCatalogs } from "../../test-support/fileSaveFlowTestEnv";
 import {
   cloneWithTaskEnd,
   cloneWithTaskName,
@@ -16,17 +16,17 @@ import {
   installDomFlowPrereqs,
   TASK_DESIGN,
   TASK_SURVEY,
-} from "../../test/scheduleFileFlowTestEnv";
+} from "../../test-support/scheduleFileFlowTestEnv";
 import {
   defaultScheduleFilterViewState,
   serializeScheduleFilterPersistence,
 } from "../../features/filter/model/scheduleFilterPersistence";
-import { loadRegressionSchedule, readRegressionText } from "../../test/searchErrorKeysFixtures";
+import { loadRegressionSchedule, readRegressionText } from "../../test-support/searchErrorKeysFixtures";
 import {
   createScheduleFileFlowInvoke,
   FLOW_SCHEDULE_PATH as STARTUP_FLOW_PATH,
   type ScheduleFileTauriInvoke,
-} from "../../test/scheduleFileFlowInvoke";
+} from "../../test-support/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 

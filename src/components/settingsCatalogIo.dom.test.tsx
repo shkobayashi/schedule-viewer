@@ -2,8 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { documentToJsonString } from "../core/schedule/serialize";
-import { SettingsCatalogIoHarness } from "../test/settingsCatalogIoHarness";
-import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
+import { SettingsCatalogIoHarness } from "../test-support/settingsCatalogIoHarness";
+import { loadRegressionSchedule } from "../test-support/searchErrorKeysFixtures";
 import { pickMembersJsonFile } from "../features/catalogs/io/memberAppData";
 
 vi.mock("@tauri-apps/api/core", () => ({

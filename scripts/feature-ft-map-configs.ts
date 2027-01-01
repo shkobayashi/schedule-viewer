@@ -13,7 +13,7 @@ export const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_FILES = [
   "src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts",
   "src/features/speech-bubble/model/speechBubbleContextMenu.test.ts",
   "src/features/speech-bubble/model/speechBubbleVisibility.test.ts",
-  "src/test/sidebarBubbleExplanationChrome.dom.test.tsx",
+  "src/app/sidebarBubbleExplanationChrome.dom.test.tsx",
 ] as const;
 
 const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [

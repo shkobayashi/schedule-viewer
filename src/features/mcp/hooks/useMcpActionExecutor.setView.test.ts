@@ -12,7 +12,7 @@ import {
   executeMcpCalendarAction,
   type McpCalendarActionDeps,
 } from "../model/mcpCalendarAction";
-import { loadRegressionSchedule } from "../../../test/searchErrorKeysFixtures";
+import { loadRegressionSchedule } from "../../../test-support/searchErrorKeysFixtures";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
