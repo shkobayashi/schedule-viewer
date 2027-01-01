@@ -17,7 +17,7 @@
 - **`src/core/`** は文書の契約と純粋関数だけを持つ。`schedule/`、`catalog/`、`validation/`。
 - **`src/shared/`** は文書の型を知らない道具である。`chart-space/`、`date/`、`design/`、`ui/`、`operations/`。
 
-試験の道具は **`src/test-support/`** に置く。`sample/` は残す。最終的に `src/components`、`src/hooks`、`src/model`、`src/operations`、`src/design` は無くなる。
+試験の道具は **`src/test-support/`** に置く。`sample/` は残す。旧来の `src/components`、`src/hooks`、`src/model`、`src/operations`、`src/design` は無くなった。ESLint が削除済みの旧ディレクトリへの import を止める。
 
 **import の向き** は次のとおりである。
 
@@ -46,7 +46,7 @@
 
 HTML と Excel の組み立ては `src/features/export/model/` にある。
 
-共有の `src/model/` は、機能の公開 model/ モジュールを import してよい。層の正の一覧は [internal-spec.md](internal-spec.md) の「コードの境界」のとおりである。一つの機能が別機能を import するときは、相手の公開 model/ のみとする。`hooks/`、`components/`、`io/` の機能をまたぐ import は禁止する。
+層の正の一覧は [internal-spec.md](internal-spec.md) の「コードの境界」のとおりである。一つの機能が別機能を import するときは、相手の公開 model/ のみとする。`hooks/`、`components/`、`io/` の機能をまたぐ import は禁止する。
 
 **公開境界（外から import してよいモジュール）の正本は [eslint.config.js](../eslint.config.js) である。** 許可リストは、すでに機能外のコードが import しているモジュールから組み立て、[eslint.config.js](../eslint.config.js) に書く。手書きの export 一覧やバレル `index.ts` は置かない。機能外との接点は、機能 `AGENTS.md` に種類だけ列挙する（パスやファイル名の網羅表は本稿では書かない）。
 

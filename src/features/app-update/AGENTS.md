@@ -4,7 +4,7 @@
 
 ## 層と依存
 
-本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。本機能の `model/` は `src/model/` を読んでよい。`hooks/` は本機能の `model/` と `io/`、および `src/model/` を読んでよい。`io/` は `@tauri-apps/api/core` の `invoke`、`@tauri-apps/api/app` の版番号、`@tauri-apps/plugin-opener` の外部 URL を読む。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+本機能の `model/` は `hooks/`・`components/`・`operations/`・`io/` を import しない。`hooks/` は本機能の `model/` と `io/`、`src/core/`・`src/shared/`、および他機能の公開 model を読んでよい。`io/` は `@tauri-apps/api/core` の `invoke`、`@tauri-apps/api/app` の版番号、`@tauri-apps/plugin-opener` の外部 URL を読む。`components/`・`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
 
 ## 外に残る接点
 

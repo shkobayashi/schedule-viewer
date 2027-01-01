@@ -13,12 +13,6 @@ export default defineConfig({
         functions: 67,
         branches: 58,
         statements: 64,
-        "src/model/**": {
-          lines: 80,
-          functions: 85,
-          branches: 65,
-          statements: 72,
-        },
         "src/core/catalog/**": {
           lines: 80,
           functions: 85,

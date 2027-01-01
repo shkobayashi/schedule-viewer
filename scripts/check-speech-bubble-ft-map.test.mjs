@@ -368,7 +368,7 @@ test("docs missing an outside main FT path fails", () => {
       root,
       "src/features/speech-bubble/docs/testing.md",
       "src/features/export/model/exportHtml.test.ts",
-      "src/model/exportHtml.removed.test.ts",
+      "src/core/schedule/exportHtml.removed.test.ts",
     );
     assert.failWith(run(root), "src/features/speech-bubble/docs/testing.md に機能外の主 FT が無い: src/features/export/model/exportHtml.test.ts");
   });

@@ -1,6 +1,6 @@
 ## 状態・モデル・描画・Tauri
 
-共有の検証・行・履歴は `src/model/` の純粋関数に置く。機能 model は `src/features/<feature>/model/`。ファイル IO は Tauri に残す。
+共有の文書型と検証は `src/core/`、横断の型と計算は `src/shared/`、機能固有は `src/features/<feature>/model/`。ファイル IO は Tauri に残す。
 
 純粋関数や Rust のパス検査を変えたら、対応する `*.test.ts` または Rust 試験を同じ変更で更新する。標準入力にバイト上限があるときは、上限を超えた分を読み続けないことを試験で見る。
 
@@ -9,7 +9,5 @@
 ブラウザ版とデスクトップ版の両方にある入力は、サイズ上限、検証、エラー処理の差を意識したものか確認する。空文字と欠落（null）を `??` だけでまとめない。読み取りを共通化するとき、片方で空文字を形式エラーにしていた経路が消えないか、同じ変更のテストで見る。
 
 計画が文書の入口を一つの関数名で挙げたときは、同じフックの兄弟関数にも同じ片付けや副作用が無いか見る。
-
-`src/model/` で再エクスポートするときは、import ブロックの途中に `export` を挟まない。import をまとめたあとに `export { … } from` を置く。
 
 Tauri・ファイル・MCP・ウィンドウを触るときは [tauri-and-files.md](../../../../docs/feature-notes/tauri-and-files.md) と [mcp-and-skills.md](../../../../src/features/mcp/docs/mcp-and-skills.md) を読む。

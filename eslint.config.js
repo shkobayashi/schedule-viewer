@@ -5,6 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import speechBubble from "./scripts/eslint-rules/speech-bubble/index.js";
 import chartSpace from "./scripts/eslint-rules/chart-space/index.js";
+import legacyDirectories from "./scripts/eslint-rules/legacy-directories/index.js";
 
 /** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
 const speechBubblePublicImportPath =
@@ -477,7 +478,6 @@ function stage4bCrossFeatureImportPatternsExcept(featureSlug) {
 /**
  * 5b の機能 hooks が他機能の hooks / io / components を読まない。
  * 同じ機能の相対 import（`./`）はパスに機能名が無いので対象外。
- * 組み立ての `src/hooks` と `src/components` は機能名が無いので対象外。
  */
 const stage5bHookCrossLayerImportPattern = {
   regex:
@@ -489,7 +489,6 @@ const stage5bHookCrossLayerImportPattern = {
 /**
  * commands の各層が他機能の hooks / io / components を読まない。
  * 同じ機能の相対 import（`./`）はパスに機能名が無いので対象外。
- * 組み立ての `src/hooks` と `src/components` は機能名が無いので対象外。
  * commands の組み立てが公開 operations を読む許可は、この制限とは別である。
  */
 const stage5cCommandsCrossLayerImportPattern = {
@@ -523,11 +522,11 @@ const sharedChartSpaceModelOutsideImportPattern = {
 
 /**
  * chart-space components。`../../date` は shared 内。
- * hooks / components / operations と src/model は既存制限に任せ、同じ import を二重に出さない。
+ * hooks / components / operations は既存制限に任せ、同じ import を二重に出さない。
  */
 const sharedChartSpaceComponentsOutsideImportPattern = {
   regex:
-    "^(?:\\.\\./){3,}(?!(?:hooks|components|operations|model)(?:/|$))|^src/(?!shared(?:/|$))",
+    "^(?:\\.\\./){3,}(?!(?:hooks|components|operations)(?:/|$))|^src/(?!shared(?:/|$))",
   message: sharedOutsideImportMessage,
 };
 
@@ -618,56 +617,6 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/model/**/*.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: sharedLayerFeatureUiImportGroup,
-              message:
-                "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
-            },
-            {
-              group: [
-                "../hooks",
-                "../hooks/**",
-                "../components",
-                "../components/**",
-                "../operations",
-                "../operations/**",
-                "../../hooks",
-                "../../hooks/**",
-                "../../components",
-                "../../components/**",
-                "../../operations",
-                "../../operations/**",
-              ],
-              message:
-                "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
-            },
-            speechBubbleExternalImportPattern,
-            milestoneExternalImportPattern,
-            rowExternalImportPattern,
-            barExternalImportPattern,
-            sidebarExternalImportPattern,
-            summaryBarExternalImportPattern,
-            lightningLineExternalImportPattern,
-            dependencyLineExternalImportPattern,
-            filterExternalImportPattern,
-            diffExternalImportPattern,
-            exportExternalImportPattern,
-            explainExternalImportPattern,
-            mcpExternalImportPattern,
-            ...stage4aExternalImportPatterns,
-            ...stage4bExternalImportPatterns,
-          ],
-        },
-      ],
-    },
-  },
-  {
     files: ["src/shared/chart-space/model/**/*.ts"],
     rules: {
       "no-restricted-imports": [
@@ -741,11 +690,9 @@ export default tseslint.config(
                 "../../../components/**",
                 "../../../operations",
                 "../../../operations/**",
-                "../../../model",
-                "../../../model/**",
               ],
               message:
-                "chart-space components は hooks / components / operations と src/model を import しない（internal-spec「段 8 の自動検査」）",
+                "chart-space components は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
             },
             sharedChartSpaceComponentsOutsideImportPattern,
           ],
@@ -809,106 +756,10 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/hooks/**/*.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "../components",
-                "../components/**",
-                "../../components",
-                "../../components/**",
-                "../../../components",
-                "../../../components/**",
-                "../features/*/components",
-                "../features/*/components/**",
-                "../../features/*/components",
-                "../../features/*/components/**",
-                "../../../features/*/components",
-                "../../../features/*/components/**",
-              ],
-              message:
-                "hooks は components を import しない（internal-spec「段 8 の自動検査」）",
-            },
-            speechBubbleExternalImportPattern,
-            milestoneExternalImportPattern,
-            rowExternalImportPattern,
-            barExternalImportPattern,
-            sidebarExternalImportPattern,
-            summaryBarExternalImportPattern,
-            lightningLineExternalImportPattern,
-            dependencyLineExternalImportPattern,
-            filterExternalImportPattern,
-            diffExternalImportPattern,
-            exportExternalImportPattern,
-            explainExternalImportPattern,
-            mcpExternalImportPattern,
-            ...stage4aExternalImportPatterns,
-            ...stage4bExternalImportPatterns,
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ["src/operations/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "../hooks",
-                "../hooks/**",
-                "../components",
-                "../components/**",
-                "../../hooks",
-                "../../hooks/**",
-                "../../components",
-                "../../components/**",
-                "../features/*/hooks",
-                "../features/*/hooks/**",
-                "../features/*/components",
-                "../features/*/components/**",
-                "../../features/*/hooks",
-                "../../features/*/hooks/**",
-                "../../features/*/components",
-                "../../features/*/components/**",
-              ],
-              message:
-                "operations は hooks / components を import しない（internal-spec「コードの境界」）",
-            },
-            speechBubbleExternalImportPattern,
-            milestoneExternalImportPattern,
-            rowExternalImportPattern,
-            barExternalImportPattern,
-            sidebarExternalImportPattern,
-            summaryBarExternalImportPattern,
-            lightningLineExternalImportPattern,
-            dependencyLineExternalImportPattern,
-            filterExternalImportPattern,
-            diffExternalImportPattern,
-            exportExternalImportPattern,
-            explainExternalImportPattern,
-            mcpExternalImportPattern,
-            ...stage4aExternalImportPatterns,
-            ...stage4bExternalImportPatterns,
-          ],
-        },
-      ],
-    },
-  },
-  {
     files: [
-      "src/components/**/*.{ts,tsx}",
       "src/*.{ts,tsx}",
       "src/app/**/*.{ts,tsx}",
       "src/test-support/**/*.{ts,tsx}",
-      "src/hooks/**/*.tsx",
       "e2e/**/*.{ts,tsx}",
     ],
     rules: {
@@ -2028,6 +1879,37 @@ export default tseslint.config(
     },
     rules: {
       ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["scripts/eslint-rules/legacy-directories/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["scripts/eslint-legacy-directories.test.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}", "e2e/**/*.{ts,tsx}"],
+    plugins: {
+      "legacy-directories": legacyDirectories,
+    },
+    rules: {
+      "legacy-directories/no-legacy-directory-import": "error",
     },
   },
   {

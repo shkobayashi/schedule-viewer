@@ -821,12 +821,6 @@ export function compactTestFilePath(relRepoPath: string, config: FeatureFtMapCon
   if (relRepoPath.startsWith(featureModel)) {
     return relRepoPath.slice(featureModel.length);
   }
-  if (relRepoPath.startsWith("src/model/")) {
-    return relRepoPath.slice("src/".length);
-  }
-  if (relRepoPath.startsWith("src/hooks/")) {
-    return relRepoPath.slice("src/".length);
-  }
   return relRepoPath;
 }
 
