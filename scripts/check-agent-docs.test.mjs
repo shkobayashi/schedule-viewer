@@ -127,6 +127,33 @@ test("collectAgentDocRelPaths includes shared AGENTS.md when present", () => {
   assert.ok(rels.includes("src/shared/AGENTS.md"));
 });
 
+test("collectAgentDocRelPaths includes core, app, and test-support AGENTS.md when present", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  const layerPaths = [
+    "src/core/AGENTS.md",
+    "src/app/AGENTS.md",
+    "src/test-support/AGENTS.md",
+  ];
+  for (const rel of layerPaths) {
+    assert.ok(!collectAgentDocRelPaths(root).includes(rel));
+  }
+  fs.mkdirSync(path.join(root, "src/core"), { recursive: true });
+  fs.mkdirSync(path.join(root, "src/app"), { recursive: true });
+  fs.mkdirSync(path.join(root, "src/test-support"), { recursive: true });
+  fs.writeFileSync(path.join(root, "src/core/AGENTS.md"), "core agents stub\n");
+  fs.writeFileSync(path.join(root, "src/app/AGENTS.md"), "app agents stub\n");
+  fs.writeFileSync(
+    path.join(root, "src/test-support/AGENTS.md"),
+    "test-support agents stub\n",
+  );
+  const rels = collectAgentDocRelPaths(root);
+  for (const rel of layerPaths) {
+    assert.ok(rels.includes(rel));
+  }
+});
+
 test("collectAgentDocRelPaths includes feature-notes and skill-root reference.md", () => {
   const root = tempRepoRoot();
   writeMinimalAgentDocRoot(root);
@@ -551,6 +578,24 @@ test("collectAgentsSizeErrors fails when shared AGENTS.md exceeds 16000 bytes", 
     ),
     errors.join("; "),
   );
+});
+
+test("collectAgentsSizeErrors fails when core, app, and test-support AGENTS.md exceed 16000 bytes", () => {
+  const layerDirs = [
+    ["src/core", "src/core/AGENTS.md"],
+    ["src/app", "src/app/AGENTS.md"],
+    ["src/test-support", "src/test-support/AGENTS.md"],
+  ];
+  for (const [dir, rel] of layerDirs) {
+    const root = tempRepoRoot();
+    fs.mkdirSync(path.join(root, dir), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), asciiBytes(16001));
+    const errors = collectAgentsSizeErrors(root);
+    assert.ok(
+      errors.some((e) => e.startsWith(`${rel}:`) && e.includes("16000")),
+      `${rel}: ${errors.join("; ")}`,
+    );
+  }
 });
 
 test("collectAgentsSizeErrors ignores oversized ft-map.md", () => {

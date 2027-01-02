@@ -125,6 +125,16 @@ export function collectAgentDocRelPaths(root) {
     relPaths.push(chartSpaceAgentsRel);
   }
 
+  for (const rel of [
+    "src/core/AGENTS.md",
+    "src/app/AGENTS.md",
+    "src/test-support/AGENTS.md",
+  ]) {
+    if (fs.existsSync(path.join(root, rel))) {
+      relPaths.push(rel);
+    }
+  }
+
   return relPaths.sort();
 }
 
@@ -159,6 +169,15 @@ export function collectAgentsMdRelPaths(root) {
   if (fs.existsSync(path.join(root, chartSpaceRel))) {
     relPaths.push(chartSpaceRel);
   }
+  for (const rel of [
+    "src/core/AGENTS.md",
+    "src/app/AGENTS.md",
+    "src/test-support/AGENTS.md",
+  ]) {
+    if (fs.existsSync(path.join(root, rel))) {
+      relPaths.push(rel);
+    }
+  }
   return relPaths.sort();
 }
 
@@ -183,6 +202,13 @@ export function agentsMdMaxBytes(relPath) {
     return FEATURE_AGENTS_MAX_BYTES;
   }
   if (relPath === "src/shared/chart-space/AGENTS.md") {
+    return FEATURE_AGENTS_MAX_BYTES;
+  }
+  if (
+    relPath === "src/core/AGENTS.md" ||
+    relPath === "src/app/AGENTS.md" ||
+    relPath === "src/test-support/AGENTS.md"
+  ) {
     return FEATURE_AGENTS_MAX_BYTES;
   }
   return null;
