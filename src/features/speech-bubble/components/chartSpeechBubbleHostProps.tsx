@@ -61,6 +61,7 @@ export type ChartSpeechBubbleHostInteractionProps = {
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   bubbleBorderWidth?: BubbleBorderWidth;
+  onBubbleHeightMeasured?: (bubbleId: ScheduleId, height: number) => void;
 };
 
 export type ChartSpeechBubbleLayerProps = ChartSpeechBubbleHostInteractionProps & {
@@ -107,6 +108,7 @@ export function ChartSpeechBubbleLayer({
   onEditingBubbleIdChange,
   hoveredBubbleIdRef,
   bubbleBorderWidth,
+  onBubbleHeightMeasured,
 }: ChartSpeechBubbleLayerProps) {
   return (
     <SpeechBubbleLayer
@@ -144,6 +146,7 @@ export function ChartSpeechBubbleLayer({
       onEditingBubbleIdChange={onEditingBubbleIdChange}
       hoveredBubbleIdRef={hoveredBubbleIdRef}
       bubbleBorderWidth={bubbleBorderWidth}
+      onBubbleHeightMeasured={onBubbleHeightMeasured}
     />
   );
 }

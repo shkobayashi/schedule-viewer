@@ -111,6 +111,7 @@ type SpeechBubbleLayerProps = {
     width: number,
     dx?: number,
   ) => void;
+  onBubbleHeightMeasured?: (bubbleId: ScheduleId, height: number) => void;
 };
 
 export function SpeechBubbleLayer({
@@ -148,6 +149,7 @@ export function SpeechBubbleLayer({
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
   onCommitSpeechBubbleWidth,
+  onBubbleHeightMeasured,
 }: SpeechBubbleLayerProps) {
   const { stageRects } = useChartSpace();
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
@@ -430,6 +432,7 @@ export function SpeechBubbleLayer({
           const prev = heightByIdRef.current.get(bubbleId);
           if (prev === height) return;
           heightByIdRef.current.set(bubbleId, height);
+          onBubbleHeightMeasured?.(bubbleId, height);
           bumpMeasure((value) => value + 1);
         }}
       />

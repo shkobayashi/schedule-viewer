@@ -915,11 +915,13 @@ export function Timeline({
         diamondSize: milestoneDiamondSize,
         collapsedBubbleIds,
         bubblesHidden: bubblesHidden ?? false,
+        bubbleMeasuredHeights,
       }),
     [
       barHeight,
       bodyHeight,
       bubbles,
+      bubbleMeasuredHeights,
       bubblesHidden,
       collapsedBubbleIds,
       timelineStart,
@@ -1104,6 +1106,7 @@ export function Timeline({
             onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
             bubbleBorderWidth={bubbleBorderWidth}
             hoveredBubbleIdRef={hoveredBubbleIdRef}
+            onBubbleHeightMeasured={onBubbleHeightMeasured}
           />
         </div>
       ) : null}
@@ -1296,6 +1299,7 @@ export function Timeline({
           onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
           bubbleBorderWidth={bubbleBorderWidth}
           hoveredBubbleIdRef={hoveredBubbleIdRef}
+          onBubbleHeightMeasured={onBubbleHeightMeasured}
         />
         <ChartLinkBubbles
           bubbles={bubbles}
@@ -1331,6 +1335,7 @@ export function Timeline({
           onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
           bubbleBorderWidth={bubbleBorderWidth}
           hoveredBubbleIdRef={hoveredBubbleIdRef}
+          onBubbleHeightMeasured={onBubbleHeightMeasured}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}
