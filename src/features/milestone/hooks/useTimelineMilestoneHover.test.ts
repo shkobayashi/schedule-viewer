@@ -77,6 +77,49 @@ describe("useTimelineMilestoneHover", () => {
   });
 
   // feature: VIEW-04
+  it("keeps the full-name overlay when the band display label is empty", () => {
+    const milestoneFontSize = 22;
+    const milestoneLaneHeight = 52;
+    const milestoneDiamondSize = 22;
+    const fullName = "要件確定";
+    const bandLayout = layoutMilestoneBand(
+      [{ id: GRP, name: "G" }],
+      [
+        milestone({ id: MS_SHORT, name: fullName, date: "2026-10-02" }),
+        milestone({
+          id: MS_LONG,
+          name: "設計レビュー完了",
+          date: "2026-10-03",
+        }),
+      ],
+      new Set([GRP]),
+      40,
+      milestoneFontSize,
+      milestoneDiamondSize,
+      milestoneLaneHeight,
+      "screen",
+    );
+    expect(bandLayout.displayLabels.get(MS_SHORT)).toBe("");
+    const input = {
+      milestoneBandLayout: bandLayout,
+      milestoneLaneHeight,
+      milestoneDiamondSize,
+      milestoneFontSize,
+      dateToViewportX: () => 40,
+    };
+    const { result, rerender } = renderHook(() => useTimelineMilestoneHover(input));
+
+    act(() => {
+      result.current.onHoverMilestone({ id: MS_SHORT });
+    });
+    rerender();
+
+    expect(result.current.milestoneHover).not.toBeNull();
+    expect(result.current.milestoneHover!.fullName).toBe(fullName);
+    expect(result.current.milestoneDateChipHover).not.toBeNull();
+  });
+
+  // feature: VIEW-04
   it("clears hover id when the milestone leaves the band layout", () => {
     const input = bandInput();
     const { result, rerender } = renderHook(

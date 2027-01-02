@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   CHART_PAN_THRESHOLD_PX,
   hitMilestoneDiamond,
+  milestoneMarkContainsPoint,
+  milestoneMarkHit,
   hitTaskResizeEdge,
   hitTaskAnchor,
   linkModeScrollThresholdPx,
@@ -229,6 +231,20 @@ describe("chartHitTest", () => {
         hoverAnchor: null,
       }),
     ).toBeNull();
+  });
+
+  // feature: VIEW-04
+  it("keeps only the diamond hit when the display name is empty", () => {
+    const diamondSize = 22;
+    const fontSize = 22;
+    const emptyHit = milestoneMarkHit(diamondSize, fontSize, "");
+    const ellipsisHit = milestoneMarkHit(diamondSize, fontSize, "…");
+    const labelPoint = { x: 20, y: 0 };
+    expect(emptyHit.label).toBeNull();
+    expect(ellipsisHit.label).not.toBeNull();
+    expect(milestoneMarkContainsPoint({ x: 0, y: 0 }, emptyHit)).toBe(true);
+    expect(milestoneMarkContainsPoint(labelPoint, ellipsisHit)).toBe(true);
+    expect(milestoneMarkContainsPoint(labelPoint, emptyHit)).toBe(false);
   });
 
   // feature: VIEW-04, EDIT-11
