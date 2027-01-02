@@ -12,7 +12,7 @@
 
 ## 層と依存
 
-`src/app/` はすべての層を読んでよい。機能の `hooks`、`components`、`io` を読んでよいのは `src/app/` と、eslint で同列に扱われる `src/test-support/` である。機能、`src/core`、`src/shared` は `src/app` を読まない。正本は [eslint.config.js](../../eslint.config.js) と [docs/internal-spec.md](../../docs/internal-spec.md) の「コードの境界」である。
+`src/app/` はすべての層を読んでよい。本番コードで機能の `hooks`、`components`、`io` を読んでよいのは `src/app/` だけである。機能、`src/core`、`src/shared` は `src/app` を読まない。正本は [eslint.config.js](../../eslint.config.js) と [docs/internal-spec.md](../../docs/internal-spec.md) の「コードの境界」である。
 
 他機能からは、公開されている `model/` だけを読む。機能のフックと画面部品と入出力は、組み立てがここから呼ぶ。
 
@@ -22,4 +22,4 @@
 
 ## 試験の置き場
 
-画面をまたぐ混合 DOM 試験は `src/app/` に残る。機能の単体試験は各機能フォルダに置く。複数試験が使うマウント準備と補助は [src/test-support/](../test-support/AGENTS.md) に置く。一つの試験だけの準備は、その試験の近くに置く。
+画面をまたぐ混合 DOM 試験は `src/app/` に残る。機能の単体試験は各機能フォルダに置く。複数試験が使うマウント準備と補助は [src/test-support/](../test-support/AGENTS.md) に置く。`src/test-support/` は試験の都合で機能の `hooks`、`components`、`io` を読んでよい（eslint では `src/app/**` と同列に機能外 import 制限の対象）。一つの試験だけの準備は、その試験の近くに置く。
