@@ -91,6 +91,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/bubbleSnapAnchor.ts](model/bubbleSnapAnchor.ts) | 付け替え先の候補から、最も近いスナップ錨を選ぶ。 |
 | [model/chartBarBubbleLayout.ts](model/chartBarBubbleLayout.ts) | 棒に付く吹き出しの配置、追加位置、スナップ候補を計算する。 |
 | [model/chartBubbleRetarget.ts](model/chartBubbleRetarget.ts) | チャート上の付け替え候補と、ドラッグ中の吸着位置を決める。 |
+| [model/chartBubbleTimelinePadding.ts](model/chartBubbleTimelinePadding.ts) | チャート上の吹き出しが基準期間の左右へはみ出す日数を返す。 |
 | [model/chartBubbleViewport.ts](model/chartBubbleViewport.ts) | chart-space の横変換を呼ぶ皮。 |
 | [model/chartLinkBubbleLayout.ts](model/chartLinkBubbleLayout.ts) | 前後線と繋がり線に付く吹き出しの配置とスナップ候補を計算する。 |
 | [model/chartMilestoneBubbleLayout.ts](model/chartMilestoneBubbleLayout.ts) | マイルストンに付く吹き出しの配置とスナップ候補を計算する。 |
