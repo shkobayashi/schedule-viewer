@@ -9,7 +9,7 @@ import legacyDirectories from "./scripts/eslint-rules/legacy-directories/index.j
 
 /** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
 const speechBubblePublicImportPath =
-  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|hooks/useSpeechBubbleEditRequests|hooks/useSpeechBubbleMutations|operations/speechBubbleAddMenu|operations/speechBubbleContextMenu|test/expectExpandedBubbleBorderWidths)";
+  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/chartBubbleTimelinePadding|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|hooks/useSpeechBubbleEditRequests|hooks/useSpeechBubbleMutations|operations/speechBubbleAddMenu|operations/speechBubbleContextMenu|test/expectExpandedBubbleBorderWidths)";
 
 /** 機能外から import してよい milestone モジュール（拡張子なし・パスは features/milestone/ 以降） */
 const milestonePublicImportPath =
@@ -17,7 +17,7 @@ const milestonePublicImportPath =
 
 /** 他機能から import してよい speech-bubble の公開 model のみ */
 const speechBubblePublicModelImportPath =
-  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility)";
+  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/chartBubbleTimelinePadding|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility)";
 
 /** 他機能から import してよい milestone の公開 model のみ */
 const milestonePublicModelImportPath =
@@ -1954,6 +1954,7 @@ export default tseslint.config(
       "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
       "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
       "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
+      "src/features/speech-bubble/model/chartBubbleTimelinePadding.ts",
       "src/features/speech-bubble/model/chartBubbleRetarget.ts",
       "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
       "src/features/speech-bubble/components/ChartBarBubbles.tsx",
