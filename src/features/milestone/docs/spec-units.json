@@ -21,7 +21,7 @@
     {
       "id": "VIEW-04-BAND-LABEL-TRUNCATE",
       "featureId": "VIEW-04",
-      "summary": "帯の名前は次のひし形の手前まで出し、全角24文字相当より狭いときは「…」にする。書き出しでは全文が次の菱形を越えるときだけ段を増やす。",
+      "summary": "帯の名前は次のひし形の手前まで出し、全角24文字相当より狭いときは「…」にする。その幅に「…」も入らないときは名前を出さない。書き出しでは全文が次の菱形を越えるときだけ段を増やす。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,
@@ -30,7 +30,7 @@
     {
       "id": "VIEW-04-BAND-HOVER-FULL-NAME",
       "featureId": "VIEW-04",
-      "summary": "切り詰めた名前の位置に全文を重ね、チャート幅で折り返し、高さに収まらないときは末尾を「…」にする。",
+      "summary": "切り詰めた名前の位置に全文を重ね、表示が空のときも全文を重ね、チャート幅で折り返し、高さに収まらないときは末尾を「…」にする。",
       "pinCandidate": false,
       "pinNote": "",
       "noMainFtReason": null,

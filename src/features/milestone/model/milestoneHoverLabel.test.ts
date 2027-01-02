@@ -7,6 +7,7 @@ import type { Milestone } from "../../../core/schedule/types";
 import { layoutMilestoneHoverLabel, resolveMilestoneHover } from "./milestoneHoverLabel";
 
 const MS_A = "00000000-0000-4000-8000-0000000000a1";
+const MS_B = "00000000-0000-4000-8000-0000000000b1";
 const GRP = "e1000001-0000-4000-8000-000000000001";
 
 function milestone(
@@ -67,6 +68,48 @@ describe("resolveMilestoneHover", () => {
     expect(resolved!.labelX).not.toBe(
       space.dateToContentX(fixture.date) + radius + MILESTONE_LABEL_GAP,
     );
+  });
+
+  // feature: VIEW-04
+  // spec: VIEW-04-BAND-HOVER-FULL-NAME
+  it("returns the full name when the band display label is empty", () => {
+    const milestoneFontSize = 22;
+    const milestoneLaneHeight = 52;
+    const milestoneDiamondSize = 22;
+    const fullName = "要件確定";
+    const bandLayout = layoutMilestoneBand(
+      [{ id: GRP, name: "G" }],
+      [
+        milestone({
+          id: MS_A,
+          name: fullName,
+          date: "2026-10-02",
+        }),
+        milestone({
+          id: MS_B,
+          name: "設計レビュー完了",
+          date: "2026-10-03",
+        }),
+      ],
+      new Set([GRP]),
+      40,
+      milestoneFontSize,
+      milestoneDiamondSize,
+      milestoneLaneHeight,
+      "screen",
+    );
+    expect(bandLayout.displayLabels.get(MS_A)).toBe("");
+    const resolved = resolveMilestoneHover(
+      MS_A,
+      bandLayout,
+      milestoneLaneHeight,
+      milestoneDiamondSize,
+      milestoneFontSize,
+      () => 40,
+    );
+    expect(resolved).not.toBeNull();
+    expect(resolved!.fullName).toBe(fullName);
+    expect(resolved!.labelX).toBe(40 + milestoneDiamondSize / 2 + MILESTONE_LABEL_GAP);
   });
 });
 
