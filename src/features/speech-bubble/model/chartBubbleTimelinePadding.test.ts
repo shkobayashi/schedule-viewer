@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { computeTimelineRange } from "../../../core/schedule/timeline";
 import { extraTimelineDaysForRightEdge } from "../../milestone/model/timelineRightPadding";
+import {
+  buildScheduleHtml,
+  buildScheduleSvg,
+  exportLabelWidthForBubbles,
+  type ScheduleExportInput,
+} from "../../export/model/exportHtml";
+import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
+import { addDays } from "../../../shared/date/utcDays";
 import type {
   Category,
   Milestone,
@@ -13,6 +21,8 @@ import type { VisibleRow } from "../../row/model/visibleRow";
 import {
   extraTimelineDaysForChartBubbles,
   extraTimelineDaysForRightEdgeIncludingBubbles,
+  speechBubblesForTimelinePadding,
+  timelineRangeWithChartBubblePadding,
   type ChartBubbleTimelinePaddingInput,
 } from "./chartBubbleTimelinePadding";
 
@@ -323,5 +333,128 @@ describe("extraTimelineDaysForChartBubbles", () => {
         largeBubble.rightDays,
       ),
     ).toBe(29);
+  });
+});
+
+describe("timelineRangeWithChartBubblePadding", () => {
+  // feature: EXPORT-02, EDIT-24
+  it("moves HTML and SVG origin left and adds both sides", () => {
+    const start = computeTimelineRange(categories, [longMilestone], "2026-04-08")
+      .timelineStart;
+    const extended = timelineRangeWithChartBubblePadding(start, 26, 2, 5);
+    expect(extended.timelineStart.getTime()).toBe(addDays(start, -2).getTime());
+    expect(extended.totalDays).toBe(33);
+    expect(extended.timelineEnd.getTime()).toBe(addDays(start, 31).getTime());
+  });
+
+  // feature: EXPORT-01
+  it("leaves Excel range on the existing right-only extension", () => {
+    const start = computeTimelineRange(categories, [longMilestone], "2026-04-08")
+      .timelineStart;
+    const excel = timelineRangeWithChartBubblePadding(start, 26, 0, 20);
+    expect(excel.timelineStart.getTime()).toBe(start.getTime());
+    expect(excel.totalDays).toBe(46);
+  });
+});
+
+describe("speechBubblesForTimelinePadding", () => {
+  const committed = [bubble(BAR_BUBBLE, { kind: "bar", id: TASK }, -60, 40)];
+  const frozen = [bubble(BAR_BUBBLE, { kind: "bar", id: TASK }, 0, 40)];
+
+  // feature: EDIT-24, VIEW-04
+  it("keeps the pre-drag bubbles while dragging", () => {
+    expect(speechBubblesForTimelinePadding(committed, frozen, true)).toBe(frozen);
+    expect(speechBubblesForTimelinePadding(committed, frozen, false)).toBe(
+      committed,
+    );
+  });
+});
+
+describe("HTML and SVG export period", () => {
+  function exportInput(
+    range: { timelineStart: Date; timelineEnd: Date; totalDays: number },
+    bubbles: SpeechBubble[],
+  ): ScheduleExportInput {
+    const visibleRows: VisibleRow[] = [taskRow(taskA, 0), taskRow(taskB, 32)];
+    return {
+      title: "書き出し",
+      tierLabel: "月表示",
+      lineageName: null,
+      visibleRows,
+      milestones: [longMilestone],
+      milestoneBandLayout: layoutMilestoneBand(
+        groups,
+        [longMilestone],
+        new Set([GRP]),
+        8,
+        11,
+        11,
+        26,
+        "export",
+      ),
+      links: [],
+      timelineStart: range.timelineStart,
+      timelineEnd: range.timelineEnd,
+      totalDays: range.totalDays,
+      pxPerDay: 8,
+      tier: "month",
+      headerHeight: 36,
+      rowHeight: 32,
+      barHeight: 14,
+      milestoneBandHeight: 26,
+      milestoneLaneHeight: 26,
+      milestoneDiamondSize: 11,
+      milestoneFontSize: 11,
+      labelScale: 1,
+      today: "2026-04-08",
+      memberCatalog: null,
+      calendar: null,
+      filterSummary: "",
+      colorScheme: "light",
+      showLightningLine: false,
+      milestoneGuideLineIds: new Set(),
+      bubbles,
+      bubblesHidden: false,
+      collapsedBubbleIds: new Set(),
+    };
+  }
+
+  // feature: EXPORT-02, EDIT-24
+  it("widens HTML and SVG and keeps the overflowed bubble on the chart", () => {
+    const range = computeTimelineRange(categories, [longMilestone], "2026-04-08");
+    const bubbles = [bubble(BAR_BUBBLE, { kind: "bar", id: TASK }, -60, 40)];
+    const padding = extraTimelineDaysForChartBubbles(
+      baseInput({
+        pxPerDay: 8,
+        bubbles,
+        milestoneLayoutMode: "export",
+      }),
+    );
+    expect(padding.leftDays).toBe(2);
+    const base = {
+      timelineStart: range.timelineStart,
+      timelineEnd: range.timelineEnd,
+      totalDays: range.totalDays,
+    };
+    const extended = timelineRangeWithChartBubblePadding(
+      range.timelineStart,
+      range.totalDays,
+      padding.leftDays,
+      padding.rightDays,
+    );
+    const baseHtml = buildScheduleHtml(exportInput(base, bubbles));
+    const extendedHtml = buildScheduleHtml(exportInput(extended, bubbles));
+    const baseSvg = buildScheduleSvg(exportInput(base, bubbles));
+    const extendedSvg = buildScheduleSvg(exportInput(extended, bubbles));
+    const labelWidth = exportLabelWidthForBubbles(exportInput(extended, bubbles));
+    const extendedLeft = Number(
+      extendedHtml.match(/class="export-bubble"[^>]*left:([0-9.]+)px/)?.[1],
+    );
+    expect(extended.totalDays).toBe(range.totalDays + 2);
+    expect(extendedHtml).toContain(`width="${extended.totalDays * 8}"`);
+    expect(extendedSvg).toContain(`width="${extended.totalDays * 8}"`);
+    expect(baseHtml).toContain(`width="${range.totalDays * 8}"`);
+    expect(baseSvg).toContain(`width="${range.totalDays * 8}"`);
+    expect(extendedLeft).toBeGreaterThanOrEqual(labelWidth);
   });
 });
