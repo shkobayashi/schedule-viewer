@@ -33,6 +33,7 @@ export function useTimelineView(
   openEpoch: number = 0,
   diskEpoch: number = 0,
   extraDaysForPxPerDay: (px: number) => number = () => 0,
+  extraPrefixDaysForPxPerDay: (px: number) => number = () => 0,
 ) {
   const [pxPerDay, setPxPerDay] = useState(DEFAULT_PX_PER_DAY);
   const [scrollX, setScrollX] = useState(0);
@@ -40,13 +41,20 @@ export function useTimelineView(
 
   const { timelineStart: dataStart, baseTotalDays } = range;
   const extraDays = extraDaysForPxPerDay(pxPerDay);
+  const extraPrefixDays = extraPrefixDaysForPxPerDay(pxPerDay);
   const dataTotalDays = baseTotalDays + extraDays;
   const [pinnedStart, setPinnedStart] = useState(dataStart);
   const pinnedRef = useRef(dataStart);
   const openEpochRef = useRef(openEpoch);
   const diskEpochRef = useRef(diskEpoch);
-  const drawStart =
+  const prefixDaysRef = useRef(extraPrefixDays);
+  const pxPerDayRef = useRef(pxPerDay);
+  const unprefixedDrawStart =
     dataStart.getTime() < pinnedStart.getTime() ? dataStart : pinnedStart;
+  const drawStart =
+    extraPrefixDays > 0
+      ? addDays(unprefixedDrawStart, -extraPrefixDays)
+      : unprefixedDrawStart;
   const dataEnd = addDays(dataStart, dataTotalDays);
   const totalDays = daysBetween(drawStart, dataEnd);
   const maxScrollY = maxScrollYFor(pxPerDay);
@@ -69,6 +77,8 @@ export function useTimelineView(
       openEpochRef.current = openEpoch;
       diskEpochRef.current = diskEpoch;
       pinnedRef.current = dataStart;
+      prefixDaysRef.current = extraPrefixDays;
+      pxPerDayRef.current = pxPerDay;
       setPinnedStart(dataStart);
       setScrollX(0);
       setScrollY(0);
@@ -78,11 +88,19 @@ export function useTimelineView(
     if (diskChanged) {
       diskEpochRef.current = diskEpoch;
       pinnedRef.current = dataStart;
+      prefixDaysRef.current = extraPrefixDays;
+      pxPerDayRef.current = pxPerDay;
       setPinnedStart(dataStart);
       return;
     }
 
     const dataEndInEffect = addDays(dataStart, dataTotalDays);
+    const prefixDelta =
+      pxPerDay === pxPerDayRef.current
+        ? extraPrefixDays - prefixDaysRef.current
+        : 0;
+    prefixDaysRef.current = extraPrefixDays;
+    pxPerDayRef.current = pxPerDay;
     setScrollX((sx) => {
       const next = resolveTimelineOrigin({
         pinnedStart: pinnedRef.current,
@@ -94,9 +112,17 @@ export function useTimelineView(
         pinnedRef.current = next.pinnedStart;
         setPinnedStart(next.pinnedStart);
       }
-      const nextTotal = daysBetween(next.pinnedStart, dataEndInEffect);
+      const nextUnprefixed =
+        dataStart.getTime() < next.pinnedStart.getTime()
+          ? dataStart
+          : next.pinnedStart;
+      const nextDrawStart =
+        extraPrefixDays > 0
+          ? addDays(nextUnprefixed, -extraPrefixDays)
+          : nextUnprefixed;
+      const nextTotal = daysBetween(nextDrawStart, dataEndInEffect);
       const nextMax = Math.max(0, nextTotal * pxPerDay - viewportWidth);
-      return clamp(next.scrollX, 0, nextMax);
+      return clamp(next.scrollX + prefixDelta * pxPerDay, 0, nextMax);
     });
   }, [
     baseTotalDays,
@@ -104,6 +130,8 @@ export function useTimelineView(
     dataTotalDays,
     diskEpoch,
     extraDaysForPxPerDay,
+    extraPrefixDays,
+    extraPrefixDaysForPxPerDay,
     openEpoch,
     pxPerDay,
     viewportWidth,
@@ -119,25 +147,34 @@ export function useTimelineView(
     [drawStart, scrollX, pxPerDay],
   );
 
-  const prefixDays = daysBetween(drawStart, dataStart);
-
   const setZoom = useCallback(
     (newPx: number, anchorX: number) => {
       const clamped = clamp(newPx, MIN_PX_PER_DAY, MAX_PX_PER_DAY);
       const anchorDate = xToDate(anchorX);
       const nextExtra = extraDaysForPxPerDay(clamped);
-      const nextTotal = prefixDays + baseTotalDays + nextExtra;
+      const nextPrefix = extraPrefixDaysForPxPerDay(clamped);
+      const nextDrawStart =
+        nextPrefix > 0
+          ? addDays(unprefixedDrawStart, -nextPrefix)
+          : unprefixedDrawStart;
+      const nextTotal =
+        daysBetween(nextDrawStart, dataStart) + baseTotalDays + nextExtra;
       const nextMaxScroll = Math.max(0, nextTotal * clamped - viewportWidth);
       setPxPerDay(clamped);
       setScrollX(
-        clamp(dateToContentX(drawStart, anchorDate, clamped) - anchorX, 0, nextMaxScroll),
+        clamp(
+          dateToContentX(nextDrawStart, anchorDate, clamped) - anchorX,
+          0,
+          nextMaxScroll,
+        ),
       );
     },
     [
       baseTotalDays,
-      drawStart,
+      dataStart,
       extraDaysForPxPerDay,
-      prefixDays,
+      extraPrefixDaysForPxPerDay,
+      unprefixedDrawStart,
       viewportWidth,
       xToDate,
     ],
@@ -153,15 +190,23 @@ export function useTimelineView(
 
   const fitToWidth = useCallback(() => {
     if (viewportWidth <= 0) return;
+    const pinnedPrefixDays = daysBetween(unprefixedDrawStart, dataStart);
     const nextPx = fitPxPerDayToViewport(
       viewportWidth,
-      prefixDays,
+      pinnedPrefixDays,
       baseTotalDays,
-      extraDaysForPxPerDay,
+      (px) => extraPrefixDaysForPxPerDay(px) + extraDaysForPxPerDay(px),
     );
     setPxPerDay(nextPx);
     setScrollX(0);
-  }, [baseTotalDays, extraDaysForPxPerDay, prefixDays, viewportWidth]);
+  }, [
+    baseTotalDays,
+    dataStart,
+    extraDaysForPxPerDay,
+    extraPrefixDaysForPxPerDay,
+    unprefixedDrawStart,
+    viewportWidth,
+  ]);
 
   const setTierZoom = useCallback(
     (tier: GridTier) => {

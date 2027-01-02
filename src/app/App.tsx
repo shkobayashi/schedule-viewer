@@ -354,6 +354,10 @@ import {
 } from "../core/schedule/timeline";
 import { extraTimelineDaysForRightEdge } from "../features/milestone/model/timelineRightPadding";
 import {
+  extraTimelineDaysForChartBubbles,
+  extraTimelineDaysForRightEdgeIncludingBubbles,
+} from "../features/speech-bubble/model/chartBubbleTimelinePadding";
+import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type ScheduleId,
@@ -1284,23 +1288,83 @@ function App() {
 
   const monthHeaderFontSize = 12 * (headerHeight / LAYOUT_HEADER_HEIGHT);
 
-  const extraDaysForPxPerDay = useCallback(
+  const bubblePaddingForPxPerDay = useCallback(
     (px: number) =>
-      extraTimelineDaysForRightEdge({
+      extraTimelineDaysForChartBubbles({
         timelineStart: range.timelineStart,
         baseTotalDays: range.totalDays,
         pxPerDay: px,
-        tier: gridTier(px),
+        bubbles: schedule.bubbles,
+        visibleRows: chartVisibleRows,
+        categories: schedule.categories,
+        outline: schedule.outline,
+        connections: schedule.connections,
+        relationBrokenOnly: schedule.filters.relation === "broken",
         milestoneGroups: schedule.milestoneGroups,
         milestones: schedule.milestonesForBandLayout,
-        visibleGroupIds: schedule.visibleMilestoneGroupIds,
+        visibleMilestoneGroupIds: schedule.visibleMilestoneGroupIds,
         hiddenMilestoneIds: schedule.hiddenMilestoneIdSet,
+        headerHeight,
+        rowHeight,
+        barHeight,
         milestoneFontSize,
         milestoneDiamondSize,
-        monthHeaderFontSize,
-        mode: "screen",
+        milestoneLaneHeight,
+        scale: uiScale,
+        collapsedBubbleIds: schedule.displayedCollapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
       }),
     [
+      barHeight,
+      chartVisibleRows,
+      headerHeight,
+      milestoneDiamondSize,
+      milestoneFontSize,
+      milestoneLaneHeight,
+      range.timelineStart,
+      range.totalDays,
+      rowHeight,
+      schedule.bubbles,
+      schedule.bubblesHidden,
+      schedule.categories,
+      schedule.connections,
+      schedule.displayedCollapsedBubbleIdSet,
+      schedule.filters.relation,
+      schedule.hiddenMilestoneIdSet,
+      schedule.milestoneGroups,
+      schedule.milestonesForBandLayout,
+      schedule.outline,
+      schedule.visibleMilestoneGroupIds,
+      uiScale,
+    ],
+  );
+
+  const extraPrefixDaysForPxPerDay = useCallback(
+    (px: number) => bubblePaddingForPxPerDay(px).leftDays,
+    [bubblePaddingForPxPerDay],
+  );
+
+  const extraDaysForPxPerDay = useCallback(
+    (px: number) =>
+      extraTimelineDaysForRightEdgeIncludingBubbles(
+        extraTimelineDaysForRightEdge({
+          timelineStart: range.timelineStart,
+          baseTotalDays: range.totalDays,
+          pxPerDay: px,
+          tier: gridTier(px),
+          milestoneGroups: schedule.milestoneGroups,
+          milestones: schedule.milestonesForBandLayout,
+          visibleGroupIds: schedule.visibleMilestoneGroupIds,
+          hiddenMilestoneIds: schedule.hiddenMilestoneIdSet,
+          milestoneFontSize,
+          milestoneDiamondSize,
+          monthHeaderFontSize,
+          mode: "screen",
+        }),
+        bubblePaddingForPxPerDay(px).rightDays,
+      ),
+    [
+      bubblePaddingForPxPerDay,
       milestoneDiamondSize,
       milestoneFontSize,
       monthHeaderFontSize,
@@ -1345,6 +1409,7 @@ function App() {
     timelinePathEpoch,
     schedule.diskEpoch,
     extraDaysForPxPerDay,
+    extraPrefixDaysForPxPerDay,
   );
 
   const milestoneBandLayout: MilestoneBandLayout = useMemo(
