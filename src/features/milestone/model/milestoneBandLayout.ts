@@ -63,7 +63,8 @@ export function truncateMilestoneLabel(
     out += ch;
     width += chWidth;
   }
-  return out.length > 0 ? `${out}${ellipsis}` : ellipsis;
+  if (out.length > 0) return `${out}${ellipsis}`;
+  return ellipsisWidth <= maxWidthPx ? ellipsis : "";
 }
 
 export type MilestoneLayoutMode = "screen" | "export";

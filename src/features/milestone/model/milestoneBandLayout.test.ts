@@ -172,6 +172,22 @@ describe("milestoneGroupIdAtBandY", () => {
   });
 });
 
+describe("truncateMilestoneLabel", () => {
+  // feature: VIEW-04
+  // spec: VIEW-04-BAND-LABEL-TRUNCATE
+  it("keeps the ellipsis when its estimated width equals maxWidthPx", () => {
+    const fontSize = 22;
+    expect(truncateMilestoneLabel("あいうえお", 22, fontSize)).toBe("…");
+  });
+
+  // feature: VIEW-04
+  // spec: VIEW-04-BAND-LABEL-TRUNCATE
+  it("returns an empty string when the ellipsis is 1px wider than maxWidthPx", () => {
+    const fontSize = 22;
+    expect(truncateMilestoneLabel("あいうえお", 21, fontSize)).toBe("");
+  });
+});
+
 describe("layoutMilestoneBand", () => {
   const other = GRP_B;
 
@@ -196,7 +212,7 @@ describe("layoutMilestoneBand", () => {
 
   // feature: VIEW-04
   // spec: VIEW-04-BAND-LABEL-TRUNCATE
-  it("truncates the first screen label to ellipsis when one day apart at fixture pxPerDay", () => {
+  it("hides the first screen label when one day apart at fixture pxPerDay", () => {
     const layout = layoutMilestoneBand(
       [{ id: GRP, name: "G" }],
       [
@@ -210,8 +226,28 @@ describe("layoutMilestoneBand", () => {
       26,
       "screen",
     );
-    expect(layout.displayLabels.get(MS_A)).toBe("…");
+    expect(layout.displayLabels.get(MS_A)).toBe("");
     expect(layout.displayLabels.get(MS_B)).toBe("次");
+  });
+
+  // feature: VIEW-04
+  // spec: VIEW-04-BAND-LABEL-TRUNCATE
+  it("hides the first screen label when the next diamond is one day away at 200 percent day view", () => {
+    const layout = layoutMilestoneBand(
+      [{ id: GRP, name: "G" }],
+      [
+        milestone({ id: MS_A, name: "要件確定", date: "2026-10-02" }),
+        milestone({ id: MS_B, name: "設計レビュー完了", date: "2026-10-03" }),
+      ],
+      new Set([GRP]),
+      40,
+      22,
+      22,
+      52,
+      "screen",
+    );
+    expect(layout.displayLabels.get(MS_A)).toBe("");
+    expect(layout.displayLabels.get(MS_B)).toBe("設計レビュー完了");
   });
 
   // feature: VIEW-04

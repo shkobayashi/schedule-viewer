@@ -470,11 +470,12 @@ export async function readPlaygroundKonvaMilestoneDiamondScreenRect(
   const box = await page.evaluate(
     ({ fullName, displayLabel, collector }) => {
       const matches = (text: string): boolean => {
-        if (text === fullName || text === displayLabel) return true;
+        if (text === fullName) return true;
+        if (displayLabel !== "" && text === displayLabel) return true;
         if (!text.endsWith("…")) return false;
         const prefix = text.slice(0, -1);
         if (prefix.length < 2) return false;
-        return fullName.startsWith(prefix) && displayLabel.startsWith(prefix);
+        return fullName.startsWith(prefix) && (displayLabel === "" || displayLabel.startsWith(prefix));
       };
       const stages = eval(collector) as Array<{
         container?: () => HTMLElement | null;
@@ -536,6 +537,131 @@ export async function readPlaygroundKonvaMilestoneDiamondScreenRect(
       return null;
     },
     { fullName, displayLabel, collector: KONVA_STAGE_COLLECTOR },
+  );
+  if (box == null) {
+    if (displayLabel === "" && fullName !== "") {
+      return readPlaygroundKonvaMilestoneDiamondScreenRectByBandGeometry(
+        page,
+        milestoneName,
+        pxPerDay,
+        uiScale,
+      );
+    }
+    return null;
+  }
+  const left = Math.round(box.left);
+  const top = Math.round(box.top);
+  const right = Math.round(box.right);
+  const bottom = Math.round(box.bottom);
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
+}
+
+async function readPlaygroundKonvaMilestoneDiamondScreenRectByBandGeometry(
+  page: Page,
+  milestoneName: string,
+  pxPerDay: number,
+  uiScale: number,
+): Promise<ChartScreenRect | null> {
+  const milestone = milestoneRecordByName(milestoneName);
+  const scrollX = await readTimelineBodyScrollXFromDom(page);
+  const targetViewportX = milestoneBandViewportX(milestone.date, pxPerDay, scrollX);
+  const targetBandY = playgroundMilestoneLayoutCenterY(milestoneName, pxPerDay, uiScale);
+  const maxDist = milestoneTypography(uiScale).diamondSize;
+  const box = await page.evaluate(
+    ({ targetX, targetY, maxDistPx, collector }) => {
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          sides?: () => number;
+          text?: () => string;
+          getAbsolutePosition?: () => { x: number; y: number };
+          getClientRect?: (config?: {
+            skipStroke?: boolean;
+            skipShadow?: boolean;
+          }) => { x: number; y: number; width: number; height: number };
+        }>;
+      }>;
+      const candidates: Array<{
+        dist: number;
+        left: number;
+        top: number;
+        right: number;
+        bottom: number;
+      }> = [];
+      let stageWidth = 0;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
+        const stageRect = container.getBoundingClientRect();
+        stageWidth = stageRect.width;
+        const diamonds = stage.find("RegularPolygon").filter(
+          (diamond) => (diamond.sides?.() ?? 0) === 4,
+        );
+        for (const textNode of stage.find("Text")) {
+          if ((textNode.text?.() ?? "") !== "") continue;
+          const textPos = textNode.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+          let nearest: {
+            dist: number;
+            pos: { x: number; y: number };
+            clientRect: { x: number; y: number; width: number; height: number };
+          } | null = null;
+          for (const diamond of diamonds) {
+            const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+            const dist = Math.hypot(pos.x - textPos.x, pos.y - textPos.y);
+            const clientRect = diamond.getClientRect?.({
+              skipStroke: true,
+              skipShadow: true,
+            }) ?? { x: 0, y: 0, width: 0, height: 0 };
+            if (nearest == null || dist < nearest.dist) {
+              nearest = { dist, pos, clientRect };
+            }
+          }
+          if (nearest == null) continue;
+          if (Math.abs(nearest.pos.y - targetY) > maxDistPx) continue;
+          candidates.push({
+            dist: Math.hypot(nearest.pos.x - targetX, nearest.pos.y - targetY),
+            left: stageRect.left + nearest.clientRect.x,
+            top: stageRect.top + nearest.clientRect.y,
+            right: stageRect.left + nearest.clientRect.x + nearest.clientRect.width,
+            bottom: stageRect.top + nearest.clientRect.y + nearest.clientRect.height,
+          });
+        }
+      }
+      const near = candidates.filter((candidate) => candidate.dist <= maxDistPx);
+      const pool =
+        near.length > 0
+          ? near
+          : targetX >= -maxDistPx &&
+              targetX <= stageWidth + maxDistPx &&
+              candidates.length === 1
+            ? candidates
+            : [];
+      let best: (typeof candidates)[number] | null = null;
+      for (const candidate of pool) {
+        if (best == null || candidate.dist < best.dist) best = candidate;
+      }
+      if (best == null) return null;
+      return {
+        left: best.left,
+        top: best.top,
+        right: best.right,
+        bottom: best.bottom,
+      };
+    },
+    {
+      targetX: targetViewportX,
+      targetY: targetBandY,
+      maxDistPx: maxDist,
+      collector: KONVA_STAGE_COLLECTOR,
+    },
   );
   if (box == null) {
     return null;
@@ -1216,11 +1342,9 @@ export async function expectedHoverOverlayScreenRect(
     uiScale,
   );
   const bandShowsTruncation =
-    konvaLabel != null && isTruncatedBandLabel(milestone.name, konvaLabel);
-  if (
-    !bandShowsTruncation &&
-    (displayLabel === milestone.name || !displayLabel.includes("…"))
-  ) {
+    (konvaLabel != null && bandLabelHidesFullName(milestone.name, konvaLabel)) ||
+    bandLabelHidesFullName(milestone.name, displayLabel);
+  if (!bandShowsTruncation) {
     throw new Error(`expected truncated band label for hover: ${milestoneName}`);
   }
 
@@ -1357,6 +1481,12 @@ function isTruncatedBandLabel(fullName: string, bandText: string): boolean {
   return bandText.includes("…") && bandText !== fullName;
 }
 
+function bandLabelHidesFullName(fullName: string, bandText: string): boolean {
+  if (fullName === "") return false;
+  if (bandText === "") return true;
+  return isTruncatedBandLabel(fullName, bandText);
+}
+
 export function playgroundLayoutBandLabelTruncatedAtPx(
   milestoneName: string,
   pxPerDay: number,
@@ -1367,7 +1497,7 @@ export function playgroundLayoutBandLabelTruncatedAtPx(
     pxPerDay,
     uiScale,
   );
-  return isTruncatedBandLabel(fullName, displayLabel);
+  return bandLabelHidesFullName(fullName, displayLabel);
 }
 
 export async function ensurePlaygroundBandLabelTruncatedInLayout(
@@ -1398,7 +1528,7 @@ export async function ensurePlaygroundBandLabelTruncatedInLayout(
       pxPerDay,
       uiScale,
     );
-    if (konvaLabel != null && isTruncatedBandLabel(fullName, konvaLabel)) {
+    if (konvaLabel != null && bandLabelHidesFullName(fullName, konvaLabel)) {
       return pxPerDay;
     }
     await zoomChartPxPerDayOut(page);
@@ -1431,7 +1561,7 @@ export async function resolvePlaygroundTruncatedBandLabel(
       pxPerDay,
       uiScale,
     );
-    if (konvaLabel != null && isTruncatedBandLabel(fullName, konvaLabel)) {
+    if (konvaLabel != null && bandLabelHidesFullName(fullName, konvaLabel)) {
       return { pxPerDay, truncated: konvaLabel };
     }
     const [, layoutDisplay] = playgroundMilestoneBandLabelTexts(
@@ -1439,7 +1569,7 @@ export async function resolvePlaygroundTruncatedBandLabel(
       pxPerDay,
       uiScale,
     );
-    if (isTruncatedBandLabel(fullName, layoutDisplay)) {
+    if (bandLabelHidesFullName(fullName, layoutDisplay)) {
       return { pxPerDay, truncated: layoutDisplay };
     }
     await zoomChartPxPerDayOut(page);
@@ -1494,6 +1624,29 @@ export async function hoverTruncatedMilestoneLabel(
     preserveHorizontalScroll: options.skipDayViewReset === true,
   });
   const pxForLabel = (await readHeaderGridSpacing(page)) ?? 40;
+  const [, layoutDisplayLabel] = playgroundMilestoneBandLabelTexts(
+    milestoneName,
+    pxForLabel,
+    uiScale,
+  );
+  if (layoutDisplayLabel === "" && fullName !== "") {
+    const scrollX = await readTimelineBodyScrollXFromDom(page);
+    const diamondPointer = await pointerOnPlaygroundMilestoneDiamondByBandGeometry(
+      page,
+      milestoneName,
+      pxForLabel,
+      uiScale,
+      scrollX,
+    );
+    await page.mouse.move(diamondPointer.x, diamondPointer.y);
+    await expectHoveredMilestoneDateChip(page, milestoneName);
+    await expect
+      .poll(async () => page.locator(".milestone-hover-overlay").count(), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(0);
+    return { pxPerDay: pxForLabel };
+  }
   const canvasLabel = await readStrictMilestoneBandKonvaLabelText(
     page,
     milestoneName,
@@ -1520,11 +1673,6 @@ export async function hoverTruncatedMilestoneLabel(
   if (labelPointer == null) {
     throw new Error(`milestone band label pointer missing: ${milestoneName}`);
   }
-  const [, layoutDisplayLabel] = playgroundMilestoneBandLabelTexts(
-    milestoneName,
-    pxForLabel,
-    uiScale,
-  );
   if (
     !isTruncatedBandLabel(fullName, labelPointer.text) &&
     !isTruncatedBandLabel(fullName, layoutDisplayLabel)
@@ -1532,12 +1680,30 @@ export async function hoverTruncatedMilestoneLabel(
     throw new Error(`expected truncated band label on canvas for hover: ${milestoneName}`);
   }
   await page.mouse.move(labelPointer.x, labelPointer.y);
+  await expectHoveredMilestoneDateChip(page, milestoneName);
   await expect
     .poll(async () => page.locator(".milestone-hover-overlay").count(), {
       timeout: 15_000,
     })
     .toBeGreaterThan(0);
   return { pxPerDay: pxForLabel };
+}
+
+async function expectHoveredMilestoneDateChip(
+  page: Page,
+  milestoneName: string,
+): Promise<void> {
+  const expectedChip = playgroundMilestoneSavedDateChipLabel(milestoneName);
+  await expect
+    .poll(
+      async () => {
+        const chip = page.locator(".milestone-date-chip-label");
+        if ((await chip.count()) === 0) return "";
+        return (await chip.innerText()).trim();
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(expectedChip);
 }
 
 export function isoDatePlusDays(iso: string, days: number): string {
@@ -1818,8 +1984,9 @@ export async function pointerOnPlaygroundMilestoneDiamondByBandGeometry(
   const milestone = milestoneRecordByName(milestoneName);
   const targetViewportX = milestoneBandViewportX(milestone.date, pxPerDay, scrollX);
   const targetBandY = playgroundMilestoneLayoutCenterY(milestoneName, pxPerDay, uiScale);
+  const maxDist = milestoneTypography(uiScale).diamondSize;
   return page.evaluate(
-    ({ targetX, targetY, collector }) => {
+    ({ targetX, targetY, maxDistPx, collector }) => {
       const stages = eval(collector) as Array<{
         container?: () => HTMLElement | null;
         find: (selector: string) => Array<{
@@ -1845,12 +2012,17 @@ export async function pointerOnPlaygroundMilestoneDiamondByBandGeometry(
           if (!best || candidate.dist < best.dist) best = candidate;
         }
       }
-      if (best == null) {
+      if (best == null || best.dist > maxDistPx) {
         throw new Error("milestone diamond missing for band geometry pointer");
       }
       return { x: Math.round(best.x), y: Math.round(best.y) };
     },
-    { targetX: targetViewportX, targetY: targetBandY, collector: KONVA_STAGE_COLLECTOR },
+    {
+      targetX: targetViewportX,
+      targetY: targetBandY,
+      maxDistPx: maxDist,
+      collector: KONVA_STAGE_COLLECTOR,
+    },
   );
 }
 
