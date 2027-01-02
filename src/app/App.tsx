@@ -3557,7 +3557,7 @@ function App() {
         milestoneFontSize,
         milestoneDiamondSize,
         milestoneLaneHeight,
-        scale: uiScale,
+        scale: 1,
         collapsedBubbleIds: schedule.collapsedBubbleIdSet,
         bubblesHidden: schedule.bubblesHidden,
         milestoneLayoutMode: "export",

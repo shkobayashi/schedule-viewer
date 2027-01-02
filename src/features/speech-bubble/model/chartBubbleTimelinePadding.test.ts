@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { computeTimelineRange } from "../../../core/schedule/timeline";
 import { extraTimelineDaysForRightEdge } from "../../milestone/model/timelineRightPadding";
@@ -457,4 +458,252 @@ describe("HTML and SVG export period", () => {
     expect(baseSvg).toContain(`width="${range.totalDays * 8}"`);
     expect(extendedLeft).toBeGreaterThanOrEqual(labelWidth);
   });
+
+  // feature: EXPORT-02, EDIT-24
+  it("keeps HTML and SVG export padding on scale 1 in App", () => {
+    const app = readFileSync("src/app/App.tsx", "utf8");
+    const start = app.indexOf("const bubbleExportPadding");
+    const end = app.indexOf("const exportedRange", start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const block = app.slice(start, end);
+    expect(block).toContain("scale: 1");
+    expect(block).not.toContain("scale: uiScale");
+  });
+
+  // feature: EXPORT-02, EDIT-24
+  it.each([
+    {
+      displayScale: 0.5,
+      headerHeight: 20,
+      rowHeight: 16,
+      barHeight: 10,
+      milestoneFontSize: 6,
+      milestoneDiamondSize: 8,
+      milestoneLaneHeight: 13,
+      milestoneRightDays: 6,
+      leftTotalDays: 34,
+      rightTotalDays: 55,
+      displayScaleLeftDays: 0,
+      displayScaleRightDays: 12,
+    },
+    {
+      displayScale: 2,
+      headerHeight: 80,
+      rowHeight: 64,
+      barHeight: 40,
+      milestoneFontSize: 22,
+      milestoneDiamondSize: 22,
+      milestoneLaneHeight: 52,
+      milestoneRightDays: 59,
+      leftTotalDays: 87,
+      rightTotalDays: 85,
+      displayScaleLeftDays: 9,
+      displayScaleRightDays: 64,
+    },
+  ])(
+    "keeps HTML and SVG bubble padding on the export scale when display size is $displayScale",
+    ({
+      displayScale,
+      headerHeight,
+      rowHeight,
+      barHeight,
+      milestoneFontSize,
+      milestoneDiamondSize,
+      milestoneLaneHeight,
+      leftTotalDays,
+      rightTotalDays,
+      milestoneRightDays,
+      displayScaleLeftDays,
+      displayScaleRightDays,
+    }) => {
+      const range = computeTimelineRange(
+        categories,
+        [longMilestone],
+        "2026-04-08",
+      );
+      const leftBubbles = [
+        bubble(BAR_BUBBLE, { kind: "bar", id: TASK }, -60, 40),
+      ];
+      const rightBubbles = [
+        bubble(
+          BAR_BUBBLE,
+          { kind: "bar", id: TASK_B },
+          80,
+          200,
+          { side: "right", ratio: 0.5 },
+        ),
+      ];
+      const visibleRows: VisibleRow[] = [
+        taskRow(taskA, 0),
+        taskRow(taskB, rowHeight),
+      ];
+      const paddingInput = {
+        pxPerDay: 8,
+        visibleRows,
+        headerHeight,
+        rowHeight,
+        barHeight,
+        milestoneFontSize,
+        milestoneDiamondSize,
+        milestoneLaneHeight,
+        scale: 1,
+        milestoneLayoutMode: "export" as const,
+      };
+      const leftPadding = extraTimelineDaysForChartBubbles(
+        baseInput({
+          ...paddingInput,
+          bubbles: leftBubbles,
+        }),
+      );
+      const rightPadding = extraTimelineDaysForChartBubbles(
+        baseInput({
+          ...paddingInput,
+          bubbles: rightBubbles,
+        }),
+      );
+      expect(leftPadding.leftDays).toBe(2);
+      expect(leftPadding.rightDays).toBe(0);
+      expect(rightPadding.leftDays).toBe(0);
+      expect(rightPadding.rightDays).toBe(29);
+      const displayScaleLeftPadding = extraTimelineDaysForChartBubbles(
+        baseInput({
+          ...paddingInput,
+          scale: displayScale,
+          bubbles: leftBubbles,
+        }),
+      );
+      const displayScaleRightPadding = extraTimelineDaysForChartBubbles(
+        baseInput({
+          ...paddingInput,
+          scale: displayScale,
+          bubbles: rightBubbles,
+        }),
+      );
+      expect(displayScaleLeftPadding.leftDays).toBe(displayScaleLeftDays);
+      expect(displayScaleRightPadding.rightDays).toBe(displayScaleRightDays);
+
+      const exportExtraDays = extraTimelineDaysForRightEdge({
+        timelineStart: range.timelineStart,
+        baseTotalDays: range.totalDays,
+        pxPerDay: 8,
+        tier: "month",
+        milestoneGroups: groups,
+        milestones: [longMilestone],
+        visibleGroupIds: new Set([GRP]),
+        milestoneFontSize,
+        milestoneDiamondSize,
+        monthHeaderFontSize: 12 * (headerHeight / 40),
+        mode: "export",
+      });
+      expect(exportExtraDays).toBe(milestoneRightDays);
+      const leftExtended = timelineRangeWithChartBubblePadding(
+        range.timelineStart,
+        range.totalDays,
+        leftPadding.leftDays,
+        extraTimelineDaysForRightEdgeIncludingBubbles(
+          exportExtraDays,
+          leftPadding.rightDays,
+        ),
+      );
+      const rightExtended = timelineRangeWithChartBubblePadding(
+        range.timelineStart,
+        range.totalDays,
+        rightPadding.leftDays,
+        extraTimelineDaysForRightEdgeIncludingBubbles(
+          exportExtraDays,
+          rightPadding.rightDays,
+        ),
+      );
+      const band = layoutMilestoneBand(
+        groups,
+        [longMilestone],
+        new Set([GRP]),
+        8,
+        milestoneFontSize,
+        milestoneDiamondSize,
+        milestoneLaneHeight,
+        "export",
+      );
+      const leftInput = {
+        ...exportInput(leftExtended, leftBubbles),
+        visibleRows,
+        headerHeight,
+        rowHeight,
+        barHeight,
+        milestoneFontSize,
+        milestoneDiamondSize,
+        milestoneLaneHeight,
+        milestoneBandHeight: band.totalHeight,
+        milestoneBandLayout: band,
+        labelScale: displayScale,
+      };
+      const rightInput = {
+        ...exportInput(rightExtended, rightBubbles),
+        visibleRows,
+        headerHeight,
+        rowHeight,
+        barHeight,
+        milestoneFontSize,
+        milestoneDiamondSize,
+        milestoneLaneHeight,
+        milestoneBandHeight: band.totalHeight,
+        milestoneBandLayout: band,
+        labelScale: displayScale,
+      };
+      const leftHtml = buildScheduleHtml(leftInput);
+      const leftSvg = buildScheduleSvg(leftInput);
+      const rightHtml = buildScheduleHtml(rightInput);
+      const rightSvg = buildScheduleSvg(rightInput);
+      const leftLabelWidth = exportLabelWidthForBubbles(leftInput);
+      const rightLabelWidth = exportLabelWidthForBubbles(rightInput);
+      const leftHtmlBox = leftHtml.match(
+        /class="export-bubble"[^>]*left:([0-9.]+)px;top:[0-9.]+px;width:([0-9.]+)px/,
+      );
+      const rightHtmlBox = rightHtml.match(
+        /class="export-bubble"[^>]*left:([0-9.]+)px;top:[0-9.]+px;width:([0-9.]+)px/,
+      );
+      const leftSvgBubbles =
+        leftSvg.match(
+          /<g class="export-speech-bubbles">([\s\S]*?)<\/g>/,
+        )?.[1] ?? "";
+      const rightSvgBubbles =
+        rightSvg.match(
+          /<g class="export-speech-bubbles">([\s\S]*?)<\/g>/,
+        )?.[1] ?? "";
+      const leftSvgBox = leftSvgBubbles.match(
+        /<rect x="([0-9.]+)" y="[0-9.]+" width="([0-9.]+)"/,
+      );
+      const rightSvgBox = rightSvgBubbles.match(
+        /<rect x="([0-9.]+)" y="[0-9.]+" width="([0-9.]+)"/,
+      );
+      const leftHtmlLeft = Number(leftHtmlBox?.[1]);
+      const leftHtmlWidth = Number(leftHtmlBox?.[2]);
+      const rightHtmlLeft = Number(rightHtmlBox?.[1]);
+      const rightHtmlWidth = Number(rightHtmlBox?.[2]);
+      const leftSvgLeft = Number(leftSvgBox?.[1]);
+      const leftSvgWidth = Number(leftSvgBox?.[2]);
+      const rightSvgLeft = Number(rightSvgBox?.[1]);
+      const rightSvgWidth = Number(rightSvgBox?.[2]);
+      expect(range.totalDays).toBe(26);
+      expect(leftExtended.totalDays).toBe(leftTotalDays);
+      expect(rightExtended.totalDays).toBe(rightTotalDays);
+      expect(leftHtmlLeft).toBeGreaterThanOrEqual(leftLabelWidth);
+      expect(leftHtmlLeft + leftHtmlWidth).toBeLessThanOrEqual(
+        leftLabelWidth + leftExtended.totalDays * 8,
+      );
+      expect(leftSvgLeft).toBeGreaterThanOrEqual(leftLabelWidth);
+      expect(leftSvgLeft + leftSvgWidth).toBeLessThanOrEqual(
+        leftLabelWidth + leftExtended.totalDays * 8,
+      );
+      expect(rightHtmlLeft).toBeGreaterThanOrEqual(rightLabelWidth);
+      expect(rightHtmlLeft + rightHtmlWidth).toBeLessThanOrEqual(
+        rightLabelWidth + rightExtended.totalDays * 8,
+      );
+      expect(rightSvgLeft).toBeGreaterThanOrEqual(rightLabelWidth);
+      expect(rightSvgLeft + rightSvgWidth).toBeLessThanOrEqual(
+        rightLabelWidth + rightExtended.totalDays * 8,
+      );
+    },
+  );
 });
