@@ -251,6 +251,7 @@ describe("categoriesAfterDuplicate", () => {
     });
   });
 
+  // feature: EDIT-04, EDIT-14
   it("uses patch colorId when present", () => {
     const current = categories();
     current[0]!.groups[0]!.tasks[1]!.colorId = "focus";
@@ -374,6 +375,7 @@ const outlineLevels = [
 ];
 
 describe("outlineAfterTaskEdit colorId", () => {
+  // feature: EDIT-04, EDIT-14
   it("sets and clears colorId without changing other outline tasks", () => {
     const basePatch = {
       name: "基本設計",
@@ -417,6 +419,7 @@ describe("outlineAfterTaskEdit colorId", () => {
 });
 
 describe("outlineAfterDuplicate colorId", () => {
+  // feature: EDIT-04, EDIT-14
   it("uses patch colorId and copies source when patch omits colorId", () => {
     const branch = outlineTwoLevels[0]!;
     if (!("children" in branch)) {
