@@ -86,11 +86,25 @@ export function useTimelineView(
     }
 
     if (diskChanged) {
+      const prefixDelta =
+        pxPerDay === pxPerDayRef.current
+          ? extraPrefixDays - prefixDaysRef.current
+          : 0;
       diskEpochRef.current = diskEpoch;
       pinnedRef.current = dataStart;
       prefixDaysRef.current = extraPrefixDays;
       pxPerDayRef.current = pxPerDay;
       setPinnedStart(dataStart);
+      if (prefixDelta !== 0) {
+        const dataEndInEffect = addDays(dataStart, dataTotalDays);
+        const nextDrawStart =
+          extraPrefixDays > 0
+            ? addDays(dataStart, -extraPrefixDays)
+            : dataStart;
+        const nextTotal = daysBetween(nextDrawStart, dataEndInEffect);
+        const nextMax = Math.max(0, nextTotal * pxPerDay - viewportWidth);
+        setScrollX((sx) => clamp(sx + prefixDelta * pxPerDay, 0, nextMax));
+      }
       return;
     }
 

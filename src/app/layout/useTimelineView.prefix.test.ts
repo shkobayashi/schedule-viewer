@@ -44,6 +44,108 @@ describe("useTimelineView bubble prefix", () => {
     expect(result.current.xToDate(0).getTime()).toBe(dateAtLeft.getTime());
   });
 
+  // feature: FILE-01, NAV-02
+  it("keeps the same date at the same viewport x when disk reload leaves prefix days unchanged", () => {
+    const { result, rerender } = renderHook(
+      ({ diskEpoch, prefixDays }) =>
+        useTimelineView(
+          range,
+          400,
+          () => 200,
+          "2026-01-15",
+          0,
+          diskEpoch,
+          () => 0,
+          () => prefixDays,
+        ),
+      { initialProps: { diskEpoch: 0, prefixDays: 0 } },
+    );
+
+    act(() => {
+      result.current.setTierZoom("month");
+      result.current.scrollBy(40, 0);
+    });
+    expect(result.current.pxPerDay).toBe(8);
+    expect(result.current.scrollX).toBe(40);
+    const dateAtLeft = result.current.xToDate(0);
+
+    rerender({ diskEpoch: 1, prefixDays: 0 });
+
+    expect(result.current.timelineStart.getTime()).toBe(
+      range.timelineStart.getTime(),
+    );
+    expect(result.current.scrollX).toBe(40);
+    expect(result.current.xToDate(0).getTime()).toBe(dateAtLeft.getTime());
+  });
+
+  // feature: FILE-01, NAV-02
+  it("keeps the same date at the same viewport x when disk reload grows left prefix days", () => {
+    const { result, rerender } = renderHook(
+      ({ diskEpoch, prefixDays }) =>
+        useTimelineView(
+          range,
+          400,
+          () => 200,
+          "2026-01-15",
+          0,
+          diskEpoch,
+          () => 0,
+          () => prefixDays,
+        ),
+      { initialProps: { diskEpoch: 0, prefixDays: 0 } },
+    );
+
+    act(() => {
+      result.current.setTierZoom("month");
+      result.current.scrollBy(40, 0);
+    });
+    expect(result.current.pxPerDay).toBe(8);
+    expect(result.current.scrollX).toBe(40);
+    const dateAtLeft = result.current.xToDate(0);
+
+    rerender({ diskEpoch: 1, prefixDays: 3 });
+
+    expect(result.current.timelineStart.getTime()).toBe(
+      addDays(range.timelineStart, -3).getTime(),
+    );
+    expect(result.current.scrollX).toBe(64);
+    expect(result.current.xToDate(0).getTime()).toBe(dateAtLeft.getTime());
+  });
+
+  // feature: FILE-01, NAV-02
+  it("keeps the same date at the same viewport x when disk reload shrinks left prefix days", () => {
+    const { result, rerender } = renderHook(
+      ({ diskEpoch, prefixDays }) =>
+        useTimelineView(
+          range,
+          400,
+          () => 200,
+          "2026-01-15",
+          0,
+          diskEpoch,
+          () => 0,
+          () => prefixDays,
+        ),
+      { initialProps: { diskEpoch: 0, prefixDays: 3 } },
+    );
+
+    act(() => {
+      result.current.setTierZoom("month");
+      result.current.scrollBy(64, 0);
+    });
+    expect(result.current.pxPerDay).toBe(8);
+    expect(result.current.scrollX).toBe(64);
+    const dateAtLeft = result.current.xToDate(0);
+
+    rerender({ diskEpoch: 1, prefixDays: 0 });
+
+    expect(result.current.timelineStart.getTime()).toBe(
+      range.timelineStart.getTime(),
+    );
+    expect(result.current.scrollX).toBe(40);
+    expect(result.current.xToDate(0).getTime()).toBe(dateAtLeft.getTime());
+  });
+
   // feature: NAV-03
   it("fits the viewport using left prefix days at the candidate width", () => {
     const { result } = renderHook(() =>
