@@ -79,6 +79,7 @@ export function ChartBarBubbles({
   onEditingBubbleIdChange,
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
+  onBubbleHeightMeasured,
 }: ChartBarBubblesProps) {
   useChartSpace();
   // liveAnchors の x/right はチャート表示座標（scrollX 適用済み）。日付×pxPerDay や scrollX の引き算で x を作り直さない。
@@ -168,6 +169,7 @@ export function ChartBarBubbles({
       onEditingBubbleIdChange={onEditingBubbleIdChange}
       hoveredBubbleIdRef={hoveredBubbleIdRef}
       bubbleBorderWidth={bubbleBorderWidth}
+      onBubbleHeightMeasured={onBubbleHeightMeasured}
     />
   );
 }

@@ -75,6 +75,7 @@ export function ChartMilestoneBubbles({
   onEditingBubbleIdChange,
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
+  onBubbleHeightMeasured,
 }: ChartMilestoneBubblesProps) {
   const { dateToViewportX } = useChartSpace();
   const layoutEnv = useMemo(
@@ -162,6 +163,7 @@ export function ChartMilestoneBubbles({
       onEditingBubbleIdChange={onEditingBubbleIdChange}
       hoveredBubbleIdRef={hoveredBubbleIdRef}
       bubbleBorderWidth={bubbleBorderWidth}
+      onBubbleHeightMeasured={onBubbleHeightMeasured}
     />
   );
 }

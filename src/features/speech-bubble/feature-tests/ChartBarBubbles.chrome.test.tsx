@@ -3627,6 +3627,121 @@ describe("ChartBarBubbles chrome", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 20000);
 
+  // feature: EDIT-24
+  it("chartBarBubble_multilineTargetBottomSnapFollowsMeasuredHeight", async () => {
+    const measuredHeight = 48;
+    const previousOffsetHeight = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      "offsetHeight",
+    );
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get() {
+        if (this.classList.contains("sidebar-bubble-body")) {
+          return this.textContent?.includes("\n") ? measuredHeight : 24;
+        }
+        return previousOffsetHeight?.get?.call(this) ?? 0;
+      },
+    });
+    try {
+      const path = "/tmp/chart-bar-bubbles/bar-multiline-retarget.json";
+      const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
+      if (!parsed.ok) throw new Error(parsed.message);
+      const doc = structuredClone(parsed.document) as ScheduleDocument;
+      const first = doc.bubbles?.[0];
+      if (first == null) throw new Error("first bubble missing");
+      doc.bubbles = [
+        ...(doc.bubbles ?? []),
+        {
+          id: CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER,
+          target: first.target,
+          attach: first.attach,
+          dx: 80,
+          dy: first.dy,
+          width: first.width,
+          text: "1行目\n2行目",
+        },
+      ];
+      await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+      await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+      await dismissFirstRunIfPresent();
+      await expandSidebarUntilTask("設計");
+      await ensureAppChartBarBubblesVisible();
+      await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+      const target = document.querySelector(
+        `[data-bubble-id="${CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER}"]`,
+      ) as HTMLElement;
+      const targetBody = target.querySelector(".sidebar-bubble-body");
+      if (!(targetBody instanceof HTMLElement)) throw new Error("body missing");
+      expect(targetBody.offsetHeight).toBe(measuredHeight);
+      const bubble = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"]`,
+      ) as HTMLElement;
+      const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+      if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+      realPrimaryClick(bubbleBody);
+      const handle = await waitFor(() => {
+        const el = document.querySelector(
+          ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
+        ) as HTMLElement;
+        expect(el).not.toBeNull();
+        return el;
+      });
+      const handleRect = handle.getBoundingClientRect();
+      fireEvent.pointerDown(handle, {
+        buttons: 1,
+        button: 0,
+        pointerId: 97,
+        clientX: handleRect.left + handleRect.width / 2,
+        clientY: handleRect.top + handleRect.height / 2,
+      });
+      const left = Number.parseFloat(target.style.left);
+      const top = Number.parseFloat(target.style.top);
+      const width = Number.parseFloat(target.style.width);
+      const overlay = document.querySelector(
+        ".chart-bar-bubbles-overlay",
+      ) as HTMLElement;
+      const overlayRect = overlay.getBoundingClientRect();
+      const localBottomX = left + width / 2;
+      const localBottomY = top + measuredHeight;
+      fireEvent.pointerMove(document, {
+        clientX: overlayRect.left + localBottomX,
+        clientY: overlayRect.top + localBottomY,
+        buttons: 1,
+        pointerId: 97,
+      });
+      const candidate = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER}"][data-retarget-side="bottom"]`,
+        ) as HTMLElement;
+        expect(el).not.toBeNull();
+        return el;
+      });
+      const size = 8;
+      expect(Number.parseFloat(candidate.style.left) + size / 2).toBe(
+        Math.round(localBottomX - size / 2) + size / 2,
+      );
+      expect(Number.parseFloat(candidate.style.top) + size / 2).toBe(
+        Math.round(localBottomY - size / 2) + size / 2,
+      );
+      expect(candidate.classList.contains("active")).toBe(true);
+      fireEvent.pointerUp(document, {
+        clientX: overlayRect.left + localBottomX,
+        clientY: overlayRect.top + localBottomY,
+        buttons: 0,
+        pointerId: 97,
+      });
+    } finally {
+      if (previousOffsetHeight) {
+        Object.defineProperty(
+          HTMLElement.prototype,
+          "offsetHeight",
+          previousOffsetHeight,
+        );
+      }
+    }
+  }, 20000);
+
   // feature: EDIT-24, VIEW-16
   // spec: VIEW-16-STYLE-DURING-EXPLAIN
   it("chartBarBubbleChrome_appliesBoldAndFontSizeDuringExplanation", async () => {

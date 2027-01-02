@@ -355,9 +355,11 @@ export function buildChartBubbleRetargetContext(input: {
   diamondSize: number;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   bubblesHidden: boolean;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 }): ChartBubbleRetargetContext {
+  const fallbackHeight = Math.max(24 * input.scale, 20 * input.scale);
   const measured = (bubble: SpeechBubble) =>
-    Math.max(24 * input.scale, 20 * input.scale, bubble.width * 0);
+    input.bubbleMeasuredHeights?.get(bubble.id) ?? fallbackHeight;
 
   const barEnv = chartBarBubbleLayoutEnvFromTimeline({
     rows: input.rows,

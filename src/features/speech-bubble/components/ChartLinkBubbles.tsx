@@ -66,6 +66,7 @@ export function ChartLinkBubbles({
   onEditingBubbleIdChange,
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
+  onBubbleHeightMeasured,
 }: ChartLinkBubblesProps) {
   useChartSpace();
   // linkPolylines の points の x はチャート表示座標（scrollX 適用済み）。日付×pxPerDay や scrollX の引き算で x を作り直さない。
@@ -143,6 +144,7 @@ export function ChartLinkBubbles({
       onEditingBubbleIdChange={onEditingBubbleIdChange}
       hoveredBubbleIdRef={hoveredBubbleIdRef}
       bubbleBorderWidth={bubbleBorderWidth}
+      onBubbleHeightMeasured={onBubbleHeightMeasured}
     />
   );
 }
