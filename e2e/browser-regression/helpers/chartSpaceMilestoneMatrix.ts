@@ -580,6 +580,7 @@ async function readPlaygroundKonvaMilestoneDiamondScreenRectByBandGeometry(
         container?: () => HTMLElement | null;
         find: (selector: string) => Array<{
           sides?: () => number;
+          text?: () => string;
           getAbsolutePosition?: () => { x: number; y: number };
           getClientRect?: (config?: {
             skipStroke?: boolean;
@@ -587,37 +588,67 @@ async function readPlaygroundKonvaMilestoneDiamondScreenRectByBandGeometry(
           }) => { x: number; y: number; width: number; height: number };
         }>;
       }>;
-      let best: {
+      const candidates: Array<{
         dist: number;
         left: number;
         top: number;
         right: number;
         bottom: number;
-      } | null = null;
+      }> = [];
+      let stageWidth = 0;
       for (const stage of stages) {
         const container = stage.container?.();
         if (!(container instanceof HTMLElement)) continue;
         if (!container.closest(".milestone-band")) continue;
         const stageRect = container.getBoundingClientRect();
-        for (const diamond of stage.find("RegularPolygon")) {
-          if ((diamond.sides?.() ?? 0) !== 4) continue;
-          const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
-          const dist = Math.hypot(pos.x - targetX, pos.y - targetY);
-          const clientRect = diamond.getClientRect?.({
-            skipStroke: true,
-            skipShadow: true,
-          }) ?? { x: 0, y: 0, width: 0, height: 0 };
-          const candidate = {
-            dist,
-            left: stageRect.left + clientRect.x,
-            top: stageRect.top + clientRect.y,
-            right: stageRect.left + clientRect.x + clientRect.width,
-            bottom: stageRect.top + clientRect.y + clientRect.height,
-          };
-          if (!best || candidate.dist < best.dist) best = candidate;
+        stageWidth = stageRect.width;
+        const diamonds = stage.find("RegularPolygon").filter(
+          (diamond) => (diamond.sides?.() ?? 0) === 4,
+        );
+        for (const textNode of stage.find("Text")) {
+          if ((textNode.text?.() ?? "") !== "") continue;
+          const textPos = textNode.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+          let nearest: {
+            dist: number;
+            pos: { x: number; y: number };
+            clientRect: { x: number; y: number; width: number; height: number };
+          } | null = null;
+          for (const diamond of diamonds) {
+            const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+            const dist = Math.hypot(pos.x - textPos.x, pos.y - textPos.y);
+            const clientRect = diamond.getClientRect?.({
+              skipStroke: true,
+              skipShadow: true,
+            }) ?? { x: 0, y: 0, width: 0, height: 0 };
+            if (nearest == null || dist < nearest.dist) {
+              nearest = { dist, pos, clientRect };
+            }
+          }
+          if (nearest == null) continue;
+          if (Math.abs(nearest.pos.y - targetY) > maxDistPx) continue;
+          candidates.push({
+            dist: Math.hypot(nearest.pos.x - targetX, nearest.pos.y - targetY),
+            left: stageRect.left + nearest.clientRect.x,
+            top: stageRect.top + nearest.clientRect.y,
+            right: stageRect.left + nearest.clientRect.x + nearest.clientRect.width,
+            bottom: stageRect.top + nearest.clientRect.y + nearest.clientRect.height,
+          });
         }
       }
-      if (best == null || best.dist > maxDistPx) return null;
+      const near = candidates.filter((candidate) => candidate.dist <= maxDistPx);
+      const pool =
+        near.length > 0
+          ? near
+          : targetX >= -maxDistPx &&
+              targetX <= stageWidth + maxDistPx &&
+              candidates.length === 1
+            ? candidates
+            : [];
+      let best: (typeof candidates)[number] | null = null;
+      for (const candidate of pool) {
+        if (best == null || candidate.dist < best.dist) best = candidate;
+      }
+      if (best == null) return null;
       return {
         left: best.left,
         top: best.top,
