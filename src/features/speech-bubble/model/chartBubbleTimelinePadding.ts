@@ -4,6 +4,7 @@ import {
   chartDaysToPx,
   chartPxToDays,
 } from "../../../shared/chart-space/model/chartDateScale";
+import { addDays } from "../../../shared/date/utcDays";
 import { collectTasksFromDocument } from "../../../core/schedule/hierarchy";
 import {
   SCHEDULE_SCHEMA_VERSION,
@@ -63,6 +64,7 @@ export type ChartBubbleTimelinePaddingInput = {
   scale: number;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   bubblesHidden: boolean;
+  milestoneLayoutMode?: "screen" | "export";
 };
 
 function daysForOverflowPx(overflowPx: number, pxPerDay: number): number {
@@ -116,7 +118,7 @@ export function extraTimelineDaysForChartBubbles(
     input.milestoneFontSize,
     input.milestoneDiamondSize,
     input.milestoneLaneHeight,
-    "screen",
+    input.milestoneLayoutMode ?? "screen",
     input.hiddenMilestoneIds ?? new Set(),
   );
   const visibleRows = [...input.visibleRows];
@@ -211,4 +213,29 @@ export function extraTimelineDaysForRightEdgeIncludingBubbles(
   bubbleRightDays: number,
 ): number {
   return Math.max(milestoneRightDays, bubbleRightDays);
+}
+
+/** 基準期間の左右へ、吹き出し用の日数を足した書き出し期間。 */
+export function timelineRangeWithChartBubblePadding(
+  timelineStart: Date,
+  baseTotalDays: number,
+  leftDays: number,
+  rightDays: number,
+): { timelineStart: Date; timelineEnd: Date; totalDays: number } {
+  const nextStart = addDays(timelineStart, -leftDays);
+  const totalDays = baseTotalDays + leftDays + rightDays;
+  return {
+    timelineStart: nextStart,
+    timelineEnd: addDays(nextStart, totalDays),
+    totalDays,
+  };
+}
+
+/** ドラッグ中は開始時点の吹き出しで期間を決め、離すか Esc のあとで確定側へ戻す。 */
+export function speechBubblesForTimelinePadding(
+  committed: readonly SpeechBubble[] | undefined,
+  frozen: readonly SpeechBubble[] | undefined,
+  dragging: boolean,
+): readonly SpeechBubble[] | undefined {
+  return dragging ? frozen : committed;
 }

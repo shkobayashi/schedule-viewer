@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type SetStateAction,
 } from "react";
 import { flushSync } from "react-dom";
 import type Konva from "konva";
@@ -317,7 +318,6 @@ import {
   milestonesForExport,
 } from "../features/export/model/exportView";
 import { parseDate, todayIso } from "../shared/date/dates";
-import { addDays } from "../shared/date/utcDays";
 import { isoDateAtChartX } from "../shared/chart-space/model/chartScrollMap";
 import {
   createChartSpace,
@@ -356,6 +356,8 @@ import { extraTimelineDaysForRightEdge } from "../features/milestone/model/timel
 import {
   extraTimelineDaysForChartBubbles,
   extraTimelineDaysForRightEdgeIncludingBubbles,
+  speechBubblesForTimelinePadding,
+  timelineRangeWithChartBubblePadding,
 } from "../features/speech-bubble/model/chartBubbleTimelinePadding";
 import {
   SCHEDULE_SCHEMA_VERSION,
@@ -1288,13 +1290,33 @@ function App() {
 
   const monthHeaderFontSize = 12 * (headerHeight / LAYOUT_HEADER_HEIGHT);
 
+  const [speechBubbleDragging, setSpeechBubbleDragging] = useState(false);
+  const frozenPaddingBubblesRef = useRef(schedule.bubbles);
+  const handleSpeechBubbleDraggingChange = useCallback(
+    (value: SetStateAction<boolean>) => {
+      setSpeechBubbleDragging((prev) => {
+        const dragging = typeof value === "function" ? value(prev) : value;
+        if (dragging) {
+          frozenPaddingBubblesRef.current = schedule.bubbles;
+        }
+        return dragging;
+      });
+    },
+    [schedule.bubbles],
+  );
+  const bubblesForTimelinePadding = speechBubblesForTimelinePadding(
+    schedule.bubbles,
+    frozenPaddingBubblesRef.current,
+    speechBubbleDragging,
+  );
+
   const bubblePaddingForPxPerDay = useCallback(
     (px: number) =>
       extraTimelineDaysForChartBubbles({
         timelineStart: range.timelineStart,
         baseTotalDays: range.totalDays,
         pxPerDay: px,
-        bubbles: schedule.bubbles,
+        bubbles: bubblesForTimelinePadding,
         visibleRows: chartVisibleRows,
         categories: schedule.categories,
         outline: schedule.outline,
@@ -1324,7 +1346,7 @@ function App() {
       range.timelineStart,
       range.totalDays,
       rowHeight,
-      schedule.bubbles,
+      bubblesForTimelinePadding,
       schedule.bubblesHidden,
       schedule.categories,
       schedule.connections,
@@ -2490,7 +2512,6 @@ function App() {
 
   const [chartBarDragging, setChartBarDragging] = useState(false);
   const [speechBubbleTextEditing, setSpeechBubbleTextEditing] = useState(false);
-  const [speechBubbleDragging, setSpeechBubbleDragging] = useState(false);
   const speechBubbleDiscardInProgressRef = useRef<(() => void) | null>(null);
 
   const mcpUiBlocking = useCallback(() => {
@@ -3516,15 +3537,48 @@ function App() {
         monthHeaderFontSize,
         mode: "export",
       });
-      const exportedTotalDays = baseExportedRange.totalDays + exportExtraDays;
-      const exportedRange = {
+      const bubbleExportPadding = extraTimelineDaysForChartBubbles({
         timelineStart: baseExportedRange.timelineStart,
-        timelineEnd: addDays(
-          baseExportedRange.timelineStart,
-          exportedTotalDays,
-        ),
-        totalDays: exportedTotalDays,
-      };
+        baseTotalDays: baseExportedRange.totalDays,
+        pxPerDay,
+        bubbles: schedule.bubbles,
+        visibleRows: schedule.visibleRows,
+        categories: schedule.categories,
+        outline: schedule.outline,
+        connections: schedule.connections,
+        relationBrokenOnly: schedule.filters.relation === "broken",
+        milestoneGroups: exportedGroups,
+        milestones,
+        visibleMilestoneGroupIds: schedule.visibleMilestoneGroupIds,
+        hiddenMilestoneIds: schedule.hiddenMilestoneIdSet,
+        headerHeight,
+        rowHeight,
+        barHeight,
+        milestoneFontSize,
+        milestoneDiamondSize,
+        milestoneLaneHeight,
+        scale: 1,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+        milestoneLayoutMode: "export",
+      });
+      const exportedRange =
+        format === "xlsx"
+          ? timelineRangeWithChartBubblePadding(
+              baseExportedRange.timelineStart,
+              baseExportedRange.totalDays,
+              0,
+              exportExtraDays,
+            )
+          : timelineRangeWithChartBubblePadding(
+              baseExportedRange.timelineStart,
+              baseExportedRange.totalDays,
+              bubbleExportPadding.leftDays,
+              extraTimelineDaysForRightEdgeIncludingBubbles(
+                exportExtraDays,
+                bubbleExportPadding.rightDays,
+              ),
+            );
       const exportedBandLayout = layoutMilestoneBand(
         exportedGroups,
         milestones,
@@ -5833,7 +5887,7 @@ input[type="week"],
         commandKey={commandKey}
         hoveredBubbleIdRef={hoveredBubbleIdRef}
         setSpeechBubbleTextEditing={setSpeechBubbleTextEditing}
-        setSpeechBubbleDragging={setSpeechBubbleDragging}
+        setSpeechBubbleDragging={handleSpeechBubbleDraggingChange}
         speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
         bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
         bubbleBorderWidth={bubbleBorderWidth}
