@@ -30,7 +30,7 @@ description: >-
 
 ## 着手前
 
-- [AGENTS.md](../../../AGENTS.md) を読む。触った機能に `src/features/<feature>/AGENTS.md` があればそこから話題文書を開く。無ければ [agents-agent-index.md](../../../docs/agents-agent-index.md)「機能フォルダへ移す前の領域メモ」の対応表から、触った領域の `docs/feature-notes/` を読む。これらは挙動を理解するために読む。指摘の範囲は広げない。横断の仕組みを通さない計算・変換を見るときは [src/shared/AGENTS.md](../../../src/shared/AGENTS.md) の表を読む。
+- [AGENTS.md](../../../AGENTS.md) を読む。触った機能に `src/features/<feature>/AGENTS.md` があればそこから話題文書を開く。無ければ [agents-agent-index.md](../../../docs/agents-agent-index.md)「領域ごとの入口」の対応表から、触った領域の `docs/feature-notes/` を読む。これらは挙動を理解するために読む。指摘の範囲は広げない。横断の仕組みを通さない計算・変換を見るときは [src/shared/AGENTS.md](../../../src/shared/AGENTS.md) の表を読む。
 - ファイルは編集しない。推測だけの指摘は書かない。場所と根拠（差分・引用）を付ける。
 
 ## 報告

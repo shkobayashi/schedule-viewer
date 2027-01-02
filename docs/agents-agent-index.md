@@ -15,6 +15,9 @@
 | JSON とアプリデータ | [data-format.md](data-format.md)、`docs/*.schema.json` |
 | 横断の仕組み（使う API の一覧） | [src/shared/AGENTS.md](../src/shared/AGENTS.md) |
 | チャートの座標系・レイヤー・寸法（UTC 暦日の葉は `src/shared/date/`） | [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) |
+| 文書の契約と純粋関数 | [src/core/AGENTS.md](../src/core/AGENTS.md) |
+| 画面の組み立てと枠 | [src/app/AGENTS.md](../src/app/AGENTS.md) |
+| 試験の共有道具 | [src/test-support/AGENTS.md](../src/test-support/AGENTS.md) |
 | 構成、Tauri、描画、層と import（いまのコードの詳細） | [internal-spec.md](internal-spec.md)「コードの境界」（**詳細の正本**） |
 | 機能の移行と新規設計の原則、最終形の置き場と import の向き（機能の移行と新規設計のときだけ） | [architecture-principles.md](architecture-principles.md)（**最終形の案内**） |
 | 循環 import と CI | [model-circular-import-plan.md](model-circular-import-plan.md) |
@@ -27,9 +30,9 @@
 | 事故例 | [agents-pitfall-examples.md](agents-pitfall-examples.md) |
 | 概要 | [README.md](../README.md) |
 
-## 機能フォルダへ移す前の領域メモ
+## 領域ごとの入口
 
-触る機能に `src/features/<feature>/AGENTS.md` があるときは、その機能の AGENTS.md から始める。横断の仕組みを使う計算・変換は [src/shared/AGENTS.md](../src/shared/AGENTS.md) の表から入口を見る。チャートの座標系・レイヤー・寸法・画面矩形の詳しい説明が要るときは [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) を読む。それ以外の領域を実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。タイムラインチャート全体は [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) を読む。説明オーバーレイは [src/features/explain/docs/explain-overlay.md](../src/features/explain/docs/explain-overlay.md) を読む。のちに feature-notes の文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
+文書の契約・画面の組み立て・試験の共有道具を触るときは、それぞれ [src/core/AGENTS.md](../src/core/AGENTS.md)、[src/app/AGENTS.md](../src/app/AGENTS.md)、[src/test-support/AGENTS.md](../src/test-support/AGENTS.md) から始める。触る機能に `src/features/<feature>/AGENTS.md` があるときは、その機能の AGENTS.md から始める。横断の仕組みを使う計算・変換は [src/shared/AGENTS.md](../src/shared/AGENTS.md) の表から入口を見る。チャートの座標系・レイヤー・寸法・画面矩形の詳しい説明が要るときは [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) を読む。それ以外の領域を実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。タイムラインチャート全体は [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) を読む。説明オーバーレイは [src/features/explain/docs/explain-overlay.md](../src/features/explain/docs/explain-overlay.md) を読む。のちに feature-notes の文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
 
 | 領域 | 文書 | いつ読むか |
 | --- | --- | --- |
@@ -93,6 +96,9 @@
 | 文書機能 | 機能 [AGENTS.md](../src/features/document/AGENTS.md)（[ファイル索引](../src/features/document/AGENTS.md#ファイル索引)） |
 | 操作機能 | 機能 [AGENTS.md](../src/features/commands/AGENTS.md)（[ファイル索引](../src/features/commands/AGENTS.md#ファイル索引)） |
 | 横断の仕組み | [src/shared/AGENTS.md](../src/shared/AGENTS.md)（やりたいことと入口の一覧） |
+| 文書の契約 | [src/core/AGENTS.md](../src/core/AGENTS.md) |
+| 画面の組み立て | [src/app/AGENTS.md](../src/app/AGENTS.md) |
+| 試験の共有道具 | [src/test-support/AGENTS.md](../src/test-support/AGENTS.md) |
 | チャート座標系（chart-space） | [AGENTS.md](../src/shared/chart-space/AGENTS.md)（[ファイル索引](../src/shared/chart-space/AGENTS.md#ファイル索引) と各節） |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |
 | スケジュール JSON | write-schedule（他リポジトリ可） |

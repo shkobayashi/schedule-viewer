@@ -26,11 +26,11 @@ description: >-
 | テストと確認 | [tests.md](references/tests.md) |
 | 文書 | [docs.md](references/docs.md) |
 
-`src/features/<feature>/AGENTS.md` がある機能は、その表の話題文書を読む。無い機能は [agents-agent-index.md](../../../docs/agents-agent-index.md)「機能フォルダへ移す前の領域メモ」から [feature-notes](../../../docs/feature-notes/) を読む。
+`src/features/<feature>/AGENTS.md` がある機能は、その表の話題文書を読む。無い機能は [agents-agent-index.md](../../../docs/agents-agent-index.md)「領域ごとの入口」から [feature-notes](../../../docs/feature-notes/) を読む。
 
 ## 着手前
 
-[AGENTS.md](../../../AGENTS.md) の原則を読む。機能 AGENTS があればそれと話題文書を先に読む。無ければ [agents-agent-index.md](../../../docs/agents-agent-index.md) で場所を絞ってからソースを開く。変更が触れるチェックリストの行は [feature-checklist.md](../../../docs/feature-checklist.md) の「表示モードとの交点」も読む。機能 ID は [external-spec.md](../../../docs/external-spec.md) に合わせる。試験追加は [tests.md](references/tests.md) を読む。機能 ID が分かっているときは、先に npm run spec:show -- <機能ID> を実行する。画面・状態・model・Tauri・描画の層を決める（Rust は JSON の意味を解釈しない）。計画の条件・主語・手動項目をすべて照合し結果に残す。足りない操作種類を「未対応」と書いて終えない。計画に無い依存と `tsconfig.json` の `compilerOptions.types` は入れない。循環解消では計画に無いファイルの全文置換を見る（P-AG-04）。ブランチは `develop` から切る。計算・変換を触るときは [src/shared/AGENTS.md](../../../src/shared/AGENTS.md) の表で、使う横断の仕組みと入口を確かめる。
+文書の契約を触るときは [src/core/AGENTS.md](../../../src/core/AGENTS.md)、画面の組み立てを触るときは [src/app/AGENTS.md](../../../src/app/AGENTS.md)、試験の共有道具を触るときは [src/test-support/AGENTS.md](../../../src/test-support/AGENTS.md) を先に読む。[AGENTS.md](../../../AGENTS.md) の原則を読む。機能 AGENTS があればそれと話題文書を先に読む。無ければ [agents-agent-index.md](../../../docs/agents-agent-index.md) で場所を絞ってからソースを開く。変更が触れるチェックリストの行は [feature-checklist.md](../../../docs/feature-checklist.md) の「表示モードとの交点」も読む。機能 ID は [external-spec.md](../../../docs/external-spec.md) に合わせる。試験追加は [tests.md](references/tests.md) を読む。機能 ID が分かっているときは、先に npm run spec:show -- <機能ID> を実行する。画面・状態・model・Tauri・描画の層を決める（Rust は JSON の意味を解釈しない）。計画の条件・主語・手動項目をすべて照合し結果に残す。足りない操作種類を「未対応」と書いて終えない。計画に無い依存と `tsconfig.json` の `compilerOptions.types` は入れない。循環解消では計画に無いファイルの全文置換を見る（P-AG-04）。ブランチは `develop` から切る。計算・変換を触るときは [src/shared/AGENTS.md](../../../src/shared/AGENTS.md) の表で、使う横断の仕組みと入口を確かめる。
 
 ## 完了条件
 
