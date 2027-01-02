@@ -9,7 +9,10 @@ import {
   chartRetargetCommitFromCandidate,
   resolveChartRetargetSnapHighlight,
 } from "./chartBubbleRetarget";
-import { speechBubbleDxDyPreservingBoxScreenPosition } from "./bubbleLayout";
+import {
+  bubbleAttachPointOnBox,
+  speechBubbleDxDyPreservingBoxScreenPosition,
+} from "./bubbleLayout";
 import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
 import type { SidebarBubblePaintLayout } from "./bubbleLayout";
 import type { SpeechBubble } from "../../../core/schedule/types";
@@ -389,5 +392,159 @@ describe("chartBubbleRetarget", () => {
       [otherRow],
     );
     expect(point).toBeNull();
+  });
+
+  const MEASURED_BAR_BUBBLE_ID = "bar-bubble-measured";
+
+  function barBubbleForMeasuredHeight(): SpeechBubble {
+    return {
+      id: MEASURED_BAR_BUBBLE_ID,
+      target: { kind: "bar", id: TASK_A },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 12,
+      dy: -40,
+      width: 160,
+      text: "付け先",
+    };
+  }
+
+  function contextForBarBubbleHeight(
+    scale: number,
+    measuredHeight: number | undefined,
+  ) {
+    const rows = playgroundRows();
+    const timelineStart = parseDate("2026-03-26");
+    const pxPerDay = 22;
+    const dateToX = (d: Date) =>
+      Math.round(
+        (d.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24),
+      ) * pxPerDay;
+    const liveAnchors = buildTimelineTaskAnchors({
+      visibleRows: rows,
+      scrollY: 0,
+      rowHeight: 32,
+      barHeight: 14,
+      pxPerDay,
+      dateToX,
+    });
+    return buildChartBubbleRetargetContext({
+      bubbles: [barBubbleForMeasuredHeight()],
+      rows,
+      scrollX: 0,
+      scrollY: 0,
+      viewportWidth: 800,
+      viewportHeight: 400,
+      rowHeight: 32,
+      barHeight: 14,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      scale,
+      liveAnchors,
+      linkPolylines: [],
+      milestones: [],
+      bandLayout: {
+        blocks: [],
+        totalHeight: 0,
+        centerYById: new Map(),
+        displayLabels: new Map(),
+      },
+      bandVisible: false,
+      origin: timelineStart,
+      pxPerDay,
+      diamondSize: 12,
+      collapsedBubbleIds: new Set(),
+      bubblesHidden: false,
+      bubbleMeasuredHeights:
+        measuredHeight == null
+          ? undefined
+          : new Map([[MEASURED_BAR_BUBBLE_ID, measuredHeight]]),
+    });
+  }
+
+  function expectMeasuredBoxAnchors(
+    scale: number,
+    measuredHeight: number | undefined,
+    expectedHeight: number,
+  ) {
+    const context = contextForBarBubbleHeight(scale, measuredHeight);
+    const layout = context.allChartPaints.get(MEASURED_BAR_BUBBLE_ID);
+    expect(layout).toBeDefined();
+    expect(layout!.box.height).toBe(expectedHeight);
+    expect(layout!.box.width).toBe(160 * scale);
+    const bottom = bubbleAttachPointOnBox(layout!.box, {
+      side: "bottom",
+      ratio: 0.5,
+    });
+    const right = bubbleAttachPointOnBox(layout!.box, {
+      side: "right",
+      ratio: 0.5,
+    });
+    expect(bottom).toEqual({
+      x: layout!.box.left + layout!.box.width / 2,
+      y: layout!.box.top + expectedHeight,
+    });
+    expect(right).toEqual({
+      x: layout!.box.left + layout!.box.width,
+      y: layout!.box.top + expectedHeight / 2,
+    });
+    const bottomAnchor: BubbleSnapAnchor = {
+      key: `bubble-${MEASURED_BAR_BUBBLE_ID}-bottom`,
+      x: bottom.x,
+      y: bottom.y,
+      target: { kind: "bubble", id: MEASURED_BAR_BUBBLE_ID },
+      attach: { side: "bottom", ratio: 0.5 },
+      dataset: {
+        "data-retarget-bubble-id": MEASURED_BAR_BUBBLE_ID,
+        "data-retarget-side": "bottom",
+      },
+      matches: noopMatch,
+      cycleBubbleId: MEASURED_BAR_BUBBLE_ID,
+    };
+    expect(
+      chartRetargetAnchorPointForCandidate(
+        bottomAnchor,
+        context.allChartPaints,
+      ),
+    ).toEqual(bottom);
+    const rightAnchor: BubbleSnapAnchor = {
+      ...bottomAnchor,
+      key: `bubble-${MEASURED_BAR_BUBBLE_ID}-right`,
+      x: right.x,
+      y: right.y,
+      attach: { side: "right", ratio: 0.5 },
+      dataset: {
+        "data-retarget-bubble-id": MEASURED_BAR_BUBBLE_ID,
+        "data-retarget-side": "right",
+      },
+    };
+    expect(
+      chartRetargetAnchorPointForCandidate(rightAnchor, context.allChartPaints),
+    ).toEqual(right);
+  }
+
+  // feature: EDIT-24
+  it("chartRetargetPaint_oneLineMeasuredHeight_placesBottomAndRightAtScale1", () => {
+    expectMeasuredBoxAnchors(1, 24, 24);
+  });
+
+  // feature: EDIT-24
+  it("chartRetargetPaint_multilineMeasuredHeight_placesBottomAndRightAtScale1", () => {
+    expectMeasuredBoxAnchors(1, 40, 40);
+  });
+
+  // feature: EDIT-24
+  it("chartRetargetPaint_oneLineMeasuredHeight_placesBottomAndRightAtScale2", () => {
+    expectMeasuredBoxAnchors(2, 48, 48);
+  });
+
+  // feature: EDIT-24
+  it("chartRetargetPaint_multilineMeasuredHeight_placesBottomAndRightAtScale2", () => {
+    expectMeasuredBoxAnchors(2, 80, 80);
+  });
+
+  // feature: EDIT-24
+  it("chartRetargetPaint_unmeasuredHeight_usesDrawingFallback", () => {
+    expectMeasuredBoxAnchors(1, undefined, 24);
+    expectMeasuredBoxAnchors(2, undefined, 48);
   });
 });
