@@ -80,6 +80,7 @@ describe("assigneeIdsEqual", () => {
 });
 
 describe("formatAssigneeIdsForDiff", () => {
+  // feature: FILE-07
   it("writes null and comma-separated ids", () => {
     expect(formatAssigneeIdsForDiff([])).toBe("null");
     expect(formatAssigneeIdsForDiff(["a", "b"])).toBe("a, b");
@@ -87,6 +88,7 @@ describe("formatAssigneeIdsForDiff", () => {
 });
 
 describe("validateAssigneeIdsSemantics", () => {
+  // feature: FILE-01, FILE-02, SYNC-01
   it("rejects duplicate ids", () => {
     expect(
       validateAssigneeIdsSemantics(["a", "a"], "/categories/0/groups/0/tasks/0")

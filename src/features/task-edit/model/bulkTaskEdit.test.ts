@@ -56,6 +56,7 @@ describe("applyBulkTaskEdit", () => {
     expect(b.status).toBe("done");
   });
 
+  // feature: EDIT-04
   it("rejects when end is before start for any task and leaves categories", () => {
     const result = applyBulkTaskEdit(categories, milestones, "t", ["a", "b"], {
       start: "2026-01-20",
@@ -307,6 +308,7 @@ describe("applyBulkTaskEditOutline colorId", () => {
     },
   ];
 
+  // feature: EDIT-04
   it("sets and clears colorId on selected outline tasks only", () => {
     const set = applyBulkTaskEditOutline(
       outlineWithColor,

@@ -273,6 +273,7 @@ describe("pruneFieldFilters", () => {
 });
 
 describe("relaxFieldFiltersForNewTask", () => {
+  // feature: FILTER-13
   it("clears only conditions that hide the new task", () => {
     const fieldFilters = {
       memo: { empty: "any" as const, text: "レビュー" },
