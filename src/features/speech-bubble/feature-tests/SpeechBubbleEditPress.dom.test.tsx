@@ -1615,11 +1615,13 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
     case "todayClickRuns": {
       vi.setSystemTime(new Date(2026, 3, 15, 12, 0, 0));
       const anchorBefore =
-        place === "sidebar" || place === "bar" || place === "milestone"
+        place === "sidebar" || place === "milestone"
           ? -352
-          : place === "predecessor"
-            ? -242
-            : -374;
+          : place === "bar"
+            ? -374
+            : place === "predecessor"
+              ? -242
+              : -374;
       const anchorAfter =
         place === "sidebar" || place === "bar" || place === "milestone"
           ? -268
